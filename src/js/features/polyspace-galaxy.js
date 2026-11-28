@@ -4706,11 +4706,11 @@
         ctx.scale(this.camZoom, this.camZoom);
         ctx.translate(-this.camX, -this.camY);
 
-        // 1. Milky Way Spiral Galaxy Core Glow
+        // 1. Milky Way Spiral Galaxy Core Glow (clean deep-space indigo/cyan nebula)
         const coreGrad = ctx.createRadialGradient(0, 0, 40, 0, 0, 3200);
-        coreGrad.addColorStop(0, 'rgba(255, 215, 0, 0.22)');
-        coreGrad.addColorStop(0.12, 'rgba(168, 85, 247, 0.14)');
-        coreGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.06)');
+        coreGrad.addColorStop(0, 'rgba(56, 189, 248, 0.06)');
+        coreGrad.addColorStop(0.18, 'rgba(99, 102, 241, 0.07)');
+        coreGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.04)');
         coreGrad.addColorStop(1, 'rgba(2, 4, 10, 0)');
         ctx.fillStyle = coreGrad;
         ctx.beginPath();
@@ -4770,22 +4770,13 @@
         }
         ctx.globalAlpha = 1.0;
 
-        // 3. Inner Core Tactical Radar (Outpost Hub + 6 Live Idle Mining Missions + Radar Sweep)
+        // 3. Inner Core Outpost Hub (0,0)
         ctx.save();
-        // Rotating Tactical Radar Sweep Cone
-        const sweepAng = (Date.now() / 2200) % (Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.06)';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, 230, sweepAng, sweepAng + 0.55);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
         ctx.setLineDash([6, 6]);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(0, 0, 230, 0, Math.PI * 2);
+        ctx.arc(0, 0, 310, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
