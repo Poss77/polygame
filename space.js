@@ -814,8 +814,13 @@ class PolySpaceEngine {
           window.appState._spaceStateLoaded = true;
           this.calculateFleetPower();
           this.updateUI();
-          if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.updateUpgrades === 'function') {
-            window.PolySpaceGalaxy.instance.updateUpgrades();
+          if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
+            if (typeof window.PolySpaceGalaxy.instance.updateUpgrades === 'function') {
+              window.PolySpaceGalaxy.instance.updateUpgrades();
+            }
+            if (typeof window.PolySpaceGalaxy.instance.renderHangarStationModal === 'function') {
+              window.PolySpaceGalaxy.instance.renderHangarStationModal();
+            }
           }
           return true;
         }
@@ -3488,8 +3493,13 @@ class PolySpaceEngine {
           if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
           this.calculateFleetPower();
           this.updateUI();
-          if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.updateUpgrades === 'function') {
-            window.PolySpaceGalaxy.instance.updateUpgrades();
+          if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
+            if (typeof window.PolySpaceGalaxy.instance.updateUpgrades === 'function') {
+              window.PolySpaceGalaxy.instance.updateUpgrades();
+            }
+            if (typeof window.PolySpaceGalaxy.instance.renderHangarStationModal === 'function') {
+              window.PolySpaceGalaxy.instance.renderHangarStationModal();
+            }
           }
           if (window.triggerToast) window.triggerToast(`🚀 ${part.toUpperCase()} Upgraded to Level ${res.new_level || this.state[`${part}Level`]}!`, "success");
           if (window.sfx && window.sfx.playPowerUp) window.sfx.playPowerUp();

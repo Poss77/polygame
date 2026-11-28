@@ -3054,8 +3054,11 @@
         if (this._isUpgradingInHangarModal) return;
         this._isUpgradingInHangarModal = true;
         try {
-          if (window.polySpace && typeof window.polySpace.upgradePart === 'function') {
-            await window.polySpace.upgradePart(part);
+          if (window.polySpace && typeof window.polySpace.upgrade === 'function') {
+            await window.polySpace.upgrade(part);
+            if (typeof window.polySpace.loadFleetPowerLeaderboard === 'function') {
+              window.polySpace.loadFleetPowerLeaderboard();
+            }
           } else if (typeof window.upgradeSpacePart === 'function') {
             await window.upgradeSpacePart(part);
           } else {
