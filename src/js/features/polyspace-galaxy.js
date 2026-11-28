@@ -8378,11 +8378,11 @@
       ctx.save();
       ctx.translate(baseX, baseY);
 
-      // 1. Milky Way Spiral Core Glow
+      // 1. Milky Way Spiral Core Glow (clean deep-space indigo/cyan nebula, matches fullscreen)
       const coreGrad = ctx.createRadialGradient(0, 0, 40, 0, 0, 3200);
-      coreGrad.addColorStop(0, 'rgba(255, 215, 0, 0.16)');
-      coreGrad.addColorStop(0.14, 'rgba(168, 85, 247, 0.12)');
-      coreGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.05)');
+      coreGrad.addColorStop(0, 'rgba(56, 189, 248, 0.06)');
+      coreGrad.addColorStop(0.18, 'rgba(99, 102, 241, 0.07)');
+      coreGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.04)');
       coreGrad.addColorStop(1, 'rgba(2, 4, 10, 0)');
       ctx.fillStyle = coreGrad;
       ctx.beginPath();

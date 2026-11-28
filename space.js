@@ -3205,8 +3205,10 @@ class PolySpaceEngine {
       // Floating PGT Token on Tactical Radar (Click-to-harvest directly on map)
       this.drawFloatingRadarPgtToken(baseX, baseY, mapCenterX, mapCenterY, zoom, panX, panY);
 
-      // Tactical Rotating Radar Sweep Beam from Outpost Hub
-      this.drawTacticalRadarSweep(baseX, baseY);
+      // Tactical Rotating Radar Sweep Beam from Outpost Hub (Radar mode only; Galaxy mode keeps hub clean)
+      if (!isGalaxyMode) {
+        this.drawTacticalRadarSweep(baseX, baseY);
+      }
 
       this.ctx.save();
       if (window.PolySpaceGalaxy && typeof window.PolySpaceGalaxy.renderOutpostHub === 'function' && window.PolySpaceGalaxy.renderOutpostHub(this.ctx, baseX, baseY, false)) {
