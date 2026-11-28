@@ -2510,6 +2510,11 @@ class PolySpaceEngine {
             await this.syncCloudSpaceState(true);
             return null;
           }
+        } else if (error) {
+          console.warn("[PolySpace claim_polyspace_expedition RPC Error]", error);
+          if (!isBatch && window.triggerToast) {
+            window.triggerToast(`Claim failed: ${error.message || 'Server error — please retry.'}`, "error");
+          }
         }
       } catch (rpcErr) {
         console.warn("[PolySpace claim_polyspace_expedition RPC Exception]", rpcErr);
