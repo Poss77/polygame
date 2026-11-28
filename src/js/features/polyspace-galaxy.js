@@ -5454,34 +5454,81 @@
         return themes[(sys ? sys.id : 1) % themes.length];
       }
 
+      _createAsteroid3D(p, forwardBias = false) {
+        const rad = 36 + Math.random() * 48;
+        let x, y, z;
+        if (forwardBias) {
+          const dist = 1600 + Math.random() * 1400;
+          const ox = (Math.random() - 0.5) * 2200;
+          const oy = (Math.random() - 0.5) * 1500;
+          x = p.pos.x + p.forward.x * dist + p.right.x * ox + p.up.x * oy;
+          y = p.pos.y + p.forward.y * dist + p.right.y * ox + p.up.y * oy;
+          z = p.pos.z + p.forward.z * dist + p.right.z * ox + p.up.z * oy;
+        } else {
+          // True 360-degree spherical shell around player so turning in ANY direction reveals asteroids!
+          const dist = 650 + Math.random() * 2350;
+          const theta = Math.random() * Math.PI * 2;
+          const cosPhi = Math.random() * 2 - 1;
+          const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+          x = p.pos.x + dist * sinPhi * Math.cos(theta);
+          y = p.pos.y + dist * cosPhi;
+          z = p.pos.z + dist * sinPhi * Math.sin(theta);
+        }
+
+        // Procedural 11-vertex irregular boulder silhouette + 3 shaded impact craters + glowing mineral veins
+        const vCount = 11;
+        const verts = [];
+        for (let k = 0; k < vCount; k++) {
+          verts.push(0.76 + Math.random() * 0.32);
+        }
+        const craters = [];
+        const cCount = 2 + Math.floor(Math.random() * 2);
+        for (let c = 0; c < cCount; c++) {
+          const ca = Math.random() * Math.PI * 2;
+          const cd = 0.16 + Math.random() * 0.36;
+          craters.push({
+            x: Math.cos(ca) * cd,
+            y: Math.sin(ca) * cd,
+            r: 0.14 + Math.random() * 0.14
+          });
+        }
+        const isCrystal = !!(this.sectorTheme && this.sectorTheme.id === 'rift');
+        const veinPalette = isCrystal
+          ? ['#38bdf8', '#22d3ee', '#a855f7']
+          : ['#f59e0b', '#38bdf8', '#c084fc', '#fb923c'];
+        const veinColor = veinPalette[Math.floor(Math.random() * veinPalette.length)];
+        const hasVeins = isCrystal || Math.random() < 0.65;
+
+        return {
+          pos: { x, y, z },
+          vel: {
+            x: (Math.random() - 0.5) * 48,
+            y: (Math.random() - 0.5) * 38,
+            z: (Math.random() - 0.5) * 48
+          },
+          radius: rad,
+          hp: Math.round(rad * 1.35),
+          maxHp: Math.round(rad * 1.35),
+          rot: Math.random() * Math.PI * 2,
+          rotSpd: (Math.random() - 0.5) * 1.15,
+          crystal: isCrystal,
+          verts,
+          craters,
+          hasVeins,
+          veinColor
+        };
+      }
+
       spawnSectorAsteroids3D() {
         this.asteroids3D = [];
-        const count = (this.sectorTheme && this.sectorTheme.asteroidCount) || 0;
+        const baseCount = (this.sectorTheme && this.sectorTheme.asteroidCount) || 0;
         const p = this.player3D;
-        if (!p || count <= 0) return;
+        if (!p || baseCount <= 0) return;
+        // Scale to 360-degree coverage (at least 26 asteroids so every heading has an active rock field)
+        const count = Math.max(baseCount * 2, 26);
         for (let i = 0; i < count; i++) {
-          const dist = 750 + Math.random() * 2400;
-          const offX = (Math.random() - 0.5) * 1900;
-          const offY = (Math.random() - 0.5) * 1200;
-          const rad = 36 + Math.random() * 44;
-          this.asteroids3D.push({
-            pos: {
-              x: p.pos.x + p.forward.x * dist + p.right.x * offX + p.up.x * offY,
-              y: p.pos.y + p.forward.y * dist + p.right.y * offX + p.up.y * offY,
-              z: p.pos.z + p.forward.z * dist + p.right.z * offX + p.up.z * offY
-            },
-            vel: {
-              x: (Math.random() - 0.5) * 55,
-              y: (Math.random() - 0.5) * 45,
-              z: (Math.random() - 0.5) * 55
-            },
-            radius: rad,
-            hp: Math.round(rad * 1.4),
-            maxHp: Math.round(rad * 1.4),
-            rot: Math.random() * Math.PI * 2,
-            rotSpd: (Math.random() - 0.5) * 1.8,
-            crystal: this.sectorTheme.id === 'rift'
-          });
+          // Place first 30% ahead for immediate visual action, rest across full 360-degree sphere
+          this.asteroids3D.push(this._createAsteroid3D(p, i < Math.ceil(count * 0.3)));
         }
       }
 
@@ -6320,12 +6367,21 @@
           else if (d.z - p.pos.z < -1500) d.z += 3000;
         }
 
-        // 3. Always-On Smart Auto-Shoot (Desktop + Mobile) when any enemy is in front cone (L-Click also fires manually)
+        // 3. Always-On Smart Auto-Shoot (Desktop + Mobile) when any enemy or destructible asteroid is in front cone (L-Click also fires manually)
         let shouldAutoFire = false;
         if (this.enemies3D.length > 0) {
           for (const e of this.enemies3D) {
             const loc = this.worldToShipLocal(e.pos);
             if (loc.z > 40 && loc.z < 3000 && Math.abs(loc.x / loc.z) < 0.50 && Math.abs(loc.y / loc.z) < 0.50) {
+              shouldAutoFire = true;
+              break;
+            }
+          }
+        }
+        if (!shouldAutoFire && this.asteroids3D && this.asteroids3D.length > 0) {
+          for (const ast of this.asteroids3D) {
+            const loc = this.worldToShipLocal(ast.pos);
+            if (loc.z > 45 && loc.z < 2200 && Math.abs(loc.x / loc.z) < 0.28 && Math.abs(loc.y / loc.z) < 0.28) {
               shouldAutoFire = true;
               break;
             }
@@ -6784,22 +6840,31 @@
           }
         }
 
-        // 6d. Update Sector Asteroids (Drift + Wrap + Ship Collision)
+        // 6d. Update Sector Asteroids (Drift + 360-Degree Dynamic Wrap + Ship Collision)
         if (this.asteroids3D && this.asteroids3D.length > 0) {
+          let aheadCount = 0;
           for (let i = this.asteroids3D.length - 1; i >= 0; i--) {
             const ast = this.asteroids3D[i];
             ast.pos.x += ast.vel.x * dt;
             ast.pos.y += ast.vel.y * dt;
             ast.pos.z += ast.vel.z * dt;
             ast.rot += ast.rotSpd * dt;
-            const dP = Math.hypot(ast.pos.x - p.pos.x, ast.pos.y - p.pos.y, ast.pos.z - p.pos.z);
-            if (dP > 3600) {
-              const dist = 2200 + Math.random() * 800;
-              const ox = (Math.random() - 0.5) * 1800;
-              const oy = (Math.random() - 0.5) * 1100;
+            const dx = ast.pos.x - p.pos.x;
+            const dy = ast.pos.y - p.pos.y;
+            const dz = ast.pos.z - p.pos.z;
+            const dP = Math.hypot(dx, dy, dz);
+            const fwdDot = dx * p.forward.x + dy * p.forward.y + dz * p.forward.z;
+            if (fwdDot > 200 && dP < 2900) aheadCount++;
+
+            if (dP > 3100) {
+              // Wrap far asteroids smoothly into the player's current heading cone
+              const dist = 1900 + Math.random() * 950;
+              const ox = (Math.random() - 0.5) * 2200;
+              const oy = (Math.random() - 0.5) * 1400;
               ast.pos.x = p.pos.x + p.forward.x * dist + p.right.x * ox + p.up.x * oy;
               ast.pos.y = p.pos.y + p.forward.y * dist + p.right.y * ox + p.up.y * oy;
               ast.pos.z = p.pos.z + p.forward.z * dist + p.right.z * ox + p.up.z * oy;
+              ast.hp = ast.maxHp;
             } else if (p.evadeTimer <= 0 && dP <= ast.radius + 32) {
               const dmg = Math.round(p.maxShield * 0.14);
               if (p.shield >= dmg) p.shield -= dmg;
@@ -6808,6 +6873,26 @@
               this.spawn3DExplosion(ast.pos, '#f59e0b', 20);
               this.asteroids3D.splice(i, 1);
               if (p.hull <= 0) { this.end3DMission(false); return; }
+            }
+          }
+          // When player turns into an empty direction, recycle far-behind rocks ahead so the field never vanishes
+          if (aheadCount < 5) {
+            for (const ast of this.asteroids3D) {
+              const dx = ast.pos.x - p.pos.x;
+              const dy = ast.pos.y - p.pos.y;
+              const dz = ast.pos.z - p.pos.z;
+              const fwdDot = dx * p.forward.x + dy * p.forward.y + dz * p.forward.z;
+              if (fwdDot < -600) {
+                const dist = 1650 + Math.random() * 1100;
+                const ox = (Math.random() - 0.5) * 2100;
+                const oy = (Math.random() - 0.5) * 1350;
+                ast.pos.x = p.pos.x + p.forward.x * dist + p.right.x * ox + p.up.x * oy;
+                ast.pos.y = p.pos.y + p.forward.y * dist + p.right.y * ox + p.up.y * oy;
+                ast.pos.z = p.pos.z + p.forward.z * dist + p.right.z * ox + p.up.z * oy;
+                ast.hp = ast.maxHp;
+                aheadCount++;
+                if (aheadCount >= 7) break;
+              }
             }
           }
         }
@@ -7218,34 +7303,126 @@
           }
         }
 
-        // 2c. Render Destructible Sector Asteroids
+        // 2c. Render Destructible Sector Asteroids (3D-Shaded Cratered Boulders with Mineral Veins, Depth-Sorted)
         if (this.asteroids3D && this.asteroids3D.length > 0) {
+          const visAsts = [];
           for (const ast of this.asteroids3D) {
             const loc = this.worldToShipLocal(ast.pos);
             if (loc.z > 30 && loc.z < 3000) {
-              const sc = fov / loc.z;
-              const sx = cx + loc.x * sc;
-              const sy = cy - loc.y * sc;
-              const rr = Math.max(4, ast.radius * sc);
-              if (sx > -80 && sx < w + 80 && sy > -80 && sy < h + 80) {
-                ctx.save();
-                ctx.translate(sx, sy);
-                ctx.rotate(ast.rot);
-                ctx.fillStyle = ast.crystal ? 'rgba(14, 116, 144, 0.72)' : '#334155';
-                ctx.strokeStyle = ast.crystal ? '#38bdf8' : '#64748b';
-                ctx.lineWidth = Math.max(1.2, 2.2 * sc);
+              visAsts.push({ ast, loc });
+            }
+          }
+          visAsts.sort((a, b) => b.loc.z - a.loc.z);
+
+          for (const { ast, loc } of visAsts) {
+            const sc = fov / loc.z;
+            const sx = cx + loc.x * sc;
+            const sy = cy - loc.y * sc;
+            const rr = Math.max(5, ast.radius * sc);
+            if (sx > -120 && sx < w + 120 && sy > -120 && sy < h + 120) {
+              const verts = ast.verts || [1, 0.85, 1.05, 0.8, 1.02, 0.84, 0.96, 0.82, 1.04, 0.88, 0.94];
+              const vLen = verts.length;
+
+              ctx.save();
+              ctx.translate(sx, sy);
+
+              // Subtle atmospheric rim glow for crystal or ore-rich boulders
+              if (ast.crystal || (ast.hasVeins && rr > 14)) {
+                const rim = ctx.createRadialGradient(0, 0, rr * 0.55, 0, 0, rr * 1.38);
+                rim.addColorStop(0, (ast.veinColor || '#38bdf8') + '26');
+                rim.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = rim;
                 ctx.beginPath();
-                for (let k = 0; k < 7; k++) {
-                  const a = (Math.PI * 2 * k) / 7;
-                  const jr = rr * (k % 2 === 0 ? 1.0 : 0.76);
-                  if (k === 0) ctx.moveTo(Math.cos(a) * jr, Math.sin(a) * jr);
-                  else ctx.lineTo(Math.cos(a) * jr, Math.sin(a) * jr);
-                }
-                ctx.closePath();
+                ctx.arc(0, 0, rr * 1.38, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.stroke();
-                ctx.restore();
               }
+
+              // Build sculpted jagged rock silhouette
+              ctx.save();
+              ctx.rotate(ast.rot);
+              ctx.beginPath();
+              for (let k = 0; k < vLen; k++) {
+                const a = (Math.PI * 2 * k) / vLen;
+                const jr = rr * verts[k];
+                const vx = Math.cos(a) * jr;
+                const vy = Math.sin(a) * jr;
+                if (k === 0) ctx.moveTo(vx, vy);
+                else ctx.lineTo(vx, vy);
+              }
+              ctx.closePath();
+
+              // 3D directional lighting gradient (sunlit top-left to deep shadow bottom-right)
+              const rockGrad = ctx.createRadialGradient(-rr * 0.34, -rr * 0.34, rr * 0.08, 0, 0, rr * 1.15);
+              if (ast.crystal) {
+                rockGrad.addColorStop(0, '#bae6fd');
+                rockGrad.addColorStop(0.32, '#0284c7');
+                rockGrad.addColorStop(0.72, '#1e3a5f');
+                rockGrad.addColorStop(1, '#082032');
+              } else {
+                rockGrad.addColorStop(0, '#94a3b8');
+                rockGrad.addColorStop(0.32, '#475569');
+                rockGrad.addColorStop(0.72, '#1e293b');
+                rockGrad.addColorStop(1, '#090d16');
+              }
+              ctx.fillStyle = rockGrad;
+              ctx.fill();
+
+              // Clip interior details (craters, mineral veins & fracture lines) cleanly inside the boulder
+              ctx.save();
+              ctx.clip();
+
+              // Shaded impact craters with lit crescent rims
+              if (rr > 10 && ast.craters) {
+                for (const cr of ast.craters) {
+                  const crX = cr.x * rr;
+                  const crY = cr.y * rr;
+                  const crR = Math.max(2, cr.r * rr);
+                  ctx.fillStyle = ast.crystal ? 'rgba(8, 47, 73, 0.55)' : 'rgba(9, 13, 22, 0.62)';
+                  ctx.beginPath();
+                  ctx.arc(crX, crY, crR, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.strokeStyle = ast.crystal ? 'rgba(186, 230, 253, 0.4)' : 'rgba(203, 213, 225, 0.28)';
+                  ctx.lineWidth = Math.max(0.8, 1.3 * sc);
+                  ctx.beginPath();
+                  ctx.arc(crX, crY, crR, Math.PI * 0.15, Math.PI * 1.15);
+                  ctx.stroke();
+                }
+              }
+
+              // Glowing ore veins (brighten when damaged!)
+              if (rr > 11 && ast.hasVeins) {
+                const dmgRatio = 1 - Math.max(0, ast.hp / Math.max(1, ast.maxHp));
+                ctx.strokeStyle = ast.veinColor || '#f59e0b';
+                ctx.globalAlpha = 0.45 + dmgRatio * 0.5;
+                ctx.lineWidth = Math.max(1.0, (1.4 + dmgRatio * 1.6) * sc);
+                ctx.beginPath();
+                ctx.moveTo(-rr * 0.42, -rr * 0.12);
+                ctx.lineTo(-rr * 0.06, rr * 0.08);
+                ctx.lineTo(rr * 0.36, -rr * 0.18);
+                ctx.moveTo(-rr * 0.06, rr * 0.08);
+                ctx.lineTo(rr * 0.16, rr * 0.42);
+                ctx.stroke();
+                ctx.globalAlpha = 1.0;
+              }
+              ctx.restore(); // end clip
+
+              // Crisp sunlit rim stroke
+              ctx.strokeStyle = ast.crystal ? 'rgba(125, 211, 252, 0.85)' : 'rgba(148, 163, 184, 0.62)';
+              ctx.lineWidth = Math.max(1.1, 2.0 * sc);
+              ctx.stroke();
+              ctx.restore(); // end rotate
+
+              // Compact HP bar when damaged
+              if (ast.hp < ast.maxHp && rr > 12) {
+                const bw = Math.min(54, Math.max(22, rr * 1.2));
+                const pct = Math.max(0, ast.hp / Math.max(1, ast.maxHp));
+                ctx.fillStyle = 'rgba(0,0,0,0.65)';
+                ctx.fillRect(-bw / 2, -rr - 9, bw, 4);
+                ctx.fillStyle = ast.veinColor || '#f59e0b';
+                ctx.fillRect(-bw / 2, -rr - 9, bw * pct, 4);
+              }
+
+              ctx.restore();
             }
           }
         }
