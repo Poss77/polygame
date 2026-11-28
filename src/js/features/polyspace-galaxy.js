@@ -5421,7 +5421,7 @@
             bgBot: '#1f0836',
             nebulaColor: 'rgba(192, 132, 252, 0.20)',
             dustColor: 'rgba(232, 121, 249, 0.55)',
-            asteroidCount: 0,
+            asteroidCount: 10,
             missileCdMult: 0.85,
             speedMult: 1.0,
             dropBonus: 0.0
@@ -5455,18 +5455,18 @@
       }
 
       _createAsteroid3D(p, forwardBias = false) {
-        const rad = 36 + Math.random() * 48;
+        const rad = 46 + Math.random() * 52;
         let x, y, z;
         if (forwardBias) {
-          const dist = 1600 + Math.random() * 1400;
-          const ox = (Math.random() - 0.5) * 2200;
-          const oy = (Math.random() - 0.5) * 1500;
+          const dist = 480 + Math.random() * 1450;
+          const ox = (Math.random() - 0.5) * 1150;
+          const oy = (Math.random() - 0.5) * 780;
           x = p.pos.x + p.forward.x * dist + p.right.x * ox + p.up.x * oy;
           y = p.pos.y + p.forward.y * dist + p.right.y * ox + p.up.y * oy;
           z = p.pos.z + p.forward.z * dist + p.right.z * ox + p.up.z * oy;
         } else {
           // True 360-degree spherical shell around player so turning in ANY direction reveals asteroids!
-          const dist = 650 + Math.random() * 2350;
+          const dist = 520 + Math.random() * 1850;
           const theta = Math.random() * Math.PI * 2;
           const cosPhi = Math.random() * 2 - 1;
           const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
@@ -5521,14 +5521,14 @@
 
       spawnSectorAsteroids3D() {
         this.asteroids3D = [];
-        const baseCount = (this.sectorTheme && this.sectorTheme.asteroidCount) || 0;
+        const baseCount = (this.sectorTheme && this.sectorTheme.asteroidCount) || 10;
         const p = this.player3D;
-        if (!p || baseCount <= 0) return;
-        // Scale to 360-degree coverage (at least 26 asteroids so every heading has an active rock field)
+        if (!p) return;
+        // Scale to 360-degree coverage (at least 26 asteroids across every sector theme)
         const count = Math.max(baseCount * 2, 26);
         for (let i = 0; i < count; i++) {
-          // Place first 30% ahead for immediate visual action, rest across full 360-degree sphere
-          this.asteroids3D.push(this._createAsteroid3D(p, i < Math.ceil(count * 0.3)));
+          // Place first 40% ahead at close-mid range for immediate visibility, rest across full 360-degree sphere
+          this.asteroids3D.push(this._createAsteroid3D(p, i < Math.ceil(count * 0.4)));
         }
       }
 
