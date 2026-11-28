@@ -1346,6 +1346,21 @@
           }
         }
 
+        // Check if clicked on the floating harvestable PGT Token near Outpost Hub (0, 0)
+        if (window.polySpace && window.polySpace._radarPgtCoinSpawned && window.polySpace._radarPgtTokenNormalized) {
+          const { angle, dist } = window.polySpace._radarPgtTokenNormalized;
+          const tokX = Math.cos(angle) * dist;
+          const tokY = Math.sin(angle) * dist + Math.sin(Date.now() / 320) * 3.5;
+          if (Math.hypot(world.x - tokX, world.y - tokY) <= Math.max(24, 24 / this.camZoom)) {
+            if (typeof window.polySpace.handleRadarCoinClick === 'function') {
+              window.polySpace.handleRadarCoinClick();
+            } else if (typeof window.polySpace.claimRadarPgtHarvest === 'function') {
+              window.polySpace.claimRadarPgtHarvest(false);
+            }
+            return;
+          }
+        }
+
         // Check if clicked on an orbiting Fleet Claim Pod, a Mining Destination Planet, or the (0,0) Fleet Command Hub
         if (this.handleMiningFleetClick(world.x, world.y)) {
           return;
@@ -3639,6 +3654,70 @@
         ctx.restore();
       }
 
+      drawFloatingRadarPgtToken2D(ctx) {
+        const ps = window.polySpace;
+        if (!ps || !ps._radarPgtCoinSpawned || !ps._radarPgtTokenNormalized) return;
+        const { angle, dist } = ps._radarPgtTokenNormalized;
+        const tokenX = Math.cos(angle) * dist;
+        const bobY = Math.sin(Date.now() / 320) * 3.5;
+        const tokenY = Math.sin(angle) * dist + bobY;
+
+        ctx.save();
+        ctx.translate(tokenX, tokenY);
+
+        // 1. Pulsing Outer Aura
+        const pulse = 16 + Math.sin(Date.now() / 200) * 3;
+        const auraGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, pulse + 6);
+        auraGrad.addColorStop(0, 'rgba(0, 240, 255, 0.45)');
+        auraGrad.addColorStop(0.5, 'rgba(168, 85, 247, 0.3)');
+        auraGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, pulse + 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Rotating Hologram Ring
+        const rot = (Date.now() / 1500) % (Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 7, rot, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 3. Official Circular PGT Token
+        const tokenRadius = 13;
+        if (ps._pgtTokenImg && ps._pgtTokenImg.complete && ps._pgtTokenImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, tokenRadius, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(ps._pgtTokenImg, -tokenRadius, -tokenRadius, tokenRadius * 2, tokenRadius * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#7c3aed';
+          ctx.beginPath();
+          ctx.arc(0, 0, tokenRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('PGT', 0, 0);
+        }
+
+        // 4. Neon Cyan Glow Border
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1.8;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(0, 0, tokenRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.restore();
+      }
+
       openTacticalDuel() {
         if (!this.selectedPilot) return;
         this.acceptingDuelId = null;
@@ -4860,10 +4939,11 @@
           }
         }
 
-        // 5b. Render Forge Prime (Refinery) & Bazaar Moon (All Player Trades) + Aegis Shipyard (Hangar & Upgrades) + Fleet Mining Planets & Ships + Quantum Leviathan World Boss
+        // 5b. Render Forge Prime (Refinery) & Bazaar Moon (All Player Trades) + Aegis Shipyard (Hangar & Upgrades) + Fleet Mining Planets & Ships + Floating PGT Token + Quantum Leviathan World Boss
         this.drawTradeHub2D(ctx, this.camZoom);
         this.drawHangarStation2D(ctx, this.camZoom);
         this.drawMiningFleet2D(ctx, this.camZoom);
+        this.drawFloatingRadarPgtToken2D(ctx);
         this.drawWorldBoss2D(ctx, this.camZoom);
 
         // 5c. Render Other Live Pilots on the 2D Milky Way (Clickable for Trade or Tactical Duel!)

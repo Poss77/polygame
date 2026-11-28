@@ -6529,6 +6529,8 @@ class PolySpaceEngine {
 
     if (window.openModal) {
       window.openModal('radar-harvest');
+      const mEl = document.getElementById('modal-radar-harvest');
+      if (mEl) mEl.style.zIndex = '100000030';
     }
   }
 
