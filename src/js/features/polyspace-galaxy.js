@@ -2566,6 +2566,39 @@
         return Math.max(2, Math.round((offerAmt * oVal) / wVal));
       }
 
+      _getTradeAdvantageBadgeHtml(tb) {
+        if (!tb) return '';
+        const parseKey = (label) => {
+          const s = String(label || '').toLowerCase();
+          if (s.includes('pgt')) return 'pgtOre';
+          if (s.includes('quant')) return 'quantum';
+          if (s.includes('tit')) return 'titanium';
+          return 'iron';
+        };
+        const unitVal = { iron: 1, titanium: 3.75, quantum: 12.5, pgtOre: 31250 };
+        const offerKey = parseKey(tb.offerAsset);
+        const wantKey = parseKey(tb.wantAsset);
+        const offerAmt = Number(tb.offerAmt || 0);
+        const wantAmt = Number(tb.wantAmt || 0);
+        if (offerAmt <= 0 || wantAmt <= 0) return '';
+
+        const burnedOffer = Math.max(1, Math.ceil(offerAmt * 0.05));
+        const netReceive = Math.max(1, offerAmt - burnedOffer);
+        const receiveVal = netReceive * (unitVal[offerKey] || 1);
+        const payVal = wantAmt * (unitVal[wantKey] || 1);
+        if (receiveVal <= 0 || payVal <= 0) return '';
+
+        const buyerAdvPct = Math.round(((receiveVal - payVal) / payVal) * 100);
+        if (Math.abs(buyerAdvPct) <= 2) {
+          return `<span style="display:inline-block; padding:1px 6px; border-radius:4px; font-size:0.66rem; font-weight:800; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc;">⚖️ Fair Price</span>`;
+        }
+        if (buyerAdvPct > 2) {
+          return `<span style="display:inline-block; padding:1px 6px; border-radius:4px; font-size:0.66rem; font-weight:800; background:rgba(0,255,136,0.16); border:1px solid rgba(0,255,136,0.5); color:#00ff88;">🟢 Buyer +${buyerAdvPct}% advantage</span>`;
+        }
+        const sellerAdvPct = Math.max(1, Math.round(((payVal - receiveVal) / receiveVal) * 100));
+        return `<span style="display:inline-block; padding:1px 6px; border-radius:4px; font-size:0.66rem; font-weight:800; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.55); color:#fbbf24;">🟠 Seller +${sellerAdvPct}% advantage</span>`;
+      }
+
       updateTradeFairPrice() {
         const oreBar = document.getElementById('trade-post-ore-bar');
         if (oreBar) oreBar.innerHTML = this._renderHubOreBarHtml();
@@ -2676,9 +2709,11 @@
         document.getElementById('trade-title').innerText = tb.isMine ? '📡 YOUR ACTIVE TRADE BEACON' : `🤝 TRADE OFFER FROM ${tb.seller.toUpperCase()}`;
         document.getElementById('trade-post-view').style.display = 'none';
         document.getElementById('trade-accept-view').style.display = 'block';
+        const advBadge = this._getTradeAdvantageBadgeHtml(tb);
         document.getElementById('beacon-detail-box').innerHTML = `
           <div><strong style="color:#00ff88;">YOU RECEIVE:</strong> ${netReceive.toLocaleString()} ${tb.offerAsset} <span style="color:#94a3b8; font-size:0.74rem;">(${tb.offerAmt.toLocaleString()} − ${burnedOffer.toLocaleString()} burned)</span></div>
           <div><strong style="color:#ffd700;">YOU PAY:</strong> ${tb.wantAmt.toLocaleString()} ${tb.wantAsset} <span style="color:#94a3b8; font-size:0.74rem;">(5% burn fee applies)</span></div>
+          ${advBadge ? `<div style="margin-top:6px;">${advBadge} <span style="color:#94a3b8; font-size:0.68rem;">(vs. Forge Prime Refinery)</span></div>` : ''}
         `;
         const btn = document.getElementById('btn-accept-beacon');
         btn.innerText = tb.isMine ? '🗑️ CANCEL & RECLAIM' : '✅ 1-CLICK ACCEPT TRADE';
@@ -2818,11 +2853,13 @@
                 <div><span style="color:#00ff88; font-size:0.68rem;">📥 YOU RECEIVE:</span> <span style="color:#00ff88;">+${netReceive.toLocaleString()} ${this._escapeHtml(tb.offerAsset)}</span> <span style="color:#64748b; font-size:0.66rem; font-weight:600;">(after 5% burn)</span></div>
                 <div><span style="color:#ffd700; font-size:0.68rem;">📤 YOU PAY:</span> <span style="color:#ffd700;">-${Number(tb.wantAmt).toLocaleString()} ${this._escapeHtml(tb.wantAsset)}</span></div>
               </div>`;
+          const advBadge = this._getTradeAdvantageBadgeHtml(tb);
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(15,23,42,0.78); border:1px solid ${tb.isMine ? 'rgba(0,240,255,0.38)' : 'rgba(0,255,136,0.3)'}; border-radius:9px; padding:9px 11px; flex-wrap:wrap;">
               <div style="min-width:0; flex:1;">
-                <div style="font-size:0.7rem; color:${tb.isMine ? '#38bdf8' : '#94a3b8'}; margin-bottom:4px;">
-                  🛸 <strong style="color:#fff;">${safeSeller}</strong>${tb.isMine ? ' <span style="color:#38bdf8;">(You)</span>' : ''} • <span style="font-family:monospace;">(${tb.x}, ${tb.y})</span>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.7rem; color:${tb.isMine ? '#38bdf8' : '#94a3b8'}; margin-bottom:4px;">
+                  <span>🛸 <strong style="color:#fff;">${safeSeller}</strong>${tb.isMine ? ' <span style="color:#38bdf8;">(You)</span>' : ''} • <span style="font-family:monospace;">(${tb.x}, ${tb.y})</span></span>
+                  ${advBadge}
                 </div>
                 ${swapHtml}
               </div>
