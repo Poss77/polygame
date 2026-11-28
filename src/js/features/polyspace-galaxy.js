@@ -255,14 +255,15 @@
           planetRadius: 62
         };
 
-        // 6 Fleet Mining Destination Planets (longer missions placed progressively further from Hub 0,0)
+        // 6 Fleet Mining Destination Planets around Outpost Hub (0,0) — all visible on 1 screen,
+        // with long missions (3d / 7d) placed ~1.5x further out than short missions (15m)
         this.miningPlanets = [
-          { type: 'asteroids', name: 'Asteroid Belt', icon: '🪨', durationLabel: '15m', x: -580, y: 520, radius: 34, color: '#94a3b8', coreColor: '#cbd5e1', darkColor: '#1e293b' },
-          { type: 'nebula', name: 'Neon Nebula', icon: '🪐', durationLabel: '45m', x: 680, y: 620, radius: 38, color: '#00f0ff', coreColor: '#a5f3fc', darkColor: '#083344' },
-          { type: 'void', name: 'Void Exoplanet', icon: '🟣', durationLabel: '2h', x: -1650, y: 1050, radius: 44, color: '#c084fc', coreColor: '#e9d5ff', darkColor: '#3b0764' },
-          { type: 'sector9', name: 'Sector 9', icon: '🌌', durationLabel: '12h', x: 2150, y: 1320, radius: 48, color: '#f59e0b', coreColor: '#fde68a', darkColor: '#451a03' },
-          { type: 'deepspace', name: 'Deep Space', icon: '🪐', durationLabel: '3d', x: -3800, y: -2250, radius: 54, color: '#fb923c', coreColor: '#fed7aa', darkColor: '#431407' },
-          { type: 'odyssey', name: 'Galactic Odyssey', icon: '🌠', durationLabel: '7d', x: 4850, y: -2950, radius: 60, color: '#ec4899', coreColor: '#fbcfe8', darkColor: '#500724' }
+          { type: 'asteroids', name: 'Asteroids',  icon: '🪨', durationLabel: '15m', x: -145, y: -120, radius: 16, color: '#38bdf8', coreColor: '#bae6fd', darkColor: '#0c4a6e' },
+          { type: 'nebula',    name: 'Nebula',     icon: '🪐', durationLabel: '2h',  x: -175, y: 120,  radius: 18, color: '#a855f7', coreColor: '#e9d5ff', darkColor: '#3b0764' },
+          { type: 'void',      name: 'Deep Void',  icon: '🌌', durationLabel: '8h',  x: -10,  y: 225,  radius: 20, color: '#f59e0b', coreColor: '#fde68a', darkColor: '#451a03' },
+          { type: 'sector9',   name: 'Sector 9',   icon: '🛸', durationLabel: '24h', x: 175,  y: -160, radius: 21, color: '#ff0055', coreColor: '#fda4af', darkColor: '#4c0519' },
+          { type: 'deepspace', name: 'Deep Space', icon: '🚀', durationLabel: '3d',  x: 265,  y: 18,   radius: 23, color: '#00ffff', coreColor: '#cffafe', darkColor: '#083344' },
+          { type: 'odyssey',   name: 'Odyssey',    icon: '🌠', durationLabel: '7d',  x: 215,  y: 195,  radius: 25, color: '#ffea00', coreColor: '#fef08a', darkColor: '#422006' }
         ];
         this._fleetClaimJitterSeed = Math.random();
       }
@@ -3204,8 +3205,8 @@
 
         // 1. Check orbiting Claim All pod around Outpost Command Hub (0, 0)
         if (readyExps.length > 0) {
-          const hubPod = this.getOrbitingClaimPodPos(0, 0, 108, 0, 0.72, nowMs);
-          if (Math.hypot(wx - hubPod.x, wy - hubPod.y) <= Math.max(28, 30 / this.camZoom)) {
+          const hubPod = this.getOrbitingClaimPodPos(0, 0, 78, 0, 0.72, nowMs);
+          if (Math.hypot(wx - hubPod.x, wy - hubPod.y) <= Math.max(24, 26 / this.camZoom)) {
             if (readyExps.length === 1) {
               this.claimFleetFromModal(readyExps[0].id);
             } else {
@@ -3220,8 +3221,8 @@
           const exp = readyExps[i];
           const planet = this.getMiningPlanetByType(exp.type);
           if (!planet) continue;
-          const pod = this.getOrbitingClaimPodPos(planet.x, planet.y, planet.radius + 36, i + 1, 0.88, nowMs);
-          if (Math.hypot(wx - pod.x, wy - pod.y) <= Math.max(26, 28 / this.camZoom)) {
+          const pod = this.getOrbitingClaimPodPos(planet.x, planet.y, planet.radius + 22, i + 1, 0.88, nowMs);
+          if (Math.hypot(wx - pod.x, wy - pod.y) <= Math.max(22, 24 / this.camZoom)) {
             this.claimFleetFromModal(exp.id);
             return true;
           }
@@ -3580,11 +3581,43 @@
         readyExps.forEach((exp, idx) => {
           const p = this.getMiningPlanetByType(exp.type);
           if (!p) return;
-          const pod = this.getOrbitingClaimPodPos(p.x, p.y, p.radius + 36, idx + 1, 0.88, nowMs);
+          const pod = this.getOrbitingClaimPodPos(p.x, p.y, p.radius + 22, idx + 1, 0.88, nowMs);
 
           ctx.save();
           ctx.translate(pod.x, pod.y);
           ctx.fillStyle = 'rgba(0, 255, 136, 0.25)';
+          ctx.strokeStyle = '#00ff88';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.arc(0, 0, 13 + pulse * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎁', 0, 1);
+          ctx.restore();
+
+          ctx.fillStyle = '#00ff88';
+          ctx.font = `900 ${Math.round(9 * uiScale)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('CLAIM', pod.x, pod.y - 16 * uiScale);
+        });
+
+        // 4. Render Orbiting Anti-Clicker 🎁 READY Pod around Central Outpost Hub (0, 0) when any mission is ready
+        if (readyExps.length > 0) {
+          const hubPod = this.getOrbitingClaimPodPos(0, 0, 78, 0, 0.72, nowMs);
+          ctx.strokeStyle = 'rgba(0, 255, 136, 0.35)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 7]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 78, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.save();
+          ctx.translate(hubPod.x, hubPod.y);
+          ctx.fillStyle = 'rgba(0, 255, 136, 0.32)';
           ctx.strokeStyle = '#00ff88';
           ctx.lineWidth = 2.2;
           ctx.beginPath();
@@ -3600,39 +3633,7 @@
           ctx.fillStyle = '#00ff88';
           ctx.font = `900 ${Math.round(9.5 * uiScale)}px sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText('CLAIM', pod.x, pod.y - 20 * uiScale);
-        });
-
-        // 4. Render Orbiting Anti-Clicker 🎁 READY Pod around Central Outpost Hub (0, 0) when any mission is ready
-        if (readyExps.length > 0) {
-          const hubPod = this.getOrbitingClaimPodPos(0, 0, 108, 0, 0.72, nowMs);
-          ctx.strokeStyle = 'rgba(0, 255, 136, 0.35)';
-          ctx.lineWidth = 1.4;
-          ctx.setLineDash([5, 7]);
-          ctx.beginPath();
-          ctx.arc(0, 0, 108, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.save();
-          ctx.translate(hubPod.x, hubPod.y);
-          ctx.fillStyle = 'rgba(0, 255, 136, 0.32)';
-          ctx.strokeStyle = '#00ff88';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(0, 0, 19 + pulse * 3.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.font = 'bold 16px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('🎁', 0, 1);
-          ctx.restore();
-
-          ctx.fillStyle = '#00ff88';
-          ctx.font = `900 ${Math.round(10 * uiScale)}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText(`CLAIM ${readyExps.length > 1 ? `ALL (${readyExps.length})` : 'LOOT'}`, hubPod.x, hubPod.y - 24 * uiScale);
+          ctx.fillText(`CLAIM ${readyExps.length > 1 ? `ALL (${readyExps.length})` : 'LOOT'}`, hubPod.x, hubPod.y - 20 * uiScale);
         }
 
         ctx.restore();
@@ -4789,83 +4790,8 @@
         ctx.setLineDash([]);
 
         // Outpost Hub at (0,0) — Detailed Multi-Ring Orbital Starbase
+        // (6 Mining Destination Planets, animated flight corridors & orbiting claim pods are rendered by drawMiningFleet2D)
         this.renderOutpostHub(ctx, 0, 0, Date.now(), true);
-
-        const destMap = {};
-        for (const dest of this.innerDestinations) {
-          destMap[dest.type] = dest;
-          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(dest.x, dest.y);
-          ctx.stroke();
-
-          // Shaded Inner Core Mining Node Orb
-          const dGrad = ctx.createRadialGradient(dest.x - 2.5, dest.y - 2.5, 1, dest.x, dest.y, 9);
-          dGrad.addColorStop(0, '#ffffff');
-          dGrad.addColorStop(0.35, dest.color);
-          dGrad.addColorStop(1, '#091020');
-          ctx.fillStyle = dGrad;
-          ctx.beginPath();
-          ctx.arc(dest.x, dest.y, 8.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = dest.color;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          if (this.camZoom > 0.35) {
-            ctx.fillStyle = 'rgba(255,255,255,0.85)';
-            ctx.font = 'bold 9.5px sans-serif';
-            ctx.fillText(dest.name, dest.x, dest.y + 19);
-          }
-        }
-
-        // Mirror Live Active PolySpace Expeditions Flying Around the Inner Core!
-        const liveExps = (window.polySpace && window.polySpace.state && Array.isArray(window.polySpace.state.expeditions))
-          ? window.polySpace.state.expeditions : [];
-        if (liveExps.length > 0) {
-          const nowMs = Date.now();
-          const routeCounts = {};
-          liveExps.forEach((exp) => {
-            const key = String(exp.type || 'asteroids').toLowerCase();
-            const dNode = destMap[key] || this.innerDestinations[0];
-            const idxOnRoute = routeCounts[key] || 0;
-            routeCounts[key] = idxOnRoute + 1;
-
-            const dur = Math.max(1, (exp.endTime || 0) - (exp.startTime || 0));
-            const prog = Math.max(0.05, Math.min(1, (nowMs - (exp.startTime || 0)) / dur));
-            const isReady = nowMs >= (exp.endTime || 0);
-
-            // Slight perpendicular offset when multiple ships share the same route
-            const len = Math.hypot(dNode.x, dNode.y) || 1;
-            const perpX = (-dNode.y / len) * (idxOnRoute * 7 - 3);
-            const perpY = (dNode.x / len) * (idxOnRoute * 7 - 3);
-
-            // Dashed glowing expedition flight line
-            ctx.strokeStyle = isReady ? '#00ff88' : dNode.color;
-            ctx.lineWidth = 1.6;
-            ctx.setLineDash([4, 4]);
-            ctx.beginPath();
-            ctx.moveTo(perpX * 0.25, perpY * 0.25);
-            ctx.lineTo(dNode.x + perpX * 0.5, dNode.y + perpY * 0.5);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Live expedition shuttle position
-            const ex = dNode.x * prog + perpX * (0.25 + prog * 0.25);
-            const ey = dNode.y * prog + perpY * (0.25 + prog * 0.25);
-            ctx.fillStyle = isReady ? '#00ff88' : '#ffd700';
-            ctx.beginPath();
-            ctx.arc(ex, ey, 3.8, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (this.camZoom > 0.35) {
-              ctx.fillStyle = isReady ? '#00ff88' : '#fde047';
-              ctx.font = 'bold 8px monospace';
-              ctx.fillText(isReady ? 'READY' : `${Math.floor(prog * 100)}%`, ex, ey - 6);
-            }
-          });
-        }
         ctx.restore();
 
         // 4. Render 50 Outer Solar Systems (2× Larger, 3D-Shaded Procedural Planets with Rings, Moons & Atmospheres)
