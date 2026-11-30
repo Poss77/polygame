@@ -291,6 +291,9 @@ export function switchTab(tabId, subcategory = null) {
       }
     }
   } else {
+    if (window.PolySpaceGalaxy && typeof window.PolySpaceGalaxy.pause === 'function') {
+      window.PolySpaceGalaxy.pause();
+    }
     if (sfx && typeof sfx.stopPolySpaceAudio === 'function') {
       sfx.stopPolySpaceAudio();
     }

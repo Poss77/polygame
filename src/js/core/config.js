@@ -10,7 +10,7 @@ export const WALLETCONNECT_PROJECT_ID = "00950c9a536e980dd84dbc015411baa7";
 export const ADMIN_WALLET_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // Master Admin Wallet
 export const VAULT_RECEIVER_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // 50% Treasury Pool (Master Admin)
 export const BURN_RECEIVER_ADDRESS = "0x000000000000000000000000000000000000dEaD"; // 50% Deflationary Burn
-export const APP_VERSION = "1.5.989"; // Ensure 3D asteroids spawn across all 4 sector themes (including Nebula) at closer visible range
+export const APP_VERSION = "1.5.990"; // PolySpace Public Launch: merged Radar+Galaxy unified view, removed beta gate, added Live Galaxy Activity Feed broadcasts and 3-step New Pilot Starter Checklist
 
 // Development / Debug Flag
 export const POLY_DEBUG = (typeof window !== 'undefined' && (Boolean(window.POLY_DEBUG) || window.location?.search?.includes('debug=true')));

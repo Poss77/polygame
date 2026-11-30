@@ -51,17 +51,16 @@ class PolySpaceEngine {
     this._dragStartPanX = 0;
     this._dragStartPanY = 0;
 
-    // Responsive Canvas Mode: 'radar' | 'hangar' | 'split'
+    // Responsive Canvas Mode: 'galaxy' (unified Galaxy + Radar) | 'hangar' | 'split'
     let savedMode = null;
     try {
       if (typeof localStorage !== 'undefined') {
         savedMode = localStorage.getItem('polyspace_canvas_mode');
       }
     } catch (e) {}
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-    this._canvasMode = (savedMode === 'radar' || savedMode === 'hangar' || savedMode === 'split')
+    this._canvasMode = (savedMode === 'hangar' || savedMode === 'split')
       ? savedMode
-      : (isMobile ? 'radar' : 'split');
+      : 'galaxy';
 
     // Auto-update UI (paused during active arcade gameplay or hidden tab)
     setInterval(() => {
@@ -311,9 +310,9 @@ class PolySpaceEngine {
       this.canvas.addEventListener('dblclick', (e) => {
         const rect = this.canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
-        const mode = this._canvasMode || 'radar';
+        const mode = this._canvasMode || 'galaxy';
         if (mode === 'hangar') return;
-        const mapMinX = mode === 'radar' ? 0 : (rect.width || this.width) * 0.43;
+        const mapMinX = (mode === 'radar' || mode === 'galaxy') ? 0 : (rect.width || this.width) * 0.43;
         if (mouseX >= mapMinX) {
           if ((this._mapZoom || 1.0) > 1.0) {
             this.resetMapZoom();
@@ -328,14 +327,15 @@ class PolySpaceEngine {
       let initialTouchZoom = 1.0;
       this.canvas.addEventListener('touchstart', (e) => {
         const rect = this.canvas.getBoundingClientRect();
-        const mode = this._canvasMode || 'radar';
+        const mode = this._canvasMode || 'galaxy';
         if (mode === 'hangar') return;
-        const mapMinX = mode === 'radar' ? 0 : (rect.width || this.width) * 0.43;
+        const mapMinX = (mode === 'radar' || mode === 'galaxy') ? 0 : (rect.width || this.width) * 0.43;
         if (e.touches.length === 1) {
           const t = e.touches[0];
           const touchX = t.clientX - rect.left;
-          if (touchX >= mapMinX && (this._mapZoom || 1.0) > 1.0) {
+          if (touchX >= mapMinX && (mode === 'galaxy' || (this._mapZoom || 1.0) > 1.0)) {
             this._isDraggingMap = true;
+            this._dragMoved = false;
             this._dragStartX = t.clientX;
             this._dragStartY = t.clientY;
             this._dragStartPanX = this._mapPanX || 0;
@@ -356,9 +356,9 @@ class PolySpaceEngine {
 
       this.canvas.addEventListener('touchmove', (e) => {
         const rect = this.canvas.getBoundingClientRect();
-        const mode = this._canvasMode || 'radar';
+        const mode = this._canvasMode || 'galaxy';
         if (mode === 'hangar') return;
-        const mapMinX = mode === 'radar' ? 0 : (rect.width || this.width) * 0.43;
+        const mapMinX = (mode === 'radar' || mode === 'galaxy') ? 0 : (rect.width || this.width) * 0.43;
         if (e.touches.length === 2 && initialTouchDist > 0) {
           const t1 = e.touches[0];
           const t2 = e.touches[1];
@@ -373,6 +373,12 @@ class PolySpaceEngine {
           const t = e.touches[0];
           const dx = t.clientX - this._dragStartX;
           const dy = t.clientY - this._dragStartY;
+          if (Math.hypot(dx, dy) > 6) {
+            this._dragMoved = true;
+            if (this._canvasMode === 'galaxy' && window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
+              window.PolySpaceGalaxy.instance.followShip2D = false;
+            }
+          }
           this._mapPanX = this._dragStartPanX + dx;
           this._mapPanY = this._dragStartPanY + dy;
           if (e.cancelable) e.preventDefault();
@@ -386,25 +392,26 @@ class PolySpaceEngine {
     }
 
     this._updateCanvasModeUI();
+    if (this._canvasMode === 'galaxy') {
+      const host = document.getElementById('space-galaxy-host');
+      if (host) {
+        host.style.display = 'block';
+        host.style.pointerEvents = 'none';
+      }
+      this._ensureGalaxyModuleLoaded(() => {
+        if (this._canvasMode === 'galaxy' && window.PolySpaceGalaxy) {
+          window.PolySpaceGalaxy.mount(document.getElementById('space-galaxy-host'));
+        }
+      });
+    }
     this.renderHangarView();
     this.updateUI();
     this.startAnimationLoop();
   }
 
   _isGalaxyBetaTester() {
-    const st = (window.appState && window.appState.state) || window.PolyState || {};
-    if (st.isAmbassador || st.is_ambassador) return true;
-    const pid = String(st.player_id || st.playerId || st.wallet || '').toLowerCase();
-    const uname = String(st.username || '').toLowerCase();
-    const lwal = String(st.linked_wallet_address || st.linkedWalletAddress || '').toLowerCase();
-    return (
-      pid === '0xpgt8312e02d37185b5983e6922d1dae1cce' ||
-      pid === '0xpgt85c8416473bd6a8c45ada81ac85aeabb' ||
-      uname === 'poss' ||
-      uname === 'origin' ||
-      lwal === '0x92206284cae2b1be18c8bcc9042ee5cd3cfcd7a5' ||
-      lwal === '0x10b9993990c9ef8a212c9557cb02ad94da9a654d'
-    );
+    // Public Launch: PolySpace 2D/3D Galaxy is open to all players
+    return true;
   }
 
   _ensureGalaxyModuleLoaded(cb) {
@@ -429,20 +436,21 @@ class PolySpaceEngine {
   }
 
   setCanvasMode(mode) {
-    if (mode === 'galaxy' && !this._isGalaxyBetaTester()) {
-      mode = 'radar';
+    // Unified Galaxy + Radar view: route legacy 'radar' calls to 'galaxy'
+    if (mode === 'radar') {
+      mode = 'galaxy';
     }
-    if (mode !== 'radar' && mode !== 'hangar' && mode !== 'split' && mode !== 'galaxy') {
-      mode = 'radar';
+    if (mode !== 'hangar' && mode !== 'split' && mode !== 'galaxy') {
+      mode = 'galaxy';
     }
-    const prevMode = this._canvasMode || 'radar';
+    const prevMode = this._canvasMode || 'galaxy';
     if (prevMode === 'galaxy') {
       this._savedGalaxyCam = {
         zoom: this._mapZoom || 1.0,
         panX: this._mapPanX || 0,
         panY: this._mapPanY || 0
       };
-    } else if (prevMode === 'radar' || prevMode === 'split') {
+    } else if (prevMode === 'split') {
       this._savedRadarCam = {
         zoom: Math.max(1.0, this._mapZoom || 1.0),
         panX: this._mapPanX || 0,
@@ -452,7 +460,7 @@ class PolySpaceEngine {
 
     this._canvasMode = mode;
     try {
-      if (typeof localStorage !== 'undefined' && mode !== 'galaxy') {
+      if (typeof localStorage !== 'undefined') {
         localStorage.setItem('polyspace_canvas_mode', mode);
       }
     } catch (e) {}
@@ -480,7 +488,7 @@ class PolySpaceEngine {
       if (window.PolySpaceGalaxy && typeof window.PolySpaceGalaxy.pause === 'function') {
         window.PolySpaceGalaxy.pause();
       }
-      if (mode === 'radar' || mode === 'split') {
+      if (mode === 'split') {
         const rCam = this._savedRadarCam || { zoom: 1.0, panX: 0, panY: 0 };
         this._mapZoom = Math.max(1.0, rCam.zoom || 1.0);
         this._mapPanX = rCam.panX || 0;
@@ -497,8 +505,7 @@ class PolySpaceEngine {
   }
 
   _updateCanvasModeUI() {
-    const mode = this._canvasMode || 'radar';
-    const btnRadar = document.getElementById('btn-mode-radar');
+    const mode = this._canvasMode || 'galaxy';
     const btnGalaxy = document.getElementById('btn-mode-galaxy');
     const btnHangar = document.getElementById('btn-mode-hangar');
     const btnSplit = document.getElementById('btn-mode-split');
@@ -512,16 +519,10 @@ class PolySpaceEngine {
     const inactiveColor = '#94a3b8';
 
     if (btnGalaxy) {
-      const isBeta = this._isGalaxyBetaTester();
-      btnGalaxy.style.display = isBeta ? 'inline-block' : 'none';
+      btnGalaxy.style.display = 'inline-block';
       btnGalaxy.style.background = mode === 'galaxy' ? 'rgba(168, 85, 247, 0.35)' : inactiveBg;
       btnGalaxy.style.color = mode === 'galaxy' ? '#e9d5ff' : '#c084fc';
       btnGalaxy.style.boxShadow = mode === 'galaxy' ? '0 0 10px rgba(168, 85, 247, 0.45)' : 'none';
-    }
-    if (btnRadar) {
-      btnRadar.style.background = mode === 'radar' ? activeBg : inactiveBg;
-      btnRadar.style.color = mode === 'radar' ? activeColor : inactiveColor;
-      btnRadar.style.boxShadow = mode === 'radar' ? activeShadow : 'none';
     }
     if (btnHangar) {
       btnHangar.style.background = mode === 'hangar' ? activeBg : inactiveBg;
@@ -542,14 +543,174 @@ class PolySpaceEngine {
     }
 
     if (titleEl) {
-      if (mode === 'radar') {
-        titleEl.textContent = '🗺️ PolySpace Tactical Radar';
+      if (mode === 'galaxy') {
+        titleEl.textContent = '🌌 PolySpace Galaxy & Radar';
       } else if (mode === 'hangar') {
         titleEl.textContent = '🚀 PolySpace Starship Hangar';
       } else {
         titleEl.textContent = '🚀 Fleet Hangar & Radar';
       }
     }
+  }
+
+  _getStarterDismissKey() {
+    const st = (window.appState && window.appState.state) || window.PolyState || {};
+    const pid = String(st.player_id || st.playerId || st.wallet || 'guest').toLowerCase();
+    return `psg_starter_dismissed_${pid}`;
+  }
+
+  dismissStarterChecklist() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(this._getStarterDismissKey(), '1');
+      }
+    } catch (_) {}
+    const el = document.getElementById('space-starter-checklist');
+    if (el) el.style.display = 'none';
+    this._lastStarterKey = 'dismissed';
+  }
+
+  triggerStarterAction(stepNum) {
+    if (stepNum === 1) {
+      if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.openFleetCommandModal === 'function') {
+        window.PolySpaceGalaxy.instance.openFleetCommandModal(null);
+      } else {
+        const box = document.getElementById('space-expedition-status-box');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (stepNum === 2) {
+      if (this._canvasMode !== 'galaxy') this.setCanvasMode('galaxy');
+      const runFocus = () => {
+        if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.focusStarterSolarSystem === 'function') {
+          window.PolySpaceGalaxy.instance.focusStarterSolarSystem();
+        }
+      };
+      if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
+        runFocus();
+      } else {
+        this._ensureGalaxyModuleLoaded(() => setTimeout(runFocus, 250));
+      }
+    } else if (stepNum === 3) {
+      if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.flyToHangarStation === 'function') {
+        window.PolySpaceGalaxy.instance.flyToHangarStation();
+        if (typeof window.PolySpaceGalaxy.instance.openHangarStationModal === 'function') {
+          window.PolySpaceGalaxy.instance.openHangarStationModal();
+        }
+      } else {
+        const lvlEl = document.getElementById('space-lvl-warp');
+        if (lvlEl) lvlEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }
+
+  renderStarterChecklist() {
+    const el = document.getElementById('space-starter-checklist');
+    if (!el) return;
+    let dismissed = false;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        dismissed = localStorage.getItem(this._getStarterDismissKey()) === '1';
+      }
+    } catch (_) {}
+    if (dismissed) {
+      el.style.display = 'none';
+      return;
+    }
+
+    const s = this.state || {};
+    const step1Done = Boolean(
+      (s.expeditions && s.expeditions.length > 0) ||
+      (Number(s.pgtMinedTotal || 0) > 0) ||
+      (Number(s.iron || 0) > 0) ||
+      (Number(s.titanium || 0) > 0) ||
+      (Number(s.quantum || 0) > 0)
+    );
+    const gInst = window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance;
+    const clearedCount = (gInst && gInst.clearedSystems && gInst.clearedSystems.size) ? gInst.clearedSystems.size : 0;
+    const step2Done = clearedCount > 0;
+    const step3Done = Boolean(
+      (Number(s.warpLevel || 1) > 1) ||
+      (Number(s.laserLevel || 1) > 1) ||
+      (Number(s.cargoLevel || 1) > 1) ||
+      (Number(s.shieldLevel || 1) > 1) ||
+      (Number(s.turretLevel || 1) > 1) ||
+      (Number(s.bossDamageWeekly || 0) > 0)
+    );
+
+    const doneCount = (step1Done ? 1 : 0) + (step2Done ? 1 : 0) + (step3Done ? 1 : 0);
+    const renderKey = `${step1Done ? 1 : 0}-${step2Done ? 1 : 0}-${step3Done ? 1 : 0}`;
+    if (this._lastStarterKey === renderKey && el.style.display !== 'none') return;
+    this._lastStarterKey = renderKey;
+
+    const pct = Math.round((doneCount / 3) * 100);
+    const allDone = doneCount === 3;
+    const steps = [
+      {
+        num: 1,
+        done: step1Done,
+        icon: '🛰️',
+        title: 'Launch a Mining Expedition',
+        desc: 'Click a Mining Planet or Fleet Command to mine Iron, Titanium & PGT.',
+        cta: '🛰️ Fleet Hub'
+      },
+      {
+        num: 2,
+        done: step2Done,
+        icon: '⚔️',
+        title: 'Clear a 3D Solar System',
+        desc: 'Click System #1 on the Galaxy map & win a 3D dogfight for PGT + Ore.',
+        cta: '⚔️ Fly to #1'
+      },
+      {
+        num: 3,
+        done: step3Done,
+        icon: '⚙️',
+        title: 'Upgrade Ship or Strike Boss',
+        desc: 'Upgrade at Aegis Shipyard (Warp/Laser/Shield/Turrets) or strike Leviathan.',
+        cta: '⚙️ Shipyard'
+      }
+    ];
+
+    el.style.display = 'block';
+    el.innerHTML = `
+      <div style="background: linear-gradient(135deg, rgba(8, 18, 38, 0.94), rgba(18, 12, 42, 0.92)); border: 1px solid ${allDone ? 'rgba(0, 255, 136, 0.5)' : 'rgba(0, 240, 255, 0.4)'}; border-radius: 10px; padding: 0.8rem 1rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 0.6rem;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 0.85rem; font-weight: 900; color: ${allDone ? '#00ff88' : '#00f0ff'}; letter-spacing: 0.4px;">
+              ${allDone ? '🎉 NEW PILOT TRAINING COMPLETE!' : '🧭 NEW PILOT STARTER CHECKLIST'}
+            </span>
+            <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: ${allDone ? 'rgba(0,255,136,0.18)' : 'rgba(0,240,255,0.15)'}; border: 1px solid ${allDone ? 'rgba(0,255,136,0.45)' : 'rgba(0,240,255,0.4)'}; color: ${allDone ? '#00ff88' : '#67e8f9'};">
+              ${doneCount} / 3 Completed
+            </span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 90px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden;">
+              <div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, #00f0ff, #00ff88); transition: width 0.3s ease;"></div>
+            </div>
+            <button type="button" onclick="window.polySpace && window.polySpace.dismissStarterChecklist()" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; border-radius: 6px; padding: 2px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;">
+              ${allDone ? '✓ Dismiss' : '✕ Hide'}
+            </button>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.6rem;">
+          ${steps.map(st => `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: ${st.done ? 'rgba(0, 255, 136, 0.08)' : 'rgba(2, 6, 18, 0.55)'}; border: 1px solid ${st.done ? 'rgba(0, 255, 136, 0.35)' : 'rgba(255, 255, 255, 0.1)'}; border-radius: 8px; padding: 0.55rem 0.7rem;">
+              <div style="min-width: 0;">
+                <div style="font-size: 0.76rem; font-weight: 800; color: ${st.done ? '#00ff88' : '#f8fafc'}; display: flex; align-items: center; gap: 5px;">
+                  <span>${st.done ? '✅' : st.icon}</span>
+                  <span style="${st.done ? 'text-decoration: line-through; opacity: 0.85;' : ''}">${st.num}. ${st.title}</span>
+                </div>
+                <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px; line-height: 1.3;">${st.desc}</div>
+              </div>
+              ${st.done
+                ? `<span style="font-size: 0.68rem; font-weight: 900; color: #00ff88; flex-shrink: 0;">DONE</span>`
+                : `<button type="button" onclick="window.polySpace && window.polySpace.triggerStarterAction(${st.num})" style="background: rgba(0, 240, 255, 0.16); border: 1px solid rgba(0, 240, 255, 0.5); color: #67e8f9; border-radius: 6px; padding: 4px 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;">${st.cta}</button>`
+              }
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
   }
 
   setMapZoom(level, centerOnShip = false) {
@@ -1556,6 +1717,8 @@ class PolySpaceEngine {
 
     const hangarPowerEl = document.getElementById('space-hangar-power-val');
     if (hangarPowerEl) hangarPowerEl.innerText = this.state.fleetPower.toLocaleString();
+
+    this.renderStarterChecklist();
 
     const warpLvl = document.getElementById('space-lvl-warp');
     const laserLvl = document.getElementById('space-lvl-laser');
