@@ -456,22 +456,22 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Direct parallel stylesheets (eliminates @import waterfall) -->
-  <link rel="stylesheet" href="src/css/variables.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/base.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/layout.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/sidebar.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/main_content.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/views.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/features/faucet.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/features/games.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/features/nft.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/features/staking.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/features/referrals.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/features/profile.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/modals.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/notifications.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/animations.css?v=1.5.991">
-  <link rel="stylesheet" href="src/css/mobile.css?v=1.5.991">
+  <link rel="stylesheet" href="src/css/variables.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/base.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/layout.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/sidebar.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/main_content.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/views.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/features/faucet.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/features/games.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/features/nft.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/features/staking.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/features/referrals.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/features/profile.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/modals.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/notifications.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/animations.css?v=1.5.992">
+  <link rel="stylesheet" href="src/css/mobile.css?v=1.5.992">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -2841,6 +2841,11 @@ twq('config','ri5fg');
               <button type="button" id="btn-polyspace-audio-toggle" onclick="window.togglePolySpaceAudio ? window.togglePolySpaceAudio() : (window.sfx && window.sfx.togglePolySpaceAudio())" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(5, 12, 28, 0.85); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 20px; padding: 4px 12px; font-size: 0.72rem; font-weight: 800; color: #00f0ff; cursor: pointer; transition: all 0.2s ease; user-select: none;" title="Toggle PolySpace Soundtrack">
                 <span id="polyspace-audio-icon">🎵</span>
                 <span id="polyspace-audio-label">Theme: ON</span>
+              </button>
+              <!-- Auto-Fullscreen Galaxy on Open Toggle -->
+              <button type="button" id="btn-polyspace-autofull-toggle" onclick="window.togglePolySpaceAutoFullscreen ? window.togglePolySpaceAutoFullscreen() : (window.polySpace && window.polySpace.toggleAutoFullscreen())" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(5, 12, 28, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 20px; padding: 4px 10px; font-size: 0.72rem; font-weight: 800; color: #94a3b8; cursor: pointer; transition: all 0.2s ease; user-select: none;" title="Automatically launch Fullscreen 2D Galaxy when opening PolySpace (Collapse anytime to return here)">
+                <span>⛶</span>
+                <span id="polyspace-autofull-label">Auto-Full: OFF</span>
               </button>
 
               <span style="font-size: 0.85rem; color: var(--color-warning); background: rgba(255, 170, 0, 0.1); border: 1px solid var(--color-warning); padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 800;">
@@ -5579,7 +5584,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.5.991"></script>
+  <script type="module" src="src/js/app.js?v=1.5.992"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

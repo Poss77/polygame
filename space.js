@@ -392,6 +392,7 @@ class PolySpaceEngine {
     }
 
     this._updateCanvasModeUI();
+    this._updateAutoFullscreenBtnUI();
     if (this._canvasMode === 'galaxy') {
       const host = document.getElementById('space-galaxy-host');
       if (host) {
@@ -401,12 +402,64 @@ class PolySpaceEngine {
       this._ensureGalaxyModuleLoaded(() => {
         if (this._canvasMode === 'galaxy' && window.PolySpaceGalaxy) {
           window.PolySpaceGalaxy.mount(document.getElementById('space-galaxy-host'));
+          if (window._polySpaceAutoFullPending && this._isAutoFullscreenEnabled() && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.setFullscreen === 'function') {
+            window._polySpaceAutoFullPending = false;
+            window.PolySpaceGalaxy.instance.setFullscreen(true);
+          }
+        }
+      });
+    } else if (window._polySpaceAutoFullPending && this._isAutoFullscreenEnabled()) {
+      window._polySpaceAutoFullPending = false;
+      this.setCanvasMode('galaxy');
+      this._ensureGalaxyModuleLoaded(() => {
+        if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.setFullscreen === 'function') {
+          window.PolySpaceGalaxy.instance.setFullscreen(true);
         }
       });
     }
     this.renderHangarView();
     this.updateUI();
     this.startAnimationLoop();
+  }
+
+  _isAutoFullscreenEnabled() {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem('polyspace_auto_fullscreen') === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  toggleAutoFullscreen() {
+    const next = !this._isAutoFullscreenEnabled();
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('polyspace_auto_fullscreen', next ? '1' : '0');
+      }
+    } catch (_) {}
+    this._updateAutoFullscreenBtnUI();
+    if (window.sfx && window.sfx.playClick) window.sfx.playClick();
+    if (window.triggerToast) {
+      window.triggerToast(
+        next
+          ? '⛶ Auto-Fullscreen ON — PolySpace will launch directly into Fullscreen Galaxy! (Use Collapse to return)'
+          : '⛶ Auto-Fullscreen OFF — PolySpace will open in the standard overview page.',
+        'info'
+      );
+    }
+  }
+
+  _updateAutoFullscreenBtnUI() {
+    const btn = document.getElementById('btn-polyspace-autofull-toggle');
+    const lbl = document.getElementById('polyspace-autofull-label');
+    const on = this._isAutoFullscreenEnabled();
+    if (lbl) lbl.textContent = on ? 'Auto-Full: ON' : 'Auto-Full: OFF';
+    if (btn) {
+      btn.style.borderColor = on ? 'rgba(168, 85, 247, 0.7)' : 'rgba(148, 163, 184, 0.35)';
+      btn.style.background = on ? 'rgba(168, 85, 247, 0.22)' : 'rgba(5, 12, 28, 0.85)';
+      btn.style.color = on ? '#e9d5ff' : '#94a3b8';
+      btn.style.boxShadow = on ? '0 0 10px rgba(168, 85, 247, 0.35)' : 'none';
+    }
   }
 
   _isGalaxyBetaTester() {
@@ -7024,6 +7077,7 @@ window.resetMapZoom = function() { if (window.polySpace) window.polySpace.resetM
 window.toggleShipTracking = function() { if (window.polySpace) window.polySpace.toggleShipTracking(); };
 window.trackSpecificExpedition = function(expId) { if (window.polySpace) window.polySpace.trackSpecificExpedition(expId); };
 window.setSpaceCanvasMode = function(mode) { if (window.polySpace) window.polySpace.setCanvasMode(mode); };
+window.togglePolySpaceAutoFullscreen = function() { if (window.polySpace) window.polySpace.toggleAutoFullscreen(); };
 
 
 window.claimRadarPgtHarvest = function() { if (window.polySpace) window.polySpace.claimRadarPgtHarvest(); };

@@ -271,6 +271,7 @@ export function switchTab(tabId, subcategory = null) {
     }
   }
     if (tabId === 'space') {
+    window._polySpaceAutoFullPending = true;
     ensureGameLoaded('space').then(() => {
       if (window.polySpaceEngine) {
         setTimeout(() => window.polySpaceEngine.init(), 50);
@@ -291,6 +292,10 @@ export function switchTab(tabId, subcategory = null) {
       }
     }
   } else {
+    window._polySpaceAutoFullPending = false;
+    if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && window.PolySpaceGalaxy.instance._isFullscreen) {
+      window.PolySpaceGalaxy.instance.setFullscreen(false);
+    }
     if (window.PolySpaceGalaxy && typeof window.PolySpaceGalaxy.pause === 'function') {
       window.PolySpaceGalaxy.pause();
     }
