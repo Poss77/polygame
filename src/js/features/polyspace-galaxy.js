@@ -329,13 +329,28 @@
         }
       }
 
-      _upsertRemotePilot(p) {
+      _upsertRemotePilot(p, fromPresence = false) {
         if (!p || !p.player_id) return;
         const { pid } = this._getSupabaseAndPlayerId();
         const key = String(p.player_id).trim().toLowerCase();
         if (!key || key === pid) return;
         this._remotePilotMap = this._remotePilotMap || new Map();
         const prev = this._remotePilotMap.get(key);
+        const now = Date.now();
+        const payloadTs = Number(p.ts || 0);
+
+        // Never let a stale presence sync snapshot overwrite a fresher pilot_pos broadcast
+        if (fromPresence && prev) {
+          if (payloadTs && prev.lastPayloadTs && payloadTs <= prev.lastPayloadTs) {
+            prev.lastSeenAt = now;
+            return;
+          }
+          if (!payloadTs && (now - (prev.lastBroadcastAt || 0)) < 12000) {
+            prev.lastSeenAt = now;
+            return;
+          }
+        }
+
         const tx = Number(p.x || 0);
         const ty = Number(p.y || 0);
         const entry = {
@@ -355,7 +370,9 @@
           angle: Number(p.angle ?? (prev ? prev.angle : 0)),
           speed: 360,
           trail: prev ? prev.trail : [],
-          lastSeenAt: Date.now()
+          lastSeenAt: now,
+          lastPayloadTs: payloadTs || (prev ? prev.lastPayloadTs : now),
+          lastBroadcastAt: fromPresence ? (prev ? prev.lastBroadcastAt : 0) : now
         };
         this._remotePilotMap.set(key, entry);
         this._rebuildOtherPilotsList();
@@ -400,7 +417,8 @@
           shield: this.shieldLevel,
           turret: this.turretLevel,
           dna: (_psShip && _psShip.ship && _psShip.ship.dna) || null,
-          rarity: (_psShip && _psShip.ship && _psShip.ship.rarity) || 'Pilot'
+          rarity: (_psShip && _psShip.ship && _psShip.ship.rarity) || 'Pilot',
+          ts: Date.now()
         };
       }
 
@@ -423,7 +441,7 @@
             const entries = state[key];
             if (!entries || !entries.length) return;
             const p = entries[entries.length - 1];
-            this._upsertRemotePilot({ ...p, player_id: p.player_id || key });
+            this._upsertRemotePilot({ ...p, player_id: p.player_id || key }, true);
           });
           this._rebuildOtherPilotsList();
         });
