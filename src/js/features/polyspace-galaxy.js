@@ -2691,7 +2691,7 @@
         if (receiveVal <= 0 || payVal <= 0) return '';
 
         const buyerAdvPct = Math.round(((receiveVal - payVal) / payVal) * 100);
-        if (Math.abs(buyerAdvPct) <= 2) {
+        if (Math.abs(buyerAdvPct) <= 5) {
           return `<span style="display:inline-block; padding:1px 6px; border-radius:4px; font-size:0.66rem; font-weight:800; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc;">⚖️ Fair Price</span>`;
         }
         if (buyerAdvPct > 2) {
@@ -2720,17 +2720,17 @@
         const ps = (window.polySpace && window.polySpace.state) || (window.appState && window.appState.state && window.appState.state.spaceState) || {};
         const avail = Math.floor(Number(ps[offerKey] || 0));
         const fairWant = this._getFairTradeEquivalent(offerKey, Math.max(2, offerAmt), wantKey);
-        const diffPct = fairWant > 0 ? Math.round(((wantAmt - fairWant) / fairWant) * 100) : 0;
 
         let tagHtml = '';
         if (offerAmt > avail) {
           tagHtml = `<span style="color:#ff4d79; font-weight:800;">⚠️ Exceeds your balance (${avail.toLocaleString()})</span>`;
-        } else if (Math.abs(diffPct) <= 12) {
-          tagHtml = `<span style="color:#00ff88; font-weight:800;">⚖️ Fair (${diffPct >= 0 ? '+' : ''}${diffPct}%)</span>`;
-        } else if (diffPct < -12) {
-          tagHtml = `<span style="color:#38bdf8; font-weight:800;">🔥 Great deal for buyers (${diffPct}%)</span>`;
-        } else {
-          tagHtml = `<span style="color:#f59e0b; font-weight:800;">📈 Above refinery (+${diffPct}%)</span>`;
+        } else if (offerAmt > 0 && wantAmt > 0) {
+          tagHtml = this._getTradeAdvantageBadgeHtml({
+            offerAsset: offerLabel,
+            wantAsset: wantLabel,
+            offerAmt,
+            wantAmt
+          });
         }
 
         box.innerHTML = `
