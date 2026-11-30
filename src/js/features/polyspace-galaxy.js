@@ -1402,11 +1402,19 @@
           }
         }
         if (clickedPilot) {
-          this.ship2D.targetX = Math.round(clickedPilot.x);
-          this.ship2D.targetY = Math.round(clickedPilot.y);
-          this.followShip2D = true;
-          this.showPilotHailCard(clickedPilot);
-          return;
+          const hasObjUnder = this._hasInteractiveObjectAt(world.x, world.y);
+          if (hasObjUnder) {
+            this._overlapClickPreferObject = !this._overlapClickPreferObject;
+          } else {
+            this._overlapClickPreferObject = false;
+          }
+          if (!hasObjUnder || !this._overlapClickPreferObject) {
+            this.ship2D.targetX = Math.round(clickedPilot.x);
+            this.ship2D.targetY = Math.round(clickedPilot.y);
+            this.followShip2D = true;
+            this.showPilotHailCard(clickedPilot);
+            return;
+          }
         }
 
         // Check if clicked on Bazaar Moon (All Player Trades) or Forge Prime (Ore Refinery Planet)
@@ -1499,6 +1507,30 @@
           this.ship2D.targetY = clamped.y;
           this.followShip2D = true;
         }
+      }
+
+      _hasInteractiveObjectAt(wx, wy) {
+        const z = this.camZoom || 1;
+        if (this.tradeHub) {
+          const moon = this.getTradeMoonPos();
+          if (Math.hypot(wx - moon.x, wy - moon.y) <= Math.max(this.tradeHub.moonRadius + 18, 42 / z)) return true;
+          if (Math.hypot(wx - this.tradeHub.x, wy - this.tradeHub.y) <= Math.max(this.tradeHub.planetRadius + 18, 48 / z)) return true;
+        }
+        if (this.hangarStation && Math.hypot(wx - this.hangarStation.x, wy - this.hangarStation.y) <= Math.max(this.hangarStation.planetRadius + 18, 48 / z)) return true;
+        if (this.opsHub && Math.hypot(wx - this.opsHub.x, wy - this.opsHub.y) <= Math.max(this.opsHub.radius + 18, 48 / z)) return true;
+        if (Math.hypot(wx, wy) <= Math.max(58, 44 / z)) return true;
+        if (this.miningPlanets) {
+          for (const p of this.miningPlanets) {
+            if (Math.hypot(wx - p.x, wy - p.y) <= Math.max(p.radius + 18, 28 / z)) return true;
+          }
+        }
+        if (this.worldBoss && Math.hypot(wx - this.worldBoss.x, wy - this.worldBoss.y) <= Math.max(this._getBossRadius() + 26, 56 / z)) return true;
+        if (this.solarSystems) {
+          for (const sys of this.solarSystems) {
+            if (Math.hypot(wx - sys.x, wy - sys.y) <= Math.max(sys.radius + 14, 28 / z)) return true;
+          }
+        }
+        return false;
       }
 
       showSystemBriefing(sys) {
@@ -9516,12 +9548,21 @@
         }
       }
       if (inst.otherPilots) {
+        let clickedPilot = null;
         for (const pl of inst.otherPilots) {
           if (Math.hypot(wx - pl.x, wy - pl.y) <= Math.max(42, 26 / inst.camZoom)) {
-            inst.ship2D.targetX = Math.round(pl.x);
-            inst.ship2D.targetY = Math.round(pl.y);
+            clickedPilot = pl;
+            break;
+          }
+        }
+        if (clickedPilot) {
+          const hasObjUnder = inst._hasInteractiveObjectAt(wx, wy);
+          inst._overlapClickPreferObject = hasObjUnder ? !inst._overlapClickPreferObject : false;
+          if (!hasObjUnder || !inst._overlapClickPreferObject) {
+            inst.ship2D.targetX = Math.round(clickedPilot.x);
+            inst.ship2D.targetY = Math.round(clickedPilot.y);
             inst.followShip2D = true;
-            inst.showPilotHailCard(pl);
+            inst.showPilotHailCard(clickedPilot);
             return;
           }
         }
