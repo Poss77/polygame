@@ -1140,8 +1140,8 @@ class PolySpaceEngine {
     this.state.fleetPower = (this.state.warpLevel * 100) + 
                             (this.state.laserLevel * 80) + 
                             (this.state.cargoLevel * 50) + 
-                            (this.state.shieldLevel * 60) + 
-                            (this.state.turretLevel * 90);
+                            (this.state.shieldLevel * 30) + 
+                            (this.state.turretLevel * 45);
   }
 
   getEquippedStarshipMultiplier() {
