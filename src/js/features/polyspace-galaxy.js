@@ -4252,7 +4252,7 @@
         document.getElementById('duel-playback-phase').style.display = 'block';
         document.getElementById('duel-result-actions').style.display = 'none';
         document.getElementById('duel-p2-name').innerText = rival.name.toUpperCase();
-        document.getElementById('duel-log-box').innerHTML = '⚡ Initializing 5-second tactical battle simulation...';
+        document.getElementById('duel-log-box').innerHTML = '⚡ Initializing tactical battle simulation...';
 
         this.duelSim = {
           rival,
@@ -4262,7 +4262,7 @@
           wager,
           winner,
           startTime: performance.now(),
-          roundDuration: 1650, // 3 rounds × 1.65s = 4.95s total!
+          roundDuration: 2350, // 3 rounds × 2.35s = ~7.0s readable tactical playback
           lastLoggedRound: -1,
           finished: false
         };
@@ -4340,22 +4340,81 @@
         const p1x = 108, p1y = h / 2 + Math.sin(elapsed / 260) * 6;
         const p2x = w - 108, p2y = h / 2 + Math.cos(elapsed / 240) * 6;
 
-        // Helper: vector lane Y offset (TOP = high arc, LEFT = mid-upper/port, RIGHT = lower/starboard)
-        const laneY = (dir) => dir === 'TOP' ? 38 : (dir === 'LEFT' ? h / 2 - 22 : h - 42);
+        // Helper: vector lane Y offset (TOP = high arc, LEFT = mid-center, RIGHT = lower arc)
+        const laneOffsetY = (dir) => dir === 'TOP' ? -46 : (dir === 'LEFT' ? 0 : 46);
+        const laneY = (dir) => (h / 2) + laneOffsetY(dir);
 
-        // Draw Deflector Shields for both ships
+        // Draw Deflector Shields for both ships with clear lane indicator & block shockwave
         const drawShieldArc = (cx, cy, facingRight, defDir, color, blocked) => {
-          const dy = defDir === 'TOP' ? -36 : (defDir === 'LEFT' ? -10 : 34);
-          const dx = facingRight ? 42 : -42;
+          const dy = laneOffsetY(defDir);
+          const shieldX = cx + (facingRight ? 46 : -46);
+          const shieldY = cy + dy * 0.72;
+          const isImpact = blocked && rProg >= 0.56;
+          const imp = isImpact ? Math.min(1, (rProg - 0.56) / 0.44) : 0;
+
           ctx.save();
-          ctx.strokeStyle = blocked && rProg > 0.56 ? '#ffffff' : color;
-          ctx.lineWidth = blocked && rProg > 0.56 ? 5 : 3;
-          ctx.shadowColor = color;
-          ctx.shadowBlur = 12;
+          // Faint inactive lane markers so the 3 defense zones are obvious
+          ['TOP', 'LEFT', 'RIGHT'].forEach((slot) => {
+            if (slot === defDir) return;
+            const sy = cy + laneOffsetY(slot) * 0.72;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 4]);
+            ctx.beginPath();
+            if (facingRight) ctx.arc(cx + 22, sy, 22, -0.7, 0.7);
+            else ctx.arc(cx - 22, sy, 22, Math.PI - 0.7, Math.PI + 0.7);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+
+          // Active translucent energy shield fill + crisp outer arc
+          const arcX = cx + (facingRight ? 20 : -20);
+          const arcR = isImpact ? 32 + Math.sin(imp * Math.PI) * 5 : 30;
+          const startAng = facingRight ? -0.95 : Math.PI - 0.95;
+          const endAng = facingRight ? 0.95 : Math.PI + 0.95;
+
+          ctx.fillStyle = isImpact
+            ? 'rgba(255, 255, 255, 0.22)'
+            : (facingRight ? 'rgba(0, 240, 255, 0.14)' : 'rgba(255, 45, 120, 0.14)');
           ctx.beginPath();
-          if (facingRight) ctx.arc(cx + dx * 0.5, cy + dy * 0.55, 34, -0.85, 0.85);
-          else ctx.arc(cx + dx * 0.5, cy + dy * 0.55, 34, Math.PI - 0.85, Math.PI + 0.85);
+          ctx.arc(arcX, shieldY, arcR, startAng, endAng);
+          ctx.arc(arcX, shieldY, arcR - 10, endAng, startAng, true);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = isImpact ? '#ffffff' : color;
+          ctx.lineWidth = isImpact ? 5.5 : 3.5;
+          ctx.shadowColor = isImpact ? '#ffffff' : color;
+          ctx.shadowBlur = isImpact ? 20 : 12;
+          ctx.beginPath();
+          ctx.arc(arcX, shieldY, arcR, startAng, endAng);
           ctx.stroke();
+
+          // Inner bright core rim
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = isImpact ? 0.95 : 0.45;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(arcX, shieldY, arcR - 4, startAng * 0.75, endAng * 0.75);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          // Clear lane badge right next to the shield
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = isImpact ? '#ffffff' : color;
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`🛡️${defDir}`, shieldX + (facingRight ? 4 : -4), shieldY + (defDir === 'TOP' ? -24 : defDir === 'RIGHT' ? 30 : -24));
+
+          // Expanding deflection shockwave ring on block
+          if (isImpact) {
+            ctx.globalAlpha = Math.max(0, 1 - imp);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(shieldX, shieldY, 12 + imp * 26, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.restore();
         };
 
@@ -4408,12 +4467,14 @@
 
         // Animated Curved Attack Volleys (rProg 0.12 -> 0.58)
         const drawVolley = (sx, sy, tx, ty, atkDir, color, blocked) => {
-          const ctrlX = (sx + tx) / 2;
+          const endY = ty + laneOffsetY(atkDir) * (blocked ? 0.72 : 0.25);
+          const endX = blocked ? (tx + (sx < tx ? -22 : 22)) : tx;
+          const ctrlX = (sx + endX) / 2;
           const ctrlY = laneY(atkDir);
           if (rProg >= 0.10 && rProg <= 0.62) {
             const t = Math.min(1, (rProg - 0.10) / 0.48);
-            const bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * ctrlX + t * t * tx;
-            const by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * ctrlY + t * t * ty;
+            const bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * ctrlX + t * t * endX;
+            const by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * ctrlY + t * t * endY;
 
             // Faint trajectory arc
             ctx.strokeStyle = `${color}44`;
@@ -4421,7 +4482,7 @@
             ctx.setLineDash([5, 5]);
             ctx.beginPath();
             ctx.moveTo(sx, sy);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, tx, ty);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
             ctx.stroke();
             ctx.setLineDash([]);
 
@@ -4447,14 +4508,14 @@
             ctx.globalAlpha = Math.max(0, 1 - imp);
             ctx.fillStyle = blocked ? '#00f0ff' : '#ffd700';
             ctx.beginPath();
-            ctx.arc(tx, ty, rBlast, 0, Math.PI * 2);
+            ctx.arc(endX, endY, rBlast, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
 
             ctx.fillStyle = blocked ? '#38bdf8' : '#ffd700';
             ctx.font = 'bold 12px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(blocked ? '🛡️ BLOCKED!' : '💥 DIRECT HIT!', tx, ty - 34 - imp * 14);
+            ctx.fillText(blocked ? '🛡️ BLOCKED!' : '💥 DIRECT HIT!', endX, endY - 34 - imp * 14);
           }
         };
 
