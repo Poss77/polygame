@@ -6766,14 +6766,14 @@
         p.pitchRate += (targetPitch - p.pitchRate) * Math.min(1, dt * 8);
         p.rollBank += (-p.yawRate * 0.48 - p.rollBank) * Math.min(1, dt * 7);
 
-        // Rotate ship 3D basis vectors
+        // Rotate ship 3D basis vectors (right = up × forward, up = forward × right)
         if (Math.abs(p.yawRate) > 0.001) {
-          p.forward = this.rotateBasis(p.forward, p.up, -p.yawRate * dt);
-          p.right = this.vecNorm(this.vecCross(p.forward, p.up));
+          p.forward = this.rotateBasis(p.forward, p.up, p.yawRate * dt);
+          p.right = this.vecNorm(this.vecCross(p.up, p.forward));
         }
         if (Math.abs(p.pitchRate) > 0.001) {
-          p.forward = this.rotateBasis(p.forward, p.right, p.pitchRate * dt);
-          p.up = this.vecNorm(this.vecCross(p.right, p.forward));
+          p.forward = this.rotateBasis(p.forward, p.right, -p.pitchRate * dt);
+          p.up = this.vecNorm(this.vecCross(p.forward, p.right));
         }
 
         // 2. 3D Combat Cruise Speed + Barrel-Roll Evade Boost & 360° Spin
