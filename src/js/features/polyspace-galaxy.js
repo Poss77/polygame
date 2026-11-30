@@ -6213,26 +6213,34 @@
         this.playCombatSfx('laser');
       }
 
+      isEnemyInFrontView(e) {
+        if (!e || !e.pos) return false;
+        const loc = this.worldToShipLocal(e.pos);
+        if (loc.z <= 40) return false;
+        const w = this.width || 960;
+        const h = this.height || 540;
+        const fov = (this.player3D && this.player3D.evadeTimer > 0) ? 515 : 560;
+        const scale = fov / loc.z;
+        const sx = (w * 0.5) + loc.x * scale;
+        const sy = (h * 0.5) - loc.y * scale;
+        return sx >= 16 && sx <= w - 16 && sy >= 16 && sy <= h - 16;
+      }
+
       getMissileLockTarget() {
         if (!this.enemies3D || this.enemies3D.length === 0) return null;
         let bestFront = null;
         let bestFrontDist = Infinity;
-        let bestAny = null;
-        let bestAnyDist = Infinity;
 
         for (const e of this.enemies3D) {
+          if (!this.isEnemyInFrontView(e)) continue;
           const loc = this.worldToShipLocal(e.pos);
           const dist = Math.hypot(loc.x, loc.y, loc.z);
-          if (dist < bestAnyDist) {
-            bestAnyDist = dist;
-            bestAny = e;
-          }
-          if (loc.z > 40 && dist < bestFrontDist) {
+          if (dist < bestFrontDist) {
             bestFrontDist = dist;
             bestFront = e;
           }
         }
-        return bestFront || bestAny;
+        return bestFront;
       }
 
       fireHomingMissile() {
@@ -6245,7 +6253,10 @@
           return;
         }
         const target = this.getMissileLockTarget();
-        if (!target) return;
+        if (!target) {
+          this.showToast('🎯 No hostile in front view — turn toward a ship to lock missile!');
+          return;
+        }
 
         this.lastMissileTime = now;
         const p = this.player3D;
@@ -6256,7 +6267,7 @@
         const isMythic = !!(this.rarityBonus && this.rarityBonus.label === 'Mythic');
         const salvoTargets = [target];
         if (isMythic) {
-          const secondTarget = (this.enemies3D || []).find(e => e.id !== target.id) || target;
+          const secondTarget = (this.enemies3D || []).find(e => e.id !== target.id && this.isEnemyInFrontView(e)) || target;
           salvoTargets.push(secondTarget);
         }
 
@@ -6800,11 +6811,27 @@
             continue;
           }
 
-          // Track locked target (re-acquire nearest alive enemy if original target died mid-flight)
+          // Track locked target (re-acquire only an alive enemy ahead of the missile if original target died)
           let target = this.enemies3D.find(e => e.id === m.targetId);
           if (!target && this.enemies3D.length > 0) {
-            target = this.enemies3D[0];
-            m.targetId = target.id;
+            const curDir = this.vecNorm(m.vel);
+            let bestAhead = null;
+            let bestAheadDist = Infinity;
+            for (const cand of this.enemies3D) {
+              const dx = cand.pos.x - m.pos.x;
+              const dy = cand.pos.y - m.pos.y;
+              const dz = cand.pos.z - m.pos.z;
+              const d = Math.hypot(dx, dy, dz) || 1;
+              const dot = (dx * curDir.x + dy * curDir.y + dz * curDir.z) / d;
+              if (dot > 0.25 && d < bestAheadDist) {
+                bestAheadDist = d;
+                bestAhead = cand;
+              }
+            }
+            if (bestAhead) {
+              target = bestAhead;
+              m.targetId = bestAhead.id;
+            }
           }
 
           if (target) {
