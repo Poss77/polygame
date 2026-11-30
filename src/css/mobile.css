@@ -269,7 +269,7 @@
     left: 0.75rem !important;
     width: calc(100vw - 1.5rem) !important;
     max-width: 400px !important;
-    z-index: 100000005 !important;
+    z-index: 100000040 !important;
   }
   
   .modal-content {

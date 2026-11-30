@@ -3375,8 +3375,13 @@
         const busyRaid = !!(window.polySpace && window.polySpace._isRaidingOutpost);
         const busyScan = !!(window.polySpace && window.polySpace._isScanningAnomaly);
 
+        const outcomeHtml = this._lastOpsOutcome
+          ? `<div style="margin-bottom:10px; padding:8px 10px; border-radius:8px; background:rgba(0,240,255,0.12); border:1px solid rgba(0,240,255,0.45); color:#e0f2fe; font-size:0.78rem; font-weight:800; line-height:1.35;">${this._escapeHtml(this._lastOpsOutcome)}</div>`
+          : '';
+
         body.innerHTML = `
           ${this._renderHubOreBarHtml()}
+          ${outcomeHtml}
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:0.75rem;">
             <span style="color:#94a3b8;">Execute daily deep-space recon, raids &amp; anomaly scans directly from orbit.</span>
             <span style="font-weight:900; padding:2px 8px; border-radius:99px; background:${ops.readyCount > 0 ? 'rgba(245,158,11,0.22)' : 'rgba(148,163,184,0.12)'}; border:1px solid ${ops.readyCount > 0 ? '#f59e0b' : 'rgba(148,163,184,0.35)'}; color:${ops.readyCount > 0 ? '#fde047' : '#94a3b8'}; white-space:nowrap;">
@@ -3401,6 +3406,14 @@
       }
 
       async triggerDailyOp(opKey) {
+        let capturedMsg = null;
+        const origToast = window.triggerToast;
+        if (opKey !== 'raid' && typeof origToast === 'function') {
+          window.triggerToast = (msg, type) => {
+            capturedMsg = msg;
+            origToast(msg, type);
+          };
+        }
         try {
           if (opKey === 'poke' && window.polySpace && typeof window.polySpace.pokeFriendlyBase === 'function') {
             await window.polySpace.pokeFriendlyBase();
@@ -3423,6 +3436,13 @@
         } catch (err) {
           console.warn('[PolySpaceGalaxy] triggerDailyOp error:', err);
         } finally {
+          if (opKey !== 'raid' && typeof origToast === 'function') {
+            window.triggerToast = origToast;
+          }
+          if (capturedMsg) {
+            this._lastOpsOutcome = capturedMsg;
+            this.showToast(capturedMsg, 5000);
+          }
           this._lastFleetBadgeSync = 0;
           this.renderOpsHubModal();
           setTimeout(() => {
