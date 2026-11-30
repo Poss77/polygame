@@ -5990,6 +5990,7 @@
         this.activeSystem = sys;
         this.selectedSystemId = sys.id;
         this.missionKills = 0;
+        this.missionAsteroidsDestroyed = 0;
         this.activeMissionSessionId = null;
         this.switchMode('combat3d');
 
@@ -7090,7 +7091,9 @@
                   hit = true;
                   this.spawn3DExplosion(l.pos, ast.crystal ? '#00f0ff' : '#94a3b8', 5);
                   if (ast.hp <= 0) {
+                    this.missionAsteroidsDestroyed = (this.missionAsteroidsDestroyed || 0) + 1;
                     this.spawn3DExplosion(ast.pos, ast.crystal ? '#38bdf8' : '#f59e0b', 18);
+                    this.spawnDamagePopup3D(ast.pos, '+0.1 PGT', '#ffd700', false);
                     if (Math.random() < 0.32) this.spawnPowerup3D(ast.pos, true);
                     this.asteroids3D.splice(a, 1);
                   }
@@ -7453,6 +7456,7 @@
 
           const { sb, pid } = this._getSupabaseAndPlayerId();
           const killsToReport = Math.max(1, Math.min(10, this.missionKills || 10));
+          const asteroidsToReport = Math.max(0, Math.min(30, this.missionAsteroidsDestroyed || 0));
 
           if (sb && pid && this.activeMissionSessionId) {
             try {
@@ -7460,7 +7464,9 @@
                 p_player_id: pid,
                 p_session_id: this.activeMissionSessionId,
                 p_system_id: sys.id,
-                p_kills: killsToReport
+                p_kills: killsToReport,
+                p_victory: true,
+                p_asteroids: asteroidsToReport
               });
               this.activeMissionSessionId = null;
 
@@ -7505,6 +7511,8 @@
 
                 const fcPgt = Number(res.first_clear_pgt || 0);
                 const kPgt = Number(res.kill_pgt || 0);
+                const astPgt = Number(res.asteroid_pgt || 0);
+                const astCount = Number(res.asteroids || 0);
                 const kRate = Number(res.kill_rate || 1);
                 const rIron = Number(res.reward_iron || 0);
                 const rTit = Number(res.reward_tit || 0);
@@ -7514,6 +7522,7 @@
                 if (res.is_first_clear && fcPgt > 0) parts.push(`💰 +${fcPgt.toLocaleString()} PGT (First-Clear)`);
                 if (kPgt > 0) parts.push(`🎯 +${kPgt.toLocaleString()} Kill PGT (${res.kills}×${kRate})`);
                 else parts.push(`🎯 Daily Kill PGT cap reached (${this.dailyMissionsCount}/${this.dailyMissionsMax})`);
+                if (astPgt > 0) parts.push(`🪨 +${astPgt.toFixed(1)} Asteroid PGT (${astCount}×0.1)`);
                 if (rIron > 0 || rTit > 0) parts.push(`🪨 +${rIron.toLocaleString()} Iron • 💎 +${rTit.toLocaleString()} Tit`);
                 parts.push(`⭐ +${xpGain.toLocaleString()} Combat XP`);
                 if (res.nft_awarded) parts.push(`<br/>👑 +1 EXCLUSIVE SINGULARITY CONQUEROR NFT CREDITED!`);
@@ -7554,13 +7563,63 @@
             ? `✅ Replay Clear (Offline) • +${killPgt.toLocaleString()} PGT preview`
             : `💰 +${sys.rewardPgt.toLocaleString()} PGT preview (Connect account to claim on-chain/DB rewards)`;
         } else {
+          const killsToReport = Math.max(0, Math.min(10, this.missionKills || 0));
+          const asteroidsToReport = Math.max(0, Math.min(30, this.missionAsteroidsDestroyed || 0));
+          const sessionId = this.activeMissionSessionId;
           this.activeMissionSessionId = null;
+
           document.getElementById('modal-icon').innerText = '💥';
           document.getElementById('modal-title').innerText = 'SHIP DESTROYED!';
           document.getElementById('modal-title').style.color = '#ff0055';
           document.getElementById('modal-desc').innerText =
             `System #${sys.id} (Lvl ${sys.level}) firepower overwhelmed your shields! Upgrade your Quantum Shield & Plasma Turrets closer to Level ${sys.level} and try again.`;
-          document.getElementById('modal-loot').innerText = '⚠️ 0 PGT — Upgrade Quantum Shield & Plasma Turrets to survive!';
+          const lootEl = document.getElementById('modal-loot');
+
+          const { sb, pid } = this._getSupabaseAndPlayerId();
+          if (sb && pid && sessionId && (killsToReport > 0 || asteroidsToReport > 0)) {
+            lootEl.innerHTML = '⏳ Salvaging PGT from destroyed ships &amp; asteroids...';
+            try {
+              const { data: res, error } = await sb.rpc('complete_polyspace_solar_mission', {
+                p_player_id: pid,
+                p_session_id: sessionId,
+                p_system_id: sys.id,
+                p_kills: killsToReport,
+                p_victory: false,
+                p_asteroids: asteroidsToReport
+              });
+              if (!error && res && res.success) {
+                this.dailyMissionsCount = Number(res.daily_missions_count || this.dailyMissionsCount || 0);
+                this.dailyMissionsMax = Number(res.daily_missions_max || 10);
+                this.combatXpAllTime = Number(res.combat_xp_total || this.combatXpAllTime || 0);
+                this.combatXpWeekly = Number(res.combat_xp_weekly || this.combatXpWeekly || 0);
+                this.totalKills = Number(res.kills_total || this.totalKills || 0);
+                if (window.appState && typeof window.appState.update === 'function' && res.new_balance !== undefined && res.new_balance !== null) {
+                  window.appState.update({ balancePgt: parseFloat(parseFloat(res.new_balance).toFixed(2)) });
+                  if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
+                }
+                const kPgt = Number(res.kill_pgt || 0);
+                const astPgt = Number(res.asteroid_pgt || 0);
+                const totSalvaged = Number(res.total_pgt || 0);
+                const xpGain = Number(res.xp_gained || 0);
+                const parts = [];
+                if (totSalvaged > 0) parts.push(`💰 +${totSalvaged.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} PGT Salvaged`);
+                if (kPgt > 0) parts.push(`🎯 ${res.kills} Ships (+${kPgt} PGT)`);
+                if (astPgt > 0) parts.push(`🪨 ${res.asteroids} Asteroids (+${astPgt.toFixed(1)} PGT)`);
+                if (xpGain > 0) parts.push(`⭐ +${xpGain.toLocaleString()} Combat XP`);
+                lootEl.innerHTML = parts.length > 0
+                  ? parts.join(' • ')
+                  : '⚠️ Daily Kill cap reached — 0 PGT salvaged. Upgrade Shield &amp; Turrets!';
+                return;
+              }
+            } catch (e) {
+              console.warn('[PolySpaceGalaxy] defeat salvage RPC error:', e);
+            }
+          }
+
+          const previewAst = +(asteroidsToReport * 0.1).toFixed(1);
+          lootEl.innerText = (killsToReport > 0 || previewAst > 0)
+            ? `⚠️ Salvaged ${killsToReport} ships & ${asteroidsToReport} asteroids (connect account to claim PGT)`
+            : '⚠️ 0 PGT — Destroy enemy ships or asteroids to salvage PGT!';
         }
       }
 
