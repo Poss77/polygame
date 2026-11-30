@@ -1390,6 +1390,21 @@
           }
         }
 
+        // Check if clicked on the floating harvestable PGT Token near Outpost Hub (0, 0) (highest priority)
+        if (window.polySpace && window.polySpace._radarPgtCoinSpawned && window.polySpace._radarPgtTokenNormalized) {
+          const { angle, dist } = window.polySpace._radarPgtTokenNormalized;
+          const tokX = Math.cos(angle) * dist;
+          const tokY = Math.sin(angle) * dist + Math.sin(Date.now() / 320) * 3.5;
+          if (Math.hypot(world.x - tokX, world.y - tokY) <= Math.max(26, 26 / this.camZoom)) {
+            if (typeof window.polySpace.handleRadarCoinClick === 'function') {
+              window.polySpace.handleRadarCoinClick();
+            } else if (typeof window.polySpace.claimRadarPgtHarvest === 'function') {
+              window.polySpace.claimRadarPgtHarvest(false);
+            }
+            return;
+          }
+        }
+
         // Check if clicked near another Player Ship (for Trade or Tactical Duel)
         let clickedPilot = null;
         if (this.otherPilots) {
@@ -1442,21 +1457,6 @@
         if (this.opsHub) {
           if (Math.hypot(world.x - this.opsHub.x, world.y - this.opsHub.y) <= Math.max(this.opsHub.radius + 18, 48 / this.camZoom)) {
             this.openOpsHubModal();
-            return;
-          }
-        }
-
-        // Check if clicked on the floating harvestable PGT Token near Outpost Hub (0, 0)
-        if (window.polySpace && window.polySpace._radarPgtCoinSpawned && window.polySpace._radarPgtTokenNormalized) {
-          const { angle, dist } = window.polySpace._radarPgtTokenNormalized;
-          const tokX = Math.cos(angle) * dist;
-          const tokY = Math.sin(angle) * dist + Math.sin(Date.now() / 320) * 3.5;
-          if (Math.hypot(world.x - tokX, world.y - tokY) <= Math.max(24, 24 / this.camZoom)) {
-            if (typeof window.polySpace.handleRadarCoinClick === 'function') {
-              window.polySpace.handleRadarCoinClick();
-            } else if (typeof window.polySpace.claimRadarPgtHarvest === 'function') {
-              window.polySpace.claimRadarPgtHarvest(false);
-            }
             return;
           }
         }
