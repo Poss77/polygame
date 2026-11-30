@@ -1734,7 +1734,7 @@ class CyberInvaders {
       const r = p.w / 2;
       this.ctx.save();
       let mainColor = '#00ff00';
-      if (p.type === 'quantum_relic') mainColor = p.relicColor || '#ffd700';
+      if (p.type === 'quantum_relic') mainColor = '#00f0ff';
       else if (p.type === 'weapon_upgrade') mainColor = '#ffd700'; // Radiant Gold
       else if (p.type === 'shield') mainColor = '#00f0ff';
       else if (p.type === 'life') mainColor = '#ff0055';

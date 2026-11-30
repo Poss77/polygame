@@ -1958,10 +1958,10 @@ class NeonAstroDodge {
           }
           
           this.floatTexts.push({
-            text: `🏺 ${col.relicName.toUpperCase()}!`,
+            text: `🏺 QUANTUM RELIC!`,
             x: col.x,
             y: col.y - 20,
-            color: col.relicColor || "#ffd700",
+            color: "#00f0ff",
             alpha: 1.0,
             vy: -0.8
           });
@@ -2610,8 +2610,8 @@ class NeonAstroDodge {
       const drawY = col.y + bobY;
 
       if (col.type === 'quantum_relic') {
-        // Glowing Quantum Relic Artifact Core with pulsing aura (Zero shadowBlur)
-        const relicColor = col.relicColor || '#ffd700';
+        // Glowing Mystery Quantum Relic Artifact Core (Neutral cyan/gold until server roll)
+        const relicColor = '#00f0ff';
 
         // Ambient soft bloom ring
         this.ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';

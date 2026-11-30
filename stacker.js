@@ -654,8 +654,8 @@ class CyberStackerGame {
       }
 
       this.score += 1000;
-      this.addSparks(block.x, block.y, pickedRelic.color, 50);
-      this.addPopup(`🏺 ${pickedRelic.name.toUpperCase()}!`, pickedRelic.color);
+      this.addSparks(block.x, block.y, '#00f0ff', 50);
+      this.addPopup(`🏺 QUANTUM RELIC!`, '#00f0ff');
       if (typeof window.triggerRelicCelebration === 'function') {
         window.triggerRelicCelebration({
           id: pickedRelic.id,

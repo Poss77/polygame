@@ -605,7 +605,7 @@ class CyberDriftGame {
             // 🏺 QUANTUM RELIC HARVEST (+1 In-Game Relic)
             this.score += 1000;
             if (window.sfx && window.sfx.playPowerUp) window.sfx.playPowerUp();
-            this.addParticleBurst(orbPx, playerPy, orb.relicMeta.color || '#ffd700');
+            this.addParticleBurst(orbPx, playerPy, '#00f0ff');
             if (typeof window.triggerRelicCelebration === 'function') {
               window.triggerRelicCelebration({
                 id: orb.relicMeta.id,
@@ -871,8 +871,8 @@ class CyberDriftGame {
       const size = Math.max(this.isMobile ? 12 : 7, pw * (this.isMobile ? 0.058 : 0.042));
 
       if (orb.type === 'quantum_relic') {
-        // 🏺 QUANTUM RELIC ARTIFACT (Pulsing Diamond Aura + 3D Horizon Elevation)
-        const relicColor = (orb.relicMeta && orb.relicMeta.color) ? orb.relicMeta.color : '#ffd700';
+        // 🏺 MYSTERY QUANTUM RELIC ARTIFACT (Neutral cyan/gold prism until server roll)
+        const relicColor = '#00f0ff';
         this.ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
         this.ctx.beginPath();
         this.ctx.arc(px, py - size * 1.2, size * 1.6, 0, Math.PI * 2);
