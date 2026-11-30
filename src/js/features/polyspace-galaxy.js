@@ -3404,10 +3404,21 @@
         try {
           if (opKey === 'poke' && window.polySpace && typeof window.polySpace.pokeFriendlyBase === 'function') {
             await window.polySpace.pokeFriendlyBase();
-          } else if (opKey === 'raid' && window.polySpace && typeof window.polySpace.launchSpaceRaid === 'function') {
-            await window.polySpace.launchSpaceRaid();
-          } else if (opKey === 'anomaly' && window.polySpace && typeof window.polySpace.scanSpaceAnomaly === 'function') {
-            await window.polySpace.scanSpaceAnomaly();
+          } else if (opKey === 'raid') {
+            const opsModal = document.getElementById('ops-hub-modal');
+            if (opsModal) opsModal.style.display = 'none';
+            if (window.polySpace && typeof window.polySpace.openSectorTacticalRadar === 'function') {
+              window.polySpace.openSectorTacticalRadar();
+            } else if (typeof window.launchSpaceRaid === 'function') {
+              window.launchSpaceRaid();
+            }
+            return;
+          } else if (opKey === 'anomaly') {
+            if (window.polySpace && typeof window.polySpace.scanAnomaly === 'function') {
+              await window.polySpace.scanAnomaly();
+            } else if (typeof window.scanSpaceAnomaly === 'function') {
+              await window.scanSpaceAnomaly();
+            }
           }
         } catch (err) {
           console.warn('[PolySpaceGalaxy] triggerDailyOp error:', err);

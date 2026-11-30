@@ -5845,6 +5845,8 @@ class PolySpaceEngine {
     this.selectRadarTarget(0);
 
     if (window.openModal) window.openModal('sector-radar');
+    const srModal = document.getElementById('modal-sector-radar');
+    if (srModal) srModal.style.zIndex = '100000030';
     this.startRadarCanvasLoop();
 
     // Hook radar canvas click
