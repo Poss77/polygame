@@ -7753,6 +7753,7 @@
                 const parts = [];
                 if (totSalvaged > 0) parts.push(`💰 +${totSalvaged.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 2 })} PGT Salvaged`);
                 if (kPgt > 0) parts.push(`🎯 ${res.kills} Ships (+${kPgt} PGT)`);
+                else if (Number(res.kills || 0) > 0) parts.push(`🎯 ${res.kills} Ships (Daily Kill cap ${this.dailyMissionsCount}/${this.dailyMissionsMax})`);
                 if (astPgt > 0) parts.push(`🪨 ${res.asteroids} Asteroids (+${astPgt.toFixed(1)} PGT)`);
                 if (xpGain > 0) parts.push(`⭐ +${xpGain.toLocaleString()} Combat XP`);
                 lootEl.innerHTML = parts.length > 0
