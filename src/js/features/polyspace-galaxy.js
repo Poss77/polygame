@@ -65,6 +65,7 @@
         this.dailyMissionsMax = 10;
         this.duelWins = 0;
         this.rankTab = 'weekly';
+        this._lastOwnActivityAt = Date.now();
 
         this.initGalaxyData();
         this.initEvents();
@@ -329,6 +330,15 @@
         }
       }
 
+      _markOwnActivity() {
+        this._lastOwnActivityAt = Date.now();
+      }
+
+      _isPilotAfk(pl) {
+        if (!pl || pl.isBot) return false;
+        return (Date.now() - (pl.lastMovedAt || pl.lastSeenAt || 0)) >= 60000;
+      }
+
       _upsertRemotePilot(p, fromPresence = false) {
         if (!p || !p.player_id) return;
         const { pid } = this._getSupabaseAndPlayerId();
@@ -353,6 +363,17 @@
 
         const tx = Number(p.x || 0);
         const ty = Number(p.y || 0);
+        const moved = !prev || Math.hypot(tx - (prev.targetX ?? prev.x ?? 0), ty - (prev.targetY ?? prev.y ?? 0)) > 2;
+        const idleMs = Number(p.idle_ms);
+        const hasIdleMs = p.idle_ms !== undefined && p.idle_ms !== null && Number.isFinite(idleMs);
+        const reportedMovedAt = hasIdleMs ? Math.max(0, now - Math.max(0, idleMs)) : null;
+        let lastMovedAt = prev ? (prev.lastMovedAt || prev.lastSeenAt || now) : now;
+        if (reportedMovedAt !== null) {
+          lastMovedAt = moved && idleMs >= 60000 ? now : reportedMovedAt;
+        } else if (moved) {
+          lastMovedAt = now;
+        }
+
         const entry = {
           id: key,
           playerId: key,
@@ -371,6 +392,7 @@
           speed: 360,
           trail: prev ? prev.trail : [],
           lastSeenAt: now,
+          lastMovedAt,
           lastPayloadTs: payloadTs || (prev ? prev.lastPayloadTs : now),
           lastBroadcastAt: fromPresence ? (prev ? prev.lastBroadcastAt : 0) : now
         };
@@ -389,7 +411,7 @@
             continue;
           }
           liveList.push(pl);
-          onlineNames.push(pl.name);
+          onlineNames.push(this._isPilotAfk(pl) ? `${pl.name} (AFK)` : pl.name);
         }
         this.otherPilots = liveList;
         const onlineEl = document.getElementById('psg-chat-online');
@@ -418,6 +440,7 @@
           turret: this.turretLevel,
           dna: (_psShip && _psShip.ship && _psShip.ship.dna) || null,
           rarity: (_psShip && _psShip.ship && _psShip.ship.rarity) || 'Pilot',
+          idle_ms: Math.max(0, Date.now() - (this._lastOwnActivityAt || Date.now())),
           ts: Date.now()
         };
       }
@@ -824,6 +847,7 @@
           if (isTyping || this.paused) return;
 
           this.keys[e.code] = true;
+          this._markOwnActivity();
           if (this.mode === 'combat3d' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
             this.useKeyboardSteer = true;
             e.preventDefault();
@@ -857,6 +881,7 @@
 
         // Canvas Mouse Events for both 2D Galaxy and 3D Dogfight
         this.canvas.addEventListener('mousedown', (e) => {
+          this._markOwnActivity();
           const rect = this.canvas.getBoundingClientRect();
           const mx = e.clientX - rect.left;
           const my = e.clientY - rect.top;
@@ -960,6 +985,7 @@
 
         this.canvas.addEventListener('touchstart', (e) => {
           e.preventDefault();
+          this._markOwnActivity();
           const rect = this.canvas.getBoundingClientRect();
           if (this.mode === 'galaxy') {
             if (e.touches.length === 2) {
@@ -1868,7 +1894,9 @@
         const card = document.getElementById('pilot-hail-card');
         if (!card) return;
         card.style.display = 'block';
-        document.getElementById('hail-pilot-name').innerText = `🛸 ${pilot.name}`;
+        document.getElementById('hail-pilot-name').innerText = this._isPilotAfk(pilot)
+          ? `💤 ${pilot.name} (AFK)`
+          : `🛸 ${pilot.name}`;
         const rar = document.getElementById('hail-pilot-rarity');
         rar.innerText = pilot.rarity.toUpperCase();
         rar.style.color = pilot.color;
@@ -4721,6 +4749,7 @@
         const iy = (k['ArrowDown'] ? 1 : 0) - (k['ArrowUp'] ? 1 : 0);
 
         if (ix !== 0 || iy !== 0) {
+          this._markOwnActivity();
           s.targetX = null;
           s.targetY = null;
           this.followShip2D = true;
@@ -5460,15 +5489,16 @@
         if (this.otherPilots) {
           const pScale = Math.max(0.75, 1.0 / Math.sqrt(this.camZoom));
           for (const pl of this.otherPilots) {
+            const isAfk = this._isPilotAfk(pl);
             // Subtle wake trail
             for (const tr of pl.trail) {
               ctx.fillStyle = pl.color;
-              ctx.globalAlpha = tr.life * 0.35;
+              ctx.globalAlpha = tr.life * (isAfk ? 0.15 : 0.35);
               ctx.beginPath();
               ctx.arc(tr.x, tr.y, 2.2, 0, Math.PI * 2);
               ctx.fill();
             }
-            ctx.globalAlpha = 1.0;
+            ctx.globalAlpha = isAfk ? 0.42 : 1.0;
 
             ctx.save();
             ctx.translate(pl.x, pl.y);
@@ -5505,11 +5535,12 @@
 
             // Pilot Name Tag
             if (this.camZoom > 0.22) {
-              ctx.fillStyle = pl.color;
+              ctx.fillStyle = isAfk ? '#94a3b8' : pl.color;
               ctx.font = `bold ${Math.max(9, Math.round(10 / Math.sqrt(this.camZoom)))}px sans-serif`;
               ctx.textAlign = 'center';
-              ctx.fillText(`🛸 ${pl.name}`, pl.x, pl.y - (pl.dna ? 22 : 14) * pScale);
+              ctx.fillText(isAfk ? `💤 ${pl.name} (AFK)` : `🛸 ${pl.name}`, pl.x, pl.y - (pl.dna ? 22 : 14) * pScale);
             }
+            ctx.globalAlpha = 1.0;
           }
         }
 
