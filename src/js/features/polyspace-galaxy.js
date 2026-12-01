@@ -6951,14 +6951,16 @@
           };
           const dist = Math.hypot(toPlayer.x, toPlayer.y, toPlayer.z) || 1;
           const dirToPlayer = { x: toPlayer.x / dist, y: toPlayer.y / dist, z: toPlayer.z / dist };
+          const enemyHeading = this.vecNorm(e.vel.x || e.vel.y || e.vel.z ? e.vel : dirToPlayer);
+          const facingDotPre = enemyHeading.x * dirToPlayer.x + enemyHeading.y * dirToPlayer.y + enemyHeading.z * dirToPlayer.z;
 
           let desiredDir = dirToPlayer;
           let targetEnemySpeed = e.speed;
 
           if (e.aiState === 'attack_pass') {
-            // Face-to-face approach; breaks off late enough that flying straight into an enemy risks a hull collision
+            // Face-to-face approach; breaks off only on close pass/overshoot, not just because player turned 180° at range
             const breakOffDist = e.isSingularityBoss ? 340 : 215;
-            if (dist < breakOffDist || local.z < -60) {
+            if (dist < breakOffDist || (dist < 520 && facingDotPre < 0.05)) {
               e.aiState = 'pass_behind';
               e.aiTimer = 0.85;
               // Choose flank side away from current side or alternate for cinematic crossing passes
@@ -7080,8 +7082,9 @@
             continue;
           }
 
-          // Enemy Archetype Weapons: Sniper Railgun Telegraph, Homing Missiles (Roll to Evade!), & Predictive Plasma Bolts
-          if (e.archetype === 'sniper' && e.aiState === 'attack_pass' && local.z > 240 && dist < 3200) {
+          // Enemy Archetype Weapons: fire when player is in the enemy's front hemisphere (even if player turned 180°)
+          const enemyFacingDot = newDir.x * dirToPlayer.x + newDir.y * dirToPlayer.y + newDir.z * dirToPlayer.z;
+          if (e.archetype === 'sniper' && e.aiState === 'attack_pass' && enemyFacingDot > 0.55 && dist > 240 && dist < 3200) {
             e.sniperCharge = (e.sniperCharge || 0) + eDt;
             if (e.sniperCharge >= 1.35) {
               e.sniperCharge = 0;
@@ -7129,7 +7132,7 @@
                 this.spawn3DExplosion(e.pos, '#c084fc', 14);
                 this.playCombatSfx('missile');
               }
-            } else if (e.aiState === 'attack_pass' && local.z > 200 && dist < 2600 && now - (e.lastNovaAt || 0) > novaCd) {
+            } else if (e.aiState === 'attack_pass' && enemyFacingDot > 0.45 && dist > 200 && dist < 2600 && now - (e.lastNovaAt || 0) > novaCd) {
               e.bossNovaCharge = 0.01;
               this.showToast('⚡ BOSS CHARGING PLASMA NOVA — ROLL [SHIFT / 🌀]!');
             }
@@ -7137,7 +7140,7 @@
 
           // Missile Gunship & Command Boss launch Homing Missiles (Roll to evade!)
           const missileCd = e.isBoss ? (this.bossPhase2Triggered ? 5200 : 7400) : 7200;
-          if ((e.archetype === 'missile' || e.isBoss) && e.aiState === 'attack_pass' && local.z > 300 && dist < 2700 && now - (e.lastMissileAt || 0) > missileCd) {
+          if ((e.archetype === 'missile' || e.isBoss) && e.aiState === 'attack_pass' && enemyFacingDot > 0.45 && dist > 300 && dist < 2700 && now - (e.lastMissileAt || 0) > missileCd) {
             e.lastMissileAt = now;
             this.launchEnemyHomingMissile(e);
           }
@@ -7145,7 +7148,7 @@
           const fireCd = e.isBoss
             ? Math.max(620, 920 - sysLvl * 6)
             : Math.max(850, 1400 - sysLvl * 10);
-          if (e.archetype !== 'sniper' && e.aiState === 'attack_pass' && local.z > 180 && dist < 2450 && now - e.lastShot > fireCd) {
+          if (e.archetype !== 'sniper' && e.aiState === 'attack_pass' && enemyFacingDot > 0.5 && dist > 180 && dist < 2450 && now - e.lastShot > fireCd) {
             e.lastShot = now;
             const boltSpeed = 980 + sysLvl * 6;
             const leadTime = Math.min(1.1, dist / boltSpeed) * 0.35;
