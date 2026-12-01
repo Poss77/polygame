@@ -6199,9 +6199,9 @@
         this.combatWave = waveNum;
         const sysLvl = this.activeSystem.level;
 
-        // Enemy HP & Damage scale with Solar System Level (1..50)
-        const baseEnemyHp = 105 + Math.pow(sysLvl, 1.68) * 16.5;
-        const baseEnemyDmg = 16 + Math.pow(sysLvl, 1.48) * 3.0;
+        // Enemy HP & Damage scale with Solar System Level (1..50) — tuned 30% softer (0.70x)
+        const baseEnemyHp = (105 + Math.pow(sysLvl, 1.68) * 16.5) * 0.70;
+        const baseEnemyDmg = (16 + Math.pow(sysLvl, 1.48) * 3.0) * 0.70;
         const speedBonus = Math.min(60, sysLvl * 1.2);
 
         this.waveSpawnQueue = [];
