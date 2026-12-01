@@ -6199,9 +6199,9 @@
         this.combatWave = waveNum;
         const sysLvl = this.activeSystem.level;
 
-        // Enemy HP & Damage scale with Solar System Level (1..50), balanced against high-level Shield & Turret curves
-        const baseEnemyHp = 75 + Math.pow(sysLvl, 1.45) * 14.5;
-        const baseEnemyDmg = 11 + Math.pow(sysLvl, 1.28) * 2.1;
+        // Enemy HP & Damage scale with Solar System Level (1..50) — tuned to balanced midpoint
+        const baseEnemyHp = 85 + Math.pow(sysLvl, 1.54) * 14.5;
+        const baseEnemyDmg = 13 + Math.pow(sysLvl, 1.36) * 2.35;
         const speedBonus = Math.min(60, sysLvl * 1.2);
 
         this.waveSpawnQueue = [];
