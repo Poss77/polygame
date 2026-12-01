@@ -62,7 +62,7 @@
         this.missionKills = 0;
         this.activeMissionSessionId = null;
         this.dailyMissionsCount = 0;
-        this.dailyMissionsMax = 10;
+        this.dailyMissionsMax = 20;
         this.duelWins = 0;
         this.rankTab = 'weekly';
         this._lastOwnActivityAt = Date.now();
@@ -5879,7 +5879,7 @@
             this.clearedSystems = new Set(data.cleared_systems.map(Number));
           }
           this.dailyMissionsCount = Number(data.daily_missions_count || 0);
-          this.dailyMissionsMax = Number(data.daily_missions_max || 10);
+          this.dailyMissionsMax = Number(data.daily_missions_max || 20);
           this.combatXpAllTime = Number(data.combat_xp_total || 0);
           this.combatXpWeekly = Number(data.combat_xp_weekly || 0);
           this.totalKills = Number(data.kills_total || 0);
@@ -7623,7 +7623,7 @@
                   this.clearedSystems = new Set(res.cleared_systems.map(Number));
                 }
                 this.dailyMissionsCount = Number(res.daily_missions_count || 0);
-                this.dailyMissionsMax = Number(res.daily_missions_max || 10);
+                this.dailyMissionsMax = Number(res.daily_missions_max || 20);
                 this.combatXpAllTime = Number(res.combat_xp_total || this.combatXpAllTime);
                 this.combatXpWeekly = Number(res.combat_xp_weekly || this.combatXpWeekly);
                 this.totalKills = Number(res.kills_total || this.totalKills);
@@ -7738,7 +7738,7 @@
               });
               if (!error && res && res.success) {
                 this.dailyMissionsCount = Number(res.daily_missions_count || this.dailyMissionsCount || 0);
-                this.dailyMissionsMax = Number(res.daily_missions_max || 10);
+                this.dailyMissionsMax = Number(res.daily_missions_max || 20);
                 this.combatXpAllTime = Number(res.combat_xp_total || this.combatXpAllTime || 0);
                 this.combatXpWeekly = Number(res.combat_xp_weekly || this.combatXpWeekly || 0);
                 this.totalKills = Number(res.kills_total || this.totalKills || 0);
@@ -7804,7 +7804,7 @@
           const kills = Math.min(10, this.missionKills || 0);
           const asts = Math.min(30, this.missionAsteroidsDestroyed || 0);
           const killRate = sys.level >= 26 ? 2 : 1;
-          const underDailyCap = (this.dailyMissionsCount || 0) < (this.dailyMissionsMax || 10);
+          const underDailyCap = (this.dailyMissionsCount || 0) < (this.dailyMissionsMax || 20);
           const livePgt = (underDailyCap ? kills * killRate : 0) + asts * 0.1;
           salvageEl.innerText = `🪨 ${asts} • 💰 +${livePgt.toFixed(1)} PGT`;
         }
