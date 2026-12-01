@@ -6803,8 +6803,15 @@
         let targetPitch = 0;
 
         if (this.touchStick && this.touchStick.active) {
-          if (Math.abs(this.touchStick.nx) > 0.08) targetYaw += this.touchStick.nx * 0.82;
-          if (Math.abs(this.touchStick.ny) > 0.08) targetPitch -= this.touchStick.ny * 0.78;
+          const shapeStick = (val) => {
+            const dead = 0.12;
+            const mag = Math.abs(val);
+            if (mag <= dead) return 0;
+            const norm = Math.min(1, (mag - dead) / (1 - dead));
+            return Math.sign(val) * (norm * norm);
+          };
+          targetYaw += shapeStick(this.touchStick.nx) * 0.62;
+          targetPitch -= shapeStick(this.touchStick.ny) * 0.58;
         } else if (!this.isTouchDevice && !this.useKeyboardSteer) {
           // Mouse flight deadzone near center
           const mxNorm = (this.mouseX - this.width / 2) / (this.width / 2);
@@ -6813,10 +6820,10 @@
           if (Math.abs(myNorm) > 0.08) targetPitch -= myNorm * 1.35;
         }
 
-        if (this.keys['KeyA'] || this.keys['ArrowLeft']) targetYaw -= 1.6;
-        if (this.keys['KeyD'] || this.keys['ArrowRight']) targetYaw += 1.6;
-        if (this.keys['KeyW'] || this.keys['ArrowUp']) targetPitch += 1.5;
-        if (this.keys['KeyS'] || this.keys['ArrowDown']) targetPitch -= 1.5;
+        if (this.keys['KeyA'] || this.keys['ArrowLeft']) targetYaw -= 0.95;
+        if (this.keys['KeyD'] || this.keys['ArrowRight']) targetYaw += 0.95;
+        if (this.keys['KeyW'] || this.keys['ArrowUp']) targetPitch += 0.90;
+        if (this.keys['KeyS'] || this.keys['ArrowDown']) targetPitch -= 0.90;
 
         // Smooth angular inertia
         p.yawRate += (targetYaw - p.yawRate) * Math.min(1, dt * 8);
