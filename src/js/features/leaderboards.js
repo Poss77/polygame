@@ -158,6 +158,19 @@ export function getWeeklyPrizeForRank(rank, pool = 50000) {
   return 0;
 }
 
+export function getWeeklyTotalPrizeForRank(rank, pool = 0) {
+  if (!pool || pool <= 0) return 0;
+  let pct = 0;
+  if (rank === 1) pct = 0.30;
+  else if (rank === 2) pct = 0.16;
+  else if (rank === 3) pct = 0.08;
+  else if (rank <= 10) pct = 0.02;
+  else if (rank <= 25) pct = 0.008;
+  else if (rank <= 50) pct = 0.004;
+  else if (rank <= 100) pct = 0.002;
+  return Math.round(pool * pct * 100) / 100;
+}
+
 export function getRowLeaderboardMultiplier(row, isUser = false) {
   // If this is the current active player, read directly from live appState multipliers
   if (isUser && window.appState && typeof window.appState.getMultipliers === 'function') {
@@ -309,7 +322,7 @@ export function invalidateGameLeaderboardCache(gameKey = null) {
 }
 window.invalidateGameLeaderboardCache = invalidateGameLeaderboardCache;
 
-function updateLeaderboardModeHeader(gameKey, mode, pool) {
+function updateLeaderboardModeHeader(gameKey, mode, pool, weeklyTotalPool = 0) {
   const reg = ARCADE_GAMES_REGISTRY[gameKey];
   const conf = GAME_LEADERBOARDS_CONFIG[gameKey];
   if (!conf) return;
@@ -350,7 +363,7 @@ function updateLeaderboardModeHeader(gameKey, mode, pool) {
   const subtitleEl = document.getElementById(`lb-subtitle-${gameKey}`);
   if (subtitleEl) {
     if (mode === 'weekly_total') {
-      subtitleEl.textContent = 'Total points earned across all runs this week! Just for fun — resets every Sunday.';
+      subtitleEl.textContent = 'Total points earned across all runs this week! Funded by 25% of arcade PGT payouts — Top 100 paid every Sunday.';
     } else if (reg && reg.lbSubtitle) {
       subtitleEl.textContent = reg.lbSubtitle;
     }
@@ -359,7 +372,9 @@ function updateLeaderboardModeHeader(gameKey, mode, pool) {
   const poolEl = document.getElementById(conf.poolElId) || (conf.fallbackPoolElId ? document.getElementById(conf.fallbackPoolElId) : null);
   if (poolEl) {
     if (mode === 'weekly_total') {
-      poolEl.textContent = '🎮 For Fun · Weekly Total Grind';
+      const wtPoolNum = Number(weeklyTotalPool || 0);
+      const wtPoolStr = wtPoolNum.toLocaleString(undefined, { minimumFractionDigits: wtPoolNum % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+      poolEl.textContent = `🔥 Weekly Total Pool: ${wtPoolStr} PGT (25% Split)`;
     } else {
       poolEl.innerText = pool > 0 ? `Weekly Pool: ${pool.toLocaleString()} PGT` : 'Weekly Pool: 0 PGT (Paused)';
     }
@@ -396,9 +411,10 @@ export function renderGameLeaderboard(gameKey) {
   const isWeeklyTotal = mode === 'weekly_total';
   const data = isWeeklyTotal ? (state.weeklyTotalData || []) : (state.data || []);
   const pool = (state.pool !== undefined && state.pool !== null) ? Number(state.pool) : conf.defaultPool;
+  const weeklyTotalPool = Number(state.weeklyTotalPool || 0);
   const totalRows = data.length;
 
-  updateLeaderboardModeHeader(gameKey, mode, pool);
+  updateLeaderboardModeHeader(gameKey, mode, pool, weeklyTotalPool);
 
   if (totalRows === 0) {
     scoreboard.innerHTML = isWeeklyTotal
@@ -467,7 +483,9 @@ export function renderGameLeaderboard(gameKey) {
     if (isWeeklyTotal) {
       scoreVal = Number(row.total_points || 0);
       const runs = Number(row.sessions_count || 0);
-      subStatHtml = `<span style="color:#ffb347; font-size:0.76rem; font-weight:700;">🔥 ${runs.toLocaleString()} ${runs === 1 ? 'run' : 'runs'}</span>`;
+      const wtPrize = getWeeklyTotalPrizeForRank(rank, weeklyTotalPool);
+      const wtPrizeStr = wtPrize > 0 ? `${wtPrize.toLocaleString(undefined, { minimumFractionDigits: wtPrize % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} PGT` : '0 PGT';
+      subStatHtml = `<span style="color:#00ff88; font-weight:800;">${wtPrizeStr}</span> <span style="color:#ffb347; font-size:0.72rem; font-weight:700; margin-left:4px;">· 🔥 ${runs.toLocaleString()} ${runs === 1 ? 'run' : 'runs'}</span>`;
     } else {
       const prizeAmt = getWeeklyPrizeForRank(rank, pool);
       const lbMult = getRowLeaderboardMultiplier(row, isUser);
@@ -522,7 +540,9 @@ export function renderGameLeaderboard(gameKey) {
       if (isWeeklyTotal) {
         userScoreVal = Number(userRowData.total_points || 0);
         const userRuns = Number(userRowData.sessions_count || 0);
-        userSubStatHtml = `<span style="color:#ffb347; font-size:0.76rem; font-weight:700;">🔥 ${userRuns.toLocaleString()} ${userRuns === 1 ? 'run' : 'runs'}</span>`;
+        const userWtPrize = getWeeklyTotalPrizeForRank(userRank, weeklyTotalPool);
+        const userWtPrizeStr = userWtPrize > 0 ? `${userWtPrize.toLocaleString(undefined, { minimumFractionDigits: userWtPrize % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} PGT` : '0 PGT';
+        userSubStatHtml = `<span style="color:#00ff88; font-weight:800;">${userWtPrizeStr}</span> <span style="color:#ffb347; font-size:0.72rem; font-weight:700; margin-left:4px;">· 🔥 ${userRuns.toLocaleString()} ${userRuns === 1 ? 'run' : 'runs'}</span>`;
       } else {
         const userPrizeAmt = getWeeklyPrizeForRank(userRank, pool);
         const userLbMult = getRowLeaderboardMultiplier(userRowData, true);
@@ -660,7 +680,7 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
   const pool = (gameConf.weekly_pool_pgt !== undefined && gameConf.weekly_pool_pgt !== null) ? Number(gameConf.weekly_pool_pgt) : conf.defaultPool;
   prevState.pool = pool;
 
-  updateLeaderboardModeHeader(gameKey, mode, pool);
+  updateLeaderboardModeHeader(gameKey, mode, pool, Number(prevState.weeklyTotalPool || 0));
 
   // 90-second in-memory client cache check to eliminate duplicate Supabase reads on tab switching
   const cacheKey = `${gameKey}:${mode}`;
@@ -670,6 +690,7 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
     if (mode === 'weekly_total') {
       prevState.weeklyTotalData = cached.data || [];
       prevState.userWeeklyTotal = cached.userWeeklyTotal || null;
+      prevState.weeklyTotalPool = Number(cached.weeklyTotalPool || 0);
     } else {
       prevState.data = cached.data || [];
     }
@@ -686,16 +707,30 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
 
   if (mode === 'weekly_total') {
     try {
-      const { data, error } = await supabase.rpc('get_arcade_weekly_points_leaderboard', {
-        p_game_key: gameKey,
-        p_limit: 100
-      });
+      const [lbRes, poolRes] = await Promise.all([
+        supabase.rpc('get_arcade_weekly_points_leaderboard', {
+          p_game_key: gameKey,
+          p_limit: 100
+        }),
+        supabase
+          .from('arcade_weekly_total_pools')
+          .select('pool_pgt')
+          .eq('game_key', gameKey)
+          .maybeSingle()
+          .catch(() => ({ data: null, error: null }))
+      ]);
+
+      const { data, error } = lbRes;
+      const weeklyTotalPool = (poolRes && !poolRes.error && poolRes.data)
+        ? Number(poolRes.data.pool_pgt || 0)
+        : 0;
 
       if (error) {
         if (error.code === 'PGRST202' || (error.message && error.message.includes('get_arcade_weekly_points_leaderboard'))) {
           prevState.weeklyTotalData = [];
           prevState.userWeeklyTotal = null;
-          leaderboardDataCache[cacheKey] = { data: [], userWeeklyTotal: null, timestamp: now };
+          prevState.weeklyTotalPool = weeklyTotalPool;
+          leaderboardDataCache[cacheKey] = { data: [], userWeeklyTotal: null, weeklyTotalPool, timestamp: now };
           renderGameLeaderboard(gameKey);
           return;
         }
@@ -725,10 +760,12 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
       leaderboardDataCache[cacheKey] = {
         data: cleanData,
         userWeeklyTotal,
+        weeklyTotalPool,
         timestamp: Date.now()
       };
       prevState.weeklyTotalData = cleanData;
       prevState.userWeeklyTotal = userWeeklyTotal;
+      prevState.weeklyTotalPool = weeklyTotalPool;
       renderGameLeaderboard(gameKey);
     } catch (err) {
       console.error(`Failed to load ${gameKey} weekly total leaderboard:`, err);
