@@ -4712,6 +4712,7 @@
       updateGalaxy2D(dt) {
         const s = this.ship2D;
         const maxSpeed = 360 + this.warpLevel * 18; // Warp level scales 2D galaxy cruise speed (+50% boost)
+        const accel = maxSpeed * 0.9; // Smooth ~1.1s ramp up to maxSpeed
         const B = this.galaxyBound;
 
         // Desktop Arrow-Key Manual Flight
@@ -4732,8 +4733,19 @@
           s.angle += diff * Math.min(1, dt * 14);
 
           const mag = Math.hypot(ix, iy) || 1;
-          s.vx = (ix / mag) * maxSpeed;
-          s.vy = (iy / mag) * maxSpeed;
+          const tvx = (ix / mag) * maxSpeed;
+          const tvy = (iy / mag) * maxSpeed;
+          const dvx = tvx - s.vx;
+          const dvy = tvy - s.vy;
+          const dmag = Math.hypot(dvx, dvy);
+          const maxDelta = accel * dt;
+          if (dmag <= maxDelta) {
+            s.vx = tvx;
+            s.vy = tvy;
+          } else {
+            s.vx += (dvx / dmag) * maxDelta;
+            s.vy += (dvy / dmag) * maxDelta;
+          }
           const nextPos = this.clampGalaxyPos(s.x + s.vx * dt, s.y + s.vy * dt, s.x, s.y);
           s.x = nextPos.x;
           s.y = nextPos.y;
@@ -4755,9 +4767,22 @@
             while (diff < -Math.PI) diff += Math.PI * 2;
             s.angle += diff * Math.min(1, dt * 10);
 
-            const speed = Math.min(maxSpeed, dist * 4.5 + 90);
-            s.vx = Math.cos(s.angle) * speed;
-            s.vy = Math.sin(s.angle) * speed;
+            const desiredSpeed = Math.min(maxSpeed, dist * 4.5 + 90);
+            const tvx = Math.cos(s.angle) * desiredSpeed;
+            const tvy = Math.sin(s.angle) * desiredSpeed;
+            const currentSpeed = Math.hypot(s.vx, s.vy);
+            const dvx = tvx - s.vx;
+            const dvy = tvy - s.vy;
+            const dmag = Math.hypot(dvx, dvy);
+            const steerRate = currentSpeed > desiredSpeed ? maxSpeed * 3.0 : accel;
+            const maxDelta = steerRate * dt;
+            if (dmag <= maxDelta) {
+              s.vx = tvx;
+              s.vy = tvy;
+            } else {
+              s.vx += (dvx / dmag) * maxDelta;
+              s.vy += (dvy / dmag) * maxDelta;
+            }
             const nextPos = this.clampGalaxyPos(s.x + s.vx * dt, s.y + s.vy * dt, s.x, s.y);
             s.x = nextPos.x;
             s.y = nextPos.y;
