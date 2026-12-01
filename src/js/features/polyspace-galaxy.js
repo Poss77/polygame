@@ -6021,7 +6021,7 @@
       }
 
       spawnPowerup3D(pos, forceDrop = false) {
-        const dropChance = forceDrop ? 1.0 : (0.36 + ((this.sectorTheme && this.sectorTheme.dropBonus) || 0));
+        const dropChance = forceDrop ? 1.0 : (0.18 + (((this.sectorTheme && this.sectorTheme.dropBonus) || 0) * 0.5));
         if (Math.random() > dropChance) return;
         const roll = Math.random();
         let kind = 'overcharge';
@@ -7210,7 +7210,7 @@
                     this.missionAsteroidsDestroyed = (this.missionAsteroidsDestroyed || 0) + 1;
                     this.spawn3DExplosion(ast.pos, ast.crystal ? '#38bdf8' : '#f59e0b', 18);
                     this.spawnDamagePopup3D(ast.pos, '+0.1 PGT', '#ffd700', false);
-                    if (Math.random() < 0.32) this.spawnPowerup3D(ast.pos, true);
+                    if (Math.random() < 0.16) this.spawnPowerup3D(ast.pos, true);
                     this.asteroids3D.splice(a, 1);
                   }
                   break;
