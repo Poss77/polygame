@@ -6067,6 +6067,7 @@
         this.missionKills = 0;
         this.missionAsteroidsDestroyed = 0;
         this.activeMissionSessionId = null;
+        this.useKeyboardSteer = true; // Ignore stale pointer position until mouse actually moves
         this.switchMode('combat3d');
 
         // Start authoritative server-side mission session (non-blocking)
