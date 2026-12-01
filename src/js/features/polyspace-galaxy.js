@@ -7693,6 +7693,7 @@
           const lootEl = document.getElementById('modal-loot');
 
           const { sb, pid } = this._getSupabaseAndPlayerId();
+          let salvageErr = '';
           if (sb && pid && sessionId && (killsToReport > 0 || asteroidsToReport > 0)) {
             lootEl.innerHTML = '⏳ Salvaging PGT from destroyed ships &amp; asteroids...';
             try {
@@ -7728,15 +7729,23 @@
                   : '⚠️ Daily Kill cap reached — 0 PGT salvaged. Upgrade Shield &amp; Turrets!';
                 return;
               }
+              salvageErr = (res && res.error) || (error && error.message) || 'Salvage verification failed';
             } catch (e) {
               console.warn('[PolySpaceGalaxy] defeat salvage RPC error:', e);
+              salvageErr = e && e.message ? e.message : 'Salvage network error';
             }
+          } else if (sb && pid && !sessionId) {
+            salvageErr = 'Mission session not initialized';
           }
 
           const previewAst = +(asteroidsToReport * 0.1).toFixed(1);
-          lootEl.innerText = (killsToReport > 0 || previewAst > 0)
-            ? `⚠️ Salvaged ${killsToReport} ships & ${asteroidsToReport} asteroids (connect account to claim PGT)`
-            : '⚠️ 0 PGT — Destroy enemy ships or asteroids to salvage PGT!';
+          if (killsToReport > 0 || previewAst > 0) {
+            lootEl.innerText = (sb && pid)
+              ? `⚠️ Salvaged ${killsToReport} ships & ${asteroidsToReport} asteroids (${salvageErr || 'could not credit PGT'})`
+              : `⚠️ Salvaged ${killsToReport} ships & ${asteroidsToReport} asteroids (connect account to claim PGT)`;
+          } else {
+            lootEl.innerText = '⚠️ 0 PGT — Destroy enemy ships or asteroids to salvage PGT!';
+          }
         }
       }
 
