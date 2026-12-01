@@ -6117,8 +6117,8 @@
         // Initialize 3D Player Ship with 6-DOF Orientation Basis Vectors + NFT Rarity & Sector Modifiers
         this.rarityBonus = this.getShipRarityBonuses();
         this.sectorTheme = this.getSectorTheme(sys);
-        const maxShield = Math.round((340 + this.shieldLevel * 115) * this.rarityBonus.shieldMult);
-        const maxHull = Math.round((440 + this.shieldLevel * 60) * this.rarityBonus.shieldMult);
+        const maxShield = Math.round((380 + this.shieldLevel * 135 + Math.pow(this.shieldLevel, 1.45) * 12) * this.rarityBonus.shieldMult);
+        const maxHull = Math.round((480 + this.shieldLevel * 75 + Math.pow(this.shieldLevel, 1.35) * 8) * this.rarityBonus.shieldMult);
         this.hullHitFlash = 0;
         this.shieldHitFlash = 0;
         this.screenShake = 0;
@@ -6199,9 +6199,9 @@
         this.combatWave = waveNum;
         const sysLvl = this.activeSystem.level;
 
-        // Enemy HP & Damage scale with Solar System Level (1..50) — tuned 30% softer (0.70x)
-        const baseEnemyHp = (105 + Math.pow(sysLvl, 1.68) * 16.5) * 0.70;
-        const baseEnemyDmg = (16 + Math.pow(sysLvl, 1.48) * 3.0) * 0.70;
+        // Enemy HP & Damage scale with Solar System Level (1..50), balanced against high-level Shield & Turret curves
+        const baseEnemyHp = 75 + Math.pow(sysLvl, 1.45) * 14.5;
+        const baseEnemyDmg = 11 + Math.pow(sysLvl, 1.28) * 2.1;
         const speedBonus = Math.min(60, sysLvl * 1.2);
 
         this.waveSpawnQueue = [];
