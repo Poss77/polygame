@@ -363,7 +363,7 @@ function updateLeaderboardModeHeader(gameKey, mode, pool, weeklyTotalPool = 0) {
   const subtitleEl = document.getElementById(`lb-subtitle-${gameKey}`);
   if (subtitleEl) {
     if (mode === 'weekly_total') {
-      subtitleEl.textContent = 'Total points earned across all runs this week! Funded by 25% of arcade PGT payouts — Top 100 paid every Sunday.';
+      subtitleEl.textContent = 'Total points earned across all runs this week! Top 100 share the Weekly Total Pool every Sunday.';
     } else if (reg && reg.lbSubtitle) {
       subtitleEl.textContent = reg.lbSubtitle;
     }
@@ -374,7 +374,7 @@ function updateLeaderboardModeHeader(gameKey, mode, pool, weeklyTotalPool = 0) {
     if (mode === 'weekly_total') {
       const wtPoolNum = Number(weeklyTotalPool || 0);
       const wtPoolStr = wtPoolNum.toLocaleString(undefined, { minimumFractionDigits: wtPoolNum % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
-      poolEl.textContent = `🔥 Weekly Total Pool: ${wtPoolStr} PGT (25% Split)`;
+      poolEl.textContent = `🔥 Weekly Total Pool: ${wtPoolStr} PGT`;
     } else {
       poolEl.innerText = pool > 0 ? `Weekly Pool: ${pool.toLocaleString()} PGT` : 'Weekly Pool: 0 PGT (Paused)';
     }
@@ -712,12 +712,13 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
           p_game_key: gameKey,
           p_limit: 100
         }),
-        supabase
-          .from('arcade_weekly_total_pools')
-          .select('pool_pgt')
-          .eq('game_key', gameKey)
-          .maybeSingle()
-          .catch(() => ({ data: null, error: null }))
+        Promise.resolve(
+          supabase
+            .from('arcade_weekly_total_pools')
+            .select('pool_pgt')
+            .eq('game_key', gameKey)
+            .maybeSingle()
+        ).catch(() => ({ data: null, error: null }))
       ]);
 
       const { data, error } = lbRes;
