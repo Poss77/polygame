@@ -3825,8 +3825,8 @@
           deepspace: 72 * 60 * 60 * 1000,
           odyssey:   168 * 60 * 60 * 1000
         };
-        const warpLvl = Math.max(1, Number((ps && ps.warpLevel) || this.warpLevel || 1));
-        const warpSpeedMult = 1 + ((warpLvl - 1) * 0.05);
+        const fleetWarpLvl = Math.max(1, Number((ps && ps.warpLevel) || this.warpLevel || 1));
+        const warpSpeedMult = 1 + ((fleetWarpLvl - 1) * 0.05);
         const fmtBoostedDur = (ms) => {
           const totalSec = Math.max(60, Math.round(ms / 1000));
           const days = Math.floor(totalSec / 86400);
@@ -3842,7 +3842,7 @@
           const isFocused = this._fleetFocusType === p.type;
           const baseMs = baseDurMap[p.type] || (15 * 60 * 1000);
           const boostedMs = Math.max(60000, Math.round(baseMs / warpSpeedMult));
-          const durHtml = warpLvl > 1
+          const durHtml = fleetWarpLvl > 1
             ? `⏱ ${p.durationLabel} <span style="color:#00ff88;">(${fmtBoostedDur(boostedMs)})</span>`
             : `⏱ ${p.durationLabel}`;
           const disabledAttr = availableSlots <= 0 ? 'disabled' : '';
