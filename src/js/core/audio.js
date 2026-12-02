@@ -15,7 +15,8 @@ export class RetroSynth {
       'src/assets/audio/polyspace_theme.mp3',
       'src/assets/audio/cosmic_ore_horizon.m4a'
     ];
-    this.polyspaceTrackIdx = 0;
+    this.polyspaceTrackIdx = Math.floor(Math.random() * this.polyspacePlaylist.length);
+    this._polyspaceUnlockArmed = false;
     this._explosionBuffer = null;
   }
 
@@ -716,11 +717,30 @@ export class RetroSynth {
     }
   }
 
+  _armPolySpaceAudioUnlock() {
+    if (this._polyspaceUnlockArmed) return;
+    this._polyspaceUnlockArmed = true;
+    const retry = () => {
+      this._polyspaceUnlockArmed = false;
+      window.removeEventListener('pointerdown', retry, true);
+      window.removeEventListener('keydown', retry, true);
+      if (!this.enabled || localStorage.getItem('polygame_polyspace_music') === 'off') return;
+      if (this.isPolySpace3DPlaying && this.polyspace3DAudio && this.polyspace3DAudio.paused) {
+        this.polyspace3DAudio.play().catch(() => {});
+      } else if (this.isPolySpacePlaying && this.polyspaceAudio && this.polyspaceAudio.paused) {
+        this.polyspaceAudio.play().catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', retry, true);
+    window.addEventListener('keydown', retry, true);
+  }
+
   startPolySpaceAudio() {
     this.stopPolySpaceAudio();
     if (!this.enabled) return;
     try {
       if (!this.polyspaceAudio) {
+        this.polyspaceTrackIdx = Math.floor(Math.random() * this.polyspacePlaylist.length);
         this.polyspaceAudio = new Audio(this.polyspacePlaylist[this.polyspaceTrackIdx]);
         this.polyspaceAudio.loop = false;
         this.polyspaceAudio.volume = 0.35;
@@ -728,25 +748,41 @@ export class RetroSynth {
           if (!this.isPolySpacePlaying || !this.enabled) return;
           this.polyspaceTrackIdx = (this.polyspaceTrackIdx + 1) % this.polyspacePlaylist.length;
           this.polyspaceAudio.src = this.polyspacePlaylist[this.polyspaceTrackIdx];
+          this.polyspaceAudio.load();
           this.polyspaceAudio.currentTime = 0;
           const nextPromise = this.polyspaceAudio.play();
           if (nextPromise !== undefined) {
             nextPromise.catch(err => {
               if (err && (err.name === 'AbortError' || (err.message && err.message.includes('pause')))) return;
               console.warn("[audio] PolySpace next track play prevented:", err);
+              this._armPolySpaceAudioUnlock();
             });
           }
         });
+        this.polyspaceAudio.addEventListener('error', () => {
+          if (!this.isPolySpacePlaying || !this.enabled) return;
+          console.warn("[audio] PolySpace track failed to load, switching track:", this.polyspacePlaylist[this.polyspaceTrackIdx]);
+          this.polyspaceTrackIdx = (this.polyspaceTrackIdx + 1) % this.polyspacePlaylist.length;
+          this.polyspaceAudio.src = this.polyspacePlaylist[this.polyspaceTrackIdx];
+          this.polyspaceAudio.load();
+          this.polyspaceAudio.play().catch(() => {});
+        });
+      } else if (this.polyspaceAudio.ended) {
+        this.polyspaceTrackIdx = (this.polyspaceTrackIdx + 1) % this.polyspacePlaylist.length;
+        this.polyspaceAudio.src = this.polyspacePlaylist[this.polyspaceTrackIdx];
+        this.polyspaceAudio.load();
+        this.polyspaceAudio.currentTime = 0;
       }
+      this.isPolySpacePlaying = true;
+      this.updatePolySpaceAudioUI(true);
       const playPromise = this.polyspaceAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch(err => {
           if (err && (err.name === 'AbortError' || (err.message && err.message.includes('pause')))) return;
-          console.warn("[audio] PolySpace audio play prevented:", err);
+          console.warn("[audio] PolySpace audio play prevented (will resume on next interaction):", err);
+          this._armPolySpaceAudioUnlock();
         });
       }
-      this.isPolySpacePlaying = true;
-      this.updatePolySpaceAudioUI(true);
     } catch (e) {
       console.warn("[audio] Error starting PolySpace audio:", e);
     }
@@ -778,14 +814,15 @@ export class RetroSynth {
         this.polyspace3DAudio.volume = 0.35;
       }
       this.polyspace3DAudio.currentTime = 0;
+      this.isPolySpace3DPlaying = true;
       const playPromise = this.polyspace3DAudio.play();
       if (playPromise !== undefined) {
         playPromise.catch(err => {
           if (err && (err.name === 'AbortError' || (err.message && err.message.includes('pause')))) return;
-          console.warn("[audio] PolySpace 3D audio play prevented:", err);
+          console.warn("[audio] PolySpace 3D audio play prevented (will resume on next interaction):", err);
+          this._armPolySpaceAudioUnlock();
         });
       }
-      this.isPolySpace3DPlaying = true;
     } catch (e) {
       console.warn("[audio] Error starting PolySpace 3D audio:", e);
     }
