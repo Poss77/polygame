@@ -6030,6 +6030,8 @@
         const veinColor = veinPalette[Math.floor(Math.random() * veinPalette.length)];
         const hasVeins = isCrystal || Math.random() < 0.65;
 
+        const sysLvl = (this.activeSystem && this.activeSystem.level) ? this.activeSystem.level : 1;
+        const scaledAstHp = Math.round((rad / 70) * (40 + Math.pow(sysLvl, 1.50) * 5.2));
         return {
           pos: { x, y, z },
           vel: {
@@ -6038,8 +6040,8 @@
             z: (Math.random() - 0.5) * 48
           },
           radius: rad,
-          hp: Math.round(rad * 1.35),
-          maxHp: Math.round(rad * 1.35),
+          hp: scaledAstHp,
+          maxHp: scaledAstHp,
           rot: Math.random() * Math.PI * 2,
           rotSpd: (Math.random() - 0.5) * 1.15,
           crystal: isCrystal,
@@ -7697,7 +7699,7 @@
               ast.pos.y = p.pos.y + p.forward.y * dist + p.right.y * ox + p.up.y * oy;
               ast.pos.z = p.pos.z + p.forward.z * dist + p.right.z * ox + p.up.z * oy;
               ast.hp = ast.maxHp;
-            } else if (p.evadeTimer <= 0 && dP <= ast.radius + 32) {
+            } else if (p.evadeTimer <= 0 && dP <= ast.radius + 54) {
               const dmg = Math.round(p.maxShield * 0.50);
               p.lastHitTime = now;
               if (p.shield >= dmg) {
