@@ -6055,8 +6055,9 @@
         const baseCount = (this.sectorTheme && this.sectorTheme.asteroidCount) || 10;
         const p = this.player3D;
         if (!p) return;
-        // Scale to 360-degree coverage (at least 26 asteroids across every sector theme)
-        const count = Math.max(baseCount * 2, 26);
+        // Distinct asteroid density per planet series + per-run randomness
+        const jitter = Math.floor(Math.random() * 5) - 2; // -2 .. +2
+        const count = Math.max(4, baseCount * 2 + jitter);
         for (let i = 0; i < count; i++) {
           // Place first 40% ahead at close-mid range for immediate visibility, rest across full 360-degree sphere
           this.asteroids3D.push(this._createAsteroid3D(p, i < Math.ceil(count * 0.4)));
@@ -6223,23 +6224,26 @@
         const bossType = (this.sectorTheme && this.sectorTheme.bossType) || 'carrier';
 
         if (waveNum < 3) {
-          // Ion Nebula = High-Count Fragile Swarm Rush (8 -> 14 easy ships at once, fast spawns)
+          // Ion Nebula = High-Count Swarm Rush (+20% tougher than initial pass, randomized count each try!)
           if (themeId === 'nebula') {
-            const swarmCount = waveNum === 1 ? 8 : 14;
-            const hpM = waveNum === 1 ? 0.34 : 0.30;
-            const dmgM = waveNum === 1 ? 0.44 : 0.38;
+            const swarmCount = waveNum === 1
+              ? (7 + Math.floor(Math.random() * 4))   // 7..10 ships
+              : (12 + Math.floor(Math.random() * 5)); // 12..16 ships
+            const hpM = waveNum === 1 ? 0.41 : 0.36;
+            const dmgM = waveNum === 1 ? 0.53 : 0.46;
             for (let i = 0; i < swarmCount; i++) {
               const col = i % 3 === 0 ? '#e879f9' : '#34d399';
+              const jitter = 0.92 + Math.random() * 0.16;
               this.waveSpawnQueue.push({
                 id: `e_${waveNum}_${i}`,
                 name: `⚡ Nebula Swarm ${i + 1}`,
                 archetype: 'swarm',
                 isBoss: false,
-                hp: Math.round(baseEnemyHp * hpM),
+                hp: Math.round(baseEnemyHp * hpM * jitter),
                 enemyShield: 0,
                 maxEnemyShield: 0,
                 dmg: Math.round(baseEnemyDmg * dmgM),
-                speed: 205 + speedBonus + ((i % 4) * 8),
+                speed: Math.round((205 + speedBonus + ((i % 4) * 8)) * (0.94 + Math.random() * 0.12)),
                 radius: 30,
                 color: col,
                 dist: 2650 + (i % 4) * 240,
@@ -6252,12 +6256,12 @@
               });
             }
           } else {
-            // Mix distinct enemy archetypes per planet series & wave!
-            const seed = this.activeSystem.id;
+            // Mix distinct enemy archetypes per planet series & wave + slight per-run randomness!
+            const seed = this.activeSystem.id + Math.floor(Math.random() * 4);
             const wave1Pools = themeId === 'corona'
-              ? [['sniper', 'missile', 'fighter', 'sniper']]
+              ? [['sniper', 'missile', 'fighter', 'sniper'], ['sniper', 'fighter', 'missile', 'swarm']]
               : themeId === 'rift'
-                ? [['shielded', 'missile', 'shielded', 'fighter', 'swarm']]
+                ? [['shielded', 'missile', 'shielded', 'fighter', 'swarm'], ['shielded', 'sniper', 'missile', 'fighter']]
                 : [
                     ['swarm', 'swarm', 'fighter', 'sniper'],
                     ['fighter', 'missile', 'swarm', 'swarm'],
@@ -6265,18 +6269,27 @@
                     ['swarm', 'missile', 'fighter', 'shielded']
                   ];
             const wave2Pools = themeId === 'corona'
-              ? [['sniper', 'missile', 'sniper', 'fighter', 'missile']]
+              ? [['sniper', 'missile', 'sniper', 'fighter', 'missile'], ['missile', 'sniper', 'fighter', 'sniper', 'swarm']]
               : themeId === 'rift'
-                ? [['shielded', 'shielded', 'missile', 'sniper', 'fighter', 'swarm']]
+                ? [['shielded', 'shielded', 'missile', 'sniper', 'fighter', 'swarm'], ['shielded', 'missile', 'shielded', 'sniper', 'missile']]
                 : [
                     ['shielded', 'missile', 'sniper', 'fighter', 'swarm'],
                     ['missile', 'shielded', 'swarm', 'swarm', 'sniper'],
                     ['sniper', 'missile', 'shielded', 'fighter', 'missile'],
                     ['shielded', 'sniper', 'missile', 'swarm', 'fighter']
                   ];
-            const roster = waveNum === 1
-              ? wave1Pools[seed % wave1Pools.length]
-              : wave2Pools[(seed + 1) % wave2Pools.length];
+            const baseRoster = waveNum === 1
+              ? [...wave1Pools[seed % wave1Pools.length]]
+              : [...wave2Pools[(seed + 1) % wave2Pools.length]];
+            // Random +/- 1 ship count variation per attempt
+            const deltaRoll = Math.random();
+            if (deltaRoll < 0.30 && baseRoster.length > 3) {
+              baseRoster.pop();
+            } else if (deltaRoll > 0.68) {
+              const extras = themeId === 'corona' ? ['sniper', 'missile'] : themeId === 'rift' ? ['shielded', 'swarm'] : ['swarm', 'fighter', 'missile'];
+              baseRoster.push(extras[Math.floor(Math.random() * extras.length)]);
+            }
+            const roster = baseRoster;
             const count = roster.length;
 
             for (let i = 0; i < count; i++) {
@@ -6289,8 +6302,9 @@
                 missile:  { name: `🚀 Missile Gunship ${i + 1}`, hpM: 1.15, dmgM: 1.15, spd: 145, rad: 46, col: '#f97316', shieldM: 0 },
                 fighter:  { name: isWave2 ? `Heavy Raider β-${i + 1}` : `Scout Interceptor α-${i + 1}`, hpM: isWave2 ? 1.25 : 1.0, dmgM: isWave2 ? 1.1 : 1.0, spd: 155, rad: 42, col: isWave2 ? '#f59e0b' : '#ff0055', shieldM: 0 }
               }[arch];
-              const hpVal = Math.round(baseEnemyHp * cfg.hpM * (isWave2 ? 1.15 : 1.0));
-              const maxEShield = cfg.shieldM > 0 ? Math.round(baseEnemyHp * cfg.shieldM) : 0;
+              const jitter = 0.92 + Math.random() * 0.16;
+              const hpVal = Math.round(baseEnemyHp * cfg.hpM * (isWave2 ? 1.15 : 1.0) * jitter);
+              const maxEShield = cfg.shieldM > 0 ? Math.round(baseEnemyHp * cfg.shieldM * jitter) : 0;
               this.waveSpawnQueue.push({
                 id: `e_${waveNum}_${i}`,
                 name: cfg.name,
@@ -6300,7 +6314,7 @@
                 enemyShield: maxEShield,
                 maxEnemyShield: maxEShield,
                 dmg: Math.round(baseEnemyDmg * cfg.dmgM),
-                speed: cfg.spd + speedBonus + (i * 6),
+                speed: Math.round((cfg.spd + speedBonus + (i * 6)) * (0.94 + Math.random() * 0.12)),
                 radius: cfg.rad,
                 color: cfg.col,
                 dist: arch === 'sniper' ? 3550 : (3100 + (i % 3) * 260),
@@ -6339,7 +6353,7 @@
               reengageDist: 3400
             });
           } else if (bossType === 'twins') {
-            // Ion Nebula: 2 Fast Flanking Twin Phantom Bosses!
+            // Ion Nebula: 2 Fast Flanking Twin Phantom Bosses (+20% tougher!)
             [-1, 1].forEach((side, idx) => {
               this.waveSpawnQueue.push({
                 id: `boss_twin_${idx}`,
@@ -6348,11 +6362,11 @@
                 bossType: 'twins',
                 isBoss: true,
                 isSingularityBoss: false,
-                hp: Math.round(baseEnemyHp * 2.25),
-                enemyShield: Math.round(baseEnemyHp * 0.45),
-                maxEnemyShield: Math.round(baseEnemyHp * 0.45),
-                dmg: Math.round(baseEnemyDmg * 1.0),
-                speed: 172 + Math.min(35, sysLvl * 0.7),
+                hp: Math.round(baseEnemyHp * 2.70),
+                enemyShield: Math.round(baseEnemyHp * 0.55),
+                maxEnemyShield: Math.round(baseEnemyHp * 0.55),
+                dmg: Math.round(baseEnemyDmg * 1.20),
+                speed: 176 + Math.min(35, sysLvl * 0.7),
                 radius: 58,
                 color: idx === 0 ? '#e879f9' : '#38bdf8',
                 dist: 3200,
@@ -7684,11 +7698,19 @@
               ast.pos.z = p.pos.z + p.forward.z * dist + p.right.z * ox + p.up.z * oy;
               ast.hp = ast.maxHp;
             } else if (p.evadeTimer <= 0 && dP <= ast.radius + 32) {
-              const dmg = Math.round(p.maxShield * 0.14);
-              if (p.shield >= dmg) p.shield -= dmg;
-              else { p.hull = Math.max(0, p.hull - (dmg - p.shield)); p.shield = 0; }
-              this.screenShake = Math.max(this.screenShake || 0, 10);
-              this.spawn3DExplosion(ast.pos, '#f59e0b', 20);
+              const dmg = Math.round(p.maxShield * 0.50);
+              p.lastHitTime = now;
+              if (p.shield >= dmg) {
+                p.shield -= dmg;
+                this.shieldHitFlash = Math.max(this.shieldHitFlash || 0, 0.55);
+              } else {
+                p.hull = Math.max(0, p.hull - (dmg - p.shield));
+                p.shield = 0;
+                this.hullHitFlash = Math.max(this.hullHitFlash || 0, 0.70);
+              }
+              this.screenShake = Math.max(this.screenShake || 0, 14);
+              this.spawn3DExplosion(ast.pos, '#f59e0b', 24);
+              this.showToast('🪨 ASTEROID IMPACT! (-50% Shield — Roll [SHIFT] to evade!)');
               this.asteroids3D.splice(i, 1);
               if (p.hull <= 0) { this.end3DMission(false); return; }
             }
@@ -8816,17 +8838,115 @@
             [13, 15, 16, '#ffd700', '#00f0ff'],
             [13, 16, 14, '#e879f9', '#ffd700']
           ];
+        } else if (e.isBoss && e.bossType === 'carrier') {
+          // ASTEROID BELT BOSS: Heavy Armored Twin-Bay Carrier Mothership
+          verts = [
+            [0.55, 0.22, 1.30],   // 0: bow starboard upper
+            [-0.55, 0.22, 1.30],  // 1: bow port upper
+            [0.55, -0.22, 1.30],  // 2: bow starboard lower
+            [-0.55, -0.22, 1.30], // 3: bow port lower
+            [1.65, 0.18, 0.35],   // 4: starboard flight deck front
+            [-1.65, 0.18, 0.35],  // 5: port flight deck front
+            [1.65, 0.18, -0.95],  // 6: starboard flight deck rear
+            [-1.65, 0.18, -0.95], // 7: port flight deck rear
+            [1.45, -0.25, -0.45], // 8: starboard belly bay
+            [-1.45, -0.25, -0.45],// 9: port belly bay
+            [0.32, 0.72, -0.25],  // 10: command tower starboard
+            [-0.32, 0.72, -0.25], // 11: command tower port
+            [0.65, 0.22, -1.25],  // 12: stern starboard
+            [-0.65, 0.22, -1.25]  // 13: stern port
+          ];
+          faces = [
+            [0, 1, 10, '#78350f', '#fbbf24'],
+            [1, 11, 10, '#92400e', '#fde047'],
+            [0, 2, 3, '#451a03', '#f59e0b'],
+            [0, 3, 1, '#451a03', '#f59e0b'],
+            [0, 4, 6, '#334155', '#fbbf24'], // Starboard armored deck
+            [0, 6, 12, '#1e293b', '#f59e0b'],
+            [1, 7, 5, '#334155', '#fbbf24'], // Port armored deck
+            [1, 13, 7, '#1e293b', '#f59e0b'],
+            [4, 8, 6, '#f59e0b', '#fde047'], // Glowing starboard drone hangar bay
+            [5, 7, 9, '#f59e0b', '#fde047'], // Glowing port drone hangar bay
+            [2, 8, 4, '#1c1917', '#f59e0b'],
+            [3, 5, 9, '#1c1917', '#f59e0b'],
+            [10, 12, 6, '#451a03', '#fbbf24'],
+            [11, 7, 13, '#451a03', '#fbbf24'],
+            [10, 11, 13, '#b45309', '#fde047'],
+            [10, 13, 12, '#fbbf24', '#fde047']
+          ];
+        } else if (e.isBoss && e.bossType === 'twins') {
+          // ION NEBULA BOSS: Razor Forward-Swept Twin Phantom Ace
+          const accent = e.color || '#e879f9';
+          verts = [
+            [0, 0, 1.55],         // 0: needle prow
+            [0.35, 0.22, 0.35],   // 1: canopy right
+            [-0.35, 0.22, 0.35],  // 2: canopy left
+            [0, -0.20, 0.20],     // 3: ventral spine
+            [1.60, 0.08, 0.70],   // 4: forward-swept starboard blade tip
+            [-1.60, 0.08, 0.70],  // 5: forward-swept port blade tip
+            [0.95, 0.05, -0.75],  // 6: starboard wing root
+            [-0.95, 0.05, -0.75], // 7: port wing root
+            [0.42, 0.62, -0.95],  // 8: starboard twin tail fin
+            [-0.42, 0.62, -0.95], // 9: port twin tail fin
+            [0, 0.02, -1.15]      // 10: central thruster core
+          ];
+          faces = [
+            [0, 1, 2, '#581c87', accent],
+            [0, 3, 1, '#1e1b4b', accent],
+            [0, 2, 3, '#1e1b4b', accent],
+            [1, 4, 6, '#3b0764', accent],
+            [2, 7, 5, '#3b0764', accent],
+            [3, 6, 4, '#0f172a', accent],
+            [3, 5, 7, '#0f172a', accent],
+            [1, 6, 8, '#4c1d95', '#ffffff'],
+            [2, 9, 7, '#4c1d95', '#ffffff'],
+            [1, 8, 10, '#312e81', accent],
+            [2, 10, 9, '#312e81', accent],
+            [8, 9, 10, accent, '#ffffff']
+          ];
+        } else if (e.isBoss && e.bossType === 'juggernaut') {
+          // DEEP VOID RIFT BOSS: Octahedral Shielded Void Juggernaut Fortress
+          verts = [
+            [0, 0, 1.35],         // 0: front core prism
+            [0, 0, -1.35],        // 1: rear core prism
+            [0, 0.95, 0],         // 2: top shield pylon
+            [0, -0.95, 0],        // 3: bottom shield pylon
+            [1.15, 0, 0.20],      // 4: starboard emitter wing
+            [-1.15, 0, 0.20],     // 5: port emitter wing
+            [0.72, 0.58, -0.45],  // 6: upper-right armor plate
+            [-0.72, 0.58, -0.45], // 7: upper-left armor plate
+            [0.72, -0.58, -0.45], // 8: lower-right armor plate
+            [-0.72, -0.58, -0.45] // 9: lower-left armor plate
+          ];
+          faces = [
+            [0, 2, 4, '#083344', '#00f0ff'],
+            [0, 5, 2, '#083344', '#00f0ff'],
+            [0, 4, 3, '#0c4a6e', '#38bdf8'],
+            [0, 3, 5, '#0c4a6e', '#38bdf8'],
+            [2, 6, 4, '#155e75', '#22d3ee'],
+            [2, 5, 7, '#155e75', '#22d3ee'],
+            [3, 4, 8, '#0f172a', '#00f0ff'],
+            [3, 9, 5, '#0f172a', '#00f0ff'],
+            [1, 6, 2, '#164e63', '#00f0ff'],
+            [1, 2, 7, '#164e63', '#00f0ff'],
+            [1, 4, 6, '#00f0ff', '#ffffff'],
+            [1, 7, 5, '#00f0ff', '#ffffff'],
+            [1, 8, 4, '#083344', '#38bdf8'],
+            [1, 5, 9, '#083344', '#38bdf8'],
+            [1, 3, 8, '#0c4a6e', '#00f0ff'],
+            [1, 9, 3, '#0c4a6e', '#00f0ff']
+          ];
         } else if (e.isBoss) {
-          // WAVE 3: Massive 3D Faceted Dreadnought Cruiser
+          // SOLAR CORONA BOSS: Fiery Solar Siege Dreadnought
           verts = [
             [0, 0, 1.35],       // 0: bow nose
             [0.65, 0.25, 0.35], // 1: front-right upper
             [-0.65, 0.25, 0.35],// 2: front-left upper
             [0.65, -0.25, 0.35],// 3: front-right lower
             [-0.65, -0.25, 0.35],// 4: front-left lower
-            [1.35, 0, -0.25],   // 5: starboard sponson wing
-            [-1.35, 0, -0.25],  // 6: port sponson wing
-            [0, 0.48, -0.25],   // 7: upper bridge spire
+            [1.45, 0, -0.15],   // 5: starboard solar cannon wing
+            [-1.45, 0, -0.15],  // 6: port solar cannon wing
+            [0, 0.52, -0.25],   // 7: upper bridge spire
             [0, -0.42, -0.25],  // 8: lower keel
             [0.55, 0.2, -1.15], // 9: stern right upper
             [-0.55, 0.2, -1.15],// 10: stern left upper
@@ -8834,23 +8954,23 @@
             [-0.55, -0.2, -1.15]// 12: stern left lower
           ];
           faces = [
-            [0, 1, 2, '#3b2066', '#c084fc'],
-            [0, 4, 3, '#1e1b4b', '#a855f7'],
-            [0, 3, 1, '#2e1065', '#c084fc'],
-            [0, 2, 4, '#2e1065', '#c084fc'],
-            [1, 7, 2, '#4c1d95', '#e879f9'],
-            [3, 4, 8, '#17153b', '#a855f7'],
-            [1, 5, 7, '#312e81', '#c084fc'],
-            [1, 3, 5, '#1e1b4b', '#a855f7'],
-            [2, 7, 6, '#312e81', '#c084fc'],
-            [2, 6, 4, '#1e1b4b', '#a855f7'],
-            [7, 5, 9, '#2e1065', '#c084fc'],
-            [7, 10, 6, '#2e1065', '#c084fc'],
-            [7, 9, 10, '#4c1d95', '#ffd700'],
-            [8, 11, 5, '#0f172a', '#a855f7'],
-            [8, 6, 12, '#0f172a', '#a855f7'],
-            [9, 11, 12, '#ffd700', '#c084fc'], // Glowing stern reactor
-            [9, 12, 10, '#e879f9', '#c084fc']
+            [0, 1, 2, '#7c2d12', '#fb923c'],
+            [0, 4, 3, '#431407', '#f97316'],
+            [0, 3, 1, '#9a3412', '#fdba74'],
+            [0, 2, 4, '#9a3412', '#fdba74'],
+            [1, 7, 2, '#c2410c', '#fde047'],
+            [3, 4, 8, '#431407', '#f97316'],
+            [1, 5, 7, '#7c2d12', '#fb923c'],
+            [1, 3, 5, '#431407', '#f97316'],
+            [2, 7, 6, '#7c2d12', '#fb923c'],
+            [2, 6, 4, '#431407', '#f97316'],
+            [7, 5, 9, '#9a3412', '#fb923c'],
+            [7, 10, 6, '#9a3412', '#fb923c'],
+            [7, 9, 10, '#ea580c', '#fde047'],
+            [8, 11, 5, '#1c1917', '#f97316'],
+            [8, 6, 12, '#1c1917', '#f97316'],
+            [9, 11, 12, '#fde047', '#fb923c'],
+            [9, 12, 10, '#fb923c', '#fde047']
           ];
         } else if (e.color === '#f59e0b') {
           // WAVE 2: Heavy 3D Twin-Boom Armored Gunship
@@ -9377,61 +9497,179 @@
       renderPlayer3DShip(sx, sy) {
         const ctx = this.ctx;
         const p = this.player3D;
+        const accent = (this.rarityBonus && this.rarityBonus.pct > 0 && this.rarityBonus.color) ? this.rarityBonus.color : '#00f0ff';
+        const isOvercharged = (this.overchargeTimer || 0) > 0;
+        const now = performance.now();
+        const pulse = 0.85 + 0.15 * Math.sin(now * 0.028);
+
         ctx.save();
         ctx.translate(sx, sy - p.pitchRate * 18);
         ctx.rotate(p.rollBank + (p.rollAnimAngle || 0));
 
-        // Glowing Phase-Evade Aura during Barrel Roll
+        // Glowing Phase-Evade Aura during Barrel Roll (or Shield Hit Shimmer)
         if (p.evadeTimer > 0) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.85)';
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.14)';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.9)';
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.16)';
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.arc(0, 0, 74, 0, Math.PI * 2);
+          ctx.arc(0, 0, 78, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        } else if ((this.shieldHitFlash || 0) > 0.05) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.85, this.shieldHitFlash)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 76, 48, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
 
-        // Swept 3D Starfighter Wings
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = '#00f0ff';
+        // Animated Twin Plasma Afterburner Plumes (behind engine nozzles)
+        const plumeLen = (p.evadeTimer > 0 ? 44 : (isOvercharged ? 36 : 26)) * pulse;
+        const plumeColor = isOvercharged ? '#ffd700' : accent;
+        [-13, 13].forEach((nx) => {
+          const pGrad = ctx.createLinearGradient(nx, 16, nx, 16 + plumeLen);
+          pGrad.addColorStop(0, '#ffffff');
+          pGrad.addColorStop(0.35, plumeColor);
+          pGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.moveTo(nx - 6, 16);
+          ctx.lineTo(nx + 6, 16);
+          ctx.lineTo(nx, 16 + plumeLen);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Outer Swept Delta Wings with Metallic Gradient
+        const wingGrad = ctx.createLinearGradient(-72, 0, 72, 26);
+        wingGrad.addColorStop(0, '#091124');
+        wingGrad.addColorStop(0.5, '#1e293b');
+        wingGrad.addColorStop(1, '#091124');
+        ctx.fillStyle = wingGrad;
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(0, -26);
-        ctx.lineTo(68, 18);
-        ctx.lineTo(48, 28);
-        ctx.lineTo(16, 14);
-        ctx.lineTo(-16, 14);
-        ctx.lineTo(-48, 28);
-        ctx.lineTo(-68, 18);
+        ctx.moveTo(0, -28);
+        ctx.lineTo(24, -4);
+        ctx.lineTo(74, 16);
+        ctx.lineTo(66, 26);
+        ctx.lineTo(44, 24);
+        ctx.lineTo(18, 16);
+        ctx.lineTo(-18, 16);
+        ctx.lineTo(-44, 24);
+        ctx.lineTo(-66, 26);
+        ctx.lineTo(-74, 16);
+        ctx.lineTo(-24, -4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Central Fuselage
-        ctx.fillStyle = '#1e293b';
+        // Inner Armored Wing Strakes (beveled detail)
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.2;
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          ctx.moveTo(side * 16, -6);
+          ctx.lineTo(side * 54, 15);
+          ctx.lineTo(side * 42, 21);
+          ctx.lineTo(side * 16, 11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Wing-Mounted Plasma Cannons (Twin or Quad at Turret Lvl 25+)
+        const cannonXs = this.turretLevel >= 25 ? [-50, -30, 30, 50] : [-38, 38];
+        const cannonTipCol = isOvercharged ? '#ffd700' : (this.turretLevel >= 40 ? '#ffd700' : accent);
+        cannonXs.forEach((cx) => {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(cx - 2, -6, 4, 18);
+          ctx.fillStyle = cannonTipCol;
+          ctx.beginPath();
+          ctx.arc(cx, -7, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Sculpted Central Fuselage Nose & Dorsal Ridge
+        const bodyGrad = ctx.createLinearGradient(0, -44, 0, 22);
+        bodyGrad.addColorStop(0, '#334155');
+        bodyGrad.addColorStop(0.55, '#1e293b');
+        bodyGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bodyGrad;
         ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(0, -38);
-        ctx.lineTo(16, 18);
-        ctx.lineTo(-16, 18);
+        ctx.moveTo(0, -44);
+        ctx.lineTo(13, -8);
+        ctx.lineTo(18, 18);
+        ctx.lineTo(9, 22);
+        ctx.lineTo(-9, 22);
+        ctx.lineTo(-18, 18);
+        ctx.lineTo(-13, -8);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Twin Glowing Afterburner Thruster Cores
-        const thrusterRadius = 6 + (p.speed / 160);
-        const grad = ctx.createRadialGradient(0, 18, 2, 0, 18, thrusterRadius * 2.2);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.4, '#00f0ff');
-        grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
-        ctx.fillStyle = grad;
+        // Glossy Cockpit Canopy + Specular Highlight
+        const canopyGrad = ctx.createLinearGradient(0, -24, 0, 2);
+        canopyGrad.addColorStop(0, '#bae6fd');
+        canopyGrad.addColorStop(0.45, '#0284c7');
+        canopyGrad.addColorStop(1, '#082f49');
+        ctx.fillStyle = canopyGrad;
         ctx.beginPath();
-        ctx.arc(-11, 18, thrusterRadius * 1.5, 0, Math.PI * 2);
-        ctx.arc(11, 18, thrusterRadius * 1.5, 0, Math.PI * 2);
+        ctx.moveTo(0, -24);
+        ctx.lineTo(7, -6);
+        ctx.lineTo(5, 4);
+        ctx.lineTo(-5, 4);
+        ctx.lineTo(-7, -6);
+        ctx.closePath();
         ctx.fill();
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Twin Angled Vertical Stabilizer Tail Fins (react subtly to yaw)
+        const finTilt = Math.max(-5, Math.min(5, -p.yawRate * 3));
+        [-1, 1].forEach((side) => {
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(side * 14, 2);
+          ctx.lineTo(side * 24 + finTilt, -12);
+          ctx.lineTo(side * 20 + finTilt * 0.5, 19);
+          ctx.lineTo(side * 12, 19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Wingtip Navigation Strobes (Port Crimson / Starboard Emerald)
+        ctx.fillStyle = '#ff0055';
+        ctx.beginPath();
+        ctx.arc(-71, 18, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#00ff88';
+        ctx.beginPath();
+        ctx.arc(71, 18, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glowing Twin Engine Nozzle Cores
+        [-13, 13].forEach((nx) => {
+          const coreGrad = ctx.createRadialGradient(nx, 18, 1, nx, 18, 9);
+          coreGrad.addColorStop(0, '#ffffff');
+          coreGrad.addColorStop(0.45, plumeColor);
+          coreGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(nx, 18, 9, 0, Math.PI * 2);
+          ctx.fill();
+        });
 
         ctx.restore();
       }
