@@ -5932,11 +5932,12 @@
           {
             id: 'asteroids',
             label: '🪨 Asteroid Belt',
+            bossType: 'carrier',
             bgTop: '#030712',
             bgBot: '#0b1120',
             nebulaColor: 'rgba(56, 189, 248, 0.10)',
             dustColor: 'rgba(148, 163, 184, 0.5)',
-            asteroidCount: 14,
+            asteroidCount: 16,
             missileCdMult: 1.0,
             speedMult: 1.0,
             dropBonus: 0.05
@@ -5944,11 +5945,12 @@
           {
             id: 'nebula',
             label: '🟣 Ion Nebula',
+            bossType: 'twins',
             bgTop: '#0e041d',
             bgBot: '#1f0836',
             nebulaColor: 'rgba(192, 132, 252, 0.20)',
             dustColor: 'rgba(232, 121, 249, 0.55)',
-            asteroidCount: 10,
+            asteroidCount: 5,
             missileCdMult: 0.85,
             speedMult: 1.0,
             dropBonus: 0.0
@@ -5956,11 +5958,12 @@
           {
             id: 'corona',
             label: '☀️ Solar Corona',
+            bossType: 'siege',
             bgTop: '#160903',
             bgBot: '#291206',
             nebulaColor: 'rgba(251, 146, 60, 0.18)',
             dustColor: 'rgba(253, 224, 71, 0.55)',
-            asteroidCount: 4,
+            asteroidCount: 2,
             missileCdMult: 1.0,
             speedMult: 1.12,
             dropBonus: 0.0
@@ -5968,12 +5971,13 @@
           {
             id: 'rift',
             label: '💠 Deep Void Rift',
+            bossType: 'juggernaut',
             bgTop: '#020817',
             bgBot: '#041e33',
             nebulaColor: 'rgba(0, 240, 255, 0.16)',
             dustColor: 'rgba(0, 240, 255, 0.55)',
-            asteroidCount: 8,
-            missileCdMult: 0.92,
+            asteroidCount: 9,
+            missileCdMult: 0.82,
             speedMult: 1.05,
             dropBonus: 0.08
           }
@@ -6215,82 +6219,221 @@
         this.waveSpawnQueue = [];
         this.nextSpawnAt = performance.now(); // First ship warps in immediately; each subsequent ship every 1.0s
 
-        if (waveNum < 3) {
-          // Mix distinct enemy archetypes per system & wave so every Solar System feels different!
-          const seed = this.activeSystem.id;
-          const wave1Pools = [
-            ['swarm', 'swarm', 'fighter', 'sniper'],
-            ['fighter', 'missile', 'swarm', 'swarm'],
-            ['shielded', 'fighter', 'swarm', 'sniper'],
-            ['swarm', 'missile', 'fighter', 'shielded']
-          ];
-          const wave2Pools = [
-            ['shielded', 'missile', 'sniper', 'fighter', 'swarm'],
-            ['missile', 'shielded', 'swarm', 'swarm', 'sniper'],
-            ['sniper', 'missile', 'shielded', 'fighter', 'missile'],
-            ['shielded', 'sniper', 'missile', 'swarm', 'fighter']
-          ];
-          const roster = waveNum === 1
-            ? wave1Pools[seed % wave1Pools.length]
-            : wave2Pools[(seed + 1) % wave2Pools.length];
-          const count = roster.length;
+        const themeId = (this.sectorTheme && this.sectorTheme.id) || 'asteroids';
+        const bossType = (this.sectorTheme && this.sectorTheme.bossType) || 'carrier';
 
-          for (let i = 0; i < count; i++) {
-            const arch = roster[i];
-            const isWave2 = waveNum === 2;
-            const cfg = {
-              swarm:    { name: `⚡ Swarm Drone ${i + 1}`,     hpM: 0.56, dmgM: 0.72, spd: 210, rad: 30, col: '#34d399', shieldM: 0 },
-              sniper:   { name: `🎯 Sniper Frigate ${i + 1}`,  hpM: 0.95, dmgM: 1.45, spd: 132, rad: 44, col: '#f43f5e', shieldM: 0 },
-              shielded: { name: `🛡️ Shield Cruiser ${i + 1}`,  hpM: 1.05, dmgM: 1.05, spd: 138, rad: 48, col: '#38bdf8', shieldM: 0.65 },
-              missile:  { name: `🚀 Missile Gunship ${i + 1}`, hpM: 1.15, dmgM: 1.15, spd: 145, rad: 46, col: '#f97316', shieldM: 0 },
-              fighter:  { name: isWave2 ? `Heavy Raider β-${i + 1}` : `Scout Interceptor α-${i + 1}`, hpM: isWave2 ? 1.25 : 1.0, dmgM: isWave2 ? 1.1 : 1.0, spd: 155, rad: 42, col: isWave2 ? '#f59e0b' : '#ff0055', shieldM: 0 }
-            }[arch];
-            const hpVal = Math.round(baseEnemyHp * cfg.hpM * (isWave2 ? 1.15 : 1.0));
-            const maxEShield = cfg.shieldM > 0 ? Math.round(baseEnemyHp * cfg.shieldM) : 0;
-            this.waveSpawnQueue.push({
-              id: `e_${waveNum}_${i}`,
-              name: cfg.name,
-              archetype: arch,
-              isBoss: false,
-              hp: hpVal,
-              enemyShield: maxEShield,
-              maxEnemyShield: maxEShield,
-              dmg: Math.round(baseEnemyDmg * cfg.dmgM),
-              speed: cfg.spd + speedBonus + (i * 6),
-              radius: cfg.rad,
-              color: cfg.col,
-              dist: arch === 'sniper' ? 3550 : (3100 + (i % 3) * 260),
-              spreadX: (i - (count - 1) / 2) * 340,
-              spreadY: ((i % 2 === 0 ? 1 : -1) * 180),
-              flankSide: i % 2 === 0 ? 1 : -1,
-              flankUp: ((i % 3) - 1) * 170,
-              reengageDist: arch === 'sniper' ? 3200 : (2750 + (i % 3) * 260)
-            });
+        if (waveNum < 3) {
+          // Ion Nebula = High-Count Fragile Swarm Rush (8 -> 14 easy ships at once, fast spawns)
+          if (themeId === 'nebula') {
+            const swarmCount = waveNum === 1 ? 8 : 14;
+            const hpM = waveNum === 1 ? 0.34 : 0.30;
+            const dmgM = waveNum === 1 ? 0.44 : 0.38;
+            for (let i = 0; i < swarmCount; i++) {
+              const col = i % 3 === 0 ? '#e879f9' : '#34d399';
+              this.waveSpawnQueue.push({
+                id: `e_${waveNum}_${i}`,
+                name: `⚡ Nebula Swarm ${i + 1}`,
+                archetype: 'swarm',
+                isBoss: false,
+                hp: Math.round(baseEnemyHp * hpM),
+                enemyShield: 0,
+                maxEnemyShield: 0,
+                dmg: Math.round(baseEnemyDmg * dmgM),
+                speed: 205 + speedBonus + ((i % 4) * 8),
+                radius: 30,
+                color: col,
+                dist: 2650 + (i % 4) * 240,
+                spreadX: ((i % 5) - 2) * 320,
+                spreadY: ((i % 3) - 1) * 210,
+                flankSide: i % 2 === 0 ? 1 : -1,
+                flankUp: ((i % 3) - 1) * 180,
+                reengageDist: 2450 + (i % 3) * 240,
+                spawnDelayMs: waveNum === 1 ? 320 : 250
+              });
+            }
+          } else {
+            // Mix distinct enemy archetypes per planet series & wave!
+            const seed = this.activeSystem.id;
+            const wave1Pools = themeId === 'corona'
+              ? [['sniper', 'missile', 'fighter', 'sniper']]
+              : themeId === 'rift'
+                ? [['shielded', 'missile', 'shielded', 'fighter', 'swarm']]
+                : [
+                    ['swarm', 'swarm', 'fighter', 'sniper'],
+                    ['fighter', 'missile', 'swarm', 'swarm'],
+                    ['shielded', 'fighter', 'swarm', 'sniper'],
+                    ['swarm', 'missile', 'fighter', 'shielded']
+                  ];
+            const wave2Pools = themeId === 'corona'
+              ? [['sniper', 'missile', 'sniper', 'fighter', 'missile']]
+              : themeId === 'rift'
+                ? [['shielded', 'shielded', 'missile', 'sniper', 'fighter', 'swarm']]
+                : [
+                    ['shielded', 'missile', 'sniper', 'fighter', 'swarm'],
+                    ['missile', 'shielded', 'swarm', 'swarm', 'sniper'],
+                    ['sniper', 'missile', 'shielded', 'fighter', 'missile'],
+                    ['shielded', 'sniper', 'missile', 'swarm', 'fighter']
+                  ];
+            const roster = waveNum === 1
+              ? wave1Pools[seed % wave1Pools.length]
+              : wave2Pools[(seed + 1) % wave2Pools.length];
+            const count = roster.length;
+
+            for (let i = 0; i < count; i++) {
+              const arch = roster[i];
+              const isWave2 = waveNum === 2;
+              const cfg = {
+                swarm:    { name: `⚡ Swarm Drone ${i + 1}`,     hpM: 0.56, dmgM: 0.72, spd: 210, rad: 30, col: '#34d399', shieldM: 0 },
+                sniper:   { name: `🎯 Sniper Frigate ${i + 1}`,  hpM: 0.95, dmgM: 1.45, spd: 132, rad: 44, col: '#f43f5e', shieldM: 0 },
+                shielded: { name: `🛡️ Shield Cruiser ${i + 1}`,  hpM: 1.05, dmgM: 1.05, spd: 138, rad: 48, col: '#38bdf8', shieldM: 0.65 },
+                missile:  { name: `🚀 Missile Gunship ${i + 1}`, hpM: 1.15, dmgM: 1.15, spd: 145, rad: 46, col: '#f97316', shieldM: 0 },
+                fighter:  { name: isWave2 ? `Heavy Raider β-${i + 1}` : `Scout Interceptor α-${i + 1}`, hpM: isWave2 ? 1.25 : 1.0, dmgM: isWave2 ? 1.1 : 1.0, spd: 155, rad: 42, col: isWave2 ? '#f59e0b' : '#ff0055', shieldM: 0 }
+              }[arch];
+              const hpVal = Math.round(baseEnemyHp * cfg.hpM * (isWave2 ? 1.15 : 1.0));
+              const maxEShield = cfg.shieldM > 0 ? Math.round(baseEnemyHp * cfg.shieldM) : 0;
+              this.waveSpawnQueue.push({
+                id: `e_${waveNum}_${i}`,
+                name: cfg.name,
+                archetype: arch,
+                isBoss: false,
+                hp: hpVal,
+                enemyShield: maxEShield,
+                maxEnemyShield: maxEShield,
+                dmg: Math.round(baseEnemyDmg * cfg.dmgM),
+                speed: cfg.spd + speedBonus + (i * 6),
+                radius: cfg.rad,
+                color: cfg.col,
+                dist: arch === 'sniper' ? 3550 : (3100 + (i % 3) * 260),
+                spreadX: (i - (count - 1) / 2) * 340,
+                spreadY: ((i % 2 === 0 ? 1 : -1) * 180),
+                flankSide: i % 2 === 0 ? 1 : -1,
+                flankUp: ((i % 3) - 1) * 170,
+                reengageDist: arch === 'sniper' ? 3200 : (2750 + (i % 3) * 260)
+              });
+            }
           }
         } else {
-          // Wave 3: Solar System Command Boss (System #50 = Colossal Singularity Leviathan Mothership!)
+          // Wave 3: Planet-Series-Specific Boss Encounters!
           const isFinalBoss = this.activeSystem.id === 50;
           this.bossPhase2Triggered = false;
-          this.waveSpawnQueue.push({
-            id: 'boss_main',
-            name: isFinalBoss ? '👑 SINGULARITY LEVIATHAN MOTHERSHIP' : `👑 ${this.activeSystem.name} Dreadnought`,
-            archetype: 'boss',
-            isBoss: true,
-            isSingularityBoss: isFinalBoss,
-            hp: Math.round(baseEnemyHp * (isFinalBoss ? 5.4 : 4.6)),
-            enemyShield: Math.round(baseEnemyHp * (isFinalBoss ? 1.6 : 1.0)),
-            maxEnemyShield: Math.round(baseEnemyHp * (isFinalBoss ? 1.6 : 1.0)),
-            dmg: Math.round(baseEnemyDmg * (isFinalBoss ? 1.75 : 1.6)),
-            speed: isFinalBoss ? 128 : (112 + Math.min(35, sysLvl * 0.7)),
-            radius: isFinalBoss ? 172 : 88,
-            color: isFinalBoss ? '#ffd700' : '#c084fc',
-            dist: isFinalBoss ? 3900 : 3500,
-            spreadX: 0,
-            spreadY: isFinalBoss ? 90 : 60,
-            flankSide: 1,
-            flankUp: isFinalBoss ? 160 : 120,
-            reengageDist: isFinalBoss ? 3400 : 3000
-          });
+          if (isFinalBoss) {
+            this.waveSpawnQueue.push({
+              id: 'boss_main',
+              name: '👑 SINGULARITY LEVIATHAN MOTHERSHIP',
+              archetype: 'boss',
+              bossType: 'carrier',
+              isBoss: true,
+              isSingularityBoss: true,
+              hp: Math.round(baseEnemyHp * 5.4),
+              enemyShield: Math.round(baseEnemyHp * 1.6),
+              maxEnemyShield: Math.round(baseEnemyHp * 1.6),
+              dmg: Math.round(baseEnemyDmg * 1.75),
+              speed: 118,
+              radius: 172,
+              color: '#ffd700',
+              dist: 3900,
+              spreadX: 0,
+              spreadY: 90,
+              flankSide: 1,
+              flankUp: 160,
+              reengageDist: 3400
+            });
+          } else if (bossType === 'twins') {
+            // Ion Nebula: 2 Fast Flanking Twin Phantom Bosses!
+            [-1, 1].forEach((side, idx) => {
+              this.waveSpawnQueue.push({
+                id: `boss_twin_${idx}`,
+                name: idx === 0 ? `⚡ ${this.activeSystem.name} Phantom Alpha` : `⚡ ${this.activeSystem.name} Phantom Omega`,
+                archetype: 'boss',
+                bossType: 'twins',
+                isBoss: true,
+                isSingularityBoss: false,
+                hp: Math.round(baseEnemyHp * 2.25),
+                enemyShield: Math.round(baseEnemyHp * 0.45),
+                maxEnemyShield: Math.round(baseEnemyHp * 0.45),
+                dmg: Math.round(baseEnemyDmg * 1.0),
+                speed: 172 + Math.min(35, sysLvl * 0.7),
+                radius: 58,
+                color: idx === 0 ? '#e879f9' : '#38bdf8',
+                dist: 3200,
+                spreadX: side * 520,
+                spreadY: side * 120,
+                flankSide: side,
+                flankUp: side * 150,
+                reengageDist: 2650,
+                spawnDelayMs: 350
+              });
+            });
+          } else if (bossType === 'carrier') {
+            // Asteroid Belt: Slow Armored Carrier Mothership that launches Swarm Drones!
+            this.waveSpawnQueue.push({
+              id: 'boss_main',
+              name: `👑 ${this.activeSystem.name} Carrier Mothership`,
+              archetype: 'boss',
+              bossType: 'carrier',
+              isBoss: true,
+              isSingularityBoss: false,
+              hp: Math.round(baseEnemyHp * 4.2),
+              enemyShield: Math.round(baseEnemyHp * 0.9),
+              maxEnemyShield: Math.round(baseEnemyHp * 0.9),
+              dmg: Math.round(baseEnemyDmg * 1.15),
+              speed: 74 + Math.min(20, sysLvl * 0.4),
+              radius: 115,
+              color: '#f59e0b',
+              dist: 3500,
+              spreadX: 0,
+              spreadY: 60,
+              flankSide: 1,
+              flankUp: 120,
+              reengageDist: 2950
+            });
+          } else if (bossType === 'juggernaut') {
+            // Deep Void Rift: Heavy Shield-Regenerating Void Juggernaut!
+            this.waveSpawnQueue.push({
+              id: 'boss_main',
+              name: `💠 ${this.activeSystem.name} Void Juggernaut`,
+              archetype: 'boss',
+              bossType: 'juggernaut',
+              isBoss: true,
+              isSingularityBoss: false,
+              hp: Math.round(baseEnemyHp * 3.5),
+              enemyShield: Math.round(baseEnemyHp * 2.2),
+              maxEnemyShield: Math.round(baseEnemyHp * 2.2),
+              dmg: Math.round(baseEnemyDmg * 1.40),
+              speed: 108 + Math.min(30, sysLvl * 0.6),
+              radius: 94,
+              color: '#00f0ff',
+              dist: 3500,
+              spreadX: 0,
+              spreadY: 60,
+              flankSide: 1,
+              flankUp: 120,
+              reengageDist: 3000
+            });
+          } else {
+            // Solar Corona: Heavy Artillery Solar Siege Dreadnought (frequent Plasma Novas!)
+            this.waveSpawnQueue.push({
+              id: 'boss_main',
+              name: `☀️ ${this.activeSystem.name} Solar Siege Dreadnought`,
+              archetype: 'boss',
+              bossType: 'siege',
+              isBoss: true,
+              isSingularityBoss: false,
+              hp: Math.round(baseEnemyHp * 4.4),
+              enemyShield: Math.round(baseEnemyHp * 1.0),
+              maxEnemyShield: Math.round(baseEnemyHp * 1.0),
+              dmg: Math.round(baseEnemyDmg * 1.45),
+              speed: 96 + Math.min(28, sysLvl * 0.6),
+              radius: 92,
+              color: '#fb923c',
+              dist: 3550,
+              spreadX: 0,
+              spreadY: 60,
+              flankSide: 1,
+              flankUp: 120,
+              reengageDist: 3100
+            });
+          }
         }
       }
 
@@ -6299,7 +6442,7 @@
         if (now < this.nextSpawnAt) return;
 
         const spec = this.waveSpawnQueue.shift();
-        this.nextSpawnAt = now + 1000; // 1 ship every 1.0 second!
+        this.nextSpawnAt = now + (spec.spawnDelayMs || 1000);
 
         const p = this.player3D;
         const spawnPos = {
@@ -6312,6 +6455,7 @@
           id: spec.id,
           name: spec.name,
           archetype: spec.archetype || 'fighter',
+          bossType: spec.bossType || null,
           isBoss: spec.isBoss,
           isSingularityBoss: !!spec.isSingularityBoss,
           pos: spawnPos,
@@ -6322,6 +6466,8 @@
           maxEnemyShield: spec.maxEnemyShield || 0,
           sniperCharge: 0,
           lastMissileAt: performance.now() - 2500,
+          lastCarrierSpawnAt: performance.now() - 2000,
+          lastHitAt: performance.now(),
           dmg: spec.dmg,
           speed: spec.speed,
           curSpeed: spec.speed,
@@ -6745,6 +6891,7 @@
       }
 
       applyDamageToEnemy3D(e, rawDmg, isMissile = false) {
+        e.lastHitAt = performance.now();
         let rem = rawDmg;
         if (e.enemyShield > 0) {
           const shieldDmg = isMissile ? Math.round(rem * 2.0) : rem;
@@ -7112,9 +7259,63 @@
             e.sniperCharge = 0;
           }
 
+          // Boss-Type Special Mechanics: Carrier Drone Launch & Void Juggernaut Shield Regen
+          if (e.isBoss && e.bossType === 'carrier' && now - (e.lastCarrierSpawnAt || 0) > 7500) {
+            const activeDrones = this.enemies3D.filter(en => !en.isBoss).length;
+            if (activeDrones < 4) {
+              e.lastCarrierSpawnAt = now;
+              const baseHp = 85 + Math.pow(sysLvl, 1.54) * 14.5;
+              const baseDmg = 13 + Math.pow(sysLvl, 1.36) * 2.35;
+              const toSpawn = Math.min(2, 4 - activeDrones);
+              for (let dIdx = 0; dIdx < toSpawn; dIdx++) {
+                const side = dIdx === 0 ? -1 : 1;
+                const dPos = {
+                  x: e.pos.x + p.right.x * (side * (e.radius + 45)),
+                  y: e.pos.y + p.up.y * (side * 30),
+                  z: e.pos.z + p.right.z * (side * (e.radius + 45))
+                };
+                this.enemies3D.push({
+                  id: `carrier_drone_${now}_${dIdx}`,
+                  name: '⚡ Carrier Drone',
+                  archetype: 'swarm',
+                  bossType: null,
+                  isBoss: false,
+                  isSingularityBoss: false,
+                  pos: dPos,
+                  vel: { x: dirToPlayer.x * 200, y: dirToPlayer.y * 200, z: dirToPlayer.z * 200 },
+                  hp: Math.round(baseHp * 0.28),
+                  maxHp: Math.round(baseHp * 0.28),
+                  enemyShield: 0,
+                  maxEnemyShield: 0,
+                  sniperCharge: 0,
+                  lastMissileAt: now,
+                  lastHitAt: now,
+                  dmg: Math.round(baseDmg * 0.38),
+                  speed: 205 + Math.min(50, sysLvl),
+                  curSpeed: 205,
+                  radius: 28,
+                  color: '#34d399',
+                  aiState: 'attack_pass',
+                  aiTimer: 0,
+                  flankSide: side,
+                  flankUp: side * 140,
+                  reengageDist: 2350,
+                  lastShot: now + 900
+                });
+                this.spawn3DExplosion(dPos, '#34d399', 8);
+              }
+              this.showToast('🚀 CARRIER LAUNCHED DRONE ESCORTS!');
+            }
+          }
+          if (e.isBoss && e.bossType === 'juggernaut' && e.maxEnemyShield > 0 && e.enemyShield < e.maxEnemyShield && now - (e.lastHitAt || 0) > 2500) {
+            e.enemyShield = Math.min(e.maxEnemyShield, e.enemyShield + e.maxEnemyShield * 0.04 * dt);
+          }
+
           // Command Boss Telegraphed Plasma Nova (1.7s charge -> 5-bolt radial fan, evadable with Barrel Roll!)
-          if (e.isBoss && sysLvl >= 10) {
-            const novaCd = this.bossPhase2Triggered ? 7800 : 10200;
+          if (e.isBoss && (sysLvl >= 10 || e.bossType === 'siege')) {
+            const novaCd = e.bossType === 'siege'
+              ? (this.bossPhase2Triggered ? 4800 : 6400)
+              : (this.bossPhase2Triggered ? 7800 : 10200);
             if ((e.bossNovaCharge || 0) > 0) {
               e.bossNovaCharge += dt;
               if (e.bossNovaCharge >= 1.7) {
@@ -7262,6 +7463,21 @@
             }
             if (hit) this.lasers3D.splice(i, 1);
           } else {
+            // Asteroids physically block enemy lasers (use rocks as cover in Asteroid Belt!)
+            let blockedByRock = false;
+            if (this.asteroids3D && this.asteroids3D.length > 0) {
+              for (let a = this.asteroids3D.length - 1; a >= 0; a--) {
+                const ast = this.asteroids3D[a];
+                if (Math.hypot(l.pos.x - ast.pos.x, l.pos.y - ast.pos.y, l.pos.z - ast.pos.z) <= ast.radius + 14) {
+                  this.spawn3DExplosion(l.pos, '#94a3b8', 4);
+                  this.lasers3D.splice(i, 1);
+                  blockedByRock = true;
+                  break;
+                }
+              }
+            }
+            if (blockedByRock) continue;
+
             // Check collision against Player Ship (Evaded during Barrel Roll)
             if (p.evadeTimer > 0) continue;
             const dPlayer = Math.hypot(l.pos.x - p.pos.x, l.pos.y - p.pos.y, l.pos.z - p.pos.z);
