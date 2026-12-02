@@ -9,6 +9,11 @@ export class RetroSynth {
     this.isHyperdrivePlaying = false;
     this.polyspaceAudio = null;
     this.isPolySpacePlaying = false;
+    this.polyspacePlaylist = [
+      'src/assets/audio/polyspace_theme.mp3',
+      'src/assets/audio/cosmic_ore_horizon.m4a'
+    ];
+    this.polyspaceTrackIdx = 0;
     this._explosionBuffer = null;
   }
 
@@ -714,9 +719,22 @@ export class RetroSynth {
     if (!this.enabled) return;
     try {
       if (!this.polyspaceAudio) {
-        this.polyspaceAudio = new Audio('src/assets/audio/polyspace_theme.mp3');
-        this.polyspaceAudio.loop = true;
+        this.polyspaceAudio = new Audio(this.polyspacePlaylist[this.polyspaceTrackIdx]);
+        this.polyspaceAudio.loop = false;
         this.polyspaceAudio.volume = 0.35;
+        this.polyspaceAudio.addEventListener('ended', () => {
+          if (!this.isPolySpacePlaying || !this.enabled) return;
+          this.polyspaceTrackIdx = (this.polyspaceTrackIdx + 1) % this.polyspacePlaylist.length;
+          this.polyspaceAudio.src = this.polyspacePlaylist[this.polyspaceTrackIdx];
+          this.polyspaceAudio.currentTime = 0;
+          const nextPromise = this.polyspaceAudio.play();
+          if (nextPromise !== undefined) {
+            nextPromise.catch(err => {
+              if (err && (err.name === 'AbortError' || (err.message && err.message.includes('pause')))) return;
+              console.warn("[audio] PolySpace next track play prevented:", err);
+            });
+          }
+        });
       }
       const playPromise = this.polyspaceAudio.play();
       if (playPromise !== undefined) {
