@@ -3817,16 +3817,41 @@
           return 0;
         });
 
+        const baseDurMap = {
+          asteroids: 15 * 60 * 1000,
+          nebula:    2 * 60 * 60 * 1000,
+          void:      8 * 60 * 60 * 1000,
+          sector9:   24 * 60 * 60 * 1000,
+          deepspace: 72 * 60 * 60 * 1000,
+          odyssey:   168 * 60 * 60 * 1000
+        };
+        const warpLvl = Math.max(1, Number((ps && ps.warpLevel) || this.warpLevel || 1));
+        const warpSpeedMult = 1 + ((warpLvl - 1) * 0.05);
+        const fmtBoostedDur = (ms) => {
+          const totalSec = Math.max(60, Math.round(ms / 1000));
+          const days = Math.floor(totalSec / 86400);
+          const hrs = Math.floor((totalSec % 86400) / 3600);
+          const mins = Math.floor((totalSec % 3600) / 60);
+          const secs = totalSec % 60;
+          if (days > 0) return hrs > 0 ? `${days}d ${hrs}h` : `${days}d`;
+          if (hrs > 0) return `${hrs}h${String(mins).padStart(2, '0')}`;
+          return secs > 0 ? `${mins}m${String(secs).padStart(2, '0')}s` : `${mins}m`;
+        };
+
         const launchCardsHtml = orderedPlanets.map((p) => {
           const isFocused = this._fleetFocusType === p.type;
-          const dist = Math.round(Math.hypot(p.x, p.y));
+          const baseMs = baseDurMap[p.type] || (15 * 60 * 1000);
+          const boostedMs = Math.max(60000, Math.round(baseMs / warpSpeedMult));
+          const durHtml = warpLvl > 1
+            ? `⏱ ${p.durationLabel} <span style="color:#00ff88;">(${fmtBoostedDur(boostedMs)})</span>`
+            : `⏱ ${p.durationLabel}`;
           const disabledAttr = availableSlots <= 0 ? 'disabled' : '';
           const opacityStyle = availableSlots <= 0 ? 'opacity:0.45; cursor:not-allowed;' : 'cursor:pointer;';
           return `
             <div style="background:${isFocused ? 'rgba(0,240,255,0.12)' : 'rgba(15,23,42,0.78)'}; border:1px solid ${isFocused ? p.color : 'rgba(255,255,255,0.12)'}; border-radius:9px; padding:9px 10px;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                 <strong style="font-size:0.82rem; color:${p.color};">${p.icon} ${p.name}</strong>
-                <span style="font-size:0.68rem; color:#94a3b8; font-weight:700;">⏱ ${p.durationLabel} • ${dist.toLocaleString()}u</span>
+                <span style="font-size:0.68rem; color:#94a3b8; font-weight:700;">${durHtml}</span>
               </div>
               <div style="display:flex; gap:6px; margin-top:6px;">
                 <button type="button" class="btn" ${disabledAttr} style="flex:1; padding:5px 8px; font-size:0.72rem; font-weight:800; border-color:${p.color}; color:${p.color}; background:rgba(255,255,255,0.05); ${opacityStyle}" onclick="window.PolySpaceGalaxy.instance.launchFleetFromModal('${p.type}', 1)">
