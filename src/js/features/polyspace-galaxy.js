@@ -5829,6 +5829,7 @@
       }
 
       switchMode(newMode) {
+        const prevMode = this.mode;
         this.mode = newMode;
         const h2 = document.getElementById('hud-2d');
         const h3 = document.getElementById('hud-3d');
@@ -5843,6 +5844,13 @@
             this.setFullscreen(true);
           } else {
             this.setFullscreen(Boolean(this._wasFullscreenBefore3D));
+          }
+        }
+        if (window.sfx) {
+          if (newMode === 'combat3d' && typeof window.sfx.startPolySpace3DAudio === 'function') {
+            window.sfx.startPolySpace3DAudio();
+          } else if (prevMode === 'combat3d' && newMode !== 'combat3d' && typeof window.sfx.stopPolySpace3DAudio === 'function') {
+            window.sfx.stopPolySpace3DAudio(true);
           }
         }
       }

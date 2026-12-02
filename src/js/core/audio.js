@@ -9,6 +9,8 @@ export class RetroSynth {
     this.isHyperdrivePlaying = false;
     this.polyspaceAudio = null;
     this.isPolySpacePlaying = false;
+    this.polyspace3DAudio = null;
+    this.isPolySpace3DPlaying = false;
     this.polyspacePlaylist = [
       'src/assets/audio/polyspace_theme.mp3',
       'src/assets/audio/cosmic_ore_horizon.m4a'
@@ -757,7 +759,49 @@ export class RetroSynth {
         this.polyspaceAudio.pause();
       } catch (e) {}
     }
+    this.stopPolySpace3DAudio(false);
     this.updatePolySpaceAudioUI(false);
+  }
+
+  startPolySpace3DAudio() {
+    if (!this.enabled) return;
+    if (localStorage.getItem('polygame_polyspace_music') === 'off') return;
+    // Pause 2D map music while in 3D combat without clearing the ON state
+    if (this.polyspaceAudio) {
+      try { this.polyspaceAudio.pause(); } catch (e) {}
+    }
+    this.isPolySpacePlaying = false;
+    try {
+      if (!this.polyspace3DAudio) {
+        this.polyspace3DAudio = new Audio('src/assets/audio/cosmic_firepower.m4a');
+        this.polyspace3DAudio.loop = true;
+        this.polyspace3DAudio.volume = 0.35;
+      }
+      this.polyspace3DAudio.currentTime = 0;
+      const playPromise = this.polyspace3DAudio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(err => {
+          if (err && (err.name === 'AbortError' || (err.message && err.message.includes('pause')))) return;
+          console.warn("[audio] PolySpace 3D audio play prevented:", err);
+        });
+      }
+      this.isPolySpace3DPlaying = true;
+    } catch (e) {
+      console.warn("[audio] Error starting PolySpace 3D audio:", e);
+    }
+  }
+
+  stopPolySpace3DAudio(resume2D = false) {
+    this.isPolySpace3DPlaying = false;
+    if (this.polyspace3DAudio) {
+      try {
+        this.polyspace3DAudio.pause();
+        this.polyspace3DAudio.currentTime = 0;
+      } catch (e) {}
+    }
+    if (resume2D && this.enabled && localStorage.getItem('polygame_polyspace_music') !== 'off') {
+      this.startPolySpaceAudio();
+    }
   }
 
   togglePolySpaceAudio() {
