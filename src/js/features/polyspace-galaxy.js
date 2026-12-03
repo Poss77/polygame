@@ -64,6 +64,8 @@
         this.dailyMissionsCount = 0;
         this.dailyMissionsMax = 20;
         this.duelWins = 0;
+        this.duelLosses = 0;
+        this.duelDraws = 0;
         this.rankTab = 'weekly';
         this._lastOwnActivityAt = Date.now();
 
@@ -601,6 +603,12 @@
           const { data, error } = await sb.rpc('get_my_polyspace_duels', { p_player_id: pid });
           if (error || !data || !data.success) return;
 
+          if (data.stats) {
+            this.duelWins = Number(data.stats.wins || 0);
+            this.duelLosses = Number(data.stats.losses || 0);
+            this.duelDraws = Number(data.stats.draws || 0);
+          }
+
           // 1. Incoming 60s challenge banner
           const inc = Array.isArray(data.incoming) && data.incoming.length > 0 ? data.incoming[0] : null;
           if (inc && inc.id !== this._lastIncomingDuelId) {
@@ -753,7 +761,7 @@
         document.getElementById('duel-playback-phase').style.display = 'block';
         document.getElementById('duel-result-actions').style.display = 'none';
         document.getElementById('duel-p2-name').innerText = String(rivalName || 'RIVAL').toUpperCase();
-        document.getElementById('duel-log-box').innerHTML = `⚡ Server-verified 5s battle (Pot: ${Number(log.wager || 0) * 2} PGT • 5% fee: ${Number(log.fee || 0)} PGT)...`;
+        document.getElementById('duel-log-box').innerHTML = `⚡ Server-verified 3-round battle (Pot: ${Number(log.wager || 0) * 2} PGT • 5% fee: ${Number(log.fee || 0)} PGT)...`;
         document.getElementById('tactical-duel-modal').style.display = 'flex';
 
         const estRivalLvl = Math.max(1, Math.round((rivalMaxHp - 200) / 40));
@@ -765,7 +773,7 @@
           payout: Number(log.payout || 0),
           winner,
           startTime: performance.now(),
-          roundDuration: 1650,
+          roundDuration: 3200, // 3 rounds × 3.2s = ~9.6s clear tactical playback
           lastLoggedRound: -1,
           finished: false
         };
@@ -4256,7 +4264,21 @@
           { id: 'TOP', label: '⬆️ TOP' },
           { id: 'RIGHT', label: '➡️ RIGHT' }
         ];
-        let html = '';
+        const w = Number(this.duelWins || 0);
+        const l = Number(this.duelLosses || 0);
+        const d = Number(this.duelDraws || 0);
+        const total = w + l + d;
+        const winPct = total > 0 ? Math.round((w / total) * 100) : 0;
+        let html = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.22); border-radius:8px; padding:6px 10px; margin-bottom:2px; font-size:0.72rem;">
+            <span style="color:#94a3b8; font-weight:800; text-transform:uppercase; letter-spacing:0.4px;">⚔️ Your PvP Duel Record</span>
+            <span style="display:flex; align-items:center; gap:8px; font-weight:800;">
+              <span style="color:#00ff88;">🏆 ${w}W</span>
+              <span style="color:#ff4d79;">💀 ${l}L</span>
+              <span style="color:#ffd700;">🤝 ${d}D</span>
+              ${total > 0 ? `<span style="color:#38bdf8;">(${winPct}%)</span>` : ''}
+            </span>
+          </div>`;
         for (let r = 0; r < 3; r++) {
           html += `
             <div style="display:grid; grid-template-columns:68px 1fr; align-items:center; gap:10px; background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px;">
@@ -4401,7 +4423,7 @@
           wager,
           winner,
           startTime: performance.now(),
-          roundDuration: 2350, // 3 rounds × 2.35s = ~7.0s readable tactical playback
+          roundDuration: 3200, // 3 rounds × 3.2s = ~9.6s clear tactical playback
           lastLoggedRound: -1,
           finished: false
         };
@@ -4663,12 +4685,18 @@
 
         // Final Victory / Defeat Banner Overlay
         if (elapsed >= totalDur) {
-          if (!sim.finished && sim.winner === 'p1') {
-            this.duelWins += 1;
-            const rSh = Number((sim.rival && sim.rival.shield) || 10);
-            const rTu = Number((sim.rival && sim.rival.turret) || 10);
-            const duelXp = Math.round(25 * ((rSh + rTu) / 2));
-            this.awardCombatXp(duelXp, false);
+          if (!sim.finished) {
+            if (sim.winner === 'p1') {
+              this.duelWins += 1;
+              const rSh = Number((sim.rival && sim.rival.shield) || 10);
+              const rTu = Number((sim.rival && sim.rival.turret) || 10);
+              const duelXp = Math.round(25 * ((rSh + rTu) / 2));
+              this.awardCombatXp(duelXp, false);
+            } else if (sim.winner === 'p2') {
+              this.duelLosses += 1;
+            } else {
+              this.duelDraws += 1;
+            }
           }
           sim.finished = true;
           ctx.fillStyle = 'rgba(2, 6, 18, 0.72)';
