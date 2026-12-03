@@ -2066,7 +2066,7 @@
             <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
               <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openHangarStationModal();" style="background:rgba(56,189,248,0.16); border:1px solid #38bdf8; color:#38bdf8; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🛠️ Shipyard</button>
               <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openFleetCommandModal();" style="background:rgba(0,255,136,0.16); border:1px solid #00ff88; color:#00ff88; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🚀 Fleet</button>
-              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openCombatRankModal();" style="background:rgba(255,215,0,0.16); border:1px solid #ffd700; color:#ffd700; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🏆 Ranks</button>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openRankLeaderboard();" style="background:rgba(255,215,0,0.16); border:1px solid #ffd700; color:#ffd700; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🏆 Ranks</button>
             </div>
           `;
         }
