@@ -231,8 +231,8 @@
 
         // Forge Prime (Ore Refinery Planet) + Orbiting Bazaar Moon (Galaxy-Wide Player Trade Exchange)
         this.tradeHub = {
-          x: -950,
-          y: -720,
+          x: -1120,
+          y: -360,
           planetRadius: 62,
           moonOrbit: 155,
           moonRadius: 30,
@@ -241,22 +241,22 @@
 
         // Aegis Shipyard (Hangar & Defense Upgrade Station Planet)
         this.hangarStation = {
-          x: 960,
-          y: -720,
+          x: 360,
+          y: -1100,
           planetRadius: 62
         };
 
         // Vanguard Relay (Deep-Space Operations & Outpost Hub — Poke, Raid & Anomaly Scan)
         this.opsHub = {
-          x: 960,
-          y: 720,
+          x: 1120,
+          y: 360,
           radius: 58
         };
 
         // Terra Command (Home Planet — Personal PolySpace Stats & 3D Mission Enemy Ship Codex)
         this.homePlanet = {
-          x: -950,
-          y: 720,
+          x: -360,
+          y: 1100,
           planetRadius: 62
         };
 
@@ -3353,7 +3353,7 @@
       // 3D. FORGE PRIME (ORE REFINERY PLANET) & BAZAAR MOON (ALL PLAYER TRADES)
       // --------------------------------------------------------------------------
       getTradeMoonPos(nowMs = performance.now()) {
-        const th = this.tradeHub || { x: -950, y: -720, moonOrbit: 155, moonSpeed: 0.14 };
+        const th = this.tradeHub || { x: -1120, y: -360, moonOrbit: 155, moonSpeed: 0.14 };
         const ang = (nowMs / 1000) * th.moonSpeed + 0.8;
         return {
           x: th.x + Math.cos(ang) * th.moonOrbit,
@@ -3588,7 +3588,7 @@
       // --------------------------------------------------------------------------
       flyToHangarStation() {
         if (this.mode !== 'galaxy') this.switchMode('galaxy');
-        const hs = this.hangarStation || { x: 960, y: -720, planetRadius: 62 };
+        const hs = this.hangarStation || { x: 360, y: -1100, planetRadius: 62 };
         const ang = Math.atan2(this.ship2D.y - hs.y, this.ship2D.x - hs.x);
         this.ship2D.targetX = Math.round(hs.x + Math.cos(ang) * 140);
         this.ship2D.targetY = Math.round(hs.y + Math.sin(ang) * 140);
@@ -3831,7 +3831,7 @@
 
       flyToHomePlanet(openModalNow = false) {
         if (this.mode !== 'galaxy') this.switchMode('galaxy');
-        const hp = this.homePlanet || { x: -950, y: 720, planetRadius: 62 };
+        const hp = this.homePlanet || { x: -360, y: 1100, planetRadius: 62 };
         const ang = Math.atan2(this.ship2D.y - hp.y, this.ship2D.x - hp.x);
         this.ship2D.targetX = Math.round(hp.x + Math.cos(ang) * 145);
         this.ship2D.targetY = Math.round(hp.y + Math.sin(ang) * 145);
@@ -3952,7 +3952,7 @@
 
       flyToOpsHub(openModalNow = false) {
         if (this.mode !== 'galaxy') this.switchMode('galaxy');
-        const oh = this.opsHub || { x: 960, y: 720, radius: 58 };
+        const oh = this.opsHub || { x: 1120, y: 360, radius: 58 };
         const ang = Math.atan2(this.ship2D.y - oh.y, this.ship2D.x - oh.x);
         this.ship2D.targetX = Math.round(oh.x + Math.cos(ang) * 145);
         this.ship2D.targetY = Math.round(oh.y + Math.sin(ang) * 145);
