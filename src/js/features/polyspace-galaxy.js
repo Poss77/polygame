@@ -1439,6 +1439,21 @@
           }
         }
 
+        // Check if clicked on our own Flagship (opens full PolySpace Stats modal; alternates cleanly if parked over an object)
+        const dOwnShip = Math.hypot(world.x - this.ship2D.x, world.y - this.ship2D.y);
+        if (dOwnShip <= Math.max(30, 24 / this.camZoom)) {
+          const hasObjUnder = this._hasInteractiveObjectAt(world.x, world.y);
+          if (hasObjUnder) {
+            this._ownShipOverlapPreferObject = !this._ownShipOverlapPreferObject;
+          } else {
+            this._ownShipOverlapPreferObject = false;
+          }
+          if (!hasObjUnder || !this._ownShipOverlapPreferObject) {
+            this.openMyShipStatsModal();
+            return;
+          }
+        }
+
         // Check if clicked near another Player Ship (for Trade or Tactical Duel)
         let clickedPilot = null;
         if (this.otherPilots) {
@@ -1915,6 +1930,149 @@
         rar.style.color = pilot.color;
         rar.style.borderColor = pilot.color;
         document.getElementById('hail-pilot-stats').innerText = `🛡️${pilot.shield} ☄️${pilot.turret}`;
+      }
+
+      openMyShipStatsModal() {
+        let modal = document.getElementById('my-ship-stats-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'my-ship-stats-modal';
+          modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,18,0.82); backdrop-filter:blur(6px); z-index:100000025; display:none; align-items:center; justify-content:center; padding:12px;';
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) this.closeMyShipStatsModal();
+          });
+          modal.innerHTML = `
+            <div style="width:min(500px, 95vw); max-height:90vh; overflow-y:auto; background:linear-gradient(160deg, rgba(10,18,40,0.98), rgba(4,9,24,0.98)); border:1px solid rgba(0,240,255,0.45); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 36px rgba(0,240,255,0.22);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
+                <div>
+                  <div style="font-size:0.66rem; font-weight:900; color:#38bdf8; letter-spacing:1px; text-transform:uppercase;">FLAGSHIP COMMAND TELEMETRY</div>
+                  <h3 id="my-ship-stats-title" style="margin:2px 0 0 0; font-size:1.05rem; color:#fff;">🛸 Pilot Flagship Stats</h3>
+                </div>
+                <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
+              </div>
+              <div id="my-ship-stats-body"></div>
+            </div>
+          `;
+          document.body.appendChild(modal);
+        }
+
+        this.updateUpgrades();
+        const ps = (window.polySpace && window.polySpace.state) ? window.polySpace.state : {};
+        const st = (window.appState && window.appState.state) || {};
+        const username = st.username || 'Pilot';
+        const rarity = this.getShipRarityBonuses ? this.getShipRarityBonuses() : { label: 'Pilot', color: '#94a3b8', pct: 0 };
+        const equippedShip = (window.polySpace && typeof window.polySpace.getEquippedStarshipMultiplier === 'function')
+          ? window.polySpace.getEquippedStarshipMultiplier() : null;
+        const shipName = (equippedShip && equippedShip.ship && (equippedShip.ship.name || `Starship #${equippedShip.ship.tokenId || ''}`)) || 'Standard Starfighter';
+        const fleetPower = (window.polySpace && typeof window.polySpace.calculateFleetPower === 'function')
+          ? Math.round(window.polySpace.calculateFleetPower()) : 0;
+        const maxSlots = (window.polySpace && typeof window.polySpace.getMaxFleetSlots === 'function')
+          ? window.polySpace.getMaxFleetSlots() : 3;
+        const activeExps = Array.isArray(ps.expeditions) ? ps.expeditions.length : 0;
+        const clearedCount = this.clearedSystems ? this.clearedSystems.size : 0;
+        const aceRank = typeof this.getCombatRank === 'function' ? this.getCombatRank(this.combatXpAllTime || 0) : { title: 'Pilot', color: '#38bdf8' };
+
+        const w = Number(this.duelWins || 0);
+        const l = Number(this.duelLosses || 0);
+        const d = Number(this.duelDraws || 0);
+        const duelTotal = w + l + d;
+        const winPct = duelTotal > 0 ? Math.round((w / duelTotal) * 100) : 0;
+
+        const iron = Math.floor(Number(ps.iron || 0));
+        const tit = Math.floor(Number(ps.titanium || 0));
+        const quant = Math.floor(Number(ps.quantum || 0));
+        const pgtOre = Math.floor(Number(ps.pgtOre || 0));
+        const balPgt = Number(st.balancePgt || 0);
+
+        const titleEl = document.getElementById('my-ship-stats-title');
+        if (titleEl) titleEl.innerText = `🛸 ${username} • ${shipName}`;
+
+        const bodyEl = document.getElementById('my-ship-stats-body');
+        if (bodyEl) {
+          bodyEl.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; background:rgba(0,240,255,0.07); border:1px solid rgba(0,240,255,0.22); border-radius:9px; padding:8px 10px; margin-bottom:10px; font-size:0.74rem;">
+              <span><strong style="color:${rarity.color};">✨ ${this._escapeHtml(rarity.label)}</strong>${rarity.pct > 0 ? ` (+${rarity.pct}% 3D Stats)` : ''}</span>
+              <span>Rank: <strong style="color:${aceRank.color || '#ffd700'};">${this._escapeHtml(aceRank.title || 'Pilot')}</strong></span>
+              <span>⚡ Fleet Power: <strong style="color:#00ff88;">${fleetPower.toLocaleString()}</strong></span>
+            </div>
+
+            <div style="font-size:0.68rem; font-weight:900; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px;">🛠️ Ship Modules &amp; Fleet</div>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px; text-align:center;">
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">🛡️ Shield</div>
+                <strong style="font-size:0.9rem; color:#38bdf8;">Lv.${this.shieldLevel}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">☄️ Turrets</div>
+                <strong style="font-size:0.9rem; color:#f97316;">Lv.${this.turretLevel}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">⚡ Warp</div>
+                <strong style="font-size:0.9rem; color:#c084fc;">Lv.${this.warpLevel}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">🚀 Fleet</div>
+                <strong style="font-size:0.9rem; color:#00ff88;">${activeExps}/${maxSlots}</strong>
+              </div>
+            </div>
+
+            <div style="font-size:0.68rem; font-weight:900; color:#c084fc; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px;">⚔️ 3D Combat &amp; PvP Duels</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:8px; text-align:center;">
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">🌌 Cleared</div>
+                <strong style="font-size:0.88rem; color:#ffd700;">${clearedCount} / 50</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">🎯 Daily 3D</div>
+                <strong style="font-size:0.88rem; color:#38bdf8;">${this.dailyMissionsCount || 0} / ${this.dailyMissionsMax || 20}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:7px 4px;">
+                <div style="font-size:0.64rem; color:#94a3b8;">💥 Total Kills</div>
+                <strong style="font-size:0.88rem; color:#ff4d79;">${Number(this.totalKills || 0).toLocaleString()}</strong>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:7px 10px; margin-bottom:10px; font-size:0.74rem;">
+              <span>⭐ XP: <strong style="color:#ffd700;">${Number(this.combatXpWeekly || 0).toLocaleString()}</strong> wk / <strong>${Number(this.combatXpAllTime || 0).toLocaleString()}</strong> all</span>
+              <span>⚔️ Duels: <strong style="color:#00ff88;">${w}W</strong> · <strong style="color:#ff4d79;">${l}L</strong> · <strong style="color:#ffd700;">${d}D</strong>${duelTotal > 0 ? ` <span style="color:#38bdf8;">(${winPct}%)</span>` : ''}</span>
+            </div>
+
+            <div style="font-size:0.68rem; font-weight:900; color:#fbbf24; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px;">📦 Cargo &amp; Resources</div>
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-bottom:12px; text-align:center; font-size:0.72rem;">
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.08); border-radius:7px; padding:6px 2px;">
+                <div style="font-size:0.62rem; color:#94a3b8;">🪨 Iron</div>
+                <strong>${iron.toLocaleString()}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.08); border-radius:7px; padding:6px 2px;">
+                <div style="font-size:0.62rem; color:#94a3b8;">⚙️ Tit.</div>
+                <strong style="color:#38bdf8;">${tit.toLocaleString()}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.08); border-radius:7px; padding:6px 2px;">
+                <div style="font-size:0.62rem; color:#94a3b8;">💎 Quant.</div>
+                <strong style="color:#c084fc;">${quant.toLocaleString()}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.08); border-radius:7px; padding:6px 2px;">
+                <div style="font-size:0.62rem; color:#94a3b8;">☄️ Ore</div>
+                <strong style="color:#fbbf24;">${pgtOre.toLocaleString()}</strong>
+              </div>
+              <div style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.08); border-radius:7px; padding:6px 2px;">
+                <div style="font-size:0.62rem; color:#94a3b8;">💰 PGT</div>
+                <strong style="color:#00ff88;">${Math.floor(balPgt).toLocaleString()}</strong>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openHangarStationModal();" style="background:rgba(56,189,248,0.16); border:1px solid #38bdf8; color:#38bdf8; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🛠️ Shipyard</button>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openFleetCommandModal();" style="background:rgba(0,255,136,0.16); border:1px solid #00ff88; color:#00ff88; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🚀 Fleet</button>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal(); window.PolySpaceGalaxy.instance.openCombatRankModal();" style="background:rgba(255,215,0,0.16); border:1px solid #ffd700; color:#ffd700; border-radius:8px; padding:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🏆 Ranks</button>
+            </div>
+          `;
+        }
+        modal.style.display = 'flex';
+      }
+
+      closeMyShipStatsModal() {
+        const modal = document.getElementById('my-ship-stats-modal');
+        if (modal) modal.style.display = 'none';
       }
 
       // --------------------------------------------------------------------------
