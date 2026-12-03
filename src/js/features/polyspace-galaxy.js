@@ -2016,54 +2016,74 @@
           };
 
           const combatShips = [
-            { icon: '🚀', name: 'Scout Interceptor', tag: 'Wave 1 • All Sectors', color: '#ff0055', stats: 'HP 1.0× · DMG 1.0× · Fast', desc: 'Agile frontline fighter that conducts sweeping laser attack passes.', seen: hasCombat },
-            { icon: '⚔️', name: 'Heavy Raider', tag: 'Wave 2 • All Sectors', color: '#f59e0b', stats: 'HP 1.25× · DMG 1.1× · Medium', desc: 'Reinforced assault hull with heavier armor and sustained burst fire.', seen: hasCombat },
-            { icon: '⚡', name: 'Swarm Drone / Nebula Swarm', tag: 'Waves 1–2 • Ion Nebula & All', color: '#34d399', stats: 'HP 0.56× · DMG 0.72× · Very Fast', desc: 'High-speed flanking pack; Ion Nebula sectors unleash 7–16 ship swarms.', seen: hasCombat },
-            { icon: '🎯', name: 'Sniper Frigate', tag: 'Waves 1–2 • Solar Corona & All', color: '#f43f5e', stats: 'HP 0.95× · DMG 1.45× · Long Range', desc: 'Holds distance to charge a high-damage railgun beam. Strafe when locked!', seen: hasCombat },
-            { icon: '🛡️', name: 'Shield Cruiser', tag: 'Waves 1–2 • Deep Void & All', color: '#38bdf8', stats: 'HP 1.05× · Shield +65% · Medium', desc: 'Protected by an energy barrier that must be depleted before hull damage.', seen: hasCombat },
-            { icon: '🚀', name: 'Missile Gunship', tag: 'Waves 1–2 • All Sectors', color: '#f97316', stats: 'HP 1.15× · DMG 1.15× · Ordnance', desc: 'Fires tracking plasma missiles; shoot them down or boost laterally.', seen: hasCombat }
+            { icon: '🚀', name: 'Scout Interceptor', tag: 'Wave 1 • All Sectors', color: '#ff0055', stats: 'HP 1.0× · DMG 1.0× · Fast', desc: 'Agile frontline fighter that conducts sweeping laser attack passes.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'fighter', color: '#ff0055', radius: 66 } },
+            { icon: '⚔️', name: 'Heavy Raider', tag: 'Wave 2 • All Sectors', color: '#f59e0b', stats: 'HP 1.25× · DMG 1.1× · Medium', desc: 'Reinforced assault hull with heavier armor and sustained burst fire.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'fighter', color: '#f59e0b', radius: 68 } },
+            { icon: '⚡', name: 'Swarm Drone / Nebula Swarm', tag: 'Waves 1–2 • Ion Nebula & All', color: '#34d399', stats: 'HP 0.56× · DMG 0.72× · Very Fast', desc: 'High-speed flanking pack; Ion Nebula sectors unleash 7–16 ship swarms.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'swarm', color: '#34d399', radius: 58 } },
+            { icon: '🎯', name: 'Sniper Frigate', tag: 'Waves 1–2 • Solar Corona & All', color: '#f43f5e', stats: 'HP 0.95× · DMG 1.45× · Long Range', desc: 'Holds distance to charge a high-damage railgun beam. Strafe when locked!', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'sniper', color: '#f43f5e', radius: 66 } },
+            { icon: '🛡️', name: 'Shield Cruiser', tag: 'Waves 1–2 • Deep Void & All', color: '#38bdf8', stats: 'HP 1.05× · Shield +65% · Medium', desc: 'Protected by an energy barrier that must be depleted before hull damage.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'shielded', color: '#38bdf8', radius: 68, hasShield: true } },
+            { icon: '🚀', name: 'Missile Gunship', tag: 'Waves 1–2 • All Sectors', color: '#f97316', stats: 'HP 1.15× · DMG 1.15× · Ordnance', desc: 'Fires tracking plasma missiles; shoot them down or boost laterally.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'missile', color: '#f59e0b', radius: 68 } }
           ];
 
           const bossShips = [
-            { icon: '👑', name: 'Carrier Mothership', tag: 'Wave 3 Boss • Asteroid Belt', color: '#f59e0b', stats: 'HP 4.2× · Shield 0.9× · Spawner', desc: 'Heavily armored twin-bay mothership that deploys Swarm Drone escorts.', seen: hasClearedTheme('belt') || clearedCount >= 1 },
-            { icon: '⚡', name: 'Twin Phantom Aces (Alpha & Omega)', tag: 'Wave 3 Bosses • Ion Nebula', color: '#e879f9', stats: '2× Bosses · HP 2.7× ea · Fast', desc: 'Dual forward-swept interceptors that flank simultaneously at high speed.', seen: hasClearedTheme('nebula') || clearedCount >= 2 },
-            { icon: '☀️', name: 'Solar Siege Dreadnought', tag: 'Wave 3 Boss • Solar Corona', color: '#fb923c', stats: 'HP 4.4× · DMG 1.45× · Nova', desc: 'Artillery flagship unleashing frequent Plasma Novas and heavy volleys.', seen: hasClearedTheme('corona') || clearedCount >= 3 },
-            { icon: '💠', name: 'Void Juggernaut', tag: 'Wave 3 Boss • Deep Void Rift', color: '#00f0ff', stats: 'HP 3.5× · Shield 2.2× · Regen', desc: 'Octahedral fortress with massive regenerating energy shields.', seen: hasClearedTheme('rift') || clearedCount >= 4 },
-            { icon: '👑', name: 'Singularity Leviathan Mothership', tag: 'System #50 Final Boss', color: '#ffd700', stats: 'HP 5.4× · Shield 1.6× · Phase 2', desc: 'Colossal Imperial flagship with Phase 2 overdrive, drone bays & 50,000 PGT bounty.', seen: hasClearedTheme('final') }
+            { icon: '👑', name: 'Carrier Mothership', tag: 'Wave 3 Boss • Asteroid Belt', color: '#f59e0b', stats: 'HP 4.2× · Shield 0.9× · Spawner', desc: 'Heavily armored twin-bay mothership that deploys Swarm Drone escorts.', seen: hasClearedTheme('belt') || clearedCount >= 1, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'carrier', archetype: 'boss', color: '#f59e0b', radius: 58, hasShield: true } },
+            { icon: '⚡', name: 'Twin Phantom Aces (Alpha & Omega)', tag: 'Wave 3 Bosses • Ion Nebula', color: '#e879f9', stats: '2× Bosses · HP 2.7× ea · Fast', desc: 'Dual forward-swept interceptors that flank simultaneously at high speed.', seen: hasClearedTheme('nebula') || clearedCount >= 2, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'twins', archetype: 'boss', color: '#e879f9', radius: 60 } },
+            { icon: '☀️', name: 'Solar Siege Dreadnought', tag: 'Wave 3 Boss • Solar Corona', color: '#fb923c', stats: 'HP 4.4× · DMG 1.45× · Nova', desc: 'Artillery flagship unleashing frequent Plasma Novas and heavy volleys.', seen: hasClearedTheme('corona') || clearedCount >= 3, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'siege', archetype: 'boss', color: '#fb923c', radius: 62 } },
+            { icon: '💠', name: 'Void Juggernaut', tag: 'Wave 3 Boss • Deep Void Rift', color: '#00f0ff', stats: 'HP 3.5× · Shield 2.2× · Regen', desc: 'Octahedral fortress with massive regenerating energy shields.', seen: hasClearedTheme('rift') || clearedCount >= 4, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'juggernaut', archetype: 'boss', color: '#00f0ff', radius: 66, hasShield: true } },
+            { icon: '👑', name: 'Singularity Leviathan Mothership', tag: 'System #50 Final Boss', color: '#ffd700', stats: 'HP 5.4× · Shield 1.6× · Phase 2', desc: 'Colossal Imperial flagship with Phase 2 overdrive, drone bays & 50,000 PGT bounty.', seen: hasClearedTheme('final'), mesh: { isBoss: true, isSingularityBoss: true, bossType: 'carrier', archetype: 'boss', color: '#ffd700', radius: 50, hasShield: true } }
           ];
 
-          const renderCard = (s) => `
-            <div style="background:rgba(15,23,42,0.82); border:1px solid ${s.seen ? s.color + '55' : 'rgba(255,255,255,0.08)'}; border-radius:9px; padding:8px 10px; display:flex; flex-direction:column; gap:3px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <span style="font-size:0.8rem; font-weight:800; color:${s.color};">${s.icon} ${s.name}</span>
-                <span style="font-size:0.62rem; font-weight:800; padding:2px 6px; border-radius:999px; background:${s.seen ? 'rgba(16,185,129,0.16)' : 'rgba(148,163,184,0.14)'}; color:${s.seen ? '#34d399' : '#94a3b8'};">${s.seen ? '✓ Encountered' : 'Uncharted'}</span>
-              </div>
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:0.66rem; color:#94a3b8;">
-                <span>${s.tag}</span>
-                <span style="color:#cbd5e1; font-family:monospace;">${s.stats}</span>
-              </div>
-              <div style="font-size:0.7rem; color:#cbd5e1; line-height:1.35;">${s.desc}</div>
-            </div>
-          `;
+          const allShips = [...combatShips, ...bossShips];
+          this._codexShips = allShips;
+          if (this._codexSelectedIdx === undefined || this._codexSelectedIdx < 0 || this._codexSelectedIdx >= allShips.length) {
+            this._codexSelectedIdx = 0;
+          }
+          const selShip = allShips[this._codexSelectedIdx];
 
-          const totalSeen = [...combatShips, ...bossShips].filter(x => x.seen).length;
+          const renderCard = (s, idx) => {
+            const isSel = idx === this._codexSelectedIdx;
+            return `
+              <div onclick="window.PolySpaceGalaxy.instance.selectCodexShip(${idx})" style="background:${isSel ? 'rgba(30,41,59,0.96)' : 'rgba(15,23,42,0.82)'}; border:1px solid ${isSel ? s.color : (s.seen ? s.color + '44' : 'rgba(255,255,255,0.08)')}; box-shadow:${isSel ? `0 0 14px ${s.color}33` : 'none'}; border-radius:9px; padding:7px 10px; display:flex; flex-direction:column; gap:2px; cursor:pointer; transition:border-color 0.15s;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span style="font-size:0.78rem; font-weight:800; color:${s.color};">${s.icon} ${s.name}</span>
+                  <span style="font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:999px; background:${s.seen ? 'rgba(16,185,129,0.16)' : 'rgba(148,163,184,0.14)'}; color:${s.seen ? '#34d399' : '#94a3b8'};">${s.seen ? '✓ Encountered' : 'Uncharted'}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:0.65rem; color:#94a3b8;">
+                  <span>${s.tag}</span>
+                  <span style="color:#cbd5e1; font-family:monospace;">${s.stats}</span>
+                </div>
+              </div>
+            `;
+          };
+
+          const totalSeen = allShips.filter(x => x.seen).length;
           bodyEl.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(192,132,252,0.1); border:1px solid rgba(192,132,252,0.28); border-radius:8px; padding:7px 10px; margin-bottom:10px; font-size:0.73rem;">
-              <span>📖 <strong>3D Mission Enemy Roster</strong></span>
-              <span style="color:#34d399; font-weight:800;">${totalSeen} / ${combatShips.length + bossShips.length} Logged</span>
+            <div style="position:relative; background:radial-gradient(circle at 50% 45%, rgba(16,32,68,0.95), rgba(3,7,18,0.98)); border:1px solid ${selShip.color}66; border-radius:12px; overflow:hidden; margin-bottom:10px;">
+              <canvas id="codex-3d-canvas" width="500" height="210" style="display:block; width:100%; height:200px; cursor:grab; touch-action:none;"></canvas>
+              <div style="position:absolute; top:8px; left:10px; font-size:0.64rem; font-weight:800; color:#94a3b8; background:rgba(2,6,18,0.7); padding:3px 7px; border-radius:6px; pointer-events:none;">🔄 Drag to Rotate 3D</div>
+              <div style="position:absolute; top:8px; right:10px; font-size:0.64rem; font-weight:800; color:#34d399; background:rgba(2,6,18,0.7); padding:3px 7px; border-radius:6px; pointer-events:none;">📖 ${totalSeen} / ${allShips.length} Logged</div>
+              <div id="codex-3d-caption" style="padding:8px 11px; background:rgba(2,6,18,0.78); border-top:1px solid rgba(255,255,255,0.08);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
+                  <strong style="font-size:0.86rem; color:${selShip.color};">${selShip.icon} ${selShip.name}</strong>
+                  <span style="font-size:0.66rem; font-family:monospace; color:#cbd5e1;">${selShip.stats}</span>
+                </div>
+                <div style="font-size:0.71rem; color:#cbd5e1; line-height:1.35;">${selShip.desc}</div>
+              </div>
             </div>
-            <div style="font-size:0.68rem; font-weight:900; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px;">🚀 Combat Vessels (Waves 1–2)</div>
-            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-              ${combatShips.map(renderCard).join('')}
+            <div style="font-size:0.67rem; font-weight:900; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px;">🚀 Combat Vessels (Waves 1–2) — Click to Inspect 3D</div>
+            <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:10px;">
+              ${combatShips.map((s, i) => renderCard(s, i)).join('')}
             </div>
-            <div style="font-size:0.68rem; font-weight:900; color:#ffd700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px;">👑 Sector Bosses (Wave 3)</div>
-            <div style="display:flex; flex-direction:column; gap:6px;">
-              ${bossShips.map(renderCard).join('')}
+            <div style="font-size:0.67rem; font-weight:900; color:#ffd700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:5px;">👑 Sector Bosses (Wave 3) — Click to Inspect 3D</div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              ${bossShips.map((s, i) => renderCard(s, combatShips.length + i)).join('')}
             </div>
           `;
           modal.style.display = 'flex';
+          this._startCodex3D(selShip);
           return;
         }
+
+        this._stopCodex3D();
 
         if (window.polySpace && typeof window.polySpace.calculateFleetPower === 'function') {
           window.polySpace.calculateFleetPower();
@@ -2170,7 +2190,147 @@
         modal.style.display = 'flex';
       }
 
+      selectCodexShip(idx) {
+        this._codexSelectedIdx = idx;
+        this.openMyShipStatsModal('codex');
+      }
+
+      _stopCodex3D() {
+        if (this._codex3dRaf) {
+          cancelAnimationFrame(this._codex3dRaf);
+          this._codex3dRaf = null;
+        }
+      }
+
+      _startCodex3D(ship) {
+        this._stopCodex3D();
+        const canvas = document.getElementById('codex-3d-canvas');
+        if (!canvas || !ship || !ship.mesh) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        if (this._codexYaw === undefined) this._codexYaw = 0.68;
+        if (this._codexPitch === undefined) this._codexPitch = 0.28;
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const onDown = (clientX, clientY) => {
+          dragging = true;
+          lastX = clientX;
+          lastY = clientY;
+          canvas.style.cursor = 'grabbing';
+        };
+        const onMove = (clientX, clientY) => {
+          if (!dragging) return;
+          const dx = clientX - lastX;
+          const dy = clientY - lastY;
+          lastX = clientX;
+          lastY = clientY;
+          this._codexYaw += dx * 0.012;
+          this._codexPitch = Math.max(-1.15, Math.min(1.15, this._codexPitch + dy * 0.01));
+        };
+        const onUp = () => {
+          dragging = false;
+          canvas.style.cursor = 'grab';
+        };
+
+        canvas.onpointerdown = (ev) => {
+          try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
+          onDown(ev.clientX, ev.clientY);
+        };
+        canvas.onpointermove = (ev) => onMove(ev.clientX, ev.clientY);
+        canvas.onpointerup = onUp;
+        canvas.onpointercancel = onUp;
+
+        const mockEnemy = {
+          pos: { x: 0, y: 0, z: 0 },
+          vel: { x: 0, y: 0, z: 1 },
+          radius: ship.mesh.radius || 64,
+          color: ship.mesh.color || ship.color,
+          archetype: ship.mesh.archetype || 'fighter',
+          bossType: ship.mesh.bossType || null,
+          isBoss: !!ship.mesh.isBoss,
+          isSingularityBoss: !!ship.mesh.isSingularityBoss
+        };
+
+        const renderFrame = (nowMs) => {
+          const modal = document.getElementById('my-ship-stats-modal');
+          if (!modal || modal.style.display === 'none' || !document.body.contains(canvas)) {
+            this._codex3dRaf = null;
+            return;
+          }
+
+          if (!dragging) this._codexYaw += 0.0085;
+
+          const w = canvas.width;
+          const h = canvas.height;
+          const cx = w / 2;
+          const cy = h / 2 - 4;
+          ctx.clearRect(0, 0, w, h);
+
+          // Hologram floor glow ring
+          ctx.save();
+          const glow = ctx.createRadialGradient(cx, cy + 56, 8, cx, cy + 56, 130);
+          glow.addColorStop(0, `${ship.color}38`);
+          glow.addColorStop(0.6, `${ship.color}12`);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 56, 135, 32, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = `${ship.color}44`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 56, 108, 22, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 56, 66, 13, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // True 3D camera orbit transform around origin
+          const cyaw = Math.cos(this._codexYaw);
+          const syaw = Math.sin(this._codexYaw);
+          const cpitch = Math.cos(this._codexPitch);
+          const spitch = Math.sin(this._codexPitch);
+          const camDist = 275;
+
+          const toCamLocal = (p) => {
+            // Yaw around Y
+            const x1 = p.x * cyaw - p.z * syaw;
+            const z1 = p.x * syaw + p.z * cyaw;
+            // Pitch around X
+            const y2 = p.y * cpitch - z1 * spitch;
+            const z2 = p.y * spitch + z1 * cpitch;
+            return { x: x1, y: y2, z: z2 + camDist };
+          };
+
+          this.renderEnemyMesh3D(ctx, mockEnemy, toCamLocal, 340, cx, cy, nowMs);
+
+          // Optional translucent energy shield shell for shielded vessels
+          if (ship.mesh.hasShield) {
+            ctx.save();
+            const pulse = 0.22 + 0.08 * Math.sin(nowMs / 320);
+            ctx.strokeStyle = ship.mesh.isSingularityBoss ? `rgba(255, 215, 0, ${pulse + 0.12})` : `rgba(56, 189, 248, ${pulse + 0.14})`;
+            ctx.fillStyle = ship.mesh.isSingularityBoss ? `rgba(255, 215, 0, ${pulse * 0.25})` : `rgba(56, 189, 248, ${pulse * 0.28})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          this._codex3dRaf = requestAnimationFrame(renderFrame);
+        };
+
+        this._codex3dRaf = requestAnimationFrame(renderFrame);
+      }
+
       closeMyShipStatsModal() {
+        this._stopCodex3D();
         const modal = document.getElementById('my-ship-stats-modal');
         if (modal) modal.style.display = 'none';
       }
