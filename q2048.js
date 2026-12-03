@@ -897,8 +897,7 @@ class Cyber2048Game {
     const rawBase = Math.min(75.0, (((effectiveQ2048Score / 2500.0) + (finalTokens * 0.5)) * 2.5) * globalEarnMult);
     const tokenPgt = finalTokens * 5.0;
     const calculatedPgt = parseFloat((rawBase * playerMult).toFixed(2));
-    const grossPgt = cleanScore > 0 ? Math.min(1500.0, Math.max(0.01, parseFloat((calculatedPgt + tokenPgt).toFixed(2)))) : 0;
-    const finalPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
+    const finalPgt = cleanScore > 0 ? Math.min(1500.0, Math.max(0.01, parseFloat((calculatedPgt + tokenPgt).toFixed(2)))) : 0;
 
     // Local Highscore check
     const prevHigh = (window.appState && window.appState.state) ? (window.appState.state.q2048HighScore || 0) : 0;

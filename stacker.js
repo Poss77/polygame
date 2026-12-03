@@ -849,8 +849,7 @@ class CyberStackerGame {
     const playerMult = this._cachedPlayerMult || 1.0;
     const globalEarnMult = this._cachedGlobalEarnMult !== undefined ? this._cachedGlobalEarnMult : 1.0;
     const basePgt = Math.min(75.0, (((this.floors * 0.45) + (this.score / 1500.0)) * 0.70) * globalEarnMult);
-    const grossPgt = parseFloat(Math.min(1500.0, (basePgt * playerMult) + Math.min((this.goldenCoresCollected || 0) * 5.0, 100.0)).toFixed(2));
-    const estPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
+    const estPgt = Math.min(1500.0, (basePgt * playerMult) + Math.min((this.goldenCoresCollected || 0) * 5.0, 100.0));
 
     const earnedStr = estPgt.toFixed(2);
     if (this._lastEarnedStr !== earnedStr) {
@@ -1134,9 +1133,8 @@ class CyberStackerGame {
     const rawBase = Math.min(75.0, (((this.floors * 0.45) + (cleanScore / 1500.0)) * 0.70) * globalEarnMult);
     // Strict 100.00 PGT Golden Core Bonus Cap
     const tokenPgt = Math.min((this.goldenCoresCollected || 0) * 5.0, 100.0);
-    // Strict 1500.00 PGT Catastrophe Cap (net 75% player payout matching end_arcade_session)
-    const grossPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
-    const finalPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
+    // Strict 1500.00 PGT Catastrophe Cap
+    const finalPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
 
     let isNewHigh = (window.appState && cleanScore > (window.appState.state.stackerHighScore || window.appState.state.catcherHighScore || 0));
     const isPlayerConnected = (window.appState && typeof window.appState.isPlayerConnected === 'function') ? window.appState.isPlayerConnected() : false;

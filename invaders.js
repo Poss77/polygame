@@ -1282,8 +1282,7 @@ class CyberInvaders {
     const cleanScore = Math.floor(this.score || 0);
     const globalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined) ? Number(window.appState.state.globalEarnMultiplier) : 1.0;
     const rawPgt = Math.min(75.0, ((cleanScore / 2000.0) + ((this.aliensKilled || 0) * 0.04)) * globalEarnMult);
-    const grossPgt = parseFloat(Math.min(1500.0, (rawPgt * playerMult) + Math.min((this.bonusTokensCollected || 0) * 5.0, 100.0)).toFixed(2));
-    const finalPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
+    const finalPgt = Math.min(1500.0, (rawPgt * playerMult) + Math.min((this.bonusTokensCollected || 0) * 5.0, 100.0));
     const earnedEl = document.getElementById('invaders-live-earned');
     if (earnedEl) earnedEl.innerText = finalPgt.toFixed(2);
 
@@ -1377,9 +1376,8 @@ class CyberInvaders {
     const rawBase = Math.min(75.0, ((cleanScore / 2000.0) + ((this.aliensKilled || 0) * 0.04)) * globalEarnMult);
     // Strict 100.00 PGT Bonus Token Cap
     const tokenPgt = Math.min((this.bonusTokensCollected || 0) * 5.0, 100.0);
-    // Strict 1500.00 PGT Catastrophe Cap (net 75% player payout matching end_arcade_session)
-    const grossPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
-    let finalPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
+    // Strict 1500.00 PGT Catastrophe Cap
+    let finalPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
 
     const currentHigh = (window.appState && window.appState.state) ? (window.appState.state.invadersHighScore || 0) : 0;
     const isNewHigh = cleanScore > currentHigh;
