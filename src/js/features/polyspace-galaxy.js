@@ -1964,13 +1964,16 @@
         const equippedShip = (window.polySpace && typeof window.polySpace.getEquippedStarshipMultiplier === 'function')
           ? window.polySpace.getEquippedStarshipMultiplier() : null;
         const shipName = (equippedShip && equippedShip.ship && (equippedShip.ship.name || `Starship #${equippedShip.ship.tokenId || ''}`)) || 'Standard Starfighter';
-        const fleetPower = (window.polySpace && typeof window.polySpace.calculateFleetPower === 'function')
-          ? Math.round(window.polySpace.calculateFleetPower()) : 0;
-        const maxSlots = (window.polySpace && typeof window.polySpace.getMaxFleetSlots === 'function')
-          ? window.polySpace.getMaxFleetSlots() : 3;
+        if (window.polySpace && typeof window.polySpace.calculateFleetPower === 'function') {
+          window.polySpace.calculateFleetPower();
+        }
+        const fleetPower = Math.round(Number(ps.fleetPower || 0));
+        const maxSlots = Math.min(5, 3 + Math.floor((this.warpLevel || 1) / 10));
         const activeExps = Array.isArray(ps.expeditions) ? ps.expeditions.length : 0;
         const clearedCount = this.clearedSystems ? this.clearedSystems.size : 0;
-        const aceRank = typeof this.getCombatRank === 'function' ? this.getCombatRank(this.combatXpAllTime || 0) : { title: 'Pilot', color: '#38bdf8' };
+        const aceRank = typeof this.getPilotRank === 'function'
+          ? this.getPilotRank(this.combatXpAllTime || 0)
+          : { title: 'Pilot', color: '#38bdf8' };
 
         const w = Number(this.duelWins || 0);
         const l = Number(this.duelLosses || 0);
