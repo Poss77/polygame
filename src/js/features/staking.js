@@ -43,7 +43,8 @@ export function initStakingCycle() {
       const now = getSecureNow();
       list.forEach(stake => {
         const lastTime = stake.lastHarvest || stake.stakedAt || now;
-        const effectiveEnd = stake.lockUntil ? Math.min(now, stake.lockUntil) : now;
+        const isFlexibleDay = (stake.tier || 'day').toLowerCase() === 'day';
+        const effectiveEnd = (!isFlexibleDay && stake.lockUntil) ? Math.min(now, stake.lockUntil) : now;
         const secondsPassed = Math.max(0, (effectiveEnd - lastTime) / 1000);
         const accruedYield = stake.amount * (stake.apy / 100) * (secondsPassed / secondsInYear);
         stake.interest = accruedYield;
@@ -203,12 +204,15 @@ export function renderStakingLedger() {
     const symbol = isPgt ? 'PGT' : '1FLR';
     const icon = isPgt ? '⚡' : '🔥';
     
+    const isFlexibleDay = (stake.tier || 'day').toLowerCase() === 'day';
     // Calculate time remaining
     const diff = stake.lockUntil - now;
     let timeStr = '';
     
     if (diff <= 0) {
-      timeStr = '<span class="status-badge success" style="color:var(--color-primary); font-weight:700;">Unlocked</span>';
+      timeStr = isFlexibleDay
+        ? '<span class="status-badge success" style="color:var(--color-primary); font-weight:700;">Unlocked • Earning</span>'
+        : '<span class="status-badge success" style="color:var(--color-primary); font-weight:700;">Unlocked</span>';
     } else {
       const days = Math.floor(diff / (86400 * 1000));
       const hrs = Math.floor((diff % (86400 * 1000)) / 3600000);
@@ -227,7 +231,7 @@ export function renderStakingLedger() {
       <td style="padding: 0.75rem 0.5rem; color: var(--color-primary); font-weight: 700;">${parseFloat(stake.interest || 0).toFixed(6)} ${symbol}</td>
       <td style="padding: 0.75rem 0.5rem; text-align: right; white-space: nowrap;">
         <button class="btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin-right: 0.25rem; background: var(--color-primary); color: black; border: none; cursor: pointer;" onclick="harvestIndividualStake('${stake.id}')" ${stake.interest < 0.0001 ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>Harvest</button>
-        ${diff <= 0 ? `<button class="btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin-right: 0.25rem; background: linear-gradient(135deg, #00ff88, #00f0ff); color: #000; font-weight: 800; border: none; cursor: pointer;" onclick="restakePosition('${stake.id}')" title="Restake with the same duration (${(stake.tier || 'day').toUpperCase()})">🔄 Restake</button>` : ''}
+        ${(diff <= 0 && !isFlexibleDay) ? `<button class="btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin-right: 0.25rem; background: linear-gradient(135deg, #00ff88, #00f0ff); color: #000; font-weight: 800; border: none; cursor: pointer;" onclick="restakePosition('${stake.id}')" title="Restake with the same duration (${(stake.tier || 'day').toUpperCase()})">🔄 Restake</button>` : ''}
         <button class="btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; border: 1px solid var(--border-glass); cursor: pointer;" onclick="unstakeIndividualPosition('${stake.id}')">Unstake</button>
       </td>
     `;
@@ -605,7 +609,8 @@ export async function harvestAllYield() {
     let totalPending = 0;
     stakes.forEach(s => {
       const lastH = s.lastHarvest || s.stakedAt || s.createdAt || nowMs;
-      const effectiveEnd = s.lockUntil ? Math.min(nowMs, s.lockUntil) : nowMs;
+      const isFlexibleDay = (s.tier || 'day').toLowerCase() === 'day';
+      const effectiveEnd = (!isFlexibleDay && s.lockUntil) ? Math.min(nowMs, s.lockUntil) : nowMs;
       const elapsedSec = Math.max(0, (effectiveEnd - lastH) / 1000);
       const apy = s.apy || 1.0;
       const amount = parseFloat(s.amount || 0);
