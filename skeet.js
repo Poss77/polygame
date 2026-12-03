@@ -1064,8 +1064,9 @@ export class CyberSkeetEngine {
     // Strict 100.00 PGT Bonus Token Cap
     const tokenPgt = Math.min((this.bonusTokens || 0) * 5.0, 100.0);
     const calculatedPgt = parseFloat((rawBase * playerMult).toFixed(2));
-    // Strict 1500.00 PGT Catastrophe Cap
-    const finalPgt = cleanScore > 0 ? Math.min(1500.0, Math.max(0.01, parseFloat((calculatedPgt + tokenPgt).toFixed(2)))) : 0;
+    // Strict 1500.00 PGT Catastrophe Cap (net 75% player payout matching end_arcade_session)
+    const grossPgt = cleanScore > 0 ? Math.min(1500.0, Math.max(0.01, parseFloat((calculatedPgt + tokenPgt).toFixed(2)))) : 0;
+    const finalPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
 
     let isNewHigh = (window.appState && cleanScore > (window.appState.state.skeetHighScore || 0));
     const isPlayerConnected = (window.appState && typeof window.appState.isPlayerConnected === 'function') ? window.appState.isPlayerConnected() : false;

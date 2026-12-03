@@ -2922,8 +2922,9 @@ export class CyberDefenseEngine {
     const globalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined) ? Number(window.appState.state.globalEarnMultiplier) : 1.0;
     // Strict 75.00 PGT Base Cap
     const rawBase = Math.min(75.0, ((cleanScore / 4000.0) + (this.creepsKilled * 0.025)) * globalEarnMult);
-    // Strict 1500.00 PGT Catastrophe Cap
-    const calculatedPgt = Math.min(1500.0, parseFloat((rawBase * playerMult).toFixed(2)));
+    // Strict 1500.00 PGT Catastrophe Cap (net 75% player payout matching end_arcade_session)
+    const grossPgt = Math.min(1500.0, parseFloat((rawBase * playerMult).toFixed(2)));
+    const calculatedPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
     let verifiedPgt = calculatedPgt;
 
     // Server End Session RPC

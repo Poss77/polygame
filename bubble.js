@@ -1220,7 +1220,8 @@ class BubbleTroubleGame {
       const globalEarnMult = this._cachedGlobalEarnMult !== undefined ? this._cachedGlobalEarnMult : 1.0;
       const estBase = Math.min(18.75, (((this.score / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult);
       const estToken = Math.min((this.bonusTokensCollected || 0) * 1.25, 25.0);
-      const estTotal = this.score > 0 ? Math.min(1500.0, (estBase * playerMult) + estToken) : 0;
+      const estGross = this.score > 0 ? parseFloat(Math.min(1500.0, (estBase * playerMult) + estToken).toFixed(2)) : 0;
+      const estTotal = estGross > 0 ? parseFloat((estGross - (Math.round(estGross * 25) / 100)).toFixed(2)) : 0;
       const earnedStr = estTotal.toFixed(2);
       if (this._lastEarnedStr !== earnedStr) {
         this._lastEarnedStr = earnedStr;
@@ -1252,7 +1253,8 @@ class BubbleTroubleGame {
       ? Number(window.appState.state.globalEarnMultiplier) : 1.0;
     const rawBase = Math.min(18.75, (((cleanScore / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult);
     const tokenPgt = Math.min((this.bonusTokensCollected || 0) * 1.25, 25.0);
-    let finalPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
+    const grossPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
+    let finalPgt = grossPgt > 0 ? parseFloat((grossPgt - (Math.round(grossPgt * 25) / 100)).toFixed(2)) : 0;
 
     const currentHigh = (window.appState && window.appState.state) ? (window.appState.state.bubbleHighScore || 0) : 0;
     const isNewHigh = cleanScore > currentHigh;
