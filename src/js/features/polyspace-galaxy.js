@@ -596,7 +596,7 @@
 
       async pollMyDuels() {
         const { sb, pid } = this._getSupabaseAndPlayerId();
-        if (!sb || !pid) return;
+        if (!(await this._hasAuthenticatedSession(sb, pid))) return;
         try {
           const { data, error } = await sb.rpc('get_my_polyspace_duels', { p_player_id: pid });
           if (error || !data || !data.success) return;
@@ -1688,6 +1688,11 @@
         this._lastGiftPingAt = now;
         this._lastGiftPingX = Math.round(this.ship2D.x);
         this._lastGiftPingY = Math.round(this.ship2D.y);
+
+        if (!(await this._hasAuthenticatedSession(sb, pid))) {
+          if (isManual) this.showToast('⚠️ Connect your account to scan for Galactic Caches.');
+          return;
+        }
 
         const badge = document.getElementById('gift-scan-badge');
         const prevBadgeText = badge ? badge.innerText : '';
@@ -5902,9 +5907,20 @@
         return { sb, pid };
       }
 
+      async _hasAuthenticatedSession(sb, pid) {
+        if (!sb || !pid || pid.startsWith('0xguest')) return false;
+        try {
+          if (sb.auth && typeof sb.auth.getSession === 'function') {
+            const { data } = await sb.auth.getSession();
+            return Boolean(data && data.session && data.session.access_token);
+          }
+        } catch (_) {}
+        return false;
+      }
+
       async loadGalaxyProfileFromDB() {
         const { sb, pid } = this._getSupabaseAndPlayerId();
-        if (!sb || !pid) return;
+        if (!(await this._hasAuthenticatedSession(sb, pid))) return;
         try {
           const { data, error } = await sb.rpc('get_polyspace_galaxy_profile', { p_player_id: pid });
           if (error || !data || !data.success) return;
@@ -6141,16 +6157,19 @@
         this.useKeyboardSteer = true; // Ignore stale pointer position until mouse actually moves
         this.switchMode('combat3d');
 
-        // Start authoritative server-side mission session (non-blocking)
+        // Start authoritative server-side mission session (non-blocking, authenticated only)
         const { sb, pid } = this._getSupabaseAndPlayerId();
         if (sb && pid) {
-          sb.rpc('start_polyspace_solar_mission', {
-            p_player_id: pid,
-            p_system_id: sys.id
-          }).then(({ data, error }) => {
-            if (!error && data && data.success && data.session_id) {
-              this.activeMissionSessionId = data.session_id;
-            }
+          this._hasAuthenticatedSession(sb, pid).then((isAuthed) => {
+            if (!isAuthed) return;
+            return sb.rpc('start_polyspace_solar_mission', {
+              p_player_id: pid,
+              p_system_id: sys.id
+            }).then(({ data, error }) => {
+              if (!error && data && data.success && data.session_id) {
+                this.activeMissionSessionId = data.session_id;
+              }
+            });
           }).catch((e) => console.warn('[PolySpaceGalaxy] start_polyspace_solar_mission error:', e));
         }
 

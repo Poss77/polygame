@@ -536,6 +536,134 @@ export function syncProfileView() {
   }
 
   syncAmbassadorProfileBadge();
+  loadProfileWeeklyPayoutHistory();
+}
+
+let _profileWeeklyHistoryCache = { key: null, ts: 0, html: '', totalText: '' };
+
+export async function loadProfileWeeklyPayoutHistory(forceRefresh = false) {
+  const listEl = document.getElementById('profile-weekly-payout-list');
+  const totalEl = document.getElementById('profile-weekly-payout-total');
+  if (!listEl) return;
+
+  const isConnected = !!(appState && typeof appState.isPlayerConnected === 'function' && appState.isPlayerConnected());
+  if (!isConnected) {
+    if (totalEl) totalEl.textContent = 'Total Won: 0 PGT';
+    listEl.innerHTML = '<div style="text-align:center; padding:0.75rem; color:var(--text-dim);">Connect your account to view your Sunday weekly tournament payout history.</div>';
+    return;
+  }
+
+  const pid = (appState.state && appState.state.playerId) || '';
+  const linked = ((appState.state && appState.state.linkedWalletAddress) || '').toLowerCase();
+  const cacheKey = `${pid}|${linked}`;
+  const now = Date.now();
+  if (!forceRefresh && _profileWeeklyHistoryCache.key === cacheKey && (now - _profileWeeklyHistoryCache.ts < 60000)) {
+    if (totalEl && _profileWeeklyHistoryCache.totalText) totalEl.textContent = _profileWeeklyHistoryCache.totalText;
+    if (_profileWeeklyHistoryCache.html) listEl.innerHTML = _profileWeeklyHistoryCache.html;
+    return;
+  }
+
+  if (!supabase || !pid) {
+    listEl.innerHTML = '<div style="text-align:center; padding:0.75rem; color:var(--text-dim);">Database not connected.</div>';
+    return;
+  }
+
+  try {
+    let query = supabase
+      .from('weekly_leaderboard_history')
+      .select('week_label, game_type, rank, prize_pgt, best_score')
+      .gt('prize_pgt', 0)
+      .order('week_label', { ascending: false })
+      .order('prize_pgt', { ascending: false })
+      .limit(200);
+
+    if (linked && linked !== pid.toLowerCase()) {
+      query = query.or(`player_id.eq.${pid},wallet_address.eq.${linked}`);
+    } else {
+      query = query.eq('player_id', pid);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    const rows = data || [];
+    if (rows.length === 0) {
+      const emptyHtml = '<div style="text-align:center; padding:0.85rem; color:var(--text-dim);">No weekly tournament payouts recorded yet. Finish in the Top 100 of any arcade game on Sunday to earn weekly PGT!</div>';
+      if (totalEl) totalEl.textContent = 'Total Won: 0 PGT';
+      listEl.innerHTML = emptyHtml;
+      _profileWeeklyHistoryCache = { key: cacheKey, ts: now, html: emptyHtml, totalText: 'Total Won: 0 PGT' };
+      return;
+    }
+
+    const gameNames = {
+      astrododge: 'Astro-Dodge', invaders: 'Cyber Invaders', drift: 'Cyber Drift',
+      stacker: 'Cyber Stacker', catcher: 'Cyber Stacker', skeet: 'Cyber Skeet',
+      defense: 'Cyber Defense', runner: 'Cyber Runner', q2048: 'Cyber 2048',
+      tetris: 'Cyber Tetris', bubble: 'Cyber Bubble', world_boss: 'World Boss'
+    };
+
+    const byWeek = new Map();
+    let grandTotal = 0;
+    for (const r of rows) {
+      const wk = String(r.week_label || 'Unknown');
+      const prize = Number(r.prize_pgt || 0);
+      grandTotal += prize;
+      if (!byWeek.has(wk)) byWeek.set(wk, { week: wk, total: 0, entries: [] });
+      const bucket = byWeek.get(wk);
+      bucket.total += prize;
+      bucket.entries.push(r);
+    }
+
+    const weeks = Array.from(byWeek.values()).slice(0, 12);
+    const grandTotalStr = Math.round(grandTotal * 100) / 100;
+    const totalText = `Total Won: ${grandTotalStr.toLocaleString(undefined, { maximumFractionDigits: 2 })} PGT`;
+    if (totalEl) totalEl.textContent = totalText;
+
+    const html = weeks.map((w, idx) => {
+      const wkTotal = Math.round(w.total * 100) / 100;
+      const wkTotalStr = wkTotal.toLocaleString(undefined, { minimumFractionDigits: wkTotal % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+      const entriesHtml = w.entries.map(e => {
+        const rawGt = String(e.game_type || '');
+        const isWt = rawGt.endsWith('_weekly_total');
+        const baseKey = isWt ? rawGt.replace(/_weekly_total$/, '') : rawGt;
+        const label = gameNames[baseKey] || baseKey;
+        const rankNum = Number(e.rank || 0);
+        const rankTag = rankNum === 1 ? '🥇 #1' : rankNum === 2 ? '🥈 #2' : rankNum === 3 ? '🥉 #3' : `#${rankNum}`;
+        const pVal = Number(e.prize_pgt || 0);
+        const pStr = pVal.toLocaleString(undefined, { minimumFractionDigits: pVal % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.32rem 0.5rem; border-top:1px solid rgba(255,255,255,0.05); font-size:0.76rem;">
+            <span style="color:#e2e8f0;">
+              <strong>${escapeHtml(label)}</strong>
+              ${isWt ? '<span style="color:#ffb347; font-size:0.68rem; font-weight:800; margin-left:4px;">🔥 Weekly Total</span>' : '<span style="color:#38bdf8; font-size:0.68rem; font-weight:700; margin-left:4px;">🏆 Best Run</span>'}
+            </span>
+            <span style="display:flex; align-items:center; gap:0.6rem;">
+              <span style="color:var(--text-dim); font-weight:700;">${rankTag}</span>
+              <strong style="color:#00ff87;">+${pStr} PGT</strong>
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <details ${idx === 0 ? 'open' : ''} style="background:rgba(0,0,0,0.28); border:1px solid rgba(0,255,135,0.18); border-radius:9px; overflow:hidden;">
+          <summary style="display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0.75rem; cursor:pointer; list-style:none;">
+            <span style="font-weight:800; color:#fff; font-size:0.82rem;">📅 Week of ${escapeHtml(w.week)} <span style="color:var(--text-dim); font-weight:600; font-size:0.72rem;">(${w.entries.length} ${w.entries.length === 1 ? 'prize' : 'prizes'})</span></span>
+            <strong style="color:#00ff87; font-size:0.88rem;">+${wkTotalStr} PGT</strong>
+          </summary>
+          <div style="background:rgba(0,0,0,0.18);">
+            ${entriesHtml}
+          </div>
+        </details>
+      `;
+    }).join('');
+
+    listEl.innerHTML = html;
+    _profileWeeklyHistoryCache = { key: cacheKey, ts: now, html, totalText };
+  } catch (err) {
+    console.warn('[loadProfileWeeklyPayoutHistory] Error:', err);
+    listEl.innerHTML = '<div style="text-align:center; padding:0.75rem; color:var(--color-danger);">Unable to load weekly payout history right now.</div>';
+  }
 }
 
 // Profile Save button listener

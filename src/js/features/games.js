@@ -10,6 +10,7 @@ export const ARCADE_GAMES = ARCADE_GAMES_LIST;
 import { supabase } from '../core/config.js';
 import { escapeHtml, openModal, closeModal } from '../core/ui.js';
 import { getWeeklyPrizeForRank } from './profile.js';
+import { getWeeklyTotalPrizeForRank } from './leaderboards.js';
 
 export function isAnyArcadeGamePlaying() {
   if (typeof window === 'undefined') return false;
@@ -980,29 +981,47 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
   try {
     const POINTS_LOOKUP = GRAND_PRIX_POINTS_LOOKUP;
 
-    // 90-second client cache check for weekly standing top 100 queries
+    // 90-second client cache check for weekly standing top 100 queries (Best Run + Weekly Total pools)
     let gameResults;
     const now = Date.now();
     if (!forceRefresh && cachedStandingGameResults && (now - lastStandingFetchTime < STANDING_CACHE_TTL_MS)) {
       gameResults = cachedStandingGameResults;
     } else {
-      // Fetch top 100 for all eligible games concurrently
-      gameResults = await Promise.all(eligibleGames.map(async (g) => {
-        try {
-          const { data, error } = await client.from('users')
-            .select(`player_id, linked_wallet_address, ${g.scoreField}, username`)
-            .gt(g.scoreField, 0)
-            .order(g.scoreField, { ascending: false })
-            .limit(100);
-          if (error) {
-            console.warn(`[openMyWeeklyStandingModal] Query error for ${g.key}:`, error);
-            return { game: g, rows: [] };
+      const [poolsRes, perGameResults] = await Promise.all([
+        Promise.resolve(
+          client.from('arcade_weekly_total_pools').select('game_key, pool_pgt')
+        ).catch(() => ({ data: [], error: null })),
+        Promise.all(eligibleGames.map(async (g) => {
+          try {
+            const [hsRes, wtRes] = await Promise.all([
+              client.from('users')
+                .select(`player_id, linked_wallet_address, ${g.scoreField}, username`)
+                .gt(g.scoreField, 0)
+                .order(g.scoreField, { ascending: false })
+                .limit(100),
+              Promise.resolve(
+                client.rpc('get_arcade_weekly_points_leaderboard', {
+                  p_game_key: g.key,
+                  p_limit: 100
+                })
+              ).catch(() => ({ data: [], error: null }))
+            ]);
+            const rows = (hsRes && !hsRes.error && hsRes.data) ? hsRes.data : [];
+            const wtRows = (wtRes && !wtRes.error && wtRes.data) ? wtRes.data.filter(u => !u.is_banned) : [];
+            return { game: g, rows, wtRows };
+          } catch (err) {
+            console.warn(`[openMyWeeklyStandingModal] Fetch failed for ${g.key}:`, err);
+            return { game: g, rows: [], wtRows: [] };
           }
-          return { game: g, rows: data || [] };
-        } catch (err) {
-          console.warn(`[openMyWeeklyStandingModal] Fetch failed for ${g.key}:`, err);
-          return { game: g, rows: [] };
-        }
+        }))
+      ]);
+      const wtPoolMap = {};
+      ((poolsRes && !poolsRes.error && poolsRes.data) || []).forEach(r => {
+        if (r && r.game_key) wtPoolMap[r.game_key] = Number(r.pool_pgt || 0);
+      });
+      gameResults = perGameResults.map(item => ({
+        ...item,
+        wtPool: wtPoolMap[item.game.key] || 0
       }));
       cachedStandingGameResults = gameResults;
       lastStandingFetchTime = Date.now();
@@ -1052,17 +1071,22 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
       userGpPoints = sortedPlayers[gpUserIdx].totalPoints;
     }
 
-    // 2. Calculate game-by-game stats
+    // 2. Calculate game-by-game stats (Best Run + Weekly Total Pool)
+    let totalEstHighScorePgt = 0;
+    let totalEstWeeklyTotalPgt = 0;
     let totalEstWeeklyPgt = 0;
     let gamesRankedInTop100 = 0;
 
-    const gameRowsHtml = gameResults.map(({ game, rows }) => {
+    const gameRowsHtml = gameResults.map(({ game, rows, wtRows = [], wtPool = 0 }) => {
       const uIdx = rows.findIndex(r => checkIsCurrentUser(r));
+      const wtIdx = wtRows.findIndex(r => checkIsCurrentUser(r));
       let rank = null;
       let score = 0;
       let gpPts = 0;
       let basePrize = 0;
       let finalPrize = 0;
+      let wtRank = wtIdx >= 0 ? wtIdx + 1 : null;
+      let wtPrize = wtRank ? getWeeklyTotalPrizeForRank(wtRank, wtPool) : 0;
 
       const conf = settings[game.settingKey] || (game.settingKey === 'stacker' ? settings.catcher : null) || {};
       const pool = (conf.weekly_pool_pgt !== undefined && conf.weekly_pool_pgt !== null) ? Number(conf.weekly_pool_pgt) : game.defaultPool;
@@ -1073,7 +1097,7 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
         gpPts = (rank <= 10) ? (POINTS_LOOKUP[uIdx] || 1) : 0;
         basePrize = getWeeklyPrizeForRank(rank, pool);
         finalPrize = Math.round(basePrize * playerMult);
-        totalEstWeeklyPgt += finalPrize;
+        totalEstHighScorePgt += finalPrize;
         gamesRankedInTop100++;
       } else {
         let localScore = 0;
@@ -1086,6 +1110,11 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
         score = localScore;
         rank = localScore > 0 ? 101 : null; // 101 represents 100+
       }
+      if (wtPrize > 0) {
+        totalEstWeeklyTotalPgt = Math.round((totalEstWeeklyTotalPgt + wtPrize) * 100) / 100;
+      }
+      const rowTotalPrize = Math.round((finalPrize + wtPrize) * 100) / 100;
+      totalEstWeeklyPgt = Math.round((totalEstHighScorePgt + totalEstWeeklyTotalPgt) * 100) / 100;
 
       let rankBadgeHtml = '';
       if (rank === 1) {
@@ -1151,7 +1180,9 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
         }
       }
 
-      const isRankedInPool = rank && rank <= 100;
+      const isRankedInPool = (rank && rank <= 100) || (wtRank && wtRank <= 100);
+      const wtPrizeStr = wtPrize > 0 ? wtPrize.toLocaleString(undefined, { minimumFractionDigits: wtPrize % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) : '0';
+      const rowTotalStr = rowTotalPrize.toLocaleString(undefined, { minimumFractionDigits: rowTotalPrize % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
 
       return `
         <div class="standing-breakdown-row ${isRankedInPool ? 'is-ranked' : ''}" onclick="closeModal('my-weekly-standing'); if(window.switchTab) window.switchTab('games'); if(window.switchGameModeView) window.switchGameModeView('${game.modeView}');" title="Click to play ${game.title}">
@@ -1162,19 +1193,20 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
                 <span>${game.title}</span>
                 ${opportunityHtml}
               </div>
-              <div class="standing-game-pool">Pool: ${pool.toLocaleString()} PGT</div>
+              <div class="standing-game-pool">Pool: ${pool.toLocaleString()} PGT${wtPool > 0 ? ` · 🔥 ${Math.round(wtPool).toLocaleString()}` : ''}</div>
             </div>
           </div>
           
           <div class="standing-col-rank">
             ${rankBadgeHtml}
             <span class="standing-score-val">${score > 0 ? score.toLocaleString() : '--'}</span>
+            ${wtRank ? `<span style="font-size:0.62rem; color:#ffb347; font-weight:700;">🔥 #${wtRank} Total</span>` : ''}
           </div>
 
           <div class="standing-col-payout">
-            ${finalPrize > 0 ? `
-              <div class="standing-payout-val">+${finalPrize.toLocaleString()} PGT</div>
-              <div class="standing-sub-payout">${gpPts > 0 ? `+${gpPts} GP` : ''} ${playerMult > 1.0 ? `<span style="color:#ffd700;">(${playerMultStr}x)</span>` : ''}</div>
+            ${rowTotalPrize > 0 ? `
+              <div class="standing-payout-val">+${rowTotalStr} PGT</div>
+              <div class="standing-sub-payout">${gpPts > 0 ? `+${gpPts} GP` : ''}${wtPrize > 0 ? ` <span style="color:#ffb347;">(🔥+${wtPrizeStr})</span>` : ''} ${finalPrize > 0 && playerMult > 1.0 ? `<span style="color:#ffd700;">(${playerMultStr}x)</span>` : ''}</div>
             ` : (gpPts > 0 ? `
               <div class="standing-gp-only">+${gpPts} GP pts</div>
               <div class="standing-sub-payout">0 PGT</div>
@@ -1215,10 +1247,10 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
         <div style="background: rgba(0, 255, 135, 0.06); border: 1px solid rgba(0, 255, 135, 0.25); border-radius: 12px; padding: 0.75rem; text-align: center;">
           <div style="font-size: 0.68rem; font-weight: 800; color: #00ff87; letter-spacing: 0.5px; text-transform: uppercase;">Est. Sunday Payout</div>
           <div style="font-size: 1.35rem; font-weight: 900; color: #00ff87; margin: 0.2rem 0; text-shadow: 0 0 10px rgba(0, 255, 135, 0.3);">
-            ${totalEstWeeklyPgt.toLocaleString()} <span style="font-size: 0.8rem;">PGT</span>
+            ${totalEstWeeklyPgt.toLocaleString(undefined, { minimumFractionDigits: totalEstWeeklyPgt % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} <span style="font-size: 0.8rem;">PGT</span>
           </div>
           <div style="font-size: 0.72rem; color: var(--text-dim);">
-            Across ${gamesRankedInTop100} Ranked ${gamesRankedInTop100 === 1 ? 'Game' : 'Games'}
+            ${totalEstWeeklyTotalPgt > 0 ? `🏆 ${totalEstHighScorePgt.toLocaleString()} + 🔥 ${totalEstWeeklyTotalPgt.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : `Across ${gamesRankedInTop100} Ranked ${gamesRankedInTop100 === 1 ? 'Game' : 'Games'}`}
           </div>
         </div>
       </div>

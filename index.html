@@ -4271,6 +4271,26 @@ twq('config','ri5fg');
             </div>
           </div>
 
+          <!-- Weekly Tournament Payout History -->
+          <div class="card" id="profile-weekly-payout-history-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h3 class="card-title" style="color: #00ff87; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                🏆 Weekly Payout History
+              </h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span id="profile-weekly-payout-total" style="font-size: 0.78rem; font-weight: 800; color: #00ff87; background: rgba(0, 255, 135, 0.1); border: 1px solid rgba(0, 255, 135, 0.3); padding: 0.25rem 0.65rem; border-radius: 999px;">
+                  Total Won: 0 PGT
+                </span>
+                <button class="btn-icon-action" onclick="if(window.openMyWeeklyStandingModal) window.openMyWeeklyStandingModal();" title="View your live projected payout for this Sunday">
+                  📊 This Week
+                </button>
+              </div>
+            </div>
+            <div id="profile-weekly-payout-list" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem; color: var(--text-dim);">
+              Loading weekly payout history...
+            </div>
+          </div>
+
           <!-- Equipped NFT & Active Multiplier Summary (Item 5) -->
           <div class="card profile-nft-booster-card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
