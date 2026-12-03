@@ -2021,7 +2021,7 @@
             { icon: '⚡', name: 'Swarm Drone / Nebula Swarm', tag: 'Waves 1–2 • Ion Nebula & All', color: '#34d399', stats: 'HP 0.56× · DMG 0.72× · Very Fast', desc: 'High-speed flanking pack; Ion Nebula sectors unleash 7–16 ship swarms.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'swarm', color: '#34d399', radius: 58 } },
             { icon: '🎯', name: 'Sniper Frigate', tag: 'Waves 1–2 • Solar Corona & All', color: '#f43f5e', stats: 'HP 0.95× · DMG 1.45× · Long Range', desc: 'Holds distance to charge a high-damage railgun beam. Strafe when locked!', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'sniper', color: '#f43f5e', radius: 66 } },
             { icon: '🛡️', name: 'Shield Cruiser', tag: 'Waves 1–2 • Deep Void & All', color: '#38bdf8', stats: 'HP 1.05× · Shield +65% · Medium', desc: 'Protected by an energy barrier that must be depleted before hull damage.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'shielded', color: '#38bdf8', radius: 68, hasShield: true } },
-            { icon: '🚀', name: 'Missile Gunship', tag: 'Waves 1–2 • All Sectors', color: '#f97316', stats: 'HP 1.15× · DMG 1.15× · Ordnance', desc: 'Fires tracking plasma missiles; shoot them down or boost laterally.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'missile', color: '#f59e0b', radius: 68 } }
+            { icon: '🚀', name: 'Missile Gunship', tag: 'Waves 1–2 • All Sectors', color: '#f97316', stats: 'HP 1.15× · DMG 1.15× · Ordnance', desc: 'Fires tracking plasma missiles; shoot them down or boost laterally.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'missile', color: '#f97316', radius: 68 } }
           ];
 
           const bossShips = [
@@ -9148,12 +9148,6 @@
               ctx.fillStyle = e.isBoss ? '#c084fc' : '#00ff88';
               ctx.fillRect(-hpW / 2, -bSize - 11, hpW * hpPct, 5);
 
-              // Distance Readout (ship names hidden during 3D combat for clean HUD)
-              ctx.fillStyle = '#ffffff';
-              ctx.font = 'bold 10px monospace';
-              ctx.textAlign = 'center';
-              ctx.fillText(`[${Math.round(dist)}m]`, 0, bSize + 13);
-
               ctx.restore();
               continue;
             }
@@ -9559,61 +9553,264 @@
             [9, 11, 12, '#fde047', '#fb923c'],
             [9, 12, 10, '#fb923c', '#fde047']
           ];
-        } else if (e.color === '#f59e0b') {
-          // WAVE 2: Heavy 3D Twin-Boom Armored Gunship
+        } else if (e.archetype === 'swarm') {
+          // SWARM DRONE: High-Speed Split-Mandible Bio-Dart (18 triangles)
+          const acc = e.color || '#34d399';
           verts = [
-            [0, 0, 1.25],       // 0: nose
-            [0.42, 0.24, 0.2],  // 1: cockpit right
-            [-0.42, 0.24, 0.2], // 2: cockpit left
-            [0, -0.26, 0.15],   // 3: belly
-            [1.25, 0.08, -0.35],// 4: right wingtip
-            [-1.25, 0.08, -0.35],// 5: left wingtip
-            [0.65, 0.16, 0.85], // 6: right forward boom
-            [-0.65, 0.16, 0.85],// 7: left forward boom
-            [0.45, 0.12, -1.05],// 8: right engine rear
-            [-0.45, 0.12, -1.05],// 9: left engine rear
-            [0, 0.42, -0.55]    // 10: dorsal ridge
+            [0.24, 0.04, 1.38],   // 0: starboard mandible tip
+            [-0.24, 0.04, 1.38],  // 1: port mandible tip
+            [0, 0.16, 0.72],      // 2: central nose bridge
+            [0.34, 0.26, 0.15],   // 3: upper canopy right
+            [-0.34, 0.26, 0.15],  // 4: upper canopy left
+            [0, -0.22, 0.20],     // 5: ventral keel
+            [1.32, 0.14, -0.22],  // 6: starboard swept blade tip
+            [-1.32, 0.14, -0.22], // 7: port swept blade tip
+            [0.72, -0.10, -0.78], // 8: starboard rear wing barb
+            [-0.72, -0.10, -0.78],// 9: port rear wing barb
+            [0, 0.52, -0.68],     // 10: dorsal razor fin
+            [0, 0.02, -1.08]      // 11: glowing tail thruster
           ];
           faces = [
-            [0, 1, 2, '#78350f', '#fbbf24'],
+            [0, 2, 3, '#065f46', acc],
+            [1, 4, 2, '#065f46', acc],
+            [2, 4, 3, '#10b981', '#a7f3d0'],
+            [0, 5, 2, '#022c22', acc],
+            [1, 2, 5, '#022c22', acc],
+            [0, 3, 6, '#0f172a', acc],
+            [1, 7, 4, '#0f172a', acc],
+            [3, 6, 8, '#1e293b', acc],
+            [4, 9, 7, '#1e293b', acc],
+            [5, 8, 6, '#020617', acc],
+            [5, 7, 9, '#020617', acc],
+            [3, 10, 4, '#047857', '#a7f3d0'],
+            [3, 8, 10, '#0f172a', acc],
+            [4, 10, 9, '#0f172a', acc],
+            [10, 8, 11, acc, '#ffffff'],
+            [10, 11, 9, acc, '#ffffff'],
+            [5, 11, 8, '#022c22', acc],
+            [5, 9, 11, '#022c22', acc]
+          ];
+        } else if (e.archetype === 'sniper') {
+          // SNIPER FRIGATE: Long-Barrel Twin-Railgun Lance (24 triangles)
+          verts = [
+            [0.14, 0.06, 1.82],   // 0: starboard railgun muzzle
+            [-0.14, 0.06, 1.82],  // 1: port railgun muzzle
+            [0.18, -0.06, 1.52],  // 2: lower railgun barrel right
+            [-0.18, -0.06, 1.52], // 3: lower railgun barrel left
+            [0.36, 0.24, 0.42],   // 4: cockpit upper right
+            [-0.36, 0.24, 0.42],  // 5: cockpit upper left
+            [0.36, -0.22, 0.42],  // 6: hull lower right
+            [-0.36, -0.22, 0.42], // 7: hull lower left
+            [1.48, 0.04, -0.18],  // 8: starboard stabilizer vane tip
+            [-1.48, 0.04, -0.18], // 9: port stabilizer vane tip
+            [0.85, 0.22, -0.92],  // 10: starboard rear radiator
+            [-0.85, 0.22, -0.92], // 11: port rear radiator
+            [0, 0.56, -0.35],     // 12: targeting optic mast
+            [0, -0.44, -0.35],    // 13: ventral capacitor keel
+            [0.34, 0.06, -1.18],  // 14: stern thruster right
+            [-0.34, 0.06, -1.18]  // 15: stern thruster left
+          ];
+          faces = [
+            [0, 4, 5, '#881337', '#fda4af'],
+            [0, 5, 1, '#9f1239', '#fda4af'],
+            [0, 2, 6, '#4c0519', '#f43f5e'],
+            [0, 6, 4, '#334155', '#f43f5e'],
+            [1, 7, 3, '#4c0519', '#f43f5e'],
+            [1, 5, 7, '#334155', '#f43f5e'],
+            [2, 3, 7, '#0f172a', '#f43f5e'],
+            [2, 7, 6, '#0f172a', '#f43f5e'],
+            [4, 12, 5, '#be123c', '#fda4af'],
+            [4, 8, 10, '#1e293b', '#f43f5e'],
+            [6, 10, 8, '#0f172a', '#f43f5e'],
+            [5, 11, 9, '#1e293b', '#f43f5e'],
+            [7, 9, 11, '#0f172a', '#f43f5e'],
+            [4, 10, 12, '#334155', '#fb7185'],
+            [5, 12, 11, '#334155', '#fb7185'],
+            [6, 13, 7, '#1e293b', '#f43f5e'],
+            [6, 14, 13, '#0f172a', '#f43f5e'],
+            [7, 13, 15, '#0f172a', '#f43f5e'],
+            [12, 10, 14, '#4c0519', '#f43f5e'],
+            [12, 15, 11, '#4c0519', '#f43f5e'],
+            [12, 14, 15, '#f43f5e', '#fde047'],
+            [13, 14, 15, '#881337', '#fda4af'],
+            [10, 6, 14, '#1e293b', '#f43f5e'],
+            [11, 15, 7, '#1e293b', '#f43f5e']
+          ];
+        } else if (e.archetype === 'shielded') {
+          // SHIELD CRUISER: Broad Armored Hex-Pylon Aegis Cruiser (26 triangles)
+          verts = [
+            [0, 0.08, 1.38],      // 0: armored bow tip
+            [0.54, 0.24, 0.72],   // 1: forward cheek right
+            [-0.54, 0.24, 0.72],  // 2: forward cheek left
+            [0.54, -0.24, 0.72],  // 3: lower cheek right
+            [-0.54, -0.24, 0.72], // 4: lower cheek left
+            [1.36, 0.14, 0.10],   // 5: starboard shield pylon front
+            [-1.36, 0.14, 0.10],  // 6: port shield pylon front
+            [1.24, 0.14, -0.78],  // 7: starboard shield pylon rear
+            [-1.24, 0.14, -0.78], // 8: port shield pylon rear
+            [0, 0.62, 0.05],      // 9: dorsal shield emitter dome
+            [0, -0.50, 0.05],     // 10: ventral shield emitter keel
+            [0.58, 0.26, -1.08],  // 11: stern upper right
+            [-0.58, 0.26, -1.08], // 12: stern upper left
+            [0.58, -0.24, -1.08], // 13: stern lower right
+            [-0.58, -0.24, -1.08] // 14: stern lower left
+          ];
+          faces = [
+            [0, 1, 2, '#0369a1', '#7dd3fc'],
+            [0, 3, 1, '#0c4a6e', '#38bdf8'],
+            [0, 2, 4, '#0c4a6e', '#38bdf8'],
+            [0, 4, 3, '#082f49', '#38bdf8'],
+            [1, 9, 2, '#0284c7', '#bae6fd'],
+            [3, 4, 10, '#082f49', '#38bdf8'],
+            [1, 5, 7, '#1e293b', '#38bdf8'],
+            [1, 7, 9, '#0c4a6e', '#7dd3fc'],
+            [2, 8, 6, '#1e293b', '#38bdf8'],
+            [2, 9, 8, '#0c4a6e', '#7dd3fc'],
+            [3, 7, 5, '#0f172a', '#38bdf8'],
+            [3, 10, 7, '#082f49', '#0ea5e9'],
+            [4, 6, 8, '#0f172a', '#38bdf8'],
+            [4, 8, 10, '#082f49', '#0ea5e9'],
+            [5, 1, 3, '#38bdf8', '#e0f2fe'],
+            [6, 4, 2, '#38bdf8', '#e0f2fe'],
+            [9, 7, 11, '#0369a1', '#7dd3fc'],
+            [9, 12, 8, '#0369a1', '#7dd3fc'],
+            [9, 11, 12, '#0284c7', '#bae6fd'],
+            [10, 13, 7, '#0f172a', '#38bdf8'],
+            [10, 8, 14, '#0f172a', '#38bdf8'],
+            [10, 14, 13, '#082f49', '#38bdf8'],
+            [7, 13, 11, '#1e293b', '#38bdf8'],
+            [8, 12, 14, '#1e293b', '#38bdf8'],
+            [11, 13, 14, '#38bdf8', '#ffffff'],
+            [11, 14, 12, '#0ea5e9', '#bae6fd']
+          ];
+        } else if (e.archetype === 'missile') {
+          // MISSILE GUNSHIP: Twin-Pod Armored Ordnance Platform (24 triangles)
+          verts = [
+            [0, 0.04, 1.32],      // 0: heavy nose prow
+            [0.44, 0.28, 0.45],   // 1: cockpit right
+            [-0.44, 0.28, 0.45],  // 2: cockpit left
+            [0.44, -0.24, 0.45],  // 3: chin right
+            [-0.44, -0.24, 0.45], // 4: chin left
+            [1.18, 0.34, 0.55],   // 5: starboard missile pod front-top
+            [-1.18, 0.34, 0.55],  // 6: port missile pod front-top
+            [1.18, -0.18, 0.55],  // 7: starboard missile pod front-bot
+            [-1.18, -0.18, 0.55], // 8: port missile pod front-bot
+            [1.26, 0.28, -0.78],  // 9: starboard missile pod rear
+            [-1.26, 0.28, -0.78], // 10: port missile pod rear
+            [0, 0.52, -0.45],     // 11: dorsal ammo spine
+            [0, -0.36, -0.45],    // 12: ventral keel
+            [0.52, 0.16, -1.12],  // 13: stern thruster right
+            [-0.52, 0.16, -1.12]  // 14: stern thruster left
+          ];
+          faces = [
+            [0, 1, 2, '#9a3412', '#fdba74'],
+            [0, 3, 1, '#7c2d12', '#f97316'],
+            [0, 2, 4, '#7c2d12', '#f97316'],
+            [0, 4, 3, '#431407', '#f97316'],
+            [1, 11, 2, '#c2410c', '#fde047'],
+            [1, 5, 9, '#334155', '#f97316'],
+            [2, 10, 6, '#334155', '#f97316'],
+            [5, 7, 9, '#f97316', '#fde047'], // Glowing starboard missile rack
+            [6, 10, 8, '#f97316', '#fde047'], // Glowing port missile rack
+            [1, 3, 7, '#1e293b', '#f97316'],
+            [1, 7, 5, '#431407', '#fdba74'],
+            [2, 8, 4, '#1e293b', '#f97316'],
+            [2, 6, 8, '#431407', '#fdba74'],
+            [3, 9, 7, '#0f172a', '#f97316'],
+            [4, 8, 10, '#0f172a', '#f97316'],
+            [1, 9, 11, '#7c2d12', '#fb923c'],
+            [2, 11, 10, '#7c2d12', '#fb923c'],
+            [3, 12, 4, '#1c1917', '#f97316'],
+            [3, 13, 12, '#0f172a', '#f97316'],
+            [4, 12, 14, '#0f172a', '#f97316'],
+            [11, 9, 13, '#431407', '#f97316'],
+            [11, 14, 10, '#431407', '#f97316'],
+            [11, 13, 14, '#f97316', '#fde047'],
+            [12, 14, 13, '#7c2d12', '#fb923c']
+          ];
+        } else if (e.color === '#f59e0b') {
+          // WAVE 2: Heavy 3D Twin-Boom Armored Raider (22 triangles)
+          verts = [
+            [0, 0.02, 1.32],      // 0: nose
+            [0.42, 0.26, 0.30],   // 1: cockpit right
+            [-0.42, 0.26, 0.30],  // 2: cockpit left
+            [0, -0.28, 0.25],     // 3: belly
+            [1.36, 0.10, -0.32],  // 4: right wingtip
+            [-1.36, 0.10, -0.32], // 5: left wingtip
+            [0.68, 0.18, 0.92],   // 6: right forward boom
+            [-0.68, 0.18, 0.92],  // 7: left forward boom
+            [0.52, 0.14, -1.08],  // 8: right engine rear
+            [-0.52, 0.14, -1.08], // 9: left engine rear
+            [0, 0.48, -0.45],     // 10: dorsal ridge
+            [0, -0.34, -0.58],    // 11: ventral stabilizer
+            [0.88, -0.08, -0.78], // 12: starboard nacelle pod
+            [-0.88, -0.08, -0.78] // 13: port nacelle pod
+          ];
+          faces = [
+            [0, 1, 2, '#92400e', '#fde047'],
             [0, 3, 1, '#451a03', '#f59e0b'],
             [0, 2, 3, '#451a03', '#f59e0b'],
-            [1, 10, 2, '#92400e', '#fde047'],
-            [1, 6, 4, '#292524', '#f59e0b'],
-            [1, 4, 8, '#1c1917', '#f59e0b'],
-            [2, 5, 7, '#292524', '#f59e0b'],
-            [2, 9, 5, '#1c1917', '#f59e0b'],
-            [10, 8, 9, '#451a03', '#fbbf24'],
-            [3, 9, 8, '#0f172a', '#f59e0b'],
-            [10, 1, 8, '#334155', '#f59e0b'],
-            [10, 9, 2, '#334155', '#f59e0b']
+            [1, 10, 2, '#b45309', '#fde047'],
+            [1, 6, 4, '#292524', '#fbbf24'],
+            [1, 4, 12, '#1c1917', '#f59e0b'],
+            [1, 12, 8, '#334155', '#f59e0b'],
+            [2, 5, 7, '#292524', '#fbbf24'],
+            [2, 13, 5, '#1c1917', '#f59e0b'],
+            [2, 9, 13, '#334155', '#f59e0b'],
+            [3, 4, 6, '#0f172a', '#f59e0b'],
+            [3, 12, 4, '#0f172a', '#f59e0b'],
+            [3, 7, 5, '#0f172a', '#f59e0b'],
+            [3, 5, 13, '#0f172a', '#f59e0b'],
+            [10, 1, 8, '#78350f', '#fbbf24'],
+            [10, 9, 2, '#78350f', '#fbbf24'],
+            [10, 8, 9, '#f59e0b', '#fde047'],
+            [3, 11, 12, '#1c1917', '#f59e0b'],
+            [3, 13, 11, '#1c1917', '#f59e0b'],
+            [11, 8, 12, '#451a03', '#fbbf24'],
+            [11, 13, 9, '#451a03', '#fbbf24'],
+            [11, 9, 8, '#78350f', '#fde047']
           ];
         } else {
-          // WAVE 1: Sleek 3D Crimson Predator Interceptor
+          // WAVE 1: Sleek 3D Crimson Predator Interceptor (22 triangles)
           verts = [
-            [0, 0, 1.4],        // 0: needle nose
-            [0.32, 0.24, 0.1],  // 1: upper canopy right
-            [-0.32, 0.24, 0.1], // 2: upper canopy left
-            [0, -0.22, 0.05],   // 3: ventral keel
-            [1.35, -0.05, -0.65],// 4: starboard swept wingtip
-            [-1.35, -0.05, -0.65],// 5: port swept wingtip
-            [0, 0.55, -0.85],   // 6: dorsal vertical tail fin
-            [0.34, 0.05, -0.95],// 7: right thruster nozzle
-            [-0.34, 0.05, -0.95]// 8: left thruster nozzle
+            [0, 0, 1.48],         // 0: needle nose
+            [0.28, 0.22, 0.45],   // 1: forward canopy right
+            [-0.28, 0.22, 0.45],  // 2: forward canopy left
+            [0.36, 0.28, -0.15],  // 3: rear canopy right
+            [-0.36, 0.28, -0.15], // 4: rear canopy left
+            [0, -0.24, 0.15],     // 5: ventral keel
+            [0.82, 0.04, 0.55],   // 6: starboard forward canard
+            [-0.82, 0.04, 0.55],  // 7: port forward canard
+            [1.42, -0.06, -0.62], // 8: starboard swept wingtip
+            [-1.42, -0.06, -0.62],// 9: port swept wingtip
+            [0, 0.62, -0.82],     // 10: dorsal vertical tail fin
+            [0.38, 0.06, -1.02],  // 11: right thruster nozzle
+            [-0.38, 0.06, -1.02], // 12: left thruster nozzle
+            [0, -0.22, -0.82]     // 13: rear ventral strake
           ];
           faces = [
-            [0, 1, 2, '#881337', '#ff4d79'], // Glowing crimson canopy roof
-            [0, 3, 1, '#4c0519', '#ff0055'],
-            [0, 2, 3, '#4c0519', '#ff0055'],
-            [1, 4, 7, '#1e293b', '#ff0055'], // Starboard upper wing
-            [3, 7, 4, '#0f172a', '#ff0055'], // Starboard lower wing
-            [2, 8, 5, '#1e293b', '#ff0055'], // Port upper wing
-            [3, 5, 8, '#0f172a', '#ff0055'], // Port lower wing
-            [1, 6, 2, '#334155', '#ff4d79'], // Dorsal spine
-            [1, 7, 6, '#1e293b', '#ff0055'], // Tail fin right
-            [2, 6, 8, '#1e293b', '#ff0055'], // Tail fin left
-            [6, 7, 8, '#ff0055', '#fde047'], // Rear twin thruster bay
-            [3, 8, 7, '#0f172a', '#ff0055']
+            [0, 1, 2, '#9f1239', '#fda4af'],
+            [1, 3, 4, '#be123c', '#fda4af'],
+            [1, 4, 2, '#881337', '#ff4d79'],
+            [0, 5, 1, '#4c0519', '#ff0055'],
+            [0, 2, 5, '#4c0519', '#ff0055'],
+            [1, 6, 3, '#334155', '#ff4d79'],
+            [2, 4, 7, '#334155', '#ff4d79'],
+            [3, 6, 8, '#1e293b', '#ff0055'],
+            [3, 8, 11, '#0f172a', '#ff0055'],
+            [4, 9, 7, '#1e293b', '#ff0055'],
+            [4, 12, 9, '#0f172a', '#ff0055'],
+            [5, 8, 6, '#0f172a', '#ff0055'],
+            [5, 11, 8, '#020617', '#ff0055'],
+            [5, 7, 9, '#0f172a', '#ff0055'],
+            [5, 9, 12, '#020617', '#ff0055'],
+            [3, 10, 4, '#334155', '#ff4d79'],
+            [3, 11, 10, '#1e293b', '#ff0055'],
+            [4, 10, 12, '#1e293b', '#ff0055'],
+            [10, 11, 12, '#ff0055', '#fde047'],
+            [5, 13, 11, '#1e293b', '#ff0055'],
+            [5, 12, 13, '#1e293b', '#ff0055'],
+            [13, 12, 11, '#4c0519', '#ff4d79']
           ];
         }
 
