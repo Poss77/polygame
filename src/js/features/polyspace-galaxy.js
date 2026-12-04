@@ -2031,21 +2031,22 @@
             return false;
           };
 
+          const codexKills = this._getCodexKillsMap();
           const combatShips = [
-            { icon: '🚀', name: 'Scout Interceptor', tag: 'Wave 1 • All Sectors', color: '#ff0055', stats: 'HP 1.0× · DMG 1.0× · Fast', desc: 'Agile frontline fighter that conducts sweeping laser attack passes.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'fighter', color: '#ff0055', radius: 66 } },
-            { icon: '⚔️', name: 'Heavy Raider', tag: 'Wave 2 • All Sectors', color: '#f59e0b', stats: 'HP 1.25× · DMG 1.1× · Medium', desc: 'Reinforced assault hull with heavier armor and sustained burst fire.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'fighter', color: '#f59e0b', radius: 68 } },
-            { icon: '⚡', name: 'Swarm Drone / Nebula Swarm', tag: 'Waves 1–2 • Ion Nebula & All', color: '#34d399', stats: 'HP 0.56× · DMG 0.72× · Very Fast', desc: 'High-speed flanking pack; Ion Nebula sectors unleash 7–16 ship swarms.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'swarm', color: '#34d399', radius: 58 } },
-            { icon: '🎯', name: 'Sniper Frigate', tag: 'Waves 1–2 • Solar Corona & All', color: '#f43f5e', stats: 'HP 0.95× · DMG 1.45× · Long Range', desc: 'Holds distance to charge a high-damage railgun beam. Strafe when locked!', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'sniper', color: '#f43f5e', radius: 66 } },
-            { icon: '🛡️', name: 'Shield Cruiser', tag: 'Waves 1–2 • Deep Void & All', color: '#38bdf8', stats: 'HP 1.05× · Shield +65% · Medium', desc: 'Protected by an energy barrier that must be depleted before hull damage.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'shielded', color: '#38bdf8', radius: 68, hasShield: true } },
-            { icon: '🚀', name: 'Missile Gunship', tag: 'Waves 1–2 • All Sectors', color: '#f97316', stats: 'HP 1.15× · DMG 1.15× · Ordnance', desc: 'Fires tracking plasma missiles; shoot them down or boost laterally.', seen: hasCombat, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'missile', color: '#f97316', radius: 68 } }
+            { key: 'scout_interceptor', icon: '🚀', name: 'Scout Interceptor', tag: 'Wave 1 • All Sectors', color: '#ff0055', stats: 'HP 1.0× · DMG 1.0× · Fast', desc: 'Agile frontline fighter that conducts sweeping laser attack passes.', seen: hasCombat || (codexKills.scout_interceptor || 0) > 0, kills: codexKills.scout_interceptor || 0, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'fighter', color: '#ff0055', radius: 66 } },
+            { key: 'heavy_raider', icon: '⚔️', name: 'Heavy Raider', tag: 'Wave 2 • All Sectors', color: '#f59e0b', stats: 'HP 1.25× · DMG 1.1× · Medium', desc: 'Reinforced assault hull with heavier armor and sustained burst fire.', seen: hasCombat || (codexKills.heavy_raider || 0) > 0, kills: codexKills.heavy_raider || 0, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'fighter', color: '#f59e0b', radius: 68 } },
+            { key: 'swarm', icon: '⚡', name: 'Swarm Drone / Nebula Swarm', tag: 'Waves 1–2 • Ion Nebula & All', color: '#34d399', stats: 'HP 0.56× · DMG 0.72× · Very Fast', desc: 'High-speed flanking pack; Ion Nebula sectors unleash 7–16 ship swarms.', seen: hasCombat || (codexKills.swarm || 0) > 0, kills: codexKills.swarm || 0, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'swarm', color: '#34d399', radius: 58 } },
+            { key: 'sniper', icon: '🎯', name: 'Sniper Frigate', tag: 'Waves 1–2 • Solar Corona & All', color: '#f43f5e', stats: 'HP 0.95× · DMG 1.45× · Long Range', desc: 'Holds distance to charge a high-damage railgun beam. Strafe when locked!', seen: hasCombat || (codexKills.sniper || 0) > 0, kills: codexKills.sniper || 0, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'sniper', color: '#f43f5e', radius: 66 } },
+            { key: 'shielded', icon: '🛡️', name: 'Shield Cruiser', tag: 'Waves 1–2 • Deep Void & All', color: '#38bdf8', stats: 'HP 1.05× · Shield +65% · Medium', desc: 'Protected by an energy barrier that must be depleted before hull damage.', seen: hasCombat || (codexKills.shielded || 0) > 0, kills: codexKills.shielded || 0, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'shielded', color: '#38bdf8', radius: 68, hasShield: true } },
+            { key: 'missile', icon: '🚀', name: 'Missile Gunship', tag: 'Waves 1–2 • All Sectors', color: '#f97316', stats: 'HP 1.15× · DMG 1.15× · Ordnance', desc: 'Fires tracking plasma missiles; shoot them down or boost laterally.', seen: hasCombat || (codexKills.missile || 0) > 0, kills: codexKills.missile || 0, mesh: { isBoss: false, isSingularityBoss: false, bossType: null, archetype: 'missile', color: '#f97316', radius: 68 } }
           ];
 
           const bossShips = [
-            { icon: '👑', name: 'Carrier Mothership', tag: 'Wave 3 Boss • Asteroid Belt', color: '#f59e0b', stats: 'HP 4.2× · Shield 0.9× · Spawner', desc: 'Heavily armored twin-bay mothership that deploys Swarm Drone escorts.', seen: hasClearedTheme('belt') || clearedCount >= 1, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'carrier', archetype: 'boss', color: '#f59e0b', radius: 58, hasShield: true } },
-            { icon: '⚡', name: 'Twin Phantom Aces (Alpha & Omega)', tag: 'Wave 3 Bosses • Ion Nebula', color: '#e879f9', stats: '2× Bosses · HP 2.7× ea · Fast', desc: 'Dual forward-swept interceptors that flank simultaneously at high speed.', seen: hasClearedTheme('nebula') || clearedCount >= 2, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'twins', archetype: 'boss', color: '#e879f9', radius: 60 } },
-            { icon: '☀️', name: 'Solar Siege Dreadnought', tag: 'Wave 3 Boss • Solar Corona', color: '#fb923c', stats: 'HP 4.4× · DMG 1.45× · Nova', desc: 'Artillery flagship unleashing frequent Plasma Novas and heavy volleys.', seen: hasClearedTheme('corona') || clearedCount >= 3, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'siege', archetype: 'boss', color: '#fb923c', radius: 62 } },
-            { icon: '💠', name: 'Void Juggernaut', tag: 'Wave 3 Boss • Deep Void Rift', color: '#00f0ff', stats: 'HP 3.5× · Shield 2.2× · Regen', desc: 'Octahedral fortress with massive regenerating energy shields.', seen: hasClearedTheme('rift') || clearedCount >= 4, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'juggernaut', archetype: 'boss', color: '#00f0ff', radius: 66, hasShield: true } },
-            { icon: '👑', name: 'Singularity Leviathan Mothership', tag: 'System #50 Final Boss', color: '#ffd700', stats: 'HP 5.4× · Shield 1.6× · Phase 2', desc: 'Colossal Imperial flagship with Phase 2 overdrive, drone bays & 50,000 PGT bounty.', seen: hasClearedTheme('final'), mesh: { isBoss: true, isSingularityBoss: true, bossType: 'carrier', archetype: 'boss', color: '#ffd700', radius: 50, hasShield: true } }
+            { key: 'boss_carrier', icon: '👑', name: 'Carrier Mothership', tag: 'Wave 3 Boss • Asteroid Belt', color: '#f59e0b', stats: 'HP 4.2× · Shield 0.9× · Spawner', desc: 'Heavily armored twin-bay mothership that deploys Swarm Drone escorts.', seen: hasClearedTheme('belt') || clearedCount >= 1 || (codexKills.boss_carrier || 0) > 0, kills: codexKills.boss_carrier || 0, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'carrier', archetype: 'boss', color: '#f59e0b', radius: 58, hasShield: true } },
+            { key: 'boss_twins', icon: '⚡', name: 'Twin Phantom Aces (Alpha & Omega)', tag: 'Wave 3 Bosses • Ion Nebula', color: '#e879f9', stats: '2× Bosses · HP 2.7× ea · Fast', desc: 'Dual forward-swept interceptors that flank simultaneously at high speed.', seen: hasClearedTheme('nebula') || clearedCount >= 2 || (codexKills.boss_twins || 0) > 0, kills: codexKills.boss_twins || 0, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'twins', archetype: 'boss', color: '#e879f9', radius: 60 } },
+            { key: 'boss_siege', icon: '☀️', name: 'Solar Siege Dreadnought', tag: 'Wave 3 Boss • Solar Corona', color: '#fb923c', stats: 'HP 4.4× · DMG 1.45× · Nova', desc: 'Artillery flagship unleashing frequent Plasma Novas and heavy volleys.', seen: hasClearedTheme('corona') || clearedCount >= 3 || (codexKills.boss_siege || 0) > 0, kills: codexKills.boss_siege || 0, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'siege', archetype: 'boss', color: '#fb923c', radius: 62 } },
+            { key: 'boss_juggernaut', icon: '💠', name: 'Void Juggernaut', tag: 'Wave 3 Boss • Deep Void Rift', color: '#00f0ff', stats: 'HP 3.5× · Shield 2.2× · Regen', desc: 'Octahedral fortress with massive regenerating energy shields.', seen: hasClearedTheme('rift') || clearedCount >= 4 || (codexKills.boss_juggernaut || 0) > 0, kills: codexKills.boss_juggernaut || 0, mesh: { isBoss: true, isSingularityBoss: false, bossType: 'juggernaut', archetype: 'boss', color: '#00f0ff', radius: 66, hasShield: true } },
+            { key: 'boss_singularity', icon: '👑', name: 'Singularity Leviathan Mothership', tag: 'System #50 Final Boss', color: '#ffd700', stats: 'HP 5.4× · Shield 1.6× · Phase 2', desc: 'Colossal Imperial flagship with Phase 2 overdrive, drone bays & 50,000 PGT bounty.', seen: hasClearedTheme('final') || (codexKills.boss_singularity || 0) > 0, kills: codexKills.boss_singularity || 0, mesh: { isBoss: true, isSingularityBoss: true, bossType: 'carrier', archetype: 'boss', color: '#ffd700', radius: 50, hasShield: true } }
           ];
 
           const allShips = [...combatShips, ...bossShips];
@@ -2061,7 +2062,10 @@
               <div onclick="window.PolySpaceGalaxy.instance.selectCodexShip(${idx})" style="background:${isSel ? 'rgba(30,41,59,0.96)' : 'rgba(15,23,42,0.82)'}; border:1px solid ${isSel ? s.color : (s.seen ? s.color + '44' : 'rgba(255,255,255,0.08)')}; box-shadow:${isSel ? `0 0 14px ${s.color}33` : 'none'}; border-radius:9px; padding:7px 10px; display:flex; flex-direction:column; gap:2px; cursor:pointer; transition:border-color 0.15s;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                   <span style="font-size:0.78rem; font-weight:800; color:${s.color};">${s.icon} ${s.name}</span>
-                  <span style="font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:999px; background:${s.seen ? 'rgba(16,185,129,0.16)' : 'rgba(148,163,184,0.14)'}; color:${s.seen ? '#34d399' : '#94a3b8'};">${s.seen ? '✓ Encountered' : 'Uncharted'}</span>
+                  <div style="display:flex; align-items:center; gap:4px;">
+                    ${s.kills > 0 ? `<span style="font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:999px; background:rgba(255,77,121,0.16); color:#ff4d79;">💥 ${s.kills.toLocaleString()}</span>` : ''}
+                    <span style="font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:999px; background:${s.seen ? 'rgba(16,185,129,0.16)' : 'rgba(148,163,184,0.14)'}; color:${s.seen ? '#34d399' : '#94a3b8'};">${s.seen ? '✓ Encountered' : 'Uncharted'}</span>
+                  </div>
                 </div>
                 <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px; font-size:0.65rem; color:#94a3b8;">
                   <span>${s.tag}</span>
@@ -2079,7 +2083,7 @@
               <div style="position:absolute; top:8px; right:10px; font-size:0.64rem; font-weight:800; color:#34d399; background:rgba(2,6,18,0.7); padding:3px 7px; border-radius:6px; pointer-events:none;">📖 ${totalSeen} / ${allShips.length} Logged</div>
               <div id="codex-3d-caption" style="padding:8px 11px; background:rgba(2,6,18,0.78); border-top:1px solid rgba(255,255,255,0.08);">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:2px;">
-                  <strong style="font-size:0.86rem; color:${selShip.color};">${selShip.icon} ${selShip.name}</strong>
+                  <strong style="font-size:0.86rem; color:${selShip.color};">${selShip.icon} ${selShip.name}${selShip.kills > 0 ? ` <span style="color:#ff4d79; font-size:0.72rem;">(💥 ${selShip.kills.toLocaleString()} kills)</span>` : ''}</strong>
                   <span style="font-size:0.66rem; font-family:monospace; color:#cbd5e1;">${selShip.stats}</span>
                 </div>
                 <div style="font-size:0.71rem; color:#cbd5e1; line-height:1.35;">${selShip.desc}</div>
@@ -3039,6 +3043,57 @@
         if (xp >= 5000) return { title: 'Vanguard', icon: '🔷', color: '#38bdf8' };
         if (xp >= 1000) return { title: 'Ensign', icon: '🟢', color: '#00ff88' };
         return { title: 'Cadet', icon: '🔹', color: '#94a3b8' };
+      }
+
+      _getCodexKillsMap() {
+        let map = {};
+        try {
+          const ls = localStorage.getItem('polyspace_codex_kills');
+          if (ls) Object.assign(map, JSON.parse(ls) || {});
+        } catch (_) {}
+        const psKills = window.polySpace && window.polySpace.state && window.polySpace.state.codexKills;
+        if (psKills && typeof psKills === 'object') {
+          for (const k of Object.keys(psKills)) {
+            map[k] = Math.max(Number(map[k] || 0), Number(psKills[k] || 0));
+          }
+        }
+        const stKills = window.appState && window.appState.state && window.appState.state.spaceState && window.appState.state.spaceState.codexKills;
+        if (stKills && typeof stKills === 'object') {
+          for (const k of Object.keys(stKills)) {
+            map[k] = Math.max(Number(map[k] || 0), Number(stKills[k] || 0));
+          }
+        }
+        return map;
+      }
+
+      _getCodexKeyForEnemy(e) {
+        if (!e) return 'scout_interceptor';
+        if (e.isSingularityBoss) return 'boss_singularity';
+        if (e.isBoss) {
+          if (e.bossType === 'carrier') return 'boss_carrier';
+          if (e.bossType === 'twins') return 'boss_twins';
+          if (e.bossType === 'juggernaut') return 'boss_juggernaut';
+          return 'boss_siege';
+        }
+        if (e.archetype === 'swarm') return 'swarm';
+        if (e.archetype === 'sniper') return 'sniper';
+        if (e.archetype === 'shielded') return 'shielded';
+        if (e.archetype === 'missile') return 'missile';
+        if (e.color === '#f59e0b') return 'heavy_raider';
+        return 'scout_interceptor';
+      }
+
+      _recordCodexKill(e) {
+        const key = this._getCodexKeyForEnemy(e);
+        const map = this._getCodexKillsMap();
+        map[key] = Number(map[key] || 0) + 1;
+        try { localStorage.setItem('polyspace_codex_kills', JSON.stringify(map)); } catch (_) {}
+        if (window.polySpace && window.polySpace.state) {
+          window.polySpace.state.codexKills = { ...map };
+        }
+        if (window.appState && window.appState.state && window.appState.state.spaceState) {
+          window.appState.state.spaceState.codexKills = { ...map };
+        }
       }
 
       awardCombatXp(amount, isKill = false) {
@@ -8392,6 +8447,7 @@
             if (e.hp <= 0) {
               const killXp = (e.isBoss ? 50 : (e.color === '#f59e0b' ? 15 : 10)) * this.activeSystem.level;
               this.awardCombatXp(killXp, true);
+              this._recordCodexKill(e);
               this.spawn3DExplosion(e.pos, e.color, e.isBoss ? 45 : 22);
               this.enemies3D.splice(i, 1);
               this.checkWaveProgression();
@@ -8596,6 +8652,7 @@
                 if (killed) {
                   const killXp = (e.isBoss ? 50 : (e.color === '#f59e0b' ? 15 : 10)) * this.activeSystem.level;
                   this.awardCombatXp(killXp, true);
+                  this._recordCodexKill(e);
                   this.spawn3DExplosion(e.pos, e.color, e.isBoss ? 45 : 22);
                   this.spawnDamagePopup3D(e.pos, e.isBoss ? '👑 BOSS DOWN!' : '💥 KILL!', '#00ff88', true);
                   this.screenShake = Math.max(this.screenShake || 0, e.isBoss ? 14 : 6);
@@ -8754,6 +8811,7 @@
               if (killed) {
                 const killXp = (e.isBoss ? 50 : (e.color === '#f59e0b' ? 15 : 10)) * this.activeSystem.level;
                 this.awardCombatXp(killXp, true);
+                this._recordCodexKill(e);
                 if (!e.isBoss) this.spawnPowerup3D(e.pos, false);
                 this.enemies3D.splice(j, 1);
                 this.checkWaveProgression();
@@ -9986,138 +10044,205 @@
             [13, 16, 14, '#e879f9', '#ffd700']
           ];
         } else if (e.isBoss && e.bossType === 'carrier') {
-          // ASTEROID BELT BOSS: Heavy Armored Twin-Bay Carrier Mothership
+          // ASTEROID BELT BOSS: Heavy Armored Twin-Bay Carrier Mothership (28 triangles)
           verts = [
-            [0.55, 0.22, 1.30],   // 0: bow starboard upper
-            [-0.55, 0.22, 1.30],  // 1: bow port upper
-            [0.55, -0.22, 1.30],  // 2: bow starboard lower
-            [-0.55, -0.22, 1.30], // 3: bow port lower
-            [1.65, 0.18, 0.35],   // 4: starboard flight deck front
-            [-1.65, 0.18, 0.35],  // 5: port flight deck front
-            [1.65, 0.18, -0.95],  // 6: starboard flight deck rear
-            [-1.65, 0.18, -0.95], // 7: port flight deck rear
-            [1.45, -0.25, -0.45], // 8: starboard belly bay
-            [-1.45, -0.25, -0.45],// 9: port belly bay
-            [0.32, 0.72, -0.25],  // 10: command tower starboard
-            [-0.32, 0.72, -0.25], // 11: command tower port
-            [0.65, 0.22, -1.25],  // 12: stern starboard
-            [-0.65, 0.22, -1.25]  // 13: stern port
+            [0.62, 0.24, 1.42],   // 0: bow starboard upper prow
+            [-0.62, 0.24, 1.42],  // 1: bow port upper prow
+            [0.62, -0.24, 1.38],  // 2: bow starboard lower prow
+            [-0.62, -0.24, 1.38], // 3: bow port lower prow
+            [1.72, 0.20, 0.42],   // 4: starboard flight deck front
+            [-1.72, 0.20, 0.42],  // 5: port flight deck front
+            [1.72, 0.20, -0.96],  // 6: starboard flight deck rear
+            [-1.72, 0.20, -0.96], // 7: port flight deck rear
+            [1.48, -0.28, 0.25],  // 8: starboard belly bay front
+            [-1.48, -0.28, 0.25], // 9: port belly bay front
+            [1.48, -0.28, -0.82], // 10: starboard belly bay rear
+            [-1.48, -0.28, -0.82],// 11: port belly bay rear
+            [0.36, 0.72, 0.08],   // 12: command tower front starboard
+            [-0.36, 0.72, 0.08],  // 13: command tower front port
+            [0.34, 0.78, -0.58],  // 14: command tower rear starboard
+            [-0.34, 0.78, -0.58], // 15: command tower rear port
+            [0, 1.05, -0.35],     // 16: dorsal sensor mast apex
+            [0.72, 0.24, -1.32],  // 17: stern starboard upper
+            [-0.72, 0.24, -1.32], // 18: stern port upper
+            [0.72, -0.24, -1.32], // 19: stern starboard lower
+            [-0.72, -0.24, -1.32] // 20: stern port lower
           ];
           faces = [
-            [0, 1, 10, '#78350f', '#fbbf24'],
-            [1, 11, 10, '#92400e', '#fde047'],
+            [0, 1, 12, '#78350f', '#fbbf24'],
+            [1, 13, 12, '#92400e', '#fde047'],
             [0, 2, 3, '#451a03', '#f59e0b'],
             [0, 3, 1, '#451a03', '#f59e0b'],
-            [0, 4, 6, '#334155', '#fbbf24'], // Starboard armored deck
-            [0, 6, 12, '#1e293b', '#f59e0b'],
-            [1, 7, 5, '#334155', '#fbbf24'], // Port armored deck
-            [1, 13, 7, '#1e293b', '#f59e0b'],
-            [4, 8, 6, '#f59e0b', '#fde047'], // Glowing starboard drone hangar bay
-            [5, 7, 9, '#f59e0b', '#fde047'], // Glowing port drone hangar bay
-            [2, 8, 4, '#1c1917', '#f59e0b'],
-            [3, 5, 9, '#1c1917', '#f59e0b'],
-            [10, 12, 6, '#451a03', '#fbbf24'],
-            [11, 7, 13, '#451a03', '#fbbf24'],
-            [10, 11, 13, '#b45309', '#fde047'],
-            [10, 13, 12, '#fbbf24', '#fde047']
+            [12, 13, 16, '#b45309', '#fde047'],
+            [12, 16, 14, '#78350f', '#fbbf24'],
+            [13, 15, 16, '#78350f', '#fbbf24'],
+            [14, 16, 15, '#92400e', '#fde047'],
+            [0, 4, 6, '#334155', '#fbbf24'],
+            [0, 6, 17, '#1e293b', '#f59e0b'],
+            [1, 7, 5, '#334155', '#fbbf24'],
+            [1, 18, 7, '#1e293b', '#f59e0b'],
+            [4, 8, 10, '#f59e0b', '#fde047'], // Glowing starboard drone hangar bay
+            [4, 10, 6, '#fbbf24', '#fde047'],
+            [5, 11, 9, '#f59e0b', '#fde047'], // Glowing port drone hangar bay
+            [5, 7, 11, '#fbbf24', '#fde047'],
+            [0, 2, 8, '#1c1917', '#f59e0b'],
+            [0, 8, 4, '#292524', '#fbbf24'],
+            [1, 9, 3, '#1c1917', '#f59e0b'],
+            [1, 5, 9, '#292524', '#fbbf24'],
+            [2, 10, 8, '#0f172a', '#f59e0b'],
+            [3, 9, 11, '#0f172a', '#f59e0b'],
+            [2, 19, 10, '#0f172a', '#f59e0b'],
+            [3, 11, 20, '#0f172a', '#f59e0b'],
+            [14, 17, 6, '#451a03', '#fbbf24'],
+            [15, 7, 18, '#451a03', '#fbbf24'],
+            [17, 19, 20, '#fbbf24', '#fde047'],
+            [17, 20, 18, '#f59e0b', '#fde047']
           ];
         } else if (e.isBoss && e.bossType === 'twins') {
-          // ION NEBULA BOSS: Razor Forward-Swept Twin Phantom Ace
+          // ION NEBULA BOSS: Razor Forward-Swept Twin Phantom Ace (24 triangles)
           const accent = e.color || '#e879f9';
           verts = [
-            [0, 0, 1.55],         // 0: needle prow
-            [0.35, 0.22, 0.35],   // 1: canopy right
-            [-0.35, 0.22, 0.35],  // 2: canopy left
-            [0, -0.20, 0.20],     // 3: ventral spine
-            [1.60, 0.08, 0.70],   // 4: forward-swept starboard blade tip
-            [-1.60, 0.08, 0.70],  // 5: forward-swept port blade tip
-            [0.95, 0.05, -0.75],  // 6: starboard wing root
-            [-0.95, 0.05, -0.75], // 7: port wing root
-            [0.42, 0.62, -0.95],  // 8: starboard twin tail fin
-            [-0.42, 0.62, -0.95], // 9: port twin tail fin
-            [0, 0.02, -1.15]      // 10: central thruster core
+            [0, 0, 1.62],         // 0: needle prow
+            [0.32, 0.24, 0.55],   // 1: forward canopy right
+            [-0.32, 0.24, 0.55],  // 2: forward canopy left
+            [0.38, 0.30, -0.18],  // 3: rear canopy right
+            [-0.38, 0.30, -0.18], // 4: rear canopy left
+            [0, -0.24, 0.28],     // 5: forward ventral spine
+            [0, -0.22, -0.68],    // 6: rear ventral keel
+            [1.68, 0.10, 0.78],   // 7: forward-swept starboard blade tip
+            [-1.68, 0.10, 0.78],  // 8: forward-swept port blade tip
+            [1.08, 0.14, 0.08],   // 9: starboard inner blade elbow
+            [-1.08, 0.14, 0.08],  // 10: port inner blade elbow
+            [0.98, 0.04, -0.82],  // 11: starboard wing root
+            [-0.98, 0.04, -0.82], // 12: port wing root
+            [0.46, 0.68, -0.98],  // 13: starboard twin tail fin
+            [-0.46, 0.68, -0.98], // 14: port twin tail fin
+            [0, 0.04, -1.24]      // 15: central thruster core
           ];
           faces = [
-            [0, 1, 2, '#581c87', accent],
-            [0, 3, 1, '#1e1b4b', accent],
-            [0, 2, 3, '#1e1b4b', accent],
-            [1, 4, 6, '#3b0764', accent],
-            [2, 7, 5, '#3b0764', accent],
-            [3, 6, 4, '#0f172a', accent],
-            [3, 5, 7, '#0f172a', accent],
-            [1, 6, 8, '#4c1d95', '#ffffff'],
-            [2, 9, 7, '#4c1d95', '#ffffff'],
-            [1, 8, 10, '#312e81', accent],
-            [2, 10, 9, '#312e81', accent],
-            [8, 9, 10, accent, '#ffffff']
+            [0, 1, 2, '#6b21a8', accent],
+            [1, 3, 4, '#7e22ce', '#ffffff'],
+            [1, 4, 2, '#581c87', accent],
+            [0, 5, 1, '#1e1b4b', accent],
+            [0, 2, 5, '#1e1b4b', accent],
+            [1, 9, 3, '#3b0764', accent],
+            [2, 4, 10, '#3b0764', accent],
+            [9, 7, 11, '#4c1d95', accent],
+            [3, 9, 11, '#312e81', accent],
+            [10, 12, 8, '#4c1d95', accent],
+            [4, 12, 10, '#312e81', accent],
+            [5, 11, 7, '#0f172a', accent],
+            [5, 6, 11, '#020617', accent],
+            [5, 8, 12, '#0f172a', accent],
+            [5, 12, 6, '#020617', accent],
+            [3, 11, 13, '#581c87', '#ffffff'],
+            [4, 14, 12, '#581c87', '#ffffff'],
+            [3, 13, 15, '#312e81', accent],
+            [4, 15, 14, '#312e81', accent],
+            [3, 15, 4, '#4c1d95', '#ffffff'],
+            [13, 14, 15, accent, '#ffffff'],
+            [6, 15, 11, '#1e1b4b', accent],
+            [6, 12, 15, '#1e1b4b', accent],
+            [6, 13, 14, '#3b0764', accent]
           ];
         } else if (e.isBoss && e.bossType === 'juggernaut') {
-          // DEEP VOID RIFT BOSS: Octahedral Shielded Void Juggernaut Fortress
+          // DEEP VOID RIFT BOSS: Octahedral Shielded Void Juggernaut Fortress (28 triangles)
           verts = [
-            [0, 0, 1.35],         // 0: front core prism
-            [0, 0, -1.35],        // 1: rear core prism
-            [0, 0.95, 0],         // 2: top shield pylon
-            [0, -0.95, 0],        // 3: bottom shield pylon
-            [1.15, 0, 0.20],      // 4: starboard emitter wing
-            [-1.15, 0, 0.20],     // 5: port emitter wing
-            [0.72, 0.58, -0.45],  // 6: upper-right armor plate
-            [-0.72, 0.58, -0.45], // 7: upper-left armor plate
-            [0.72, -0.58, -0.45], // 8: lower-right armor plate
-            [-0.72, -0.58, -0.45] // 9: lower-left armor plate
+            [0, 0, 1.45],         // 0: front core prism
+            [0, 0, -1.45],        // 1: rear core prism
+            [0, 1.05, 0.08],      // 2: top shield spire apex
+            [0, -1.05, 0.08],     // 3: bottom shield spire apex
+            [1.28, 0, 0.25],      // 4: starboard outer emitter wing
+            [-1.28, 0, 0.25],     // 5: port outer emitter wing
+            [0.62, 0.48, 0.58],   // 6: front upper-right armor bevel
+            [-0.62, 0.48, 0.58],  // 7: front upper-left armor bevel
+            [0.62, -0.48, 0.58],  // 8: front lower-right armor bevel
+            [-0.62, -0.48, 0.58], // 9: front lower-left armor bevel
+            [0.78, 0.62, -0.48],  // 10: rear upper-right armor plate
+            [-0.78, 0.62, -0.48], // 11: rear upper-left armor plate
+            [0.78, -0.62, -0.48], // 12: rear lower-right armor plate
+            [-0.78, -0.62, -0.48] // 13: rear lower-left armor plate
           ];
           faces = [
-            [0, 2, 4, '#083344', '#00f0ff'],
-            [0, 5, 2, '#083344', '#00f0ff'],
-            [0, 4, 3, '#0c4a6e', '#38bdf8'],
-            [0, 3, 5, '#0c4a6e', '#38bdf8'],
-            [2, 6, 4, '#155e75', '#22d3ee'],
-            [2, 5, 7, '#155e75', '#22d3ee'],
-            [3, 4, 8, '#0f172a', '#00f0ff'],
-            [3, 9, 5, '#0f172a', '#00f0ff'],
-            [1, 6, 2, '#164e63', '#00f0ff'],
-            [1, 2, 7, '#164e63', '#00f0ff'],
-            [1, 4, 6, '#00f0ff', '#ffffff'],
-            [1, 7, 5, '#00f0ff', '#ffffff'],
-            [1, 8, 4, '#083344', '#38bdf8'],
-            [1, 5, 9, '#083344', '#38bdf8'],
-            [1, 3, 8, '#0c4a6e', '#00f0ff'],
-            [1, 9, 3, '#0c4a6e', '#00f0ff']
+            [0, 6, 7, '#06b6d4', '#cffafe'],
+            [0, 8, 6, '#0891b2', '#22d3ee'],
+            [0, 7, 9, '#0891b2', '#22d3ee'],
+            [0, 9, 8, '#0c4a6e', '#38bdf8'],
+            [6, 2, 7, '#0e7490', '#67e8f9'],
+            [8, 9, 3, '#082f49', '#38bdf8'],
+            [6, 4, 2, '#083344', '#00f0ff'],
+            [7, 2, 5, '#083344', '#00f0ff'],
+            [8, 3, 4, '#0c4a6e', '#38bdf8'],
+            [9, 5, 3, '#0c4a6e', '#38bdf8'],
+            [6, 8, 4, '#00f0ff', '#ffffff'],
+            [7, 5, 9, '#00f0ff', '#ffffff'],
+            [2, 10, 4, '#155e75', '#22d3ee'],
+            [2, 5, 11, '#155e75', '#22d3ee'],
+            [3, 4, 12, '#0f172a', '#00f0ff'],
+            [3, 13, 5, '#0f172a', '#00f0ff'],
+            [2, 11, 10, '#164e63', '#67e8f9'],
+            [3, 12, 13, '#082f49', '#38bdf8'],
+            [4, 10, 12, '#0284c7', '#bae6fd'],
+            [5, 13, 11, '#0284c7', '#bae6fd'],
+            [1, 10, 2, '#164e63', '#00f0ff'],
+            [1, 2, 11, '#164e63', '#00f0ff'],
+            [1, 4, 10, '#00f0ff', '#ffffff'],
+            [1, 11, 5, '#00f0ff', '#ffffff'],
+            [1, 12, 4, '#083344', '#38bdf8'],
+            [1, 5, 13, '#083344', '#38bdf8'],
+            [1, 3, 12, '#0c4a6e', '#00f0ff'],
+            [1, 13, 3, '#0c4a6e', '#00f0ff']
           ];
         } else if (e.isBoss) {
-          // SOLAR CORONA BOSS: Fiery Solar Siege Dreadnought
+          // SOLAR CORONA BOSS: Fiery Solar Siege Dreadnought (28 triangles)
           verts = [
-            [0, 0, 1.35],       // 0: bow nose
-            [0.65, 0.25, 0.35], // 1: front-right upper
-            [-0.65, 0.25, 0.35],// 2: front-left upper
-            [0.65, -0.25, 0.35],// 3: front-right lower
-            [-0.65, -0.25, 0.35],// 4: front-left lower
-            [1.45, 0, -0.15],   // 5: starboard solar cannon wing
-            [-1.45, 0, -0.15],  // 6: port solar cannon wing
-            [0, 0.52, -0.25],   // 7: upper bridge spire
-            [0, -0.42, -0.25],  // 8: lower keel
-            [0.55, 0.2, -1.15], // 9: stern right upper
-            [-0.55, 0.2, -1.15],// 10: stern left upper
-            [0.55, -0.2, -1.15],// 11: stern right lower
-            [-0.55, -0.2, -1.15]// 12: stern left lower
+            [0, 0.04, 1.48],      // 0: bow ram prow
+            [0.44, 0.14, 1.32],   // 1: starboard solar artillery muzzle
+            [-0.44, 0.14, 1.32],  // 2: port solar artillery muzzle
+            [0.68, 0.28, 0.42],   // 3: front-right upper citadel
+            [-0.68, 0.28, 0.42],  // 4: front-left upper citadel
+            [0.68, -0.28, 0.42],  // 5: front-right lower hull
+            [-0.68, -0.28, 0.42], // 6: front-left lower hull
+            [1.62, 0.06, 0.05],   // 7: starboard solar wingtip front
+            [-1.62, 0.06, 0.05],  // 8: port solar wingtip front
+            [1.38, 0.06, -0.68],  // 9: starboard solar wingtip rear
+            [-1.38, 0.06, -0.68], // 10: port solar wingtip rear
+            [0, 0.68, -0.18],     // 11: upper command spire
+            [0, -0.52, -0.22],    // 12: ventral reactor keel
+            [0.62, 0.24, -1.22],  // 13: stern right upper
+            [-0.62, 0.24, -1.22], // 14: stern left upper
+            [0.62, -0.24, -1.22], // 15: stern right lower
+            [-0.62, -0.24, -1.22] // 16: stern left lower
           ];
           faces = [
-            [0, 1, 2, '#7c2d12', '#fb923c'],
-            [0, 4, 3, '#431407', '#f97316'],
-            [0, 3, 1, '#9a3412', '#fdba74'],
-            [0, 2, 4, '#9a3412', '#fdba74'],
-            [1, 7, 2, '#c2410c', '#fde047'],
-            [3, 4, 8, '#431407', '#f97316'],
-            [1, 5, 7, '#7c2d12', '#fb923c'],
-            [1, 3, 5, '#431407', '#f97316'],
-            [2, 7, 6, '#7c2d12', '#fb923c'],
-            [2, 6, 4, '#431407', '#f97316'],
-            [7, 5, 9, '#9a3412', '#fb923c'],
-            [7, 10, 6, '#9a3412', '#fb923c'],
-            [7, 9, 10, '#ea580c', '#fde047'],
-            [8, 11, 5, '#1c1917', '#f97316'],
-            [8, 6, 12, '#1c1917', '#f97316'],
-            [9, 11, 12, '#fde047', '#fb923c'],
-            [9, 12, 10, '#fb923c', '#fde047']
+            [0, 1, 3, '#9a3412', '#fde047'],
+            [0, 4, 2, '#9a3412', '#fde047'],
+            [0, 3, 4, '#c2410c', '#fb923c'],
+            [0, 6, 5, '#431407', '#f97316'],
+            [0, 5, 1, '#7c2d12', '#fb923c'],
+            [0, 2, 6, '#7c2d12', '#fb923c'],
+            [1, 5, 3, '#ea580c', '#fde047'],
+            [2, 4, 6, '#ea580c', '#fde047'],
+            [3, 11, 4, '#ea580c', '#fde047'],
+            [5, 6, 12, '#431407', '#f97316'],
+            [3, 7, 9, '#7c2d12', '#fb923c'],
+            [3, 9, 11, '#9a3412', '#fdba74'],
+            [4, 10, 8, '#7c2d12', '#fb923c'],
+            [4, 11, 10, '#9a3412', '#fdba74'],
+            [3, 5, 7, '#431407', '#f97316'],
+            [5, 9, 7, '#1c1917', '#f97316'],
+            [4, 8, 6, '#431407', '#f97316'],
+            [6, 8, 10, '#1c1917', '#f97316'],
+            [11, 9, 13, '#7c2d12', '#fb923c'],
+            [11, 14, 10, '#7c2d12', '#fb923c'],
+            [11, 13, 14, '#ea580c', '#fde047'],
+            [12, 15, 9, '#1c1917', '#f97316'],
+            [12, 10, 16, '#1c1917', '#f97316'],
+            [12, 5, 9, '#292524', '#fb923c'],
+            [12, 10, 6, '#292524', '#fb923c'],
+            [12, 16, 15, '#431407', '#fb923c'],
+            [13, 15, 16, '#fde047', '#fb923c'],
+            [13, 16, 14, '#fb923c', '#fde047']
           ];
         } else if (e.archetype === 'swarm') {
           // SWARM DRONE: High-Speed Split-Mandible Bio-Dart (18 triangles)
