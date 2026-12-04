@@ -1649,9 +1649,9 @@ export class PolyState {
 
     // Live Arcade HUD boost labels sync
     const nftMult = 1 + ((multis.nftGameMultiplier || 0) / 100);
-    const isVip = this.isVipActive();
-    const vipLevel = typeof this.getVipLevel === 'function' ? this.getVipLevel() : (isVip ? 2 : 0);
-    const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
+    const hudIsVip = this.isVipActive();
+    const hudVipLevel = typeof this.getVipLevel === 'function' ? this.getVipLevel() : (hudIsVip ? 2 : 0);
+    const vipMult = hudIsVip ? (hudVipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = !!this.state.isAmbassador ? 2.0 : 1.0;
     const apexMult = (multis.isApexUnlocked || multis.isSeason1ApexUnlocked) ? 1.5 : 1.0;
     const baseArcadeMult = nftMult * vipMult * ambMult * apexMult;
