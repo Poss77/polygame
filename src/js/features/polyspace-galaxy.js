@@ -4160,6 +4160,7 @@
                 </div>
                 <button type="button" onclick="window.PolySpaceGalaxy.instance.closeStakingStationModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
               </div>
+              <div id="vault-citadel-status" style="display:none; margin-bottom:8px; padding:7px 10px; border-radius:8px; font-size:0.74rem; font-weight:700;"></div>
               <div id="vault-citadel-body"></div>
             </div>
           `;
@@ -4242,6 +4243,23 @@
         return Number(stake.amount || 0) * (Number(stake.apy || 1) / 100) * (elapsedSec / 31536000);
       }
 
+      _showVaultStatus(msg, type = 'info') {
+        this.showToast(msg, type);
+        const el = document.getElementById('vault-citadel-status');
+        if (!el) return;
+        const isErr = type === 'error';
+        const isOk = type === 'success';
+        el.style.display = 'block';
+        el.style.background = isErr ? 'rgba(255,0,85,0.16)' : (isOk ? 'rgba(0,255,136,0.16)' : 'rgba(56,189,248,0.16)');
+        el.style.border = `1px solid ${isErr ? '#ff4d79' : (isOk ? '#00ff88' : '#38bdf8')}`;
+        el.style.color = isErr ? '#fda4af' : (isOk ? '#6ee7b7' : '#bae6fd');
+        el.textContent = msg;
+        if (this._vaultStatusTimer) clearTimeout(this._vaultStatusTimer);
+        this._vaultStatusTimer = setTimeout(() => {
+          if (el) el.style.display = 'none';
+        }, 4500);
+      }
+
       _tickVaultStationYields() {
         const stakes = (window.appState && window.appState.state && window.appState.state.stakes) || [];
         const nowMs = Date.now();
@@ -4252,6 +4270,13 @@
           if (el) {
             const meta = this._getVaultPoolMeta(s.pool);
             el.textContent = `+${y.toFixed(5)} ${meta.label}`;
+          }
+          const hBtn = document.getElementById(`vault-harvest-btn-${s.id}`);
+          if (hBtn) {
+            const canHarvest = y > 0.0001;
+            hBtn.disabled = !canHarvest;
+            hBtn.style.opacity = canHarvest ? '1' : '0.4';
+            hBtn.style.cursor = canHarvest ? 'pointer' : 'not-allowed';
           }
         });
       }
@@ -4273,14 +4298,22 @@
 
         const prevInput = document.getElementById('vault-citadel-amount')?.value || '';
 
+        const fmtBal = (pool, val) => {
+          const n = Number(val || 0);
+          if ((pool === 'pgt' || pool === 'pgt_ore') && Math.abs(n - Math.floor(n)) >= 0.005) {
+            return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
+          return Math.floor(n).toLocaleString();
+        };
+
         const poolPillsHtml = pools.map(p => {
           const m = this._getVaultPoolMeta(p);
-          const b = Math.floor(this._getVaultPoolBalance(p));
+          const b = this._getVaultPoolBalance(p);
           const active = p === this._vaultPool;
           return `
             <button type="button" onclick="window.PolySpaceGalaxy.instance.selectVaultPool('${p}')" style="padding:6px 4px; border-radius:8px; cursor:pointer; border:1px solid ${active ? m.color : 'rgba(255,255,255,0.12)'}; background:${active ? m.color + '22' : 'rgba(15,23,42,0.75)'}; color:${active ? m.color : '#cbd5e1'}; text-align:center;">
               <div style="font-size:0.74rem; font-weight:800;">${m.icon} ${m.label}</div>
-              <div style="font-size:0.64rem; color:#94a3b8; font-family:monospace;">${b.toLocaleString()}</div>
+              <div style="font-size:0.64rem; color:#94a3b8; font-family:monospace;">${fmtBal(p, b)}</div>
             </button>
           `;
         }).join('');
@@ -4328,7 +4361,7 @@
                   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
                     <span id="vault-yield-${s.id}" style="font-family:monospace; font-size:0.75rem; font-weight:800; color:#00ff88;">+${y.toFixed(5)} ${m.label}</span>
                     <div style="display:flex; gap:5px;">
-                      <button type="button" onclick="window.PolySpaceGalaxy.instance.harvestFromVaultStation('${s.id}')" style="padding:3px 8px; border-radius:6px; border:none; background:#00ff88; color:#000; font-size:0.68rem; font-weight:800; cursor:pointer;">Harvest</button>
+                      <button type="button" id="vault-harvest-btn-${s.id}" onclick="window.PolySpaceGalaxy.instance.harvestFromVaultStation('${s.id}')" ${y <= 0.0001 ? 'disabled title="Minimum 0.0001 yield required to harvest"' : 'title="Harvest accrued yield"'} style="padding:3px 8px; border-radius:6px; border:none; background:#00ff88; color:#000; font-size:0.68rem; font-weight:800; ${y <= 0.0001 ? 'opacity:0.4; cursor:not-allowed;' : 'cursor:pointer;'}">Harvest</button>
                       ${(diff <= 0 && !isDay) ? `<button type="button" onclick="window.PolySpaceGalaxy.instance.restakeFromVaultStation('${s.id}')" style="padding:3px 8px; border-radius:6px; border:none; background:linear-gradient(135deg,#00ff88,#00f0ff); color:#000; font-size:0.68rem; font-weight:800; cursor:pointer;">🔄 Restake</button>` : ''}
                       <button type="button" onclick="window.PolySpaceGalaxy.instance.unstakeFromVaultStation('${s.id}')" ${diff > 0 ? 'disabled style="padding:3px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.04); color:#64748b; font-size:0.68rem; cursor:not-allowed;"' : 'style="padding:3px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.08); color:#fff; font-size:0.68rem; font-weight:700; cursor:pointer;"'}>Unstake</button>
                     </div>
@@ -4344,7 +4377,7 @@
 
           <div style="background:rgba(15,23,42,0.75); border:1px solid ${curMeta.color}44; border-radius:10px; padding:10px; margin-bottom:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; font-size:0.74rem;">
-              <span>Available: <strong style="color:${curMeta.color};">${Math.floor(curBal).toLocaleString()} ${curMeta.label}</strong></span>
+              <span>Available: <strong style="color:${curMeta.color};">${fmtBal(this._vaultPool, curBal)} ${curMeta.label}</strong></span>
               <span style="color:#fde047; font-weight:800;">APY: ${apyInfo.finalApy.toFixed(2)}% <span style="color:#94a3b8; font-weight:600; font-size:0.65rem;">(Base ${apyInfo.baseApy}% × VIP/NFT)</span></span>
             </div>
 
@@ -4379,13 +4412,13 @@
         const pool = this._vaultPool || 'pgt';
         const tier = this._vaultTier || 'day';
         const meta = this._getVaultPoolMeta(pool);
-        if (amt <= 0) { this.showToast(`Enter a valid ${meta.label} amount to stake.`, 'error'); return; }
+        if (amt <= 0) { this._showVaultStatus(`Enter a valid ${meta.label} amount to stake.`, 'error'); return; }
         const bal = this._getVaultPoolBalance(pool);
-        if (amt > bal) { this.showToast(`Insufficient ${meta.label} balance.`, 'error'); return; }
+        if (amt > bal) { this._showVaultStatus(`Insufficient ${meta.label} balance.`, 'error'); return; }
 
         const { sb, pid } = this._getSupabaseAndPlayerId();
         const wallet = (typeof window.getStakingWalletAddress === 'function' ? window.getStakingWalletAddress() : pid) || pid;
-        if (!sb || !wallet) { this.showToast('Please sign in to stake.', 'error'); return; }
+        if (!sb || !wallet) { this._showVaultStatus('Please sign in to stake.', 'error'); return; }
 
         if (btn) { btn.disabled = true; btn.textContent = '...'; }
         try {
@@ -4401,7 +4434,7 @@
           });
           if (Array.isArray(res)) res = res[0];
           if (error || !res || !res.success) {
-            this.showToast(res?.error || error?.message || 'Staking deposit failed', 'error');
+            this._showVaultStatus(res?.error || error?.message || 'Staking deposit failed', 'error');
             return;
           }
 
@@ -4429,10 +4462,10 @@
             if (window.appState) window.appState.update({ stakes });
           }
           if (inp) inp.value = '';
-          this.showToast(`🏦 Staked ${amt.toLocaleString()} ${meta.label} (${tier.toUpperCase()} @ ${Number(res.apy || finalApy).toFixed(2)}% APY)!`, 'success');
+          this._showVaultStatus(`🏦 Staked ${amt.toLocaleString()} ${meta.label} (${tier.toUpperCase()} @ ${Number(res.apy || finalApy).toFixed(2)}% APY)!`, 'success');
           this.renderStakingStationModal();
         } catch (err) {
-          this.showToast(err?.message || 'Network error while staking', 'error');
+          this._showVaultStatus(err?.message || 'Network error while staking', 'error');
         } finally {
           if (btn) { btn.disabled = false; btn.textContent = '🔒 Stake'; }
         }
@@ -4446,7 +4479,7 @@
           let { data: res, error } = await sb.rpc('harvest_yield', { p_wallet: wallet, p_stake_id: stakeId });
           if (Array.isArray(res)) res = res[0];
           if (error || !res || !res.success) {
-            this.showToast(res?.error || error?.message || 'No substantial yield accumulated yet', 'error');
+            this._showVaultStatus(res?.error || error?.message || 'No substantial yield accumulated yet (min 0.0001)', 'error');
             return;
           }
           const pool = (res.pool || 'pgt').toLowerCase();
@@ -4464,10 +4497,10 @@
             this._setVaultOreBalance(pool, res.new_ore_balance);
             if (window.appState) window.appState.update({ stakes });
           }
-          this.showToast(`✨ Harvested +${Number(res.yield || 0).toFixed(4)} ${meta.label}!`, 'success');
+          this._showVaultStatus(`✨ Harvested +${Number(res.yield || 0).toFixed(4)} ${meta.label}!`, 'success');
           this.renderStakingStationModal();
         } catch (err) {
-          this.showToast(err?.message || 'Harvest failed', 'error');
+          this._showVaultStatus(err?.message || 'Harvest failed', 'error');
         }
       }
 
@@ -4479,7 +4512,7 @@
           let { data: res, error } = await sb.rpc('restake_position', { p_wallet: wallet, p_stake_id: stakeId });
           if (Array.isArray(res)) res = res[0];
           if (error || !res || !res.success) {
-            this.showToast(res?.error || error?.message || 'Restake failed', 'error');
+            this._showVaultStatus(res?.error || error?.message || 'Restake failed', 'error');
             return;
           }
           const pool = (res.pool || 'pgt').toLowerCase();
@@ -4502,10 +4535,10 @@
             if (res.new_ore_balance !== null && res.new_ore_balance !== undefined) this._setVaultOreBalance(pool, res.new_ore_balance);
             if (window.appState) window.appState.update({ stakes });
           }
-          this.showToast(`🔄 Restaked ${meta.label} @ ${Number(res.apy || 0).toFixed(2)}% APY!`, 'success');
+          this._showVaultStatus(`🔄 Restaked ${meta.label} @ ${Number(res.apy || 0).toFixed(2)}% APY!`, 'success');
           this.renderStakingStationModal();
         } catch (err) {
-          this.showToast(err?.message || 'Restake failed', 'error');
+          this._showVaultStatus(err?.message || 'Restake failed', 'error');
         }
       }
 
@@ -4517,7 +4550,7 @@
           let { data: res, error } = await sb.rpc('unstake_position', { p_wallet: wallet, p_stake_id: stakeId });
           if (Array.isArray(res)) res = res[0];
           if (error || !res || !res.success) {
-            this.showToast(res?.error || error?.message || 'Unstake failed', 'error');
+            this._showVaultStatus(res?.error || error?.message || 'Unstake failed', 'error');
             return;
           }
           const pool = (res.pool || 'pgt').toLowerCase();
@@ -4536,10 +4569,10 @@
             this._setVaultOreBalance(pool, res.new_ore_balance);
             if (window.appState) window.appState.update({ stakes });
           }
-          this.showToast(`🔓 Unstaked +${Number(res.payback || 0).toFixed(2)} ${meta.label}!`, 'success');
+          this._showVaultStatus(`🔓 Unstaked +${Number(res.payback || 0).toFixed(2)} ${meta.label}!`, 'success');
           this.renderStakingStationModal();
         } catch (err) {
-          this.showToast(err?.message || 'Unstake failed', 'error');
+          this._showVaultStatus(err?.message || 'Unstake failed', 'error');
         }
       }
 
