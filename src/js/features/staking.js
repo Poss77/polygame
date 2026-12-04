@@ -34,10 +34,13 @@ export function initStakingCycle() {
   yieldInterval = setInterval(() => {
     if (typeof document !== 'undefined' && document.hidden) return;
     if (typeof window !== 'undefined' && typeof window.isAnyArcadeGamePlaying === 'function' && window.isAnyArcadeGamePlaying()) return;
-    const secondsInYear = 365 * 24 * 3600;
-    let shouldUpdate = false;
 
-    // Accrue yield across all active stakes dynamically from last harvest timestamp
+    // Only accrue & repaint Staking UI DOM elements when staking view is actually visible
+    const stakingView = document.getElementById('view-staking');
+    const isStakingViewActive = stakingView && stakingView.classList.contains('active');
+    if (!isStakingViewActive) return;
+
+    const secondsInYear = 365 * 24 * 3600;
     const list = appState.state.stakes || [];
     if (list.length > 0) {
       const now = getSecureNow();
@@ -46,44 +49,27 @@ export function initStakingCycle() {
         const isFlexibleDay = (stake.tier || 'day').toLowerCase() === 'day';
         const effectiveEnd = (!isFlexibleDay && stake.lockUntil) ? Math.min(now, stake.lockUntil) : now;
         const secondsPassed = Math.max(0, (effectiveEnd - lastTime) / 1000);
-        const accruedYield = stake.amount * (stake.apy / 100) * (secondsPassed / secondsInYear);
-        stake.interest = accruedYield;
-        shouldUpdate = true;
+        stake.interest = stake.amount * (stake.apy / 100) * (secondsPassed / secondsInYear);
       });
     }
 
-    // Only update Staking UI DOM elements if staking view is active/visible
-    const stakingView = document.getElementById('view-staking');
-    const isStakingViewActive = stakingView && stakingView.classList.contains('active');
-
-    if (isStakingViewActive) {
-      // Sync total unclaimed interest in UI
-      let activeInterest = 0;
-      list.forEach(stake => {
-        if (stake.pool === activeStakingPool) {
-          activeInterest += stake.interest;
-        }
-      });
-      
-      const yieldLabel = document.getElementById('staking-live-yield');
-      if (yieldLabel) {
-        yieldLabel.innerText = parseFloat(activeInterest || 0).toFixed(6);
+    // Sync total unclaimed interest in UI
+    let activeInterest = 0;
+    list.forEach(stake => {
+      if (stake.pool === activeStakingPool) {
+        activeInterest += stake.interest;
       }
-
-      // Sync lock status countdown & active positions list
-      updateStakingLockCountdownUI();
-      if (typeof renderStakingLedger === 'function') {
-        renderStakingLedger();
-      }
+    });
+    
+    const yieldLabel = document.getElementById('staking-live-yield');
+    if (yieldLabel) {
+      yieldLabel.innerText = parseFloat(activeInterest || 0).toFixed(6);
     }
 
-    // To prevent heavy local storage writes, we sync the state values back to storage every 10s.
-    // CRITICAL PERF: NEVER run synchronous appState.save() (localStorage serialization + full syncUI) while an arcade game is active!
-    const isArcadeActive = typeof window.isAnyArcadeGamePlaying === 'function' ? window.isAnyArcadeGamePlaying() : false;
-    if (shouldUpdate && Math.floor(Date.now() / 1000) % 10 === 0) {
-      if (!isArcadeActive && typeof appState.save === 'function') {
-        appState.save();
-      }
+    // Sync lock status countdown & active positions list
+    updateStakingLockCountdownUI();
+    if (typeof renderStakingLedger === 'function') {
+      renderStakingLedger();
     }
   }, 1000);
 }

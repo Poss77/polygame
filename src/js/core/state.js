@@ -282,7 +282,21 @@ export class PolyState {
     const computed = cyb53(raw + CHECKSUM_SALT);
     localStorage.setItem('polygame_state', raw);
     localStorage.setItem('polygame_state_checksum', computed);
-    this.syncUI();
+    this.scheduleSyncUI();
+  }
+
+  scheduleSyncUI() {
+    if (this._syncUiScheduled) return;
+    this._syncUiScheduled = true;
+    const run = () => {
+      this._syncUiScheduled = false;
+      this.syncUI();
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(run);
+    } else {
+      setTimeout(run, 0);
+    }
   }
 
   getPlayerId() {

@@ -78,7 +78,7 @@
         window.addEventListener('resize', () => this.resize());
 
         this.lastFrameTime = performance.now();
-        requestAnimationFrame((t) => this.loop(t));
+        this.startLoop();
       }
 
       // --------------------------------------------------------------------------
@@ -11233,10 +11233,16 @@
       // --------------------------------------------------------------------------
       // 6. MAIN ANIMATION LOOP
       // --------------------------------------------------------------------------
+      startLoop() {
+        if (this._loopRunning) return;
+        this._loopRunning = true;
+        this.lastFrameTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
       loop(now) {
         if (this.paused) {
-          this.lastFrameTime = now;
-          requestAnimationFrame((t) => this.loop(t));
+          this._loopRunning = false;
           return;
         }
         const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
@@ -11299,6 +11305,7 @@
         });
         this.instance = new Plan023StandaloneDemo();
         this.instance.paused = false;
+        this.instance.startLoop();
         this.instance.initGalaxyChatUI();
         this.instance.loadGalaxyChatHistory();
         this.instance.setFullscreen(false);
@@ -11310,6 +11317,7 @@
         setTimeout(() => { if (this.instance && !this.instance.paused) this.instance.scanForGalacticGifts(false); }, 900);
       } else {
         this.instance.paused = false;
+        this.instance.startLoop();
         this.instance.updateUpgrades();
         this.instance.loadGalaxyProfileFromDB();
         this.instance.loadTradeBeaconsFromDB();

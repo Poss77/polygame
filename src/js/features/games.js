@@ -14,6 +14,9 @@ import { getWeeklyTotalPrizeForRank } from './leaderboards.js';
 
 export function isAnyArcadeGamePlaying() {
   if (typeof window === 'undefined') return false;
+  if (window.PolySpaceGalaxy?.instance && !window.PolySpaceGalaxy.instance.paused && window.PolySpaceGalaxy.instance.mode === 'combat') {
+    return true;
+  }
   return ARCADE_GAMES_LIST.some(g => Boolean(window[g.windowInstance]?.[g.playingProp]));
 }
 if (typeof window !== 'undefined') {
