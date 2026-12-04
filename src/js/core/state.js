@@ -1649,15 +1649,33 @@ export class PolyState {
 
     // Live Arcade HUD boost labels sync
     const nftMult = 1 + ((multis.nftGameMultiplier || 0) / 100);
-    const vipMult = this.isVipActive() ? 2.0 : 1.0;
+    const isVip = this.isVipActive();
+    const vipLevel = typeof this.getVipLevel === 'function' ? this.getVipLevel() : (isVip ? 2 : 0);
+    const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = !!this.state.isAmbassador ? 2.0 : 1.0;
-    const apexMult = multis.isApexUnlocked ? 1.5 : 1.0;
-    const totalBoostStr = `${(nftMult * vipMult * ambMult * apexMult).toFixed(1)}x`;
+    const apexMult = (multis.isApexUnlocked || multis.isSeason1ApexUnlocked) ? 1.5 : 1.0;
+    const baseArcadeMult = nftMult * vipMult * ambMult * apexMult;
+    const totalBoostStr = `${baseArcadeMult.toFixed(1)}x`;
 
-    ['game-nft-boost-label', 'invaders-nft-boost-label', 'drift-nft-boost-label', 'stacker-nft-boost-label'].forEach(id => {
+    // Astro-Dodge also applies the equipped NFT Starship earn multiplier
+    let astroStarshipMult = 1.0;
+    if (typeof window !== 'undefined' && window.PolyHangar && typeof window.PolyHangar.getEquippedStarshipBoosts === 'function') {
+      const shipBoosts = window.PolyHangar.getEquippedStarshipBoosts();
+      if (shipBoosts && shipBoosts.isEquipped && Number(shipBoosts.earnMultiplier) > 1.0) {
+        astroStarshipMult = Number(shipBoosts.earnMultiplier);
+      }
+    }
+    const astroBoostEl = document.getElementById('game-nft-boost-label');
+    if (astroBoostEl) astroBoostEl.innerText = `${(baseArcadeMult * astroStarshipMult).toFixed(1)}x`;
+
+    ['invaders-nft-boost-label', 'drift-nft-boost-label', 'stacker-nft-boost-label', 'bubble-nft-boost-label'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerText = totalBoostStr;
     });
+
+    if (typeof window !== 'undefined' && window.PolyArcadeHost && typeof window.PolyArcadeHost.refreshMultiplierPill === 'function') {
+      window.PolyArcadeHost.refreshMultiplierPill();
+    }
 
     // Faucet Navigation Ready Badge Sync
     if (typeof window !== 'undefined' && typeof window.checkFaucetCooldown === 'function') {
