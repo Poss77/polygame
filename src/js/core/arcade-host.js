@@ -111,9 +111,12 @@ export const PolyGameSDK = {
     let shipTierLabel = '';
     if (normalizedKey === 'astrododge' && typeof window !== 'undefined' && window.PolyHangar && typeof window.PolyHangar.getEquippedStarshipBoosts === 'function') {
       const shipBoosts = window.PolyHangar.getEquippedStarshipBoosts();
-      if (shipBoosts && shipBoosts.isEquipped && Number(shipBoosts.earnMultiplier) > 1.0) {
-        starshipMult = Number(shipBoosts.earnMultiplier);
-        shipTierLabel = shipBoosts.rarity?.tier ? `${shipBoosts.rarity.tier} Starship` : 'NFT Starship';
+      const shipMultVal = Number(shipBoosts && (shipBoosts.tierEarnMultiplier || shipBoosts.earnMultiplier) || 1.0);
+      if (shipBoosts && shipBoosts.isEquipped && shipMultVal > 1.0) {
+        starshipMult = shipMultVal;
+        shipTierLabel = shipBoosts.isTier3Plus
+          ? `Tier 3+ ${shipBoosts.rarity?.tier || 'NFT'} Ship`
+          : (shipBoosts.rarity?.tier ? `${shipBoosts.rarity.tier} Starship` : 'NFT Starship');
       }
     }
 

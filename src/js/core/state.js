@@ -1661,8 +1661,9 @@ export class PolyState {
     let astroStarshipMult = 1.0;
     if (typeof window !== 'undefined' && window.PolyHangar && typeof window.PolyHangar.getEquippedStarshipBoosts === 'function') {
       const shipBoosts = window.PolyHangar.getEquippedStarshipBoosts();
-      if (shipBoosts && shipBoosts.isEquipped && Number(shipBoosts.earnMultiplier) > 1.0) {
-        astroStarshipMult = Number(shipBoosts.earnMultiplier);
+      const shipMultVal = Number(shipBoosts && (shipBoosts.tierEarnMultiplier || shipBoosts.earnMultiplier) || 1.0);
+      if (shipBoosts && shipBoosts.isEquipped && shipMultVal > 1.0) {
+        astroStarshipMult = shipMultVal;
       }
     }
     const astroBoostEl = document.getElementById('game-nft-boost-label');

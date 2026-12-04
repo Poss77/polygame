@@ -957,6 +957,7 @@ export function getEquippedStarshipBoosts() {
     isTier3Plus,
     baseEarnMultiplier,
     tierEarnMultiplier,
+    earnMultiplier: tierEarnMultiplier,
     rarity
   };
 }
