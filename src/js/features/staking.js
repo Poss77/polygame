@@ -184,7 +184,7 @@ export function renderStakingLedger() {
   const targetState = (typeof appState !== 'undefined' && appState && appState.state) ? appState : (typeof window !== 'undefined' && window.appState ? window.appState : null);
   if (!targetState || !targetState.state) return;
 
-  const stakes = targetState.state.stakes || [];
+  const stakes = (targetState.state.stakes || []).filter(s => (s.pool || 'pgt').toLowerCase() === activeStakingPool);
   if (countLabel) countLabel.innerText = stakes.length;
 
   if (stakes.length === 0) {
@@ -598,9 +598,10 @@ export async function harvestAllYield() {
   }
 
   try {
-    const stakes = appState.state.stakes || [];
+    const allStakes = appState.state.stakes || [];
+    const stakes = allStakes.filter(s => (s.pool || 'pgt').toLowerCase() === 'pgt');
     if (stakes.length === 0) {
-      triggerToast("No active stakes to harvest", "error");
+      triggerToast("No active PGT stakes to harvest", "error");
       return;
     }
 
@@ -632,10 +633,10 @@ export async function harvestAllYield() {
         });
         
         if (Array.isArray(res)) res = res[0];
-        if (res && res.success && res.total_yield > 0) {
-          const harvestedAmt = parseFloat(res.total_yield);
+        if (res && res.success && (res.total_yield > 0 || res.yield > 0)) {
+          const harvestedAmt = parseFloat(res.total_yield || res.yield || 0);
           const updates = {
-            stakes: stakes.map(s => ({ ...s, interest: 0.0, lastHarvest: nowMs }))
+            stakes: allStakes.map(s => (s.pool || 'pgt').toLowerCase() === 'pgt' ? { ...s, interest: 0.0, lastHarvest: nowMs } : s)
           };
 
           updates.balancePgt = (appState.state.balancePgt || 0) + harvestedAmt;
@@ -656,7 +657,7 @@ export async function harvestAllYield() {
 
     // 2. Fallback / Local Mode Harvest All
     const updates = {
-      stakes: stakes.map(s => ({ ...s, interest: 0.0, lastHarvest: nowMs }))
+      stakes: allStakes.map(s => (s.pool || 'pgt').toLowerCase() === 'pgt' ? { ...s, interest: 0.0, lastHarvest: nowMs } : s)
     };
     updates.balancePgt = (appState.state.balancePgt || 0) + totalPending;
     updates.totalStakingYield = (appState.state.totalStakingYield || 0) + totalPending;
