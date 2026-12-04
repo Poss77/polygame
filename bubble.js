@@ -1218,10 +1218,12 @@ class BubbleTroubleGame {
     if (this._earnedEl) {
       const playerMult = this._cachedPlayerMult || 1.0;
       const globalEarnMult = this._cachedGlobalEarnMult !== undefined ? this._cachedGlobalEarnMult : 1.0;
-      const estBase = Math.min(18.75, (((this.score / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult);
+      const rawUncappedBase = (((this.score / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult;
+      const isBaseCapped = rawUncappedBase >= 18.75;
+      const estBase = Math.min(18.75, rawUncappedBase);
       const estToken = Math.min((this.bonusTokensCollected || 0) * 1.25, 25.0);
       const estTotal = this.score > 0 ? Math.min(1500.0, (estBase * playerMult) + estToken) : 0;
-      const earnedStr = estTotal.toFixed(2);
+      const earnedStr = isBaseCapped ? `${estTotal.toFixed(2)} (MAX)` : estTotal.toFixed(2);
       if (this._lastEarnedStr !== earnedStr) {
         this._lastEarnedStr = earnedStr;
         this._earnedEl.textContent = earnedStr;

@@ -245,14 +245,15 @@ class CyberInvaders {
       ? window.PolyHangar.getNormalizedShipScale(this.nftDna, 28.2, 56.4)
       : (this.nftDna ? 0.37 : 0.40);
 
-    // Hook combined standard NFT & VIP multiplier boost (No extra starship multiplier boost in Invaders)
+    // Hook combined standard NFT, VIP, Ambassador & Relic multiplier boost (No extra starship multiplier boost in Invaders)
     const multis = window.appState ? window.appState.getMultipliers() : {nftGameMultiplier: 0};
     const nftMult = 1 + ((multis.nftGameMultiplier || 0) / 100);
     const isVip = (window.appState && window.appState.isVipActive());
     const vipLevel = (window.appState && typeof window.appState.getVipLevel === 'function') ? window.appState.getVipLevel() : (isVip ? 2 : 0);
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
-    const totalBoost = nftMult * vipMult * ambMult;
+    const relicMult = (multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? 1.5 : 1.0;
+    const totalBoost = nftMult * vipMult * ambMult * relicMult;
     const boostLabel = document.getElementById('invaders-nft-boost-label');
     if (boostLabel) {
       const shipSkinBadge = (this.nftShip && this.nftRarity)
@@ -1287,7 +1288,13 @@ class CyberInvaders {
     if (earnedEl) earnedEl.innerText = finalPgt.toFixed(2);
 
     const boostLabelEl = document.getElementById('invaders-nft-boost-label');
-    if (boostLabelEl) boostLabelEl.innerText = `${playerMult.toFixed(1)}x`;
+    if (boostLabelEl) {
+      const shipSkinBadge = (this.nftShip && this.nftRarity)
+        ? ` <span style="font-size:0.75rem; color:${this.nftRarity?.flame || '#00f0ff'};">(${this.nftRarity.tier} Ship)</span>`
+        : '';
+      const nextHtml = `${playerMult.toFixed(1)}x${shipSkinBadge}`;
+      if (boostLabelEl.innerHTML !== nextHtml) boostLabelEl.innerHTML = nextHtml;
+    }
   }
 
   stop() {
