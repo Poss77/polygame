@@ -255,6 +255,15 @@ export function promptTurnstileChallenge(gameName = 'Arcade') {
     statusEl.style.display = 'block';
   }
 
+  // Exit native browser fullscreen before showing Turnstile so Android/iOS touch events reach the cross-origin iframe
+  try {
+    if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitFullscreenElement && typeof document.webkitExitFullscreen === 'function') {
+      document.webkitExitFullscreen();
+    }
+  } catch (e) {}
+
   // Show modal immediately with solid, high-contrast styling and topmost z-index
   if (modal) {
     modal.classList.add('active');
@@ -266,6 +275,9 @@ export function promptTurnstileChallenge(gameName = 'Arcade') {
   }
 
   let sdkLoadAttempts = 0;
+  let autoRetryCount = 0;
+  let loggedWarningThisModal = false;
+
   function renderWidget() {
     if (!widgetContainer) return;
 
@@ -284,6 +296,9 @@ export function promptTurnstileChallenge(gameName = 'Arcade') {
           sitekey: TURNSTILE_SITE_KEY,
           theme: 'dark',
           appearance: 'always',
+          retry: 'auto',
+          'retry-interval': 2500,
+          'refresh-expired': 'auto',
           callback: function (token) {
             if (!isChallengeInProgress) return; // Prevent duplicate callback executions
 
@@ -313,18 +328,50 @@ export function promptTurnstileChallenge(gameName = 'Arcade') {
           },
           'expired-callback': function () {
             if (statusEl) {
-              statusEl.innerText = '⚠️ Verification expired. Please click the checkmark again.';
+              statusEl.innerText = '⚠️ Verification expired. Please tap the checkbox again.';
               statusEl.style.color = 'var(--color-warning)';
             }
           },
-          'error-callback': function () {
+          'timeout-callback': function () {
             if (statusEl) {
-              statusEl.innerText = '❌ Verification challenge failed. Bot warning recorded.';
-              statusEl.style.color = 'var(--color-danger)';
+              statusEl.innerText = '⚠️ Verification timed out on mobile connection. Retrying...';
+              statusEl.style.color = 'var(--color-warning)';
+            }
+            if (turnstileArcadeWidgetId !== null && typeof window.turnstile !== 'undefined') {
+              try { window.turnstile.reset(turnstileArcadeWidgetId); } catch (e) {}
+            }
+          },
+          'error-callback': function (errorCode) {
+            const codeStr = String(errorCode || 'unknown');
+            // Network/timeout/transient mobile client errors (110600, 600010, 300010, 300030) should retry before flagging
+            const isTransientMobileErr = /^(110600|600010|300010|300030|300031)/.test(codeStr);
+            if (autoRetryCount < 1) {
+              autoRetryCount++;
+              if (statusEl) {
+                statusEl.innerText = `⚠️ Security check glitch (${codeStr}) — refreshing widget...`;
+                statusEl.style.color = 'var(--color-warning)';
+              }
+              setTimeout(() => {
+                if (isChallengeInProgress) renderWidget();
+              }, 1200);
+              return true;
             }
 
-            // Record Bot Warning in Supabase for failed challenge
-            recordTurnstileBotWarning(gameName, 'turnstile_arcade_failed');
+            if (statusEl) {
+              statusEl.innerHTML = `❌ Verification failed (Code: <strong>${codeStr}</strong>). Disable ad-blocker/VPN or <button type="button" onclick="if(window._retryArcadeTurnstile) window._retryArcadeTurnstile();" style="background:rgba(0,240,255,0.18); border:1px solid #00f0ff; color:#00f0ff; border-radius:4px; padding:2px 8px; cursor:pointer; font-weight:700; margin-left:4px;">🔄 Retry</button>`;
+              statusEl.style.color = 'var(--color-danger)';
+            }
+            window._retryArcadeTurnstile = () => {
+              autoRetryCount = 0;
+              renderWidget();
+            };
+
+            // Only record a bot warning once per modal session (and never for pure network/timeout codes)
+            if (!loggedWarningThisModal && !isTransientMobileErr) {
+              loggedWarningThisModal = true;
+              recordTurnstileBotWarning(gameName, `turnstile_arcade_failed_${codeStr}`);
+            }
+            return true;
           }
         });
       } catch (err) {
