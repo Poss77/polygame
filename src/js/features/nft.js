@@ -284,8 +284,8 @@ export const NFT_REGISTRY = [
     group: 'trophy',
     price: 0,
     earnOnly: true,
-    mintable: false,
-    useSvgArt: true,
+    mintable: true,
+    useSvgArt: false,
     unlockHint: '🔒 Conquer System #50',
     icon: '👑',
     faucetBoost: 0,
@@ -993,7 +993,7 @@ export function renderNftInventory() {
                  ${isEquipped ? 'Undisplay' : 'Display NFT'}
                </button>`
           }
-          ${offchainQty > 0 && nft.currency !== 'PGT' && nft.mintable !== false && !nft.earnOnly ? `
+          ${offchainQty > 0 && nft.currency !== 'PGT' && nft.mintable !== false && (!nft.earnOnly || nft.mintable === true) ? `
             <button class="btn-nft-action" style="width:100%; background:linear-gradient(135deg, rgba(0,240,255,0.16), rgba(189,0,255,0.18)); border:1px solid var(--color-primary); color:#00f0ff; font-weight:800; font-size:0.78rem;" onclick="requestFreeNftMint('${nft.id}', '${safeName}')">
               🚀 Request Free On-Chain Mint (0 POL)
             </button>` : ''}

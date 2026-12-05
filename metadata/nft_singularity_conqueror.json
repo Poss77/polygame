@@ -1,0 +1,23 @@
+{
+  "name": "Singularity Conqueror",
+  "description": "Awarded exclusively to Ace Pilots who defeat the Singularity Leviathan Mothership in Solar System #50 (Aethelgard Singularity). Non-purchasable legendary PolySpace trophy.",
+  "image": "https://poss77.github.io/polygame/metadata/images/nft_singularity_conqueror.png",
+  "attributes": [
+    {
+      "trait_type": "Tier",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Category",
+      "value": "PolySpace Trophy"
+    },
+    {
+      "trait_type": "Unlock Requirement",
+      "value": "Conquer Solar System #50"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "Earn-Only"
+    }
+  ]
+}
