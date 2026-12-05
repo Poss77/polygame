@@ -1,0 +1,23 @@
+{
+  "name": "3-Year Member",
+  "description": "Awarded exclusively to veteran Polygon Gaming commanders whose account has reached 3 full years (1,095 days). Permanently boosts 24h Faucet claims by +15%.",
+  "image": "https://poss77.github.io/polygame/metadata/images/nft_member_3y.png",
+  "attributes": [
+    {
+      "trait_type": "Tier",
+      "value": "Epic"
+    },
+    {
+      "trait_type": "Category",
+      "value": "Loyalty Membership"
+    },
+    {
+      "trait_type": "Account Age",
+      "value": "3 Years (1,095 Days)"
+    },
+    {
+      "trait_type": "Faucet Boost",
+      "value": "+15%"
+    }
+  ]
+}

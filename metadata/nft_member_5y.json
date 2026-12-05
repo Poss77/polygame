@@ -1,0 +1,23 @@
+{
+  "name": "5-Year Member",
+  "description": "Awarded exclusively to immortal Polygon Gaming founding legends whose account has reached 5 full years (1,825 days). Permanently boosts 24h Faucet claims by +25%.",
+  "image": "https://poss77.github.io/polygame/metadata/images/nft_member_5y.png",
+  "attributes": [
+    {
+      "trait_type": "Tier",
+      "value": "Legendary"
+    },
+    {
+      "trait_type": "Category",
+      "value": "Loyalty Membership"
+    },
+    {
+      "trait_type": "Account Age",
+      "value": "5 Years (1,825 Days)"
+    },
+    {
+      "trait_type": "Faucet Boost",
+      "value": "+25%"
+    }
+  ]
+}

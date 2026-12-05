@@ -1,0 +1,23 @@
+{
+  "name": "1-Year Member",
+  "description": "Awarded exclusively to loyal Polygon Gaming pioneers whose account has reached 1 full year (365 days). Permanently boosts 24h Faucet claims by +5%.",
+  "image": "https://poss77.github.io/polygame/metadata/images/nft_member_1y.png",
+  "attributes": [
+    {
+      "trait_type": "Tier",
+      "value": "Rare"
+    },
+    {
+      "trait_type": "Category",
+      "value": "Loyalty Membership"
+    },
+    {
+      "trait_type": "Account Age",
+      "value": "1 Year (365 Days)"
+    },
+    {
+      "trait_type": "Faucet Boost",
+      "value": "+5%"
+    }
+  ]
+}

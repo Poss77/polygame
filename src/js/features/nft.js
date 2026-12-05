@@ -298,6 +298,61 @@ export const NFT_REGISTRY = [
     ],
     description: 'Awarded exclusively to Ace Pilots who defeat the Singularity Leviathan Mothership in Solar System #50 (Aethelgard Singularity). Non-purchasable.',
     svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="sc-core" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#050014"/><stop offset="55%" stop-color="#4c0099"/><stop offset="82%" stop-color="#00f0ff" stop-opacity="0.85"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="40" fill="url(#sc-core)"/><ellipse cx="50" cy="52" rx="42" ry="13" fill="none" stroke="#00f0ff" stroke-width="2.5" transform="rotate(-18 50 52)" opacity="0.9"/><ellipse cx="50" cy="52" rx="34" ry="10" fill="none" stroke="#ff007f" stroke-width="2" transform="rotate(20 50 52)" opacity="0.85"/><circle cx="50" cy="52" r="15" fill="#050014" stroke="#ffd700" stroke-width="2.5"/><path d="M35 28 L41 16 L50 23 L59 16 L65 28 Z" fill="#ffd700" stroke="#fff6b8" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="52" r="4" fill="#00f0ff"/><circle cx="22" cy="30" r="1.5" fill="#fff"/><circle cx="80" cy="34" r="1.8" fill="#ffd700"/><circle cx="76" cy="76" r="1.5" fill="#00f0ff"/><circle cx="25" cy="74" r="1.5" fill="#ff007f"/></svg>`
+  },
+  // --- LOYALTY MEMBERSHIP NFTS (ACCOUNT AGE EARN-ONLY) ---
+  {
+    id: 'nft_member_1y',
+    name: '1-Year Member',
+    rarity: 'rare',
+    group: 'loyalty',
+    price: 0,
+    earnOnly: true,
+    mintable: true,
+    requiredDays: 365,
+    unlockHint: '⏳ 1 Year Account Age (365d)',
+    icon: '🏅',
+    faucetBoost: 5,
+    gameMultiplier: 0,
+    stakingBoost: 0,
+    referralMultiplier: 1.0,
+    description: 'Awarded exclusively to loyal Polygon Gaming pioneers whose account has reached 1 full year (365 days). Permanently boosts 24h Faucet claims by +5%.',
+    svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="#00f0ff" stroke-width="4"/><circle cx="50" cy="50" r="18" fill="#00f0ff" opacity="0.25"/><text x="50" y="56" font-family="monospace" font-size="16" fill="#00f0ff" text-anchor="middle" font-weight="bold">1Y</text></svg>`
+  },
+  {
+    id: 'nft_member_3y',
+    name: '3-Year Member',
+    rarity: 'epic',
+    group: 'loyalty',
+    price: 0,
+    earnOnly: true,
+    mintable: true,
+    requiredDays: 1095,
+    unlockHint: '⏳ 3 Years Account Age (1,095d)',
+    icon: '🛡️',
+    faucetBoost: 15,
+    gameMultiplier: 0,
+    stakingBoost: 0,
+    referralMultiplier: 1.0,
+    description: 'Awarded exclusively to veteran Polygon Gaming commanders whose account has reached 3 full years (1,095 days). Permanently boosts 24h Faucet claims by +15%.',
+    svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="#c084fc" stroke-width="4"/><circle cx="50" cy="50" r="18" fill="#c084fc" opacity="0.25"/><text x="50" y="56" font-family="monospace" font-size="16" fill="#c084fc" text-anchor="middle" font-weight="bold">3Y</text></svg>`
+  },
+  {
+    id: 'nft_member_5y',
+    name: '5-Year Member',
+    rarity: 'legendary',
+    group: 'loyalty',
+    price: 0,
+    earnOnly: true,
+    mintable: true,
+    requiredDays: 1825,
+    unlockHint: '⏳ 5 Years Account Age (1,825d)',
+    icon: '👑',
+    faucetBoost: 25,
+    gameMultiplier: 0,
+    stakingBoost: 0,
+    referralMultiplier: 1.0,
+    description: 'Awarded exclusively to immortal Polygon Gaming founding legends whose account has reached 5 full years (1,825 days). Permanently boosts 24h Faucet claims by +25%.',
+    svg: `<svg viewBox="0 0 100 100"><polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="#ffd700" stroke-width="4"/><circle cx="50" cy="50" r="18" fill="#ffd700" opacity="0.25"/><text x="50" y="56" font-family="monospace" font-size="16" fill="#ffd700" text-anchor="middle" font-weight="bold">5Y</text></svg>`
   }
 ];
 
@@ -525,7 +580,7 @@ export function renderNftMarketplace() {
       stakingContainer.appendChild(card);
     } else if (nft.group === 'special' && specialContainer) {
       specialContainer.appendChild(card);
-    } else if (nft.group === 'trophy' && trophyContainer) {
+    } else if ((nft.group === 'trophy' || nft.group === 'loyalty') && trophyContainer) {
       trophyContainer.appendChild(card);
     }
   });
@@ -622,9 +677,45 @@ export async function requestFreeNftMint(nftId, nftName) {
   }
 }
 
+let _isClaimingLoyaltyNft = false;
+export async function claimLoyaltyMemberNft(nftId, nftName) {
+  if (_isClaimingLoyaltyNft) return;
+  if (!appState?.isPlayerConnected?.()) {
+    triggerToast('Please sign in to claim your Loyalty Membership NFT.', 'error');
+    return;
+  }
+  const playerId = appState.state.playerId || appState.state.walletAddress;
+  if (!playerId) return;
+
+  _isClaimingLoyaltyNft = true;
+  try {
+    triggerToast(`Verifying account age on server for ${nftName || nftId}...`, 'info');
+    const { data, error } = await executeAuthenticatedRpc('claim_loyalty_member_nft', {
+      p_player_id: playerId,
+      p_nft_id: nftId
+    });
+    if (error || !data || !data.success) {
+      triggerToast(data?.error || error?.message || 'Account not eligible yet.', 'error');
+      return;
+    }
+    const nextCrates = Array.isArray(data.crate_nfts)
+      ? data.crate_nfts
+      : [...(appState.state.crateNfts || []), nftId];
+    appState.update({ crateNfts: nextCrates });
+    triggerToast(`🎉 Claimed ${data.nft_name || nftName}! Faucet boost is now active — you can also request a free Polygon on-chain mint below.`, 'success');
+    renderNftInventory();
+  } catch (err) {
+    console.error('[claimLoyaltyMemberNft] Error:', err);
+    triggerToast(err?.message || 'Failed to claim Loyalty NFT.', 'error');
+  } finally {
+    _isClaimingLoyaltyNft = false;
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.requestFreeNftMint = requestFreeNftMint;
   window.loadMyNftMintRequests = loadMyNftMintRequests;
+  window.claimLoyaltyMemberNft = claimLoyaltyMemberNft;
 }
 
 // --- Black Friday 2026 BOGO NFT Promo (Buy 1 Get 1 Equal or Cheaper) ---
@@ -813,16 +904,6 @@ export function renderNftInventory() {
   const badgeEl = document.getElementById('inventory-count-badge');
   if (badgeEl) badgeEl.innerText = combinedIds.length;
 
-  if (combinedIds.length === 0 && _pendingNftMintRequests.length === 0) {
-    grid.innerHTML = `
-      <div style="grid-column: 1/-1; text-align: center; padding: 3rem 0; color: var(--text-dim);">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎒</div>
-        Your NFT backpack is empty. Buy utility cores in the marketplace to unlock massive boosts.
-      </div>
-    `;
-    return;
-  }
-
   const normalizeId = id => (id === 'nft_quantum_core' ? 'nft_gold_turbine' : (id === 'nft_hyper_drive' ? 'nft_pulse_blaster' : id));
 
   const onchainCounts = {};
@@ -837,7 +918,119 @@ export function renderNftInventory() {
     offchainCounts[id] = (offchainCounts[id] || 0) + 1;
   });
 
-  const allUniqueIds = Array.from(new Set([...Object.keys(onchainCounts), ...Object.keys(offchainCounts)]));
+  const loyaltyIds = ['nft_member_1y', 'nft_member_3y', 'nft_member_5y'];
+  const allUniqueIds = Array.from(new Set([...Object.keys(onchainCounts), ...Object.keys(offchainCounts)]))
+    .filter(id => !loyaltyIds.includes(id));
+
+  const createdAtRaw = appState?.state?.createdAt || null;
+  const createdMs = createdAtRaw ? new Date(createdAtRaw).getTime() : NaN;
+  const accountAgeDays = (!isNaN(createdMs) && createdMs > 0)
+    ? Math.max(0, Math.floor((Date.now() - createdMs) / 86400000))
+    : 0;
+  const isConnected = !!(appState?.isPlayerConnected?.());
+
+  const renderLoyaltySectionHtml = () => {
+    const loyaltyNfts = loyaltyIds.map(id => NFT_REGISTRY.find(n => n.id === id)).filter(Boolean);
+    const cardsHtml = loyaltyNfts.map(nft => {
+      const reqDays = nft.requiredDays || 365;
+      const onchainQty = onchainCounts[nft.id] || 0;
+      const offchainQty = offchainCounts[nft.id] || 0;
+      const isOwned = (onchainQty + offchainQty) > 0;
+      const isPendingMint = _pendingNftMintRequests.some(r => String(r.nft_id || '').toLowerCase() === nft.id);
+      const isEligible = isConnected && !isNaN(createdMs) && accountAgeDays >= reqDays;
+      const pct = Math.min(100, Math.round((accountAgeDays / reqDays) * 100));
+      const daysLeft = Math.max(0, reqDays - accountAgeDays);
+      const isEquipped = appState.state.equippedNft === nft.id;
+      const safeName = String(nft.name || nft.id).replace(/'/g, "\\'");
+
+      let statusBadges = '';
+      if (onchainQty > 0) statusBadges += `<span style="background:rgba(130,71,229,0.2); color:#b388ff; padding:2px 8px; border:1px solid rgba(130,71,229,0.5); border-radius:4px; font-size:0.75rem; font-weight:bold;">Polygon x${onchainQty}</span>`;
+      if (offchainQty > 0) statusBadges += `<span style="background:rgba(255,0,102,0.2); color:#ff4d88; padding:2px 8px; border:1px solid rgba(255,0,102,0.5); border-radius:4px; font-size:0.75rem; font-weight:bold;">In-Game x${offchainQty}</span>`;
+      if (isPendingMint) statusBadges += `<span style="background:rgba(255,170,0,0.18); color:#ffbb33; padding:2px 8px; border:1px solid rgba(255,170,0,0.45); border-radius:4px; font-size:0.75rem; font-weight:bold;">⏳ Mint Pending</span>`;
+      if (!isOwned && !isPendingMint) {
+        statusBadges += isEligible
+          ? `<span style="background:rgba(0,255,136,0.18); color:#00ff88; padding:2px 8px; border:1px solid rgba(0,255,136,0.5); border-radius:4px; font-size:0.75rem; font-weight:bold;">✨ Eligible to Claim!</span>`
+          : `<span style="background:rgba(148,163,184,0.15); color:#94a3b8; padding:2px 8px; border:1px solid rgba(148,163,184,0.3); border-radius:4px; font-size:0.75rem; font-weight:bold;">🔒 Locked (${daysLeft.toLocaleString()}d left)</span>`;
+      }
+
+      let actionHtml = '';
+      if (isOwned) {
+        actionHtml = `
+          <span style="font-size: 0.8rem; font-weight: 700; color: ${isEquipped ? 'var(--color-accent)' : 'var(--color-success)'}">
+            ${isEquipped ? '⭐ Displayed on Profile' : '⚡ Active Boost (Passive)'}
+          </span>
+          <button class="btn-nft-action" onclick="toggleEquipNft('${nft.id}')">
+            ${isEquipped ? 'Undisplay' : 'Display NFT'}
+          </button>
+          ${offchainQty > 0 ? `
+            <button class="btn-nft-action" style="width:100%; background:linear-gradient(135deg, rgba(0,240,255,0.16), rgba(189,0,255,0.18)); border:1px solid var(--color-primary); color:#00f0ff; font-weight:800; font-size:0.78rem;" onclick="requestFreeNftMint('${nft.id}', '${safeName}')">
+              🚀 Request Free On-Chain Mint (0 POL)
+            </button>` : ''}
+        `;
+      } else if (isPendingMint) {
+        actionHtml = `<span style="font-size:0.78rem; color:#ffbb33; font-weight:700; width:100%; text-align:center;">⏳ Free Polygon mint queued for Admin approval</span>`;
+      } else if (isEligible) {
+        actionHtml = `
+          <button class="btn-nft-action" style="width:100%; background:linear-gradient(135deg, #00ff88, #00f0ff); color:#000; border:none; font-weight:900; font-size:0.82rem; padding:0.5rem;" onclick="claimLoyaltyMemberNft('${nft.id}', '${safeName}')">
+            🎁 Claim ${nft.name} NFT (Free)
+          </button>
+        `;
+      } else {
+        actionHtml = `
+          <div style="width:100%;">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">
+              <span>Account Age: <strong style="color:#fff;">${isConnected ? `${accountAgeDays.toLocaleString()}d` : 'Sign in'}</strong></span>
+              <span>${reqDays.toLocaleString()}d (${pct}%)</span>
+            </div>
+            <div style="height:6px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;">
+              <div style="height:100%; width:${pct}%; background:linear-gradient(90deg, #00f0ff, #c084fc, #ffd700); border-radius:999px;"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="nft-card rarity-${nft.rarity} ${isEquipped ? 'active-equipped' : ''}" style="${!isOwned && !isEligible ? 'opacity:0.84;' : ''}">
+          <div class="nft-art-container">
+            <div class="nft-art-bg" style="background-color: var(--border-color-rarity);"></div>
+            <div class="nft-art-svg" style="display:flex; justify-content:center; align-items:center; width:100%; height:100%;">
+              <img src="metadata/images/${nft.id}.png" alt="${nft.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; position: relative; z-index: 10; ${!isOwned && !isEligible ? 'filter: saturate(0.55) brightness(0.78);' : ''}" onerror="window.handleNftImageError(this, '${nft.id}')" />
+            </div>
+            <span class="nft-rarity-badge rarity-${nft.rarity}">${nft.rarity}</span>
+          </div>
+          <div class="nft-details">
+            <h4 class="nft-name">${nft.icon} ${nft.name}</h4>
+            <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">${statusBadges}</div>
+            <div class="nft-bonus"><span>🚀 Faucet claim +${nft.faucetBoost}%</span></div>
+            <div class="nft-buy-footer" style="border:none; padding-top:0.5rem; margin-top:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+              ${actionHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div style="grid-column: 1/-1; margin-bottom: 0.5rem; margin-top: 1rem;">
+        <h3 style="color: #ffd700; border-bottom: 1px solid var(--border-glass); padding-bottom: 0.5rem; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.05em;">⏳ Loyalty Membership Badges (1Y • 3Y • 5Y)</h3>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.35rem;">Server-verified account age milestones. Unlock passive Faucet boosts &amp; request a free Polygon on-chain mint once your account reaches 1, 3, or 5 years!</div>
+      </div>
+      <div id="inv-group-loyalty" class="nft-sub-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; grid-column: 1/-1; margin-bottom: 2rem;">
+        ${cardsHtml}
+      </div>
+    `;
+  };
+
+  if (allUniqueIds.length === 0 && _pendingNftMintRequests.length === 0) {
+    grid.innerHTML = `
+      ${renderLoyaltySectionHtml()}
+      <div style="grid-column: 1/-1; text-align: center; padding: 2rem 0; color: var(--text-dim);">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎒</div>
+        No other utility NFTs yet. Buy utility cores in the marketplace to unlock massive boosts.
+      </div>
+    `;
+    return;
+  }
 
   const categories = {
     'special': { title: '🎟️ Special Access Passes', color: 'var(--color-warning)' },
@@ -910,6 +1103,7 @@ export function renderNftInventory() {
     `;
   });
 
+  html += renderLoyaltySectionHtml();
   grid.innerHTML = html;
 
   Object.keys(allUniqueIds).forEach(index => {
