@@ -1459,22 +1459,18 @@ class CyberInvaders {
           <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0 0 0.45rem 0;">Alien invasion overwhelming! Final defense stats:</p>
 
           <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); border-radius: 6px; padding: 0.45rem 0.75rem; margin-bottom: 0.5rem; text-align: left;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 0.75rem; margin-bottom: 0.35rem; font-size: 0.78rem;">
-              <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted);">Score:</span>
-                <strong style="color: #fff;">${cleanScore} pts</strong>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin-bottom: 0.4rem; font-size: 0.78rem; text-align: center;">
+              <div style="background: rgba(255,255,255,0.03); border-radius: 5px; padding: 0.28rem 0.35rem;">
+                <div style="color: var(--text-muted); font-size: 0.68rem;">Score</div>
+                <strong style="color: #fff;">${cleanScore.toLocaleString()}</strong>
               </div>
-              <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted);">Aliens:</span>
-                <strong style="color: var(--color-accent);">${this.aliensKilled || 0}</strong>
+              <div style="background: rgba(255,255,255,0.03); border-radius: 5px; padding: 0.28rem 0.35rem;">
+                <div style="color: var(--text-muted); font-size: 0.68rem;">Aliens</div>
+                <strong style="color: var(--color-accent);">${(this.aliensKilled || 0).toLocaleString()}</strong>
               </div>
-              <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted);">Wave:</span>
+              <div style="background: rgba(255,255,255,0.03); border-radius: 5px; padding: 0.28rem 0.35rem;">
+                <div style="color: var(--text-muted); font-size: 0.68rem;">Wave</div>
                 <strong style="color: var(--color-primary);">Sector ${this.level}</strong>
-              </div>
-              <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted);">Weapon:</span>
-                <strong style="color: #00f0ff;">Lvl ${this.weaponLevel} / 4</strong>
               </div>
             </div>
             <div style="margin-bottom: 0.35rem; padding: 0.25rem 0.5rem; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.72rem; color: var(--text-muted); text-align: center;">
