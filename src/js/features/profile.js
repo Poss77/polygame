@@ -165,11 +165,14 @@ export function syncProfileView() {
     profileNameInput.value = getActiveUsername();
   }
 
-  // --- 1. Financial Wealth Breakdown (Item 4) ---
+  // --- 1. Financial Wealth Breakdown (Item 4) — PGT stakes only (exclude PolySpace Ore stakes) ---
   const availableBal = parseFloat(appState.state.balancePgt || 0);
   let totalStaked = 0;
   (appState.state.stakes || []).forEach(s => {
-    totalStaked += parseFloat(s.amount || 0);
+    const pool = String(s.pool || 'pgt').toLowerCase();
+    if (pool === 'pgt' && s.active !== false) {
+      totalStaked += parseFloat(s.amount || 0);
+    }
   });
   if (totalStaked === 0 && appState.state.stakedBalancePgt) {
     totalStaked = parseFloat(appState.state.stakedBalancePgt || 0);

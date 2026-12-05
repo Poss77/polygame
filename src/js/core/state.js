@@ -640,7 +640,10 @@ export class PolyState {
     if (Array.isArray(this.state.stakes)) {
       let sumStakes = 0;
       this.state.stakes.forEach(s => {
-        sumStakes += parseFloat(s.amount || 0);
+        const pool = String(s.pool || 'pgt').toLowerCase();
+        if (pool === 'pgt' && s.active !== false) {
+          sumStakes += parseFloat(s.amount || 0);
+        }
       });
       total = Math.max(total, sumStakes);
     }
@@ -1506,10 +1509,13 @@ export class PolyState {
       });
     }
 
-    // Staking UI Stats (PGT Pool)
+    // Staking UI Stats (PGT Pool only — exclude PolySpace Ore stakes)
     let stakedVal = 0;
     (this.state.stakes || []).forEach(stake => {
-      stakedVal += (stake.amount || 0);
+      const pool = String(stake.pool || 'pgt').toLowerCase();
+      if (pool === 'pgt' && stake.active !== false) {
+        stakedVal += parseFloat(stake.amount || 0);
+      }
     });
 
     let walletMax = this.state.balancePgt || 0;
