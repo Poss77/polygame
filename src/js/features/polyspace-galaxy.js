@@ -270,6 +270,17 @@
         // Auto-Generated Weekly Black Hole Rift (rotates every Monday 00:00 UTC)
         this.weeklyBlackHole = this.generateWeeklyBlackHole();
 
+        // 2D Neon Thruster Flight Trail & Toggleable Corner Minimap
+        this.ship2DTrail = [];
+        this.minimapOpen = (() => {
+          try {
+            const v = localStorage.getItem('psg_minimap_open');
+            return v === null ? (typeof window !== 'undefined' ? window.innerWidth >= 768 : true) : v === '1';
+          } catch (e) {
+            return true;
+          }
+        })();
+
         // 6 Fleet Mining Destination Planets around Outpost Hub (0,0) — all visible on 1 screen,
         // with long missions (3d / 7d) placed ~1.5x further out than short missions (15m)
         this.miningPlanets = [
@@ -1410,6 +1421,7 @@
       }
 
       handleGalaxyClick(sx, sy) {
+        if (this._handleMinimapClick(sx, sy)) return;
         const world = this.screenToWorld(sx, sy);
 
         // Check if clicked on an unlocked/revealed Hidden Gift (Server-Verified Claim)
@@ -4011,6 +4023,250 @@
         ctx.textAlign = 'center';
         ctx.fillText('🌍 Terra Command (Home Planet • Stats & Codex)', hp.x, hp.y - hp.planetRadius - 14 * uiScale);
 
+        ctx.restore();
+      }
+
+      _getMinimapRect() {
+        const w = this.width || 800;
+        const h = this.height || 600;
+        const size = w < 640 ? 124 : 152;
+        const pad = 14;
+        const x = w - size - pad;
+        const y = h - size - pad;
+        const btnW = 74;
+        const btnH = 22;
+        const btnX = w - btnW - pad;
+        const btnY = this.minimapOpen ? (y - btnH - 5) : (h - btnH - pad);
+        return { x, y, size, btnX, btnY, btnW, btnH };
+      }
+
+      _handleMinimapClick(sx, sy) {
+        const r = this._getMinimapRect();
+        // 1. Toggle button hit test
+        if (sx >= r.btnX && sx <= r.btnX + r.btnW && sy >= r.btnY && sy <= r.btnY + r.btnH) {
+          this.minimapOpen = !this.minimapOpen;
+          try { localStorage.setItem('psg_minimap_open', this.minimapOpen ? '1' : '0'); } catch (e) {}
+          return true;
+        }
+        // 2. Minimap box click -> pan camera to clicked galaxy coordinates
+        if (this.minimapOpen && sx >= r.x && sx <= r.x + r.size && sy >= r.y && sy <= r.y + r.size) {
+          const half = r.size / 2;
+          const normX = (sx - (r.x + half)) / (half - 6);
+          const normY = (sy - (r.y + half)) / (half - 6);
+          const wx = Math.max(-10000, Math.min(10000, Math.round(normX * 10000)));
+          const wy = Math.max(-10000, Math.min(10000, Math.round(normY * 10000)));
+          this.followShip2D = false;
+          this.camX = wx;
+          this.camY = wy;
+          return true;
+        }
+        return false;
+      }
+
+      _updateAndDrawShipTrail2D(ctx, s) {
+        if (!this.ship2DTrail) this.ship2DTrail = [];
+        const now = performance.now();
+        const trail = this.ship2DTrail;
+        const last = trail.length > 0 ? trail[trail.length - 1] : null;
+        if (!last || Math.hypot(s.x - last.x, s.y - last.y) >= 10) {
+          trail.push({ x: s.x, y: s.y, t: now });
+          if (trail.length > 30) trail.shift();
+        }
+        while (trail.length > 0 && now - trail[0].t > 1150) {
+          trail.shift();
+        }
+        if (trail.length < 2) return;
+
+        // Match equipped NFT Starship flame color if available
+        const _psShip = (window.polySpace && typeof window.polySpace.getEquippedStarshipMultiplier === 'function')
+          ? window.polySpace.getEquippedStarshipMultiplier() : null;
+        const flameColor = (_psShip && _psShip.rarity && _psShip.rarity.flame) || '#00f0ff';
+        const invZoom = Math.max(0.85, 1.15 / Math.sqrt(Math.max(0.15, this.camZoom || 1)));
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < trail.length; i++) {
+          const p0 = trail[i - 1];
+          const p1 = trail[i];
+          const ageFrac = Math.max(0, 1 - (now - p1.t) / 1150);
+          const ratio = (i / trail.length) * ageFrac;
+          if (ratio <= 0.02) continue;
+
+          // Outer neon plasma glow
+          ctx.strokeStyle = flameColor;
+          ctx.globalAlpha = ratio * 0.48;
+          ctx.lineWidth = Math.max(1.5, 8.5 * ratio * invZoom);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          // Bright white-hot inner core
+          ctx.strokeStyle = '#e0faff';
+          ctx.globalAlpha = ratio * 0.65;
+          ctx.lineWidth = Math.max(0.8, 2.8 * ratio * invZoom);
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      drawGalaxyMinimap2D(ctx) {
+        const r = this._getMinimapRect();
+        const t = performance.now() / 1000;
+
+        ctx.save();
+        // 1. Toggle Pill Button
+        ctx.fillStyle = this.minimapOpen ? 'rgba(8, 15, 32, 0.88)' : 'rgba(8, 15, 32, 0.92)';
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(r.btnX, r.btnY, r.btnW, r.btnH, 6);
+        else ctx.rect(r.btnX, r.btnY, r.btnW, r.btnH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = '800 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.minimapOpen ? '🗺️ HIDE' : '🗺️ RADAR', r.btnX + r.btnW / 2, r.btnY + r.btnH / 2 + 0.5);
+
+        if (!this.minimapOpen) {
+          ctx.restore();
+          return;
+        }
+
+        // 2. Radar Frame Backdrop
+        const cx = r.x + r.size / 2;
+        const cy = r.y + r.size / 2;
+        const rad = r.size / 2 - 6;
+        const toMap = (wx, wy) => ({
+          mx: cx + (wx / 10000) * rad,
+          my: cy + (wy / 10000) * rad
+        });
+
+        ctx.fillStyle = 'rgba(4, 8, 20, 0.88)';
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(r.x, r.y, r.size, r.size, 10);
+        else ctx.rect(r.x, r.y, r.size, r.size);
+        ctx.fill();
+        ctx.stroke();
+
+        // Clip inside minimap box
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(r.x + 1, r.y + 1, r.size - 2, r.size - 2, 9);
+        else ctx.rect(r.x + 1, r.y + 1, r.size - 2, r.size - 2);
+        ctx.clip();
+
+        // Concentric range rings & crosshairs
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.lineWidth = 0.8;
+        [0.33, 0.66, 1.0].forEach(f => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad * f, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(r.x + 6, cy); ctx.lineTo(r.x + r.size - 6, cy);
+        ctx.moveTo(cx, r.y + 6); ctx.lineTo(cx, r.y + r.size - 6);
+        ctx.stroke();
+
+        // 50 Solar Systems
+        if (this.solarSystems) {
+          for (const sys of this.solarSystems) {
+            const p = toMap(sys.x, sys.y);
+            const cleared = this.clearedSystems && this.clearedSystems.has(sys.id);
+            ctx.fillStyle = cleared ? '#00ff88' : 'rgba(148, 163, 184, 0.65)';
+            ctx.beginPath();
+            ctx.arc(p.mx, p.my, cleared ? 1.9 : 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 5 Inner Hubs + Outpost Hub (0,0)
+        const hubs = [
+          { x: 0, y: 0, c: '#00f0ff', sz: 2.6 },
+          this.tradeHub ? { x: this.tradeHub.x, y: this.tradeHub.y, c: '#f59e0b', sz: 2.2 } : null,
+          this.hangarStation ? { x: this.hangarStation.x, y: this.hangarStation.y, c: '#38bdf8', sz: 2.2 } : null,
+          this.opsHub ? { x: this.opsHub.x, y: this.opsHub.y, c: '#fb923c', sz: 2.2 } : null,
+          this.homePlanet ? { x: this.homePlanet.x, y: this.homePlanet.y, c: '#2dd4bf', sz: 2.2 } : null,
+          this.stakingStation ? { x: this.stakingStation.x, y: this.stakingStation.y, c: '#ffd700', sz: 2.4 } : null
+        ].filter(Boolean);
+        for (const h of hubs) {
+          const p = toMap(h.x, h.y);
+          ctx.fillStyle = h.c;
+          ctx.beginPath();
+          ctx.arc(p.mx, p.my, h.sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // World Boss (pulsing crimson)
+        if (this.worldBoss) {
+          const bp = toMap(this.worldBoss.x, this.worldBoss.y);
+          const pulse = 3.2 + Math.sin(t * 4) * 1.1;
+          ctx.strokeStyle = 'rgba(255, 0, 85, 0.85)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(bp.mx, bp.my, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#ff0055';
+          ctx.beginPath();
+          ctx.arc(bp.mx, bp.my, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Weekly Black Hole Rift (pulsing purple/gold ring)
+        if (this.weeklyBlackHole) {
+          const rp = toMap(this.weeklyBlackHole.x, this.weeklyBlackHole.y);
+          const pulse = 3.8 + Math.sin(t * 3.5) * 1.3;
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(rp.mx, rp.my, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#ffd700';
+          ctx.beginPath();
+          ctx.arc(rp.mx, rp.my, 2.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Current Camera Viewport Box
+        const viewW = ((this.width || 800) / (this.camZoom || 1)) / 10000 * rad;
+        const viewH = ((this.height || 600) / (this.camZoom || 1)) / 10000 * rad;
+        const camP = toMap(this.camX || 0, this.camY || 0);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(camP.mx - viewW / 2, camP.my - viewH / 2, Math.max(6, viewW), Math.max(6, viewH));
+
+        // Player Ship Autopilot Line & Live Blip
+        if (this.ship2D) {
+          const sp = toMap(this.ship2D.x, this.ship2D.y);
+          if (this.ship2D.targetX !== null && this.ship2D.targetY !== null) {
+            const tp = toMap(this.ship2D.targetX, this.ship2D.targetY);
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(sp.mx, sp.my);
+            ctx.lineTo(tp.mx, tp.my);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(sp.mx, sp.my, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.restore();
         ctx.restore();
       }
 
@@ -7309,8 +7565,9 @@
           ctx.fill();
         }
 
-        // Cosmetic 2D Fun Plasma Lasers
+        // Cosmetic 2D Fun Plasma Lasers & Neon Flight Trail
         this.renderFunLasers2D(ctx, this.camZoom);
+        this._updateAndDrawShipTrail2D(ctx, s);
 
         // Draw Player Flagship (Real Equipped On-Chain NFT Starship if available, else Cyber Starfighter)
         ctx.save();
@@ -7465,6 +7722,9 @@
         ctx.restore();
 
         ctx.restore();
+
+        // 6b. Interactive Toggleable Corner Radar Minimap (screen space)
+        this.drawGalaxyMinimap2D(ctx);
 
         // 7. Edge-of-Screen Pointers for Real Online Pilots outside current viewport
         if (this.otherPilots && this.otherPilots.length > 1) {
