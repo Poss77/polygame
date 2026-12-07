@@ -4445,9 +4445,9 @@
         const carrierHp = Math.round(lv30BaseHp * 10.5);   // ~29,500 HP + ~13,275 Shield (~42.8k EHP each)
         const carrierShield = Math.round(carrierHp * 0.45);
         for (let c = 0; c < bh.carrierCount; c++) {
-          const spreadX = (c - (bh.carrierCount - 1) / 2) * 760;
-          const spreadY = (c % 2 === 0 ? 1 : -1) * 150;
-          const dist = 2650 + c * 320;
+          const spreadX = (c - (bh.carrierCount - 1) / 2) * 820;
+          const spreadY = (c % 2 === 0 ? 1 : -1) * 160;
+          const dist = 3000 + c * 300;
           const cPos = {
             x: spreadX,
             y: spreadY,
@@ -8938,20 +8938,10 @@
               e.aiTimer = 4.5;
             }
           } else if (e.isRiftCarrier) {
-            // Rift Mothership pacing: cruise ahead at almost player speed (~205 vs 220) so it feels nearly stationary in front of you
-            const desiredAhead = 2200;
-            const paceTarget = {
-              x: p.pos.x + p.forward.x * desiredAhead + p.right.x * (e.flankSide * 380) + p.up.x * (e.flankUp * 0.7),
-              y: p.pos.y + p.forward.y * desiredAhead + p.right.y * (e.flankSide * 380) + p.up.y * (e.flankUp * 0.7),
-              z: p.pos.z + p.forward.z * desiredAhead + p.right.z * (e.flankSide * 380) + p.up.z * (e.flankUp * 0.7)
-            };
-            desiredDir = this.vecNorm({
-              x: paceTarget.x - e.pos.x,
-              y: paceTarget.y - e.pos.y,
-              z: paceTarget.z - e.pos.z
-            });
-            // If player gets close (< 1300u), match player speed; otherwise cruise just slightly slower so player steadily closes in
-            targetEnemySpeed = local.z < 1300 ? p.speed * 0.99 : p.speed * 0.92;
+            // Rift Mothership pacing: fly in the EXACT same direction as the player (never turn back toward player)
+            desiredDir = { x: p.forward.x, y: p.forward.y, z: p.forward.z };
+            // Stay comfortably ahead: match player speed if within 1500u, otherwise cruise at 94% so player slowly closes in
+            targetEnemySpeed = local.z < 1500 ? p.speed * 1.02 : p.speed * 0.94;
           } else if (e.aiState === 'reengage_front') {
             // Sweep back ahead of the player to set up a fresh face-to-face attack run
             e.aiTimer -= dt;
