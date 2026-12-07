@@ -4437,8 +4437,10 @@
 
         this.spawnSectorAsteroids3D();
 
-        // Spawn 2 or 3 PASSIVE Rift Motherships (start further away, high HP, pace near player speed so they practically hold position)
+        // Spawn 2 or 3 PASSIVE Rift Motherships (start further away, high HP, 30s invulnerability shield, pace near player speed)
         const now = performance.now();
+        this.riftShieldUntil = now + 30000;
+        this.riftShieldDropAnnounced = false;
         const lv30BaseHp = 85 + Math.pow(30, 1.54) * 14.5; // ~2,810
         const carrierHp = Math.round(lv30BaseHp * 10.5);   // ~29,500 HP + ~13,275 Shield (~42.8k EHP each)
         const carrierShield = Math.round(carrierHp * 0.45);
@@ -4459,6 +4461,7 @@
             isBoss: true,
             isRiftCarrier: true,
             noFire: true,
+            invulnerableUntil: now + 30000,
             isSingularityBoss: false,
             pos: cPos,
             vel: { x: 0, y: 0, z: 205 },
@@ -8653,7 +8656,16 @@
       }
 
       applyDamageToEnemy3D(e, rawDmg, isMissile = false) {
-        e.lastHitAt = performance.now();
+        const now = performance.now();
+        e.lastHitAt = now;
+        if (e.invulnerableUntil && now < e.invulnerableUntil) {
+          if (now - (e._lastShieldPopupAt || 0) > 650) {
+            e._lastShieldPopupAt = now;
+            const secLeft = Math.max(1, Math.ceil((e.invulnerableUntil - now) / 1000));
+            this.spawnDamagePopup3D(e.pos, `🛡️ SHIELDED (${secLeft}s)`, '#38bdf8', true);
+          }
+          return;
+        }
         let rem = rawDmg;
         if (e.enemyShield > 0) {
           const shieldDmg = isMissile ? Math.round(rem * 2.0) : rem;
@@ -8669,8 +8681,8 @@
         }
         if (rem > 0) e.hp -= rem;
 
-        // Wave 3 Command Boss Phase 2 Overdrive at 50% HP!
-        if (e.isBoss && !this.bossPhase2Triggered && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+        // Wave 3 Command Boss Phase 2 Overdrive at 50% HP (skip passive Rift Motherships)
+        if (e.isBoss && !e.isRiftCarrier && !this.bossPhase2Triggered && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
           this.bossPhase2Triggered = true;
           this.screenShake = Math.max(this.screenShake || 0, 12);
           this.spawn3DExplosion(e.pos, '#ffd700', 30);
@@ -8995,10 +9007,14 @@
             this.spawn3DExplosion(e.pos, '#ff3300', 22);
             this.showToast(`💥 HULL COLLISION! -${collisionHullDmg.toLocaleString()} HULL!`);
 
-            // Knock enemy into break-off pass and inflict minor ramming damage to enemy
-            e.aiState = 'pass_behind';
-            e.aiTimer = 0.9;
-            e.hp -= Math.round(e.maxHp * 0.12);
+            // Knock enemy into break-off pass and inflict minor ramming damage to enemy (blocked if invulnerable)
+            if (!e.isRiftCarrier) {
+              e.aiState = 'pass_behind';
+              e.aiTimer = 0.9;
+            }
+            if (!(e.invulnerableUntil && now < e.invulnerableUntil)) {
+              e.hp -= Math.round(e.maxHp * 0.12);
+            }
             if (e.hp <= 0) {
               const killXp = (e.isBoss ? 50 : (e.color === '#f59e0b' ? 15 : 10)) * this.activeSystem.level;
               this.awardCombatXp(killXp, true);
@@ -9899,8 +9915,15 @@
           const bh = this.weeklyBlackHole || {};
           const aliveCarriers = this.enemies3D.filter(en => en.isRiftCarrier).length;
           const totalCarriers = this.riftTotalCarriers || bh.carrierCount || 2;
+          const shieldLeftSec = this.riftShieldUntil ? Math.max(0, Math.ceil((this.riftShieldUntil - performance.now()) / 1000)) : 0;
+          if (shieldLeftSec === 0 && !this.riftShieldDropAnnounced && this.riftShieldUntil) {
+            this.riftShieldDropAnnounced = true;
+            this.showToast('⚡ MOTHERSHIP SHIELDS DOWN — OPEN FIRE!');
+          }
           document.getElementById('hud3d-system-name').innerText = `🌀 ${bh.name || 'Weekly Rift'}`;
-          document.getElementById('hud3d-wave').innerText = `🛸 Motherships ${aliveCarriers}/${totalCarriers}`;
+          document.getElementById('hud3d-wave').innerText = shieldLeftSec > 0
+            ? `🛡️ Shield ${shieldLeftSec}s • 🛸 ${aliveCarriers}/${totalCarriers}`
+            : `🛸 Motherships ${aliveCarriers}/${totalCarriers}`;
         } else {
           document.getElementById('hud3d-system-name').innerText = `#${sys.id} ${sys.name} (Lv ${sys.level})`;
           document.getElementById('hud3d-wave').innerText =
