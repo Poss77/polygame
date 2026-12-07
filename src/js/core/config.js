@@ -10,7 +10,7 @@ export const WALLETCONNECT_PROJECT_ID = "00950c9a536e980dd84dbc015411baa7";
 export const ADMIN_WALLET_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // Master Admin Wallet
 export const VAULT_RECEIVER_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // 50% Treasury Pool (Master Admin)
 export const BURN_RECEIVER_ADDRESS = "0x000000000000000000000000000000000000dEaD"; // 50% Deflationary Burn
-export const APP_VERSION = "1.6.058"; // PolySpace: add auto-generated Weekly Black Hole Rift mission (2-3 passive spawner Motherships, varied easy swarm, Lv30+ tuned, once-per-week 500 PGT + 100k Iron bounty)
+export const APP_VERSION = "1.6.059"; // Weekly Black Hole Rift: fix 3D backdrop gradient colors, shorten 3D HUD title & Mothership counter, remove left-menu shortcut
 
 // Development / Debug Flag
 export const POLY_DEBUG = (typeof window !== 'undefined' && (Boolean(window.POLY_DEBUG) || window.location?.search?.includes('debug=true')));

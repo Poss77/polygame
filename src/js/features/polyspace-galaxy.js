@@ -4365,12 +4365,15 @@
         this.rarityBonus = this.getShipRarityBonuses();
         this.sectorTheme = {
           id: 'weekly_rift',
-          label: '🌀 Weekly Black Hole Rift',
+          label: 'Weekly Rift',
+          bgTop: '#060212',
+          bgBot: '#02040a',
+          nebulaColor: bh.palette.glow || 'rgba(168,85,247,0.28)',
+          dustColor: 'rgba(192, 132, 252, 0.50)',
           speedMult: 1.0,
           missileCdMult: 1.0,
           enemyHpMult: 1.0,
-          enemyDmgMult: 1.0,
-          bgTint: '#120326'
+          enemyDmgMult: 1.0
         };
         const maxShield = Math.round((380 + this.shieldLevel * 135 + Math.pow(this.shieldLevel, 1.45) * 12) * this.rarityBonus.shieldMult);
         const maxHull = Math.round((480 + this.shieldLevel * 75 + Math.pow(this.shieldLevel, 1.35) * 8) * this.rarityBonus.shieldMult);
@@ -9879,11 +9882,19 @@
         const sys = this.activeSystem;
         if (!p || !sys) return;
 
-        const themeTag = this.sectorTheme ? ` • ${this.sectorTheme.label}` : '';
-        const rarityTag = (this.rarityBonus && this.rarityBonus.pct > 0) ? ` • ✨ ${this.rarityBonus.label} +${this.rarityBonus.pct}%` : '';
-        document.getElementById('hud3d-system-name').innerText = `System #${sys.id} • ${sys.name} (Lvl ${sys.level})${themeTag}${rarityTag}`;
-        document.getElementById('hud3d-wave').innerText =
-          this.combatWave === 3 ? 'Wave 3 / 3 • 👑 COMMAND BOSS' : `Wave ${this.combatWave} / 3 • Fighter Squadron`;
+        if (this.isWeeklyRiftMission) {
+          const bh = this.weeklyBlackHole || {};
+          const aliveCarriers = this.enemies3D.filter(en => en.isRiftCarrier).length;
+          const totalCarriers = this.riftTotalCarriers || bh.carrierCount || 2;
+          document.getElementById('hud3d-system-name').innerText = `🌀 ${bh.name || 'Weekly Rift'}`;
+          document.getElementById('hud3d-wave').innerText = `🛸 Motherships: ${aliveCarriers} / ${totalCarriers}`;
+        } else {
+          const themeTag = this.sectorTheme ? ` • ${this.sectorTheme.label}` : '';
+          const rarityTag = (this.rarityBonus && this.rarityBonus.pct > 0) ? ` • ✨ ${this.rarityBonus.label} +${this.rarityBonus.pct}%` : '';
+          document.getElementById('hud3d-system-name').innerText = `System #${sys.id} • ${sys.name} (Lvl ${sys.level})${themeTag}${rarityTag}`;
+          document.getElementById('hud3d-wave').innerText =
+            this.combatWave === 3 ? 'Wave 3 / 3 • 👑 COMMAND BOSS' : `Wave ${this.combatWave} / 3 • Fighter Squadron`;
+        }
         const remHostiles = this.enemies3D.length + (this.waveSpawnQueue ? this.waveSpawnQueue.length : 0);
         document.getElementById('hud3d-enemies').innerText = `${remHostiles} Hostile${remHostiles === 1 ? '' : 's'}`;
 
@@ -11920,23 +11931,6 @@
             }
           }
         });
-        // Add Weekly Black Hole Rift quick-jump pill to left shortcuts
-        const scBar = document.getElementById('psg-left-shortcuts');
-        if (scBar && !document.getElementById('btn-psg-weekly-rift')) {
-          const riftBtn = document.createElement('button');
-          riftBtn.id = 'btn-psg-weekly-rift';
-          riftBtn.type = 'button';
-          riftBtn.className = 'btn';
-          riftBtn.style.cssText = 'padding:5px 10px; font-size:0.74rem; border-color:#a855f7; color:#e9d5ff; background:rgba(168,85,247,0.22); box-shadow:0 0 12px rgba(168,85,247,0.35);';
-          riftBtn.title = 'Weekly Black Hole Rift (500 PGT + 100k Iron)';
-          riftBtn.innerHTML = '🌀 Weekly Rift';
-          riftBtn.addEventListener('click', () => {
-            if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
-              window.PolySpaceGalaxy.instance.flyToWeeklyBlackHole(true);
-            }
-          });
-          scBar.appendChild(riftBtn);
-        }
         // Teleport modals to document.body so they NEVER clip inside the 320px radar box
         ['rank-modal', 'trade-modal', 'tactical-duel-modal', 'refinery-modal', 'moon-market-modal', 'hangar-station-modal', 'fleet-command-modal', 'ops-hub-modal'].forEach((mid) => {
           const el = document.getElementById(mid);
