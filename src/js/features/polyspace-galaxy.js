@@ -4437,17 +4437,18 @@
 
         this.spawnSectorAsteroids3D();
 
-        // Spawn 2 or 3 PASSIVE Rift Motherships (do NOT fire; tuned for Lv 30+ DPS/Shields)
+        // Spawn 2 or 3 PASSIVE Rift Motherships (start further away, high HP, pace near player speed so they practically hold position)
         const now = performance.now();
         const lv30BaseHp = 85 + Math.pow(30, 1.54) * 14.5; // ~2,810
-        const carrierHp = Math.round(lv30BaseHp * (bh.carrierCount === 3 ? 2.45 : 3.25));
+        const carrierHp = Math.round(lv30BaseHp * 10.5);   // ~29,500 HP + ~13,275 Shield (~42.8k EHP each)
         const carrierShield = Math.round(carrierHp * 0.45);
         for (let c = 0; c < bh.carrierCount; c++) {
-          const ang = ((c / bh.carrierCount) * Math.PI * 2) - Math.PI / 2;
-          const dist = 1650 + c * 220;
+          const spreadX = (c - (bh.carrierCount - 1) / 2) * 760;
+          const spreadY = (c % 2 === 0 ? 1 : -1) * 150;
+          const dist = 2650 + c * 320;
           const cPos = {
-            x: Math.cos(ang) * 950,
-            y: (c - (bh.carrierCount - 1) / 2) * 240,
+            x: spreadX,
+            y: spreadY,
             z: dist
           };
           this.enemies3D.push({
@@ -4460,7 +4461,7 @@
             noFire: true,
             isSingularityBoss: false,
             pos: cPos,
-            vel: { x: 0, y: 0, z: 0 },
+            vel: { x: 0, y: 0, z: 205 },
             hp: carrierHp,
             maxHp: carrierHp,
             enemyShield: carrierShield,
@@ -4468,18 +4469,18 @@
             sniperCharge: 0,
             lastMissileAt: now + 9999999,
             lastNovaAt: now + 9999999,
-            lastCarrierSpawnAt: now - (c * 1400),
+            lastCarrierSpawnAt: now - (c * 1600),
             lastHitAt: now,
             dmg: 0,
-            speed: 55,
-            curSpeed: 55,
-            radius: 105,
+            speed: 205,
+            curSpeed: 205,
+            radius: 112,
             color: bh.palette.ring1,
-            aiState: 'orbit',
+            aiState: 'rift_pace',
             aiTimer: 0,
             flankSide: c % 2 === 0 ? -1 : 1,
-            flankUp: (c - 1) * 180,
-            reengageDist: 2600,
+            flankUp: (c - 1) * 160,
+            reengageDist: 2800,
             lastShot: now + 9999999
           });
         }
@@ -8924,6 +8925,21 @@
               e.aiState = 'reengage_front';
               e.aiTimer = 4.5;
             }
+          } else if (e.isRiftCarrier) {
+            // Rift Mothership pacing: cruise ahead at almost player speed (~205 vs 220) so it feels nearly stationary in front of you
+            const desiredAhead = 2200;
+            const paceTarget = {
+              x: p.pos.x + p.forward.x * desiredAhead + p.right.x * (e.flankSide * 380) + p.up.x * (e.flankUp * 0.7),
+              y: p.pos.y + p.forward.y * desiredAhead + p.right.y * (e.flankSide * 380) + p.up.y * (e.flankUp * 0.7),
+              z: p.pos.z + p.forward.z * desiredAhead + p.right.z * (e.flankSide * 380) + p.up.z * (e.flankUp * 0.7)
+            };
+            desiredDir = this.vecNorm({
+              x: paceTarget.x - e.pos.x,
+              y: paceTarget.y - e.pos.y,
+              z: paceTarget.z - e.pos.z
+            });
+            // If player gets close (< 1300u), match player speed; otherwise cruise just slightly slower so player steadily closes in
+            targetEnemySpeed = local.z < 1300 ? p.speed * 0.99 : p.speed * 0.92;
           } else if (e.aiState === 'reengage_front') {
             // Sweep back ahead of the player to set up a fresh face-to-face attack run
             e.aiTimer -= dt;
@@ -9021,16 +9037,13 @@
             e.sniperCharge = 0;
           }
 
-          // Weekly Black Hole Rift Passive Motherships: DO NOT FIRE, continuously spawn varied easy swarm ships
+          // Weekly Black Hole Rift Passive Motherships: DO NOT FIRE, release 1 easy swarm ship every 5s until dead
           if (e.isRiftCarrier) {
-            if (now - (e.lastCarrierSpawnAt || 0) > 4200) {
+            if (now - (e.lastCarrierSpawnAt || 0) >= 5000) {
               const activeSwarm = this.enemies3D.filter(en => !en.isRiftCarrier).length;
-              if (activeSwarm < 9) {
+              if (activeSwarm < 12) {
                 e.lastCarrierSpawnAt = now;
-                const toSpawn = Math.min(2, 9 - activeSwarm);
-                for (let dIdx = 0; dIdx < toSpawn; dIdx++) {
-                  this._spawnRiftSwarmShip(e.pos, dIdx);
-                }
+                this._spawnRiftSwarmShip(e.pos, 0);
               }
             }
             continue;
