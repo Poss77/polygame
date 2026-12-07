@@ -9900,13 +9900,11 @@
           const aliveCarriers = this.enemies3D.filter(en => en.isRiftCarrier).length;
           const totalCarriers = this.riftTotalCarriers || bh.carrierCount || 2;
           document.getElementById('hud3d-system-name').innerText = `🌀 ${bh.name || 'Weekly Rift'}`;
-          document.getElementById('hud3d-wave').innerText = `🛸 Motherships: ${aliveCarriers} / ${totalCarriers}`;
+          document.getElementById('hud3d-wave').innerText = `🛸 Motherships ${aliveCarriers}/${totalCarriers}`;
         } else {
-          const themeTag = this.sectorTheme ? ` • ${this.sectorTheme.label}` : '';
-          const rarityTag = (this.rarityBonus && this.rarityBonus.pct > 0) ? ` • ✨ ${this.rarityBonus.label} +${this.rarityBonus.pct}%` : '';
-          document.getElementById('hud3d-system-name').innerText = `System #${sys.id} • ${sys.name} (Lvl ${sys.level})${themeTag}${rarityTag}`;
+          document.getElementById('hud3d-system-name').innerText = `#${sys.id} ${sys.name} (Lv ${sys.level})`;
           document.getElementById('hud3d-wave').innerText =
-            this.combatWave === 3 ? 'Wave 3 / 3 • 👑 COMMAND BOSS' : `Wave ${this.combatWave} / 3 • Fighter Squadron`;
+            this.combatWave === 3 ? 'Wave 3/3 • 👑 BOSS' : `Wave ${this.combatWave}/3`;
         }
         const remHostiles = this.enemies3D.length + (this.waveSpawnQueue ? this.waveSpawnQueue.length : 0);
         document.getElementById('hud3d-enemies').innerText = `${remHostiles} Hostile${remHostiles === 1 ? '' : 's'}`;
