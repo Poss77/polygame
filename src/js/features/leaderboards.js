@@ -145,6 +145,42 @@ export function getLeaderboardStarshipBadge(row, isUser = false) {
   return '';
 }
 
+/**
+ * Returns a tiny inline SVG icon indicating whether a leaderboard score
+ * was played on Mobile or PC, styled bolder & brighter when played Fullscreen.
+ */
+export function getLeaderboardPlatformIcon(row, gameKey, isWeeklyTotal = false) {
+  if (!row) return '';
+  let platform = null;
+  let fullscreen = false;
+
+  if (isWeeklyTotal) {
+    platform = row.last_platform ? String(row.last_platform).toLowerCase() : null;
+    fullscreen = Boolean(row.last_fullscreen);
+  } else if (row.arcade_highscore_meta && typeof row.arcade_highscore_meta === 'object') {
+    const meta = row.arcade_highscore_meta[gameKey];
+    if (meta && typeof meta === 'object') {
+      platform = meta.platform ? String(meta.platform).toLowerCase() : null;
+      fullscreen = Boolean(meta.fullscreen);
+    }
+  }
+
+  if (platform !== 'mobile' && platform !== 'pc') return '';
+
+  const label = platform === 'mobile'
+    ? (fullscreen ? 'Played on Mobile (Fullscreen)' : 'Played on Mobile')
+    : (fullscreen ? 'Played on PC (Fullscreen)' : 'Played on PC');
+  const strokeW = fullscreen ? '2.2' : '1.45';
+  const fillOpacity = fullscreen ? '0.24' : '0';
+  const cls = `lb-platform-icon lb-platform-${platform}${fullscreen ? ' is-fullscreen' : ''}`;
+
+  if (platform === 'mobile') {
+    return `<span class="${cls}" title="${label}" aria-label="${label}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="1.8" fill="currentColor" fill-opacity="${fillOpacity}" stroke="currentColor" stroke-width="${strokeW}"/><line x1="7" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="${strokeW}" stroke-linecap="round"/></svg></span>`;
+  }
+
+  return `<span class="${cls}" title="${label}" aria-label="${label}"><svg width="13" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.2" width="13" height="8.8" rx="1.4" fill="currentColor" fill-opacity="${fillOpacity}" stroke="currentColor" stroke-width="${strokeW}"/><path d="M5.5 13.8H10.5M8 11V13.8" stroke="currentColor" stroke-width="${strokeW}" stroke-linecap="round"/></svg></span>`;
+}
+
 
 export function getWeeklyPrizeForRank(rank, pool = 50000) {
   if (!pool || pool <= 0) return 0;
@@ -504,6 +540,7 @@ export function renderGameLeaderboard(gameKey) {
     const starshipLine = starshipBadge 
       ? `<div class="leaderboard-info-bottom">${starshipBadge}</div>` 
       : `<div class="leaderboard-info-bottom"><span class="badge-starship-empty" style="font-size:0.64rem; color:var(--text-dim); opacity:0.4; display:inline-flex; align-items:center; gap:3px;"><span>🛸</span> Standard Hull</span></div>`;
+    const platformIcon = getLeaderboardPlatformIcon(row, gameKey, isWeeklyTotal);
 
     item.innerHTML = `
       <span class="${rankClass}">${rankContent}</span>
@@ -515,7 +552,7 @@ export function renderGameLeaderboard(gameKey) {
         ${starshipLine}
       </div>
       <div class="leaderboard-stats">
-        <div class="leaderboard-score">${scoreVal.toLocaleString()} <span class="score-unit">pts</span></div>
+        <div class="leaderboard-score">${platformIcon}${scoreVal.toLocaleString()} <span class="score-unit">pts</span></div>
         <div class="leaderboard-prize">${subStatHtml}</div>
       </div>
     `;
@@ -558,6 +595,7 @@ export function renderGameLeaderboard(gameKey) {
       const userStarshipLine = userStarship 
         ? `<div class="leaderboard-info-bottom">${userStarship}</div>` 
         : `<div class="leaderboard-info-bottom"><span class="badge-starship-empty" style="font-size:0.64rem; color:var(--text-dim); opacity:0.4; display:inline-flex; align-items:center; gap:3px;"><span>🛸</span> Standard Hull</span></div>`;
+      const userPlatformIcon = getLeaderboardPlatformIcon(userRowData, gameKey, isWeeklyTotal);
 
       pinnedWrapper.innerHTML = `
         <div class="leaderboard-pinned-header"><span>⚡ YOUR STANDING</span></div>
@@ -571,7 +609,7 @@ export function renderGameLeaderboard(gameKey) {
             ${userStarshipLine}
           </div>
           <div class="leaderboard-stats">
-            <div class="leaderboard-score">${userScoreVal.toLocaleString()} <span class="score-unit">pts</span></div>
+            <div class="leaderboard-score">${userPlatformIcon}${userScoreVal.toLocaleString()} <span class="score-unit">pts</span></div>
             <div class="leaderboard-prize">${userSubStatHtml}</div>
           </div>
         </div>
@@ -604,6 +642,9 @@ export function renderGameLeaderboard(gameKey) {
       const mockStarshipLine = mockStarship 
         ? `<div class="leaderboard-info-bottom">${mockStarship}</div>` 
         : `<div class="leaderboard-info-bottom"><span class="badge-starship-empty" style="font-size:0.64rem; color:var(--text-dim); opacity:0.4; display:inline-flex; align-items:center; gap:3px;"><span>🛸</span> Standard Hull</span></div>`;
+      const mockPlatformIcon = isWeeklyTotal && state.userWeeklyTotal
+        ? getLeaderboardPlatformIcon(state.userWeeklyTotal, gameKey, true)
+        : '';
 
       pinnedWrapper.innerHTML = `
         <div class="leaderboard-pinned-header"><span>⚡ YOUR STANDING</span></div>
@@ -617,7 +658,7 @@ export function renderGameLeaderboard(gameKey) {
             ${mockStarshipLine}
           </div>
           <div class="leaderboard-stats">
-            <div class="leaderboard-score" style="${userLocalScore === 0 ? 'color:var(--text-muted);' : ''}">${userLocalScore.toLocaleString()} <span class="score-unit">pts</span></div>
+            <div class="leaderboard-score" style="${userLocalScore === 0 ? 'color:var(--text-muted);' : ''}">${mockPlatformIcon}${userLocalScore.toLocaleString()} <span class="score-unit">pts</span></div>
             <div class="leaderboard-prize" style="${userLocalScore === 0 ? 'color:var(--text-dim);' : ''}">${userSubStatHtml}</div>
           </div>
         </div>
@@ -747,12 +788,21 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
         const myPlayerId = appState.state && appState.state.playerId;
         if (myPlayerId) {
           try {
-            const { data: myRow } = await supabase
+            let { data: myRow, error: myRowErr } = await supabase
               .from('arcade_weekly_points')
-              .select('total_points, sessions_count')
+              .select('total_points, sessions_count, last_platform, last_fullscreen')
               .eq('player_id', myPlayerId)
               .eq('game_key', gameKey)
               .maybeSingle();
+            if (myRowErr && (myRowErr.code === 'PGRST204' || myRowErr.code === '42703' || (myRowErr.message && myRowErr.message.includes('last_platform')))) {
+              const fallbackRes = await supabase
+                .from('arcade_weekly_points')
+                .select('total_points, sessions_count')
+                .eq('player_id', myPlayerId)
+                .eq('game_key', gameKey)
+                .maybeSingle();
+              myRow = fallbackRes.data;
+            }
             if (myRow) userWeeklyTotal = myRow;
           } catch (e) {}
         }
@@ -777,20 +827,28 @@ async function fetchAndLoadGameLeaderboard(gameKey, forceRefresh = false, modeOv
 
   try {
     // Strip heavy columns (owned_nfts, crate_nfts, space_state) to slash API traffic by ~98%
-    let selectFields = `player_id, linked_wallet_address, ${conf.scoreField}, username, user_id, auth_provider, vip_until, vip_level, equipped_starship, is_banned, is_simulated`;
+    let selectFields = `player_id, linked_wallet_address, ${conf.scoreField}, arcade_highscore_meta, username, user_id, auth_provider, vip_until, vip_level, equipped_starship, is_banned, is_simulated`;
     let { data, error } = await supabase.from('users')
       .select(selectFields)
       .gt(conf.scoreField, 0)
       .order(conf.scoreField, { ascending: false })
       .limit(100);
 
-    if (error && (error.code === 'PGRST204' || (error.message && (error.message.includes('equipped_starship') || error.message.includes('is_simulated'))))) {
-      const fallbackFields = `player_id, linked_wallet_address, ${conf.scoreField}, username, user_id, auth_provider, vip_until, vip_level, is_banned`;
-      const res = await supabase.from('users')
+    if (error && (error.code === 'PGRST204' || error.code === '42703' || (error.message && (error.message.includes('arcade_highscore_meta') || error.message.includes('equipped_starship') || error.message.includes('is_simulated'))))) {
+      const fallbackFields = `player_id, linked_wallet_address, ${conf.scoreField}, username, user_id, auth_provider, vip_until, vip_level, equipped_starship, is_banned, is_simulated`;
+      let res = await supabase.from('users')
         .select(fallbackFields)
         .gt(conf.scoreField, 0)
         .order(conf.scoreField, { ascending: false })
         .limit(100);
+      if (res.error && (res.error.code === 'PGRST204' || res.error.code === '42703')) {
+        const minimalFields = `player_id, linked_wallet_address, ${conf.scoreField}, username, user_id, auth_provider, vip_until, vip_level, is_banned`;
+        res = await supabase.from('users')
+          .select(minimalFields)
+          .gt(conf.scoreField, 0)
+          .order(conf.scoreField, { ascending: false })
+          .limit(100);
+      }
       data = res.data;
       error = res.error;
     }
@@ -1065,6 +1123,7 @@ if (typeof window !== 'undefined') {
   window.checkIsUserRow = checkIsUserRow;
   window.formatLeaderboardName = formatLeaderboardName;
   window.getLeaderboardStarshipBadge = getLeaderboardStarshipBadge;
+  window.getLeaderboardPlatformIcon = getLeaderboardPlatformIcon;
   window.getWeeklyPrizeForRank = getWeeklyPrizeForRank;
   window.getRowLeaderboardMultiplier = getRowLeaderboardMultiplier;
   window.gameLeaderboardsState = gameLeaderboardsState;

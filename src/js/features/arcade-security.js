@@ -458,8 +458,64 @@ function cleanupModal() {
 let activeTelemetrySession = null;
 let telemetryListenersAttached = false;
 
+/**
+ * Detects whether the player is currently on a mobile/touch device or PC.
+ */
+export function detectArcadePlatform() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return 'pc';
+  try {
+    if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+      if (navigator.userAgentData.mobile) return 'mobile';
+    }
+    const ua = navigator.userAgent || '';
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+      return 'mobile';
+    }
+    // iPadOS 13+ Safari reports Macintosh UA with multi-touch
+    if (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua)) {
+      return 'mobile';
+    }
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024) {
+      return 'mobile';
+    }
+  } catch (e) {}
+  return 'pc';
+}
+
+/**
+ * Checks whether the arcade game is currently in native or CSS immersive fullscreen.
+ */
+export function isArcadeFullscreenActive() {
+  if (typeof document === 'undefined') return false;
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement) {
+      return true;
+    }
+    if (document.body && (document.body.classList.contains('game-fullscreen-open') || document.body.classList.contains('mobile-fullscreen-active'))) {
+      return true;
+    }
+    const container = document.getElementById('game-window-container');
+    if (container && container.classList.contains('fullscreen-active')) {
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function updateTelemetryFullscreen() {
+  if (!activeTelemetrySession) return;
+  const now = Date.now();
+  const currentlyFullscreen = isArcadeFullscreenActive();
+  if (activeTelemetrySession.isFullscreen) {
+    activeTelemetrySession.fullscreenTimeMs += Math.max(0, now - activeTelemetrySession.lastFullscreenChange);
+  }
+  activeTelemetrySession.lastFullscreenChange = now;
+  activeTelemetrySession.isFullscreen = currentlyFullscreen;
+}
+
 function onTelemetryInput(e) {
   if (!activeTelemetrySession || !e) return;
+  updateTelemetryFullscreen();
   const isTrusted = (e.isTrusted === true);
   if (isTrusted) {
     activeTelemetrySession.trustedInputs++;
@@ -510,6 +566,9 @@ function attachTelemetryListeners() {
   window.addEventListener('blur', updateTelemetryFocus, { passive: true });
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', updateTelemetryFocus, { passive: true });
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+      document.addEventListener(evt, updateTelemetryFullscreen, { passive: true });
+    });
   }
 
   telemetryListenersAttached = true;
@@ -528,6 +587,7 @@ export function startTelemetryTracking(sessionId, gameName = 'Arcade') {
   const initiallyFocused = (typeof document !== 'undefined')
     ? (document.visibilityState === 'visible')
     : true;
+  const initiallyFullscreen = isArcadeFullscreenActive();
 
   activeTelemetrySession = {
     sessionId: String(sessionId),
@@ -536,6 +596,10 @@ export function startTelemetryTracking(sessionId, gameName = 'Arcade') {
     lastFocusChange: now,
     isFocused: initiallyFocused,
     focusedTimeMs: 0,
+    platform: detectArcadePlatform(),
+    lastFullscreenChange: now,
+    isFullscreen: initiallyFullscreen,
+    fullscreenTimeMs: 0,
     totalInputs: 0,
     trustedInputs: 0,
     syntheticInputs: 0
@@ -552,11 +616,14 @@ export function stopTelemetryTracking(sessionId) {
       focus_ratio: 1.0,
       input_count: 0,
       synthetic_count: 0,
-      duration_ms: 0
+      duration_ms: 0,
+      platform: detectArcadePlatform(),
+      fullscreen: isArcadeFullscreenActive()
     };
   }
 
   updateTelemetryFocus();
+  updateTelemetryFullscreen();
 
   const now = Date.now();
   const durationMs = Math.max(1, now - activeTelemetrySession.startTime);
@@ -564,6 +631,9 @@ export function stopTelemetryTracking(sessionId) {
   const trustedInputs = activeTelemetrySession.trustedInputs;
   const syntheticInputs = activeTelemetrySession.syntheticInputs;
   const focusedMs = activeTelemetrySession.focusedTimeMs;
+  const fullscreenMs = activeTelemetrySession.fullscreenTimeMs;
+  const fullscreenRatio = Math.min(1.0, Math.max(0.0, fullscreenMs / durationMs));
+  const playedFullscreen = fullscreenRatio >= 0.5 || (durationMs < 2000 && activeTelemetrySession.isFullscreen);
 
   let focusRatio = Math.min(1.0, Math.max(0.0, focusedMs / durationMs));
   const isTrustedRatio = totalInputs > 0 ? Math.min(1.0, Math.max(0.0, trustedInputs / totalInputs)) : 1.0;
@@ -580,7 +650,9 @@ export function stopTelemetryTracking(sessionId) {
     focus_ratio: Number(focusRatio.toFixed(3)),
     input_count: totalInputs,
     synthetic_count: syntheticInputs,
-    duration_ms: durationMs
+    duration_ms: durationMs,
+    platform: activeTelemetrySession.platform || detectArcadePlatform(),
+    fullscreen: Boolean(playedFullscreen)
   };
 
   activeTelemetrySession = null;
@@ -602,7 +674,9 @@ export const arcadeSecurity = {
   promptTurnstileChallenge,
   abortVerification,
   startTelemetryTracking,
-  stopTelemetryTracking
+  stopTelemetryTracking,
+  detectArcadePlatform,
+  isArcadeFullscreenActive
 };
 
 if (typeof window !== 'undefined') {

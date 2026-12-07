@@ -319,12 +319,39 @@ canvas#skeet-canvas {
 }
 
 .leaderboard-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
   font-size: 0.92rem;
   font-weight: 800;
   color: var(--color-primary);
   white-space: nowrap;
   line-height: 1.25;
   margin-right: 0;
+}
+
+.leaderboard-score .lb-platform-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 2px;
+  color: var(--text-dim);
+  opacity: 0.68;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.leaderboard-score .lb-platform-icon.is-fullscreen {
+  color: #00f0ff;
+  opacity: 1;
+  filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.55));
+}
+
+.leaderboard-score .lb-platform-icon:hover {
+  opacity: 1;
+  transform: scale(1.12);
 }
 
 .leaderboard-score .score-unit {
