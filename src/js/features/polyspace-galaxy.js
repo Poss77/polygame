@@ -4029,12 +4029,12 @@
       _getMinimapRect() {
         const w = this.width || 800;
         const h = this.height || 600;
-        const size = w < 640 ? 124 : 152;
+        const size = w < 640 ? 124 : (w >= 900 ? Math.min(300, Math.max(240, Math.round(h * 0.34))) : 185);
         const pad = 14;
         const x = w - size - pad;
         const y = h - size - pad;
-        const btnW = 74;
-        const btnH = 22;
+        const btnW = 78;
+        const btnH = 24;
         const btnX = w - btnW - pad;
         const btnY = this.minimapOpen ? (y - btnH - 5) : (h - btnH - pad);
         return { x, y, size, btnX, btnY, btnW, btnH };
@@ -4051,10 +4051,11 @@
         // 2. Minimap box click -> pan camera to clicked galaxy coordinates
         if (this.minimapOpen && sx >= r.x && sx <= r.x + r.size && sy >= r.y && sy <= r.y + r.size) {
           const half = r.size / 2;
-          const normX = (sx - (r.x + half)) / (half - 6);
-          const normY = (sy - (r.y + half)) / (half - 6);
-          const wx = Math.max(-10000, Math.min(10000, Math.round(normX * 10000)));
-          const wy = Math.max(-10000, Math.min(10000, Math.round(normY * 10000)));
+          const mapRange = 8000;
+          const normX = (sx - (r.x + half)) / (half - 8);
+          const normY = (sy - (r.y + half)) / (half - 8);
+          const wx = Math.max(-10000, Math.min(10000, Math.round(normX * mapRange)));
+          const wy = Math.max(-10000, Math.min(10000, Math.round(normY * mapRange)));
           this.followShip2D = false;
           this.camX = wx;
           this.camY = wy;
@@ -4142,10 +4143,12 @@
         // 2. Radar Frame Backdrop
         const cx = r.x + r.size / 2;
         const cy = r.y + r.size / 2;
-        const rad = r.size / 2 - 6;
+        const rad = r.size / 2 - 8;
+        const mapRange = 8000;
+        const dotScale = r.size >= 220 ? 1.4 : 1.0;
         const toMap = (wx, wy) => ({
-          mx: cx + (wx / 10000) * rad,
-          my: cy + (wy / 10000) * rad
+          mx: cx + (wx / mapRange) * rad,
+          my: cy + (wy / mapRange) * rad
         });
 
         ctx.fillStyle = 'rgba(4, 8, 20, 0.88)';
@@ -4184,7 +4187,7 @@
             const cleared = this.clearedSystems && this.clearedSystems.has(sys.id);
             ctx.fillStyle = cleared ? '#00ff88' : 'rgba(148, 163, 184, 0.65)';
             ctx.beginPath();
-            ctx.arc(p.mx, p.my, cleared ? 1.9 : 1.5, 0, Math.PI * 2);
+            ctx.arc(p.mx, p.my, (cleared ? 2.1 : 1.7) * dotScale, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -4237,8 +4240,8 @@
         }
 
         // Current Camera Viewport Box
-        const viewW = ((this.width || 800) / (this.camZoom || 1)) / 10000 * rad;
-        const viewH = ((this.height || 600) / (this.camZoom || 1)) / 10000 * rad;
+        const viewW = ((this.width || 800) / (this.camZoom || 1)) / mapRange * rad;
+        const viewH = ((this.height || 600) / (this.camZoom || 1)) / mapRange * rad;
         const camP = toMap(this.camX || 0, this.camY || 0);
         ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
         ctx.lineWidth = 1;
