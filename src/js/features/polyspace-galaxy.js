@@ -4266,7 +4266,7 @@
               <div style="background:rgba(0,240,255,0.07); border:1px solid rgba(0,240,255,0.3); border-radius:9px; padding:8px 10px;">
                 <div style="font-size:0.66rem; color:#7dd3fc; font-weight:800; text-transform:uppercase;">Every Run Rewards</div>
                 <div style="font-size:0.9rem; font-weight:900; color:#00f0ff; margin-top:2px;">Kill PGT + Lv 30 XP</div>
-                <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Repeatable anytime (2 PGT/kill + XP)</div>
+                <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Repeatable anytime (1 PGT/kill + XP)</div>
               </div>
             </div>
 
@@ -9929,12 +9929,14 @@
 
         const salvageEl = document.getElementById('hud3d-salvage');
         if (salvageEl) {
-          const kills = Math.min(10, this.missionKills || 0);
+          const kills = this.isWeeklyRiftMission ? Math.min(80, this.missionKills || 0) : Math.min(10, this.missionKills || 0);
           const asts = Math.min(30, this.missionAsteroidsDestroyed || 0);
-          const killRate = sys.level >= 26 ? 2 : 1;
+          const killRate = this.isWeeklyRiftMission ? 1 : (sys.level >= 26 ? 2 : 1);
           const underDailyCap = (this.dailyMissionsCount || 0) < (this.dailyMissionsMax || 20);
-          const livePgt = (underDailyCap ? kills * killRate : 0) + asts * 0.1;
-          salvageEl.innerText = `🪨 ${asts} • 💰 +${livePgt.toFixed(1)} PGT`;
+          const livePgt = (underDailyCap ? kills * killRate : 0) + (this.isWeeklyRiftMission ? 0 : asts * 0.1);
+          salvageEl.innerText = this.isWeeklyRiftMission
+            ? `💥 ${kills} kills • 💰 +${livePgt.toFixed(1)} PGT`
+            : `🪨 ${asts} • 💰 +${livePgt.toFixed(1)} PGT`;
         }
 
         const sPct = Math.max(0, Math.min(100, (p.shield / p.maxShield) * 100));
