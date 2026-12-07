@@ -6746,9 +6746,18 @@ class PolySpaceEngine {
     }
 
     if (window.openModal) {
-      window.openModal('radar-harvest');
       const mEl = document.getElementById('modal-radar-harvest');
-      if (mEl) mEl.style.zIndex = '100000030';
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (mEl && fsEl && mEl.parentElement !== fsEl) {
+        fsEl.appendChild(mEl);
+      } else if (mEl && !fsEl && mEl.parentElement !== document.body) {
+        document.body.appendChild(mEl);
+      }
+      window.openModal('radar-harvest');
+      if (mEl) {
+        mEl.style.zIndex = '100000030';
+        mEl.style.pointerEvents = 'auto';
+      }
     }
   }
 
@@ -6761,6 +6770,10 @@ class PolySpaceEngine {
     }
     if (window.closeModal) {
       window.closeModal('radar-harvest');
+    }
+    const mEl = document.getElementById('modal-radar-harvest');
+    if (mEl && mEl.parentElement !== document.body) {
+      document.body.appendChild(mEl);
     }
     this.claimRadarPgtHarvest(Boolean(isDouble));
   }
