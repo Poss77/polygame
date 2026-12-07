@@ -267,6 +267,9 @@
           planetRadius: 60
         };
 
+        // Auto-Generated Weekly Black Hole Rift (rotates every Monday 00:00 UTC)
+        this.weeklyBlackHole = this.generateWeeklyBlackHole();
+
         // 6 Fleet Mining Destination Planets around Outpost Hub (0,0) — all visible on 1 screen,
         // with long missions (3d / 7d) placed ~1.5x further out than short missions (15m)
         this.miningPlanets = [
@@ -1542,6 +1545,22 @@
           }
         }
 
+        // Check if clicked on the Weekly Black Hole Rift
+        if (this.weeklyBlackHole) {
+          const bh = this.weeklyBlackHole;
+          if (Math.hypot(world.x - bh.x, world.y - bh.y) <= Math.max(bh.radius + 24, 54 / this.camZoom)) {
+            const dShip = Math.hypot(this.ship2D.x - bh.x, this.ship2D.y - bh.y);
+            if (dShip > bh.radius + 170) {
+              const ang = Math.atan2(this.ship2D.y - bh.y, this.ship2D.x - bh.x);
+              this.ship2D.targetX = Math.round(bh.x + Math.cos(ang) * (bh.radius + 135));
+              this.ship2D.targetY = Math.round(bh.y + Math.sin(ang) * (bh.radius + 135));
+              this.followShip2D = true;
+            }
+            this.openWeeklyBlackHoleModal();
+            return;
+          }
+        }
+
         // Check if clicked on an orbiting Fleet Claim Pod, a Mining Destination Planet, or the (0,0) Fleet Command Hub
         if (this.handleMiningFleetClick(world.x, world.y)) {
           return;
@@ -1601,6 +1620,7 @@
         if (this.opsHub && Math.hypot(wx - this.opsHub.x, wy - this.opsHub.y) <= Math.max(this.opsHub.radius + 18, 48 / z)) return true;
         if (this.homePlanet && Math.hypot(wx - this.homePlanet.x, wy - this.homePlanet.y) <= Math.max(this.homePlanet.planetRadius + 18, 48 / z)) return true;
         if (this.stakingStation && Math.hypot(wx - this.stakingStation.x, wy - this.stakingStation.y) <= Math.max(this.stakingStation.planetRadius + 18, 48 / z)) return true;
+        if (this.weeklyBlackHole && Math.hypot(wx - this.weeklyBlackHole.x, wy - this.weeklyBlackHole.y) <= Math.max(this.weeklyBlackHole.radius + 24, 54 / z)) return true;
         if (Math.hypot(wx, wy) <= Math.max(58, 44 / z)) return true;
         if (this.miningPlanets) {
           for (const p of this.miningPlanets) {
@@ -3992,6 +4012,483 @@
         ctx.fillText('🌍 Terra Command (Home Planet • Stats & Codex)', hp.x, hp.y - hp.planetRadius - 14 * uiScale);
 
         ctx.restore();
+      }
+
+      // --------------------------------------------------------------------------
+      // 3D1. AUTO-GENERATED WEEKLY BLACK HOLE RIFT (LV 30+ • 2-3 PASSIVE CARRIERS)
+      // --------------------------------------------------------------------------
+      _getUtcIsoWeekKey() {
+        const d = new Date();
+        const tmp = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+        const dayNum = tmp.getUTCDay() || 7;
+        tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+        const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+        return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      }
+
+      _getNextMondayUtcCountdown() {
+        const now = new Date();
+        const day = now.getUTCDay(); // 0=Sun, 1=Mon
+        const daysUntilMon = day === 0 ? 1 : (8 - day);
+        const nextMon = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMon, 0, 0, 0);
+        const diff = Math.max(0, nextMon - now.getTime());
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        return `${d}d ${h}h ${m}m`;
+      }
+
+      generateWeeklyBlackHole() {
+        const weekKey = this._getUtcIsoWeekKey();
+        let hash = 2166136261;
+        for (let i = 0; i < weekKey.length; i++) {
+          hash ^= weekKey.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const rand = () => {
+          hash ^= hash << 13; hash ^= hash >>> 17; hash ^= hash << 5;
+          return ((hash >>> 0) % 100000) / 100000;
+        };
+
+        const names = [
+          'Obsidian Maw', 'Chronos Singularity', 'Abyssal Event Horizon',
+          'Crimson Void Rift', 'Aether Singularity', 'Erebus Collapse',
+          'Hyperion Wormhole', 'Nyx Singularity', 'Eclipse Horizon',
+          'Vortex of Tartarus', 'Omega Gravity Well', 'Astral Abyss'
+        ];
+        const palettes = [
+          { core: '#050014', ring1: '#a855f7', ring2: '#00f0ff', glow: 'rgba(168,85,247,0.34)' },
+          { core: '#080010', ring1: '#ff007f', ring2: '#ffd700', glow: 'rgba(255,0,127,0.32)' },
+          { core: '#020817', ring1: '#00f0ff', ring2: '#38bdf8', glow: 'rgba(0,240,255,0.32)' },
+          { core: '#0f0500', ring1: '#f59e0b', ring2: '#ff0055', glow: 'rgba(245,158,11,0.34)' }
+        ];
+        const allSwarmTypes = [
+          { archetype: 'swarm',       label: 'Void Drones',       color: '#34d399', radius: 28, speed: 225 },
+          { archetype: 'interceptor', label: 'Rift Interceptors', color: '#38bdf8', radius: 30, speed: 245 },
+          { archetype: 'raider',      label: 'Corsair Raiders',   color: '#f59e0b', radius: 32, speed: 215 },
+          { archetype: 'fighter',     label: 'Singularity Scouts',color: '#ff4d88', radius: 30, speed: 220 },
+          { archetype: 'bomber',      label: 'Plasma Skiffs',     color: '#c084fc', radius: 34, speed: 195 }
+        ];
+
+        // Pick a clear outer-galaxy position on radius 4400..7200 (avoiding World Boss & Solar Systems)
+        let bx = -5200, by = -4200;
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const ang = rand() * Math.PI * 2;
+          const dist = 4400 + rand() * 2800;
+          const tx = Math.round(Math.cos(ang) * dist);
+          const ty = Math.round(Math.sin(ang) * dist);
+          const farBoss = Math.hypot(tx - 3000, ty - 3000) > 1300;
+          const farSys = !(this.solarSystems || []).some(s => Math.hypot(tx - s.x, ty - s.y) < 550);
+          if (farBoss && farSys) { bx = tx; by = ty; break; }
+        }
+
+        const name = names[Math.floor(rand() * names.length)];
+        const palette = palettes[Math.floor(rand() * palettes.length)];
+        const carrierCount = rand() < 0.5 ? 2 : 3;
+        // Shuffle swarm pool and pick 3-4 distinct easy ship types for this week
+        const shuffled = [...allSwarmTypes].sort(() => rand() - 0.5);
+        const swarmPool = shuffled.slice(0, 3 + (rand() < 0.5 ? 1 : 0));
+
+        return {
+          weekKey,
+          name,
+          x: bx,
+          y: by,
+          radius: 78,
+          carrierCount,
+          palette,
+          swarmPool,
+          recommendedLevel: 30
+        };
+      }
+
+      _isWeeklyRiftClearedThisWeek() {
+        const bh = this.weeklyBlackHole || this.generateWeeklyBlackHole();
+        const ps = (window.polySpace && window.polySpace.state)
+          || (window.appState && window.appState.state && window.appState.state.spaceState) || {};
+        return String(ps.weeklyRiftClearedWeek || '') === String(bh.weekKey);
+      }
+
+      flyToWeeklyBlackHole(openModalNow = false) {
+        if (this.mode !== 'galaxy') this.switchMode('galaxy');
+        const curWeek = this._getUtcIsoWeekKey();
+        if (!this.weeklyBlackHole || this.weeklyBlackHole.weekKey !== curWeek) {
+          this.weeklyBlackHole = this.generateWeeklyBlackHole();
+        }
+        const bh = this.weeklyBlackHole;
+        const ang = Math.atan2(this.ship2D.y - bh.y, this.ship2D.x - bh.x);
+        this.ship2D.targetX = Math.round(bh.x + Math.cos(ang) * (bh.radius + 135));
+        this.ship2D.targetY = Math.round(bh.y + Math.sin(ang) * (bh.radius + 135));
+        this.followShip2D = true;
+        this.camX = bh.x;
+        this.camY = bh.y;
+        if (openModalNow) {
+          this.openWeeklyBlackHoleModal();
+        } else {
+          this.showToast(`🌀 Autopilot locked onto Weekly Rift: ${bh.name} (${bh.x}, ${bh.y})!`);
+        }
+      }
+
+      drawWeeklyBlackHole2D(ctx, zoom = 1) {
+        const curWeek = this._getUtcIsoWeekKey();
+        if (!this.weeklyBlackHole || this.weeklyBlackHole.weekKey !== curWeek) {
+          this.weeklyBlackHole = this.generateWeeklyBlackHole();
+        }
+        const bh = this.weeklyBlackHole;
+        if (!bh) return;
+        const t = performance.now() / 1000;
+        const uiScale = Math.max(0.85, 1.0 / Math.sqrt(Math.max(0.18, zoom)));
+        const cleared = this._isWeeklyRiftClearedThisWeek();
+
+        ctx.save();
+        ctx.translate(bh.x, bh.y);
+
+        // 1. Gravitational lensing outer halo
+        const aura = ctx.createRadialGradient(0, 0, bh.radius * 0.35, 0, 0, bh.radius * 2.4);
+        aura.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+        aura.addColorStop(0.38, bh.palette.glow);
+        aura.addColorStop(0.7, 'rgba(0, 240, 255, 0.12)');
+        aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, bh.radius * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Swirling tilted relativistic accretion disks
+        ctx.save();
+        ctx.rotate(t * 0.45);
+        ctx.strokeStyle = bh.palette.ring1;
+        ctx.lineWidth = 4;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bh.radius * 1.65, bh.radius * 0.52, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = bh.palette.ring2;
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, bh.radius * 1.25, bh.radius * 0.42, 0.45, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Orbiting photon sparks
+        for (let i = 0; i < 6; i++) {
+          const a = t * 1.2 + (i * Math.PI) / 3;
+          const ox = Math.cos(a) * bh.radius * 1.35;
+          const oy = Math.sin(a) * bh.radius * 0.65;
+          ctx.fillStyle = i % 2 === 0 ? bh.palette.ring1 : bh.palette.ring2;
+          ctx.globalAlpha = 0.8;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 4. Pitch-black singularity event horizon + glowing rim
+        ctx.fillStyle = '#020008';
+        ctx.beginPath();
+        ctx.arc(0, 0, bh.radius * 0.56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = bh.palette.ring1;
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 5. Labels
+        ctx.textAlign = 'center';
+        ctx.font = `900 ${Math.round(13 * uiScale)}px sans-serif`;
+        ctx.fillStyle = '#e9d5ff';
+        ctx.fillText(`🌀 ${bh.name.toUpperCase()} (WEEKLY RIFT)`, 0, -bh.radius * 1.22 - 8 * uiScale);
+
+        ctx.font = `800 ${Math.round(10.5 * uiScale)}px monospace`;
+        ctx.fillStyle = cleared ? '#00ff88' : '#ffd700';
+        ctx.fillText(
+          cleared ? '✓ WEEKLY BOUNTY CLEARED • REPLAY FOR XP' : `LV 30+ • ${bh.carrierCount} MOTHERSHIPS • 500 PGT + 100K IRON`,
+          0,
+          bh.radius * 1.28 + 12 * uiScale
+        );
+
+        ctx.restore();
+      }
+
+      openWeeklyBlackHoleModal() {
+        const curWeek = this._getUtcIsoWeekKey();
+        if (!this.weeklyBlackHole || this.weeklyBlackHole.weekKey !== curWeek) {
+          this.weeklyBlackHole = this.generateWeeklyBlackHole();
+        }
+        const bh = this.weeklyBlackHole;
+        const cleared = this._isWeeklyRiftClearedThisWeek();
+        this.updateUpgrades();
+        const avgGear = Math.round(((this.shieldLevel || 1) + (this.turretLevel || 1)) / 2);
+
+        let modal = document.getElementById('weekly-rift-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'weekly-rift-modal';
+          modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,4,14,0.84); backdrop-filter:blur(8px); z-index:100000027; display:none; align-items:center; justify-content:center; padding:14px;';
+          modal.addEventListener('click', (ev) => {
+            if (ev.target === modal) modal.style.display = 'none';
+          });
+          document.body.appendChild(modal);
+        }
+
+        const swarmBadges = bh.swarmPool.map(s => `<span style="background:rgba(255,255,255,0.06); border:1px solid ${s.color}66; color:${s.color}; padding:2px 8px; border-radius:999px; font-size:0.72rem; font-weight:800;">${s.label}</span>`).join(' ');
+        const gearWarn = avgGear < 30
+          ? `<div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.45); color:#fde68a; border-radius:8px; padding:7px 10px; font-size:0.74rem; margin-bottom:10px;">⚠️ Recommended Gear: <strong>Lv 30+</strong> (your avg Shield/Turrets: <strong>Lv ${avgGear}</strong>). Anyone can attempt it, but it will be tough!</div>`
+          : `<div style="background:rgba(0,255,136,0.10); border:1px solid rgba(0,255,136,0.35); color:#86efac; border-radius:8px; padding:7px 10px; font-size:0.74rem; margin-bottom:10px;">✅ Combat Ready! Your Avg Shield/Turrets (<strong>Lv ${avgGear}</strong>) meets the Lv 30+ recommendation.</div>`;
+
+        modal.innerHTML = `
+          <div style="background:linear-gradient(160deg,#0c071c,#050814); border:2px solid #a855f7; border-radius:14px; max-width:500px; width:100%; padding:18px 20px; box-shadow:0 0 40px rgba(168,85,247,0.38); color:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+              <div>
+                <div style="font-size:0.68rem; color:#c084fc; font-weight:900; letter-spacing:0.8px;">🌀 WEEKLY BLACK HOLE RIFT • ${bh.weekKey} • RESETS IN ${this._getNextMondayUtcCountdown()}</div>
+                <h3 style="margin:3px 0 0; font-size:1.18rem; font-weight:900; color:#fff;">${bh.name}</h3>
+              </div>
+              <button type="button" onclick="document.getElementById('weekly-rift-modal').style.display='none'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:800;">✕</button>
+            </div>
+
+            <p style="font-size:0.8rem; color:#cbd5e1; line-height:1.45; margin:0 0 10px;">
+              A massive outer-rim singularity has opened at <code>(${bh.x}, ${bh.y})</code>! Destroy all <strong style="color:#ffd700;">${bh.carrierCount} passive Rift Motherships</strong> (non-attacking, heavy Lv 30+ armor) while fighting through continuous waves of varied easy swarm ships to collapse the Black Hole.
+            </p>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+              <div style="background:rgba(255,215,0,0.08); border:1px solid rgba(255,215,0,0.35); border-radius:9px; padding:8px 10px;">
+                <div style="font-size:0.66rem; color:#fde68a; font-weight:800; text-transform:uppercase;">Weekly First-Clear Bounty</div>
+                <div style="font-size:0.9rem; font-weight:900; color:${cleared ? '#00ff88' : '#ffd700'}; margin-top:2px;">
+                  ${cleared ? '✓ Claimed This Week' : '500 PGT + 100,000 Iron'}
+                </div>
+                <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Once per week (resets Mon 00:00 UTC)</div>
+              </div>
+              <div style="background:rgba(0,240,255,0.07); border:1px solid rgba(0,240,255,0.3); border-radius:9px; padding:8px 10px;">
+                <div style="font-size:0.66rem; color:#7dd3fc; font-weight:800; text-transform:uppercase;">Every Run Rewards</div>
+                <div style="font-size:0.9rem; font-weight:900; color:#00f0ff; margin-top:2px;">Kill PGT + Lv 30 XP</div>
+                <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Repeatable anytime (2 PGT/kill + XP)</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <div style="font-size:0.68rem; color:#94a3b8; font-weight:800; text-transform:uppercase; margin-bottom:5px;">This Week's Rift Swarm (${bh.carrierCount} Passive Motherships)</div>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;">${swarmBadges}</div>
+            </div>
+
+            ${gearWarn}
+
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" onclick="document.getElementById('weekly-rift-modal').style.display='none'" style="padding:8px 14px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:#cbd5e1; font-weight:700; cursor:pointer;">Close</button>
+              <button type="button" onclick="document.getElementById('weekly-rift-modal').style.display='none'; window.PolySpaceGalaxy.instance.launchWeeklyRift3D();" style="flex:1; padding:9px 16px; border-radius:8px; border:none; background:linear-gradient(135deg,#a855f7,#00f0ff); color:#000; font-weight:900; font-size:0.86rem; cursor:pointer; box-shadow:0 0 18px rgba(168,85,247,0.5);">🚀 Enter Black Hole Rift</button>
+            </div>
+          </div>
+        `;
+        modal.style.display = 'flex';
+      }
+
+      _spawnRiftSwarmShip(carrierPos, idx = 0) {
+        const bh = this.weeklyBlackHole || this.generateWeeklyBlackHole();
+        const pool = bh.swarmPool && bh.swarmPool.length ? bh.swarmPool : [{ archetype: 'swarm', label: 'Void Drone', color: '#34d399', radius: 28, speed: 225 }];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const now = performance.now();
+        const sysLvl = 30;
+        const baseHp = 85 + Math.pow(sysLvl, 1.54) * 14.5;
+        const baseDmg = 13 + Math.pow(sysLvl, 1.36) * 2.35;
+        const ang = Math.random() * Math.PI * 2;
+        const spread = 130 + Math.random() * 140;
+        const pos = {
+          x: carrierPos.x + Math.cos(ang) * spread,
+          y: carrierPos.y + (Math.random() - 0.5) * 140,
+          z: carrierPos.z + Math.sin(ang) * spread
+        };
+        const p = this.player3D;
+        const dirToPlayer = p ? this.vecNorm({ x: p.pos.x - pos.x, y: p.pos.y - pos.y, z: p.pos.z - pos.z }) : { x: 0, y: 0, z: -1 };
+        this.enemies3D.push({
+          id: `rift_swarm_${now}_${idx}_${Math.floor(Math.random() * 999)}`,
+          name: pick.label,
+          archetype: pick.archetype,
+          bossType: null,
+          isBoss: false,
+          isRiftCarrier: false,
+          noFire: false,
+          isSingularityBoss: false,
+          pos,
+          vel: { x: dirToPlayer.x * pick.speed, y: dirToPlayer.y * pick.speed, z: dirToPlayer.z * pick.speed },
+          // Easy, fast-to-pop swarm ships (~22% of Lv30 base HP, ~30% damage)
+          hp: Math.round(baseHp * 0.22),
+          maxHp: Math.round(baseHp * 0.22),
+          enemyShield: 0,
+          maxEnemyShield: 0,
+          sniperCharge: 0,
+          lastMissileAt: now + 999999,
+          lastHitAt: now,
+          dmg: Math.round(baseDmg * 0.30),
+          speed: pick.speed,
+          curSpeed: pick.speed,
+          radius: pick.radius,
+          color: pick.color,
+          aiState: 'attack_pass',
+          aiTimer: 0,
+          flankSide: Math.random() < 0.5 ? -1 : 1,
+          flankUp: (Math.random() - 0.5) * 220,
+          reengageDist: 2300,
+          lastShot: now + 900 + Math.random() * 900
+        });
+        this.spawn3DExplosion(pos, pick.color, 7);
+      }
+
+      launchWeeklyRift3D() {
+        this.updateUpgrades();
+        const curWeek = this._getUtcIsoWeekKey();
+        if (!this.weeklyBlackHole || this.weeklyBlackHole.weekKey !== curWeek) {
+          this.weeklyBlackHole = this.generateWeeklyBlackHole();
+        }
+        const bh = this.weeklyBlackHole;
+        this.isWeeklyRiftMission = true;
+        this.riftCarriersDestroyed = 0;
+        this.riftTotalCarriers = bh.carrierCount || 2;
+        this.activeSystem = {
+          id: 0,
+          level: 30,
+          name: `🌀 ${bh.name} (Weekly Rift)`,
+          x: bh.x,
+          y: bh.y,
+          color: bh.palette.ring1
+        };
+        this.missionKills = 0;
+        this.missionAsteroidsDestroyed = 0;
+        this.activeMissionSessionId = null;
+        this.useKeyboardSteer = true;
+        this.switchMode('combat3d');
+
+        // Initialize 3D Player Ship (same stats formula as standard Solar System missions)
+        this.rarityBonus = this.getShipRarityBonuses();
+        this.sectorTheme = {
+          id: 'weekly_rift',
+          label: '🌀 Weekly Black Hole Rift',
+          speedMult: 1.0,
+          missileCdMult: 1.0,
+          enemyHpMult: 1.0,
+          enemyDmgMult: 1.0,
+          bgTint: '#120326'
+        };
+        const maxShield = Math.round((380 + this.shieldLevel * 135 + Math.pow(this.shieldLevel, 1.45) * 12) * this.rarityBonus.shieldMult);
+        const maxHull = Math.round((480 + this.shieldLevel * 75 + Math.pow(this.shieldLevel, 1.35) * 8) * this.rarityBonus.shieldMult);
+        this.hullHitFlash = 0;
+        this.shieldHitFlash = 0;
+        this.screenShake = 0;
+        this.hitmarker = null;
+        this.damagePopups3D = [];
+        this.lastRollTime = 0;
+        this.rollCooldownMs = Math.round(4000 * this.rarityBonus.cdMult);
+        this.rollDurationMs = 620;
+        this.rollDir = 1;
+        this.player3D = {
+          pos: { x: 0, y: 0, z: 0 },
+          vel: { x: 0, y: 0, z: 0 },
+          forward: { x: 0, y: 0, z: 1 },
+          up: { x: 0, y: 1, z: 0 },
+          right: { x: 1, y: 0, z: 0 },
+          pitchRate: 0,
+          yawRate: 0,
+          rollBank: 0,
+          rollAnimAngle: 0,
+          rollDir: 1,
+          evadeTimer: 0,
+          speed: 220,
+          shield: maxShield,
+          maxShield: maxShield,
+          hull: maxHull,
+          maxHull: maxHull,
+          lastHitTime: 0,
+          lastFireTime: 0
+        };
+
+        this.spaceDust3D = [];
+        for (let i = 0; i < 220; i++) {
+          this.spaceDust3D.push({
+            x: (Math.random() - 0.5) * 3000,
+            y: (Math.random() - 0.5) * 3000,
+            z: (Math.random() - 0.5) * 3000
+          });
+        }
+
+        this.lasers3D = [];
+        this.missiles3D = [];
+        this.enemyMissiles3D = [];
+        this.powerups3D = [];
+        this.overchargeTimer = 0;
+        this.warpSlowTimer = 0;
+        this.bossPhase2Triggered = false;
+        this.lastMissileTime = 0;
+        this.missileCooldownMs = Math.round(10000 * this.rarityBonus.cdMult);
+        this.missileCamImpact = null;
+        this.explosions3D = [];
+        this.enemies3D = [];
+        this.waveSpawnQueue = [];
+        this.nextSpawnAt = 0;
+        this.combatWave = 1;
+        this.combatMaxWaves = 1;
+        this.missionStartTime = performance.now();
+        this.combatEnded = false;
+
+        this.spawnSectorAsteroids3D();
+
+        // Spawn 2 or 3 PASSIVE Rift Motherships (do NOT fire; tuned for Lv 30+ DPS/Shields)
+        const now = performance.now();
+        const lv30BaseHp = 85 + Math.pow(30, 1.54) * 14.5; // ~2,810
+        const carrierHp = Math.round(lv30BaseHp * (bh.carrierCount === 3 ? 2.45 : 3.25));
+        const carrierShield = Math.round(carrierHp * 0.45);
+        for (let c = 0; c < bh.carrierCount; c++) {
+          const ang = ((c / bh.carrierCount) * Math.PI * 2) - Math.PI / 2;
+          const dist = 1650 + c * 220;
+          const cPos = {
+            x: Math.cos(ang) * 950,
+            y: (c - (bh.carrierCount - 1) / 2) * 240,
+            z: dist
+          };
+          this.enemies3D.push({
+            id: `rift_carrier_${c}_${now}`,
+            name: `🛸 Rift Mothership ${c + 1}/${bh.carrierCount}`,
+            archetype: 'boss',
+            bossType: 'carrier',
+            isBoss: true,
+            isRiftCarrier: true,
+            noFire: true,
+            isSingularityBoss: false,
+            pos: cPos,
+            vel: { x: 0, y: 0, z: 0 },
+            hp: carrierHp,
+            maxHp: carrierHp,
+            enemyShield: carrierShield,
+            maxEnemyShield: carrierShield,
+            sniperCharge: 0,
+            lastMissileAt: now + 9999999,
+            lastNovaAt: now + 9999999,
+            lastCarrierSpawnAt: now - (c * 1400),
+            lastHitAt: now,
+            dmg: 0,
+            speed: 55,
+            curSpeed: 55,
+            radius: 105,
+            color: bh.palette.ring1,
+            aiState: 'orbit',
+            aiTimer: 0,
+            flankSide: c % 2 === 0 ? -1 : 1,
+            flankUp: (c - 1) * 180,
+            reengageDist: 2600,
+            lastShot: now + 9999999
+          });
+        }
+
+        // Spawn initial easy swarm ships around the carriers
+        for (let i = 0; i < 4; i++) {
+          const host = this.enemies3D[i % bh.carrierCount];
+          if (host) this._spawnRiftSwarmShip(host.pos, i);
+        }
+
+        this.update3DHUD();
+        this.showToast(`🌀 ${bh.name}: Destroy all ${bh.carrierCount} passive Rift Motherships!`);
       }
 
       // --------------------------------------------------------------------------
@@ -6709,6 +7206,7 @@
         this.drawMiningFleet2D(ctx, this.camZoom);
         this.drawFloatingRadarPgtToken2D(ctx);
         this.drawWorldBoss2D(ctx, this.camZoom);
+        this.drawWeeklyBlackHole2D(ctx, this.camZoom);
 
         // 5c. Render Other Live Pilots on the 2D Milky Way (Clickable for Trade or Tactical Duel!)
         if (this.otherPilots) {
@@ -7344,6 +7842,7 @@
           this.showToast(`🔒 System #${sys.id} requires Avg Level ${reqAvg} Shield & Turrets (yours: ${avgLabel}). Upgrade in Hangar!`);
           return;
         }
+        this.isWeeklyRiftMission = false;
         this.activeSystem = sys;
         this.selectedSystemId = sys.id;
         this.missionKills = 0;
@@ -7441,7 +7940,11 @@
 
       retry3DMission() {
         document.getElementById('mission-modal').style.display = 'none';
-        this.launch3DMission(this.selectedSystemId);
+        if (this.isWeeklyRiftMission) {
+          this.launchWeeklyRift3D();
+        } else {
+          this.launch3DMission(this.selectedSystemId);
+        }
       }
 
       closeModalAndReturn() {
@@ -8515,6 +9018,21 @@
             e.sniperCharge = 0;
           }
 
+          // Weekly Black Hole Rift Passive Motherships: DO NOT FIRE, continuously spawn varied easy swarm ships
+          if (e.isRiftCarrier) {
+            if (now - (e.lastCarrierSpawnAt || 0) > 4200) {
+              const activeSwarm = this.enemies3D.filter(en => !en.isRiftCarrier).length;
+              if (activeSwarm < 9) {
+                e.lastCarrierSpawnAt = now;
+                const toSpawn = Math.min(2, 9 - activeSwarm);
+                for (let dIdx = 0; dIdx < toSpawn; dIdx++) {
+                  this._spawnRiftSwarmShip(e.pos, dIdx);
+                }
+              }
+            }
+            continue;
+          }
+
           // Boss-Type Special Mechanics: Carrier Drone Launch & Void Juggernaut Shield Regen
           if (e.isBoss && e.bossType === 'carrier' && now - (e.lastCarrierSpawnAt || 0) > 7500) {
             const activeDrones = this.enemies3D.filter(en => !en.isBoss).length;
@@ -9059,6 +9577,24 @@
       }
 
       checkWaveProgression() {
+        if (this.isWeeklyRiftMission) {
+          const aliveCarriers = this.enemies3D.filter(en => en.isRiftCarrier).length;
+          const destroyedNow = Math.max(0, (this.riftTotalCarriers || 2) - aliveCarriers);
+          if (destroyedNow > (this.riftCarriersDestroyed || 0)) {
+            this.riftCarriersDestroyed = destroyedNow;
+            if (aliveCarriers > 0) {
+              this.showToast(`💥 RIFT MOTHERSHIP DESTROYED (${destroyedNow}/${this.riftTotalCarriers})! ${aliveCarriers} remaining!`);
+            }
+          }
+          if (aliveCarriers === 0) {
+            for (const sw of this.enemies3D) {
+              this.spawn3DExplosion(sw.pos, sw.color || '#a855f7', 12);
+            }
+            this.enemies3D = [];
+            this.end3DMission(true);
+          }
+          return;
+        }
         if (this.enemies3D.length > 0 || (this.waveSpawnQueue && this.waveSpawnQueue.length > 0)) return;
         if (this.combatWave < this.combatMaxWaves) {
           const nextWave = this.combatWave + 1;
@@ -9079,6 +9615,70 @@
         const sys = this.activeSystem;
         const modal = document.getElementById('mission-modal');
         modal.style.display = 'flex';
+
+        // Weekly Black Hole Rift Mission Settlement
+        if (this.isWeeklyRiftMission) {
+          const bh = this.weeklyBlackHole || this.generateWeeklyBlackHole();
+          const durationSec = Math.max(1, Math.round((performance.now() - (this.missionStartTime || performance.now())) / 1000));
+          const carriersDown = victory ? (this.riftTotalCarriers || bh.carrierCount || 2) : (this.riftCarriersDestroyed || 0);
+          document.getElementById('modal-icon').innerText = victory ? '🌀' : '💥';
+          document.getElementById('modal-title').innerText = victory ? 'WEEKLY BLACK HOLE COLLAPSED!' : 'RIFT SORTIE FAILED';
+          document.getElementById('modal-title').style.color = victory ? '#00ff88' : '#ff4d88';
+          document.getElementById('modal-desc').innerText = victory
+            ? `You destroyed all ${carriersDown} Rift Motherships inside ${bh.name} (${bh.weekKey})! Verifying rewards...`
+            : `Your ship was overwhelmed in ${bh.name}. Destroyed ${carriersDown}/${this.riftTotalCarriers || bh.carrierCount} Motherships & ${this.missionKills || 0} swarm ships.`;
+
+          const lootEl = document.getElementById('modal-loot');
+          lootEl.innerHTML = '⏳ Verifying Weekly Rift rewards with server...';
+          const { sb, pid } = this._getSupabaseAndPlayerId();
+          if (sb && pid) {
+            try {
+              const { data: res, error } = await sb.rpc('complete_polyspace_weekly_rift', {
+                p_player_id: pid,
+                p_victory: !!victory,
+                p_kills: Math.max(0, this.missionKills || 0),
+                p_carriers_destroyed: carriersDown,
+                p_duration_sec: durationSec
+              });
+              if (!error && res && res.success) {
+                const parts = [];
+                if (res.is_first_weekly_clear) {
+                  parts.push(`🌀 <strong>WEEKLY FIRST CLEAR BOUNTY:</strong> <span style="color:#ffd700;">+${Number(res.weekly_bounty_pgt || 500).toLocaleString()} PGT</span> &amp; <span style="color:#38bdf8;">+${Number(res.weekly_bounty_iron || 100000).toLocaleString()} Iron</span>`);
+                } else if (victory) {
+                  parts.push(`✓ Weekly Bounty already claimed for ${res.week_key || bh.weekKey}`);
+                }
+                if (Number(res.kill_pgt || 0) > 0) parts.push(`💰 Kill Payout: <strong style="color:#00ff88;">+${Number(res.kill_pgt).toFixed(2)} PGT</strong>`);
+                if (Number(res.xp_gained || 0) > 0) parts.push(`⭐ Combat XP: <strong style="color:#c084fc;">+${Number(res.xp_gained).toLocaleString()} XP</strong>`);
+                lootEl.innerHTML = parts.length ? parts.join('<br/>') : 'Combat logged (Daily mission cap reached or 0 kills).';
+
+                // Sync local state
+                if (window.appState && res.new_balance !== undefined && res.new_balance !== null) {
+                  window.appState.update({ balancePgt: Number(res.new_balance) });
+                }
+                const ps = (window.polySpace && window.polySpace.state) || (window.appState && window.appState.state && window.appState.state.spaceState);
+                if (ps) {
+                  if (res.new_iron !== undefined && res.new_iron !== null) ps.iron = Number(res.new_iron);
+                  if (res.is_first_weekly_clear) {
+                    ps.weeklyRiftClearedWeek = res.week_key || bh.weekKey;
+                    ps.weeklyRiftClears = Number(res.weekly_rift_clears || (ps.weeklyRiftClears || 0) + 1);
+                  }
+                  if (window.polySpace && typeof window.polySpace.updateUI === 'function') window.polySpace.updateUI();
+                }
+                if (res.is_first_weekly_clear && typeof this.broadcastGalaxyActivity === 'function') {
+                  const _pilotName = (window.appState && window.appState.state && window.appState.state.username) || 'Ace Pilot';
+                  this.broadcastGalaxyActivity('weekly_rift', `🌀 ${_pilotName} collapsed Weekly Black Hole "${bh.name}" (+500 PGT & +100k Iron)!`, { x: bh.x, y: bh.y }, '#a855f7');
+                }
+              } else {
+                lootEl.innerHTML = `<span style="color:#fda4af;">${res?.error || error?.message || 'Could not verify rewards.'}</span>`;
+              }
+            } catch (err) {
+              lootEl.innerHTML = `<span style="color:#fda4af;">${err?.message || 'Network error while verifying rewards.'}</span>`;
+            }
+          } else {
+            lootEl.innerHTML = 'Sign in to claim the Weekly Rift Bounty (500 PGT + 100,000 Iron) & Combat XP.';
+          }
+          return;
+        }
 
         if (victory) {
           const alreadyCleared = this.clearedSystems.has(sys.id);
@@ -11320,6 +11920,23 @@
             }
           }
         });
+        // Add Weekly Black Hole Rift quick-jump pill to left shortcuts
+        const scBar = document.getElementById('psg-left-shortcuts');
+        if (scBar && !document.getElementById('btn-psg-weekly-rift')) {
+          const riftBtn = document.createElement('button');
+          riftBtn.id = 'btn-psg-weekly-rift';
+          riftBtn.type = 'button';
+          riftBtn.className = 'btn';
+          riftBtn.style.cssText = 'padding:5px 10px; font-size:0.74rem; border-color:#a855f7; color:#e9d5ff; background:rgba(168,85,247,0.22); box-shadow:0 0 12px rgba(168,85,247,0.35);';
+          riftBtn.title = 'Weekly Black Hole Rift (500 PGT + 100k Iron)';
+          riftBtn.innerHTML = '🌀 Weekly Rift';
+          riftBtn.addEventListener('click', () => {
+            if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
+              window.PolySpaceGalaxy.instance.flyToWeeklyBlackHole(true);
+            }
+          });
+          scBar.appendChild(riftBtn);
+        }
         // Teleport modals to document.body so they NEVER clip inside the 320px radar box
         ['rank-modal', 'trade-modal', 'tactical-duel-modal', 'refinery-modal', 'moon-market-modal', 'hangar-station-modal', 'fleet-command-modal', 'ops-hub-modal'].forEach((mid) => {
           const el = document.getElementById(mid);
