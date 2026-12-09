@@ -1404,9 +1404,8 @@ export async function triggerAdminGenerateCommunityScores(count = 3) {
   }
 
   try {
-    const adminWallet = (ADMIN_WALLET_ADDRESS || "0x10b9993990c9ef8a212c9557cb02ad94da9a654d").toLowerCase();
     const { data, error } = await supabase.rpc('admin_generate_community_scores', {
-      p_admin_passkey: adminWallet,
+      p_admin_passkey: null,
       p_count: count
     });
 
@@ -1446,9 +1445,8 @@ export async function triggerAdminClearCommunityScores() {
   }
 
   try {
-    const adminWallet = (ADMIN_WALLET_ADDRESS || "0x10b9993990c9ef8a212c9557cb02ad94da9a654d").toLowerCase();
     const { data, error } = await supabase.rpc('admin_clear_community_scores', {
-      p_admin_passkey: adminWallet
+      p_admin_passkey: null
     });
 
     if (error) throw error;

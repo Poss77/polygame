@@ -9954,10 +9954,12 @@
                   this.broadcastGalaxyActivity('weekly_rift', `🌀 ${_pilotName} collapsed Weekly Black Hole "${bh.name}" (+500 PGT & +100k Iron)!`, { x: bh.x, y: bh.y }, '#a855f7');
                 }
               } else {
-                lootEl.innerHTML = `<span style="color:#fda4af;">${res?.error || error?.message || 'Could not verify rewards.'}</span>`;
+                lootEl.textContent = res?.error || error?.message || 'Could not verify rewards.';
+                lootEl.style.color = '#fda4af';
               }
             } catch (err) {
-              lootEl.innerHTML = `<span style="color:#fda4af;">${err?.message || 'Network error while verifying rewards.'}</span>`;
+              lootEl.textContent = err?.message || 'Network error while verifying rewards.';
+              lootEl.style.color = '#fda4af';
             }
           } else {
             lootEl.innerHTML = 'Sign in to claim the Weekly Rift Bounty (500 PGT + 100,000 Iron) & Combat XP.';
