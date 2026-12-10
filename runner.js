@@ -2506,8 +2506,8 @@ class CyberRunnerGame {
       ? Number(window.appState.state.globalEarnMultiplier !== undefined ? window.appState.state.globalEarnMultiplier : window.appState.state.globalArcadeEarnMultiplier)
       : 1.0;
 
-    // Strict 150.00 PGT Base Cap (5x Boosted Earn)
-    const rawBase = Math.min(150.0, ((((cleanScore / 2000.0) + (finalShards * 0.04)) * 5.0) * 0.70) * globalEarnMult);
+    // Strict 112.50 PGT Base Cap (-25% calibrated from 150.00 PGT)
+    const rawBase = Math.min(112.5, ((((cleanScore / 2000.0) + (finalShards * 0.04)) * 5.0) * 0.525) * globalEarnMult);
     const tokenPgt = finalTokens * 5.0;
     const calculatedPgt = parseFloat((rawBase * playerMult).toFixed(2));
     const finalPgt = cleanScore > 0 ? Math.min(1500.0, Math.max(0.01, parseFloat((calculatedPgt + tokenPgt).toFixed(2)))) : 0;
