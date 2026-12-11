@@ -6,7 +6,7 @@
   <title>📬 Contact Us & Official Support | Polygon Gaming</title>
   
   <!-- SEO & Social Meta Tags -->
-  <meta name="description" content="Contact the Polygon Gaming team directly. Reach out via our official Discord community for 24/7 support or direct email for business, partnerships, and developer inquiries.">
+  <meta name="description" content="Contact the Polygon Gaming team directly. Reach out via our official Discord community, X (@PossCrypto), or direct email (posscrypto@gmail.com) for support, business, and partnerships.">
   <meta name="keywords" content="Polygon Gaming contact, PolyGame support, Discord community, PGT token, Web3 gaming support, Pascal Dufour">
   <meta name="author" content="Polygon Gaming Team">
   <link rel="canonical" href="https://polygongaming.io/contact.html">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://polygongaming.io/contact.html">
   <meta property="og:title" content="📬 Contact Us & Official Support | Polygon Gaming">
-  <meta property="og:description" content="Get in touch with the Polygon Gaming team via our official Discord community or direct founder email.">
+  <meta property="og:description" content="Get in touch with the Polygon Gaming team via Discord, X (@PossCrypto), or direct founder email (posscrypto@gmail.com).">
   <meta property="og:image" content="https://polygongaming.io/src/assets/pgt-token-icon.jpg">
 
   <!-- Favicon -->
@@ -170,7 +170,7 @@
     /* Cards Grid */
     .contact-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 1.75rem;
       margin-bottom: 2.5rem;
     }
@@ -208,6 +208,14 @@
       box-shadow: 0 10px 35px rgba(0, 240, 255, 0.25);
     }
 
+    .card-x {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .card-x:hover {
+      border-color: #fff;
+      box-shadow: 0 10px 35px rgba(255, 255, 255, 0.2);
+    }
+
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -240,6 +248,12 @@
       box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
     }
 
+    .icon-x {
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    }
+
     .card-title {
       font-size: 1.25rem;
       font-weight: 800;
@@ -270,6 +284,12 @@
       background: rgba(0, 240, 255, 0.15);
       color: var(--color-primary);
       border: 1px solid var(--color-primary);
+    }
+
+    .badge-x {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
     .card-body-text {
@@ -351,6 +371,16 @@
     }
     .btn-email:hover {
       box-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+    }
+
+    .btn-x {
+      background: #fff;
+      color: #000;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.25);
+    }
+    .btn-x:hover {
+      background: #e2e8f0;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.45);
     }
 
     .btn-copy {
@@ -603,6 +633,47 @@ twq('config','ri5fg');
           </div>
         </div>
 
+        <!-- Card 3: Official X (Twitter) -->
+        <div class="contact-card card-x">
+          <div>
+            <div class="card-header">
+              <div class="card-header-left">
+                <div class="icon-bubble icon-x">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                </div>
+                <div>
+                  <h2 class="card-title" style="color: #fff;">Official X (Twitter)</h2>
+                  <span class="card-subtitle">Updates, Announcements & DMs</span>
+                </div>
+              </div>
+              <span class="badge-pill badge-x">𝕏 @PossCrypto</span>
+            </div>
+
+            <p class="card-body-text">
+              Follow the founder's official X account for live platform updates, game releases, community giveaways, and direct messages.
+            </p>
+
+            <div class="info-box">
+              <div class="info-label">Official X Handle:</div>
+              <div class="info-val" style="font-size: 1rem;">@PossCrypto</div>
+              <div class="info-val" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem;">https://x.com/PossCrypto</div>
+              <div class="info-meta">
+                <span>Founder: <strong style="color: var(--color-warning);">Poss</strong></span>
+                <span>Channel: <strong>Official Channel</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-group">
+            <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer" class="btn-action-primary btn-x">
+              Follow @PossCrypto on X ↗
+            </a>
+            <button class="btn-copy" onclick="copyText('@PossCrypto', 'X Handle')">
+              📋 Copy X Handle
+            </button>
+          </div>
+        </div>
+
       </div>
 
       <!-- Self-Service Resources -->
@@ -641,8 +712,10 @@ twq('config','ri5fg');
         <a href="index.html#links">Ecosystem Links</a>
         <a href="launch.html">Launch Whitepaper</a>
         <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer">Discord Community</a>
+        <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer">X (@PossCrypto)</a>
       </div>
       <p>© 2026 Polygon Gaming • All rights reserved.</p>
+      <p style="margin-top: 0.35rem; font-size: 0.74rem; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
     </div>
   </footer>
 

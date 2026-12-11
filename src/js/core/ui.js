@@ -469,7 +469,7 @@ export function openInfoModal(type) {
         </a>
       </div>
 
-      <div style="border-top: 1px solid var(--border-glass); padding-top: 1rem;">
+      <div style="border-top: 1px solid var(--border-glass); padding-top: 1rem; margin-bottom: 1.25rem;">
         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
           <span style="font-size: 1.2rem;">✉️</span>
           <h4 style="color: var(--color-primary); margin: 0; font-size: 1.05rem;">Direct Email Inquiries</h4>
@@ -482,6 +482,24 @@ export function openInfoModal(type) {
             posscrypto@gmail.com
           </a>
           <button class="btn-secondary" onclick="copyToClipboard('posscrypto@gmail.com', 'Email Address')" style="font-size: 0.8rem; padding: 0.45rem 0.75rem;">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border-glass); padding-top: 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;">
+          <span style="font-size: 1.15rem; font-weight: 900;">𝕏</span>
+          <h4 style="color: #fff; margin: 0; font-size: 1.05rem;">Official X (Twitter)</h4>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4; margin-bottom: 0.75rem;">
+          Follow the founder's official X account for live platform updates, game announcements, and DMs:
+        </p>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer" style="color: #fff; font-family: monospace; font-weight: 700; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.3); padding: 0.45rem 0.8rem; border-radius: 6px; text-decoration: none; font-size: 0.9rem;">
+            @PossCrypto ↗
+          </a>
+          <button class="btn-secondary" onclick="copyToClipboard('@PossCrypto', 'X Handle')" style="font-size: 0.8rem; padding: 0.45rem 0.75rem;">
             📋 Copy
           </button>
         </div>
