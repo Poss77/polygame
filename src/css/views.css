@@ -1,7 +1,7 @@
-/* --- View Components --- */
+/* --- View Components & Obsidian Studio Dashboard --- */
 .view-panel {
   display: none;
-  animation: fadeIn 0.4s ease-out forwards;
+  animation: fadeIn 0.25s ease-out forwards;
 }
 
 .view-panel.active {
@@ -24,8 +24,8 @@
 @media (min-width: 769px) {
   .dashboard-grid {
     display: grid !important;
-    grid-template-columns: 2fr 1fr !important;
-    gap: 1.5rem !important;
+    grid-template-columns: 1.15fr 1fr !important;
+    gap: 16px !important;
     flex-direction: row !important;
   }
 
@@ -70,234 +70,531 @@
 .main-column {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 16px;
 }
 
 .side-column {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 16px;
 }
 
-/* Cards & Glassmorphism */
+/* Matte Obsidian Cards */
 .card {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--border-radius-lg);
-  padding: 1.5rem;
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
   position: relative;
   overflow: hidden;
-  transition: var(--transition-smooth);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .card:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Disable heavy 16px GPU Gaussian backdrop-filter inside active 60FPS arcade view & on mobile devices */
-#view-games .card {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-@media (max-width: 768px) {
-  .card {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
 }
 
 .card-header-line {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
 }
 
 .card-title {
-  font-size: 1.15rem;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.015em;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  color: var(--text);
 }
 
 .card-title svg {
-  width: 18px;
-  height: 18px;
-  stroke: var(--color-primary);
-  stroke-width: 2;
+  width: 17px;
+  height: 17px;
+  stroke: var(--accent);
+  stroke-width: 1.8;
   fill: none;
 }
 
-/* Dashboard Banner */
-.welcome-banner {
-  background: linear-gradient(135deg, rgba(20, 27, 48, 0.8) 0%, rgba(13, 18, 34, 0.9) 100%);
-  border: 1px solid var(--border-cyan);
-  padding: 2.5rem 2rem;
-  overflow: visible;
+/* =========================================================================
+   OBSIDIAN STUDIO DASHBOARD COMPONENTS
+   ========================================================================= */
+.obsidian-hero {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: inline-block;
+  font-weight: 600;
+}
+
+.obsidian-hero h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  margin-bottom: 10px;
+  max-width: 540px;
+  color: var(--text);
+}
+
+.obsidian-hero-sub {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 520px;
+  margin-bottom: 20px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.hero-metrics {
+  display: flex;
+  gap: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-label {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.metric-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* Featured Weekly Spotlight Card */
+.obsidian-spotlight {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.spotlight-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 12px;
 }
 
-.welcome-banner::before {
-  content: '';
+.spotlight-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--gold);
+  background: var(--gold-soft);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.spotlight-art {
+  height: 128px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 78% 34%, rgba(139, 92, 246, 0.34), transparent 55%),
+    radial-gradient(circle at 22% 72%, rgba(46, 229, 157, 0.2), transparent 50%),
+    #0c1018;
+  position: relative;
+  overflow: hidden;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.spotlight-art::before {
+  content: "";
   position: absolute;
-  top: -20%;
-  right: -10%;
-  width: 250px;
-  height: 250px;
-  background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 70%);
-  z-index: 0;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
   pointer-events: none;
 }
 
-.welcome-content {
-  z-index: 1;
-  flex: 1;
-  max-width: 100%;
-}
-
-.welcome-content h2 {
-  font-size: 2rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(to right, #fff, var(--color-primary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.welcome-content p {
-  color: var(--text-muted);
-  margin-bottom: 1.5rem;
-}
-
-.welcome-ill {
-  width: 150px;
-  height: 150px;
-  flex-shrink: 0;
+.spotlight-art-title {
   position: relative;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.spotlight-art-sub {
+  position: relative;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.spotlight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.spotlight-row strong {
+  font-family: var(--font-mono);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Section Headers */
+.obsidian-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.obsidian-section-head h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0;
+}
+
+.obsidian-section-link {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.obsidian-section-link:hover {
+  color: var(--text);
+}
+
+/* Game Library Grid (4-col) */
+.obsidian-games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.obsidian-game-card {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.obsidian-game-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.obsidian-game-thumb {
+  height: 102px;
+  position: relative;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.obsidian-game-thumb.thumb-astro { background: linear-gradient(155deg, #131c31 0%, #0d1220 100%); }
+.obsidian-game-thumb.thumb-runner { background: linear-gradient(155deg, #27122a 0%, #110c19 100%); }
+.obsidian-game-thumb.thumb-bubble { background: linear-gradient(155deg, #10252a 0%, #0b131b 100%); }
+.obsidian-game-thumb.thumb-space { background: linear-gradient(155deg, #1e1633 0%, #0e0d1a 100%); }
+
+.obsidian-game-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--border);
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+
+.obsidian-game-badge.pool {
+  color: var(--accent);
+  border-color: rgba(46, 229, 157, 0.3);
+}
+
+.obsidian-game-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.obsidian-game-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.obsidian-game-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.obsidian-game-foot {
+  margin-top: auto;
   display: flex;
   align-items: center;
-  justify-content: center;
-  z-index: 1;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-dim);
 }
 
-.welcome-ill svg {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 0 15px rgba(0, 240, 255, 0.3));
+.obsidian-game-foot .play-link {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Dashboard Referral Strip */
+.obsidian-ref-strip {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.obsidian-tier-pill {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(46, 229, 157, 0.1);
+  border: 1px solid rgba(46, 229, 157, 0.24);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+}
+
+/* Dashboard Quests */
+.obsidian-quest-card {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Ambassador Card */
+.obsidian-ambassador-card {
+  background: var(--bg-elevated);
+  border: 1px solid rgba(245, 185, 66, 0.28);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.obsidian-perk-pill {
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+@media (max-width: 1060px) {
+  .obsidian-games-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .obsidian-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .obsidian-games-grid {
+    grid-template-columns: 1fr;
+  }
+  .obsidian-hero {
+    padding: 18px;
+  }
+  .obsidian-hero h2 {
+    font-size: 24px;
+  }
 }
 
 /* Stats Row */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
 }
 
 .stat-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--border-radius-md);
-  padding: 1.25rem;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
   text-align: center;
-  transition: var(--transition-smooth);
+  transition: border-color 0.15s ease;
 }
 
 .stat-item:hover {
-  background: rgba(255, 255, 255, 0.04);
-  transform: translateY(-2px);
-  border-color: rgba(0, 240, 255, 0.2);
+  border-color: var(--border-strong);
 }
 
 .stat-label {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 0.5rem;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 6px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.06em;
 }
 
 .stat-val {
-  font-size: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
   font-weight: 700;
-  color: var(--text-white);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-val.highlight {
-  color: var(--color-primary);
-  text-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+  color: var(--accent);
+  text-shadow: none;
 }
 
 /* Activity Feed */
 .activity-feed-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  max-height: 300px;
+  gap: 8px;
+  max-height: 360px;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-right: 4px;
 }
 
 .activity-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: var(--border-radius-md);
-  border: 1px solid var(--border-glass);
-  font-size: 0.9rem;
-  animation: slideInDown 0.3s ease-out forwards;
+  padding: 9px 12px;
+  background: var(--bg-card-solid);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  animation: slideInDown 0.25s ease-out forwards;
 }
 
 .activity-user {
   font-weight: 600;
-  color: var(--text-white);
+  color: var(--text);
 }
 
 .activity-action {
   color: var(--text-muted);
-  margin: 0 0.5rem;
+  margin: 0 6px;
 }
 
 .activity-reward {
-  color: var(--color-accent);
+  font-family: var(--font-mono);
+  color: var(--accent);
   font-weight: 700;
 }
 
 .activity-time {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--text-dim);
 }
 
 /* Quick Faucet Claim Banner */
 .banner-faucet-quick {
-  background: linear-gradient(135deg, rgba(189, 0, 255, 0.1) 0%, rgba(20, 27, 48, 0.8) 100%);
-  border: 1px solid var(--border-purple);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.5rem 2rem;
-  border-radius: var(--border-radius-lg);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-md);
 }
 
 /* Holders Global Stats Grid */
 .holders-stats-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.75rem;
+  gap: 10px;
 }
 
 .holders-stats-grid > div:hover {
   transform: translateY(-2px);
-  border-color: var(--color-primary) !important;
-  box-shadow: 0 4px 15px rgba(0, 240, 255, 0.15);
+  border-color: var(--border-strong) !important;
+  box-shadow: none;
 }
 
 @media (max-width: 1024px) {
@@ -315,30 +612,60 @@
 
 /* Tokenomics QuickSwap Liquidity Link */
 .tokenomics-liquidity-link {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .tokenomics-liquidity-link:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 0, 255, 0.18) !important;
-  border-color: #ff66ff !important;
-  box-shadow: 0 4px 16px rgba(255, 0, 255, 0.35);
+  transform: translateY(-1px);
+  background: var(--bg-card-hover) !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: none;
 }
 
 .tokenomics-liquidity-link:active {
   transform: translateY(0);
 }
 
-
-
 /* Mystery Crate Unboxing Pulse Animation */
 @keyframes cratePulse {
   0% {
     transform: scale(1) rotate(-5deg);
-    filter: drop-shadow(0 0 10px var(--color-primary));
+    filter: drop-shadow(0 0 8px rgba(46, 229, 157, 0.35));
   }
   100% {
-    transform: scale(1.15) rotate(5deg);
-    filter: drop-shadow(0 0 25px var(--color-accent));
+    transform: scale(1.12) rotate(5deg);
+    filter: drop-shadow(0 0 16px rgba(139, 92, 246, 0.45));
   }
+}
+
+/* Site Footer */
+.site-footer {
+  margin-top: 2.5rem;
+  padding: 1.75rem 0 2rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 12.5px;
+}
+
+.site-footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.site-footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.12s ease;
+}
+
+.site-footer-links a:hover {
+  color: var(--text);
 }

@@ -1063,15 +1063,17 @@ export class PolyState {
         joinVipBtn.style.display = 'inline-block';
         const remStr = this.getVipTimeRemainingStr();
         const level = this.getVipLevel();
-        const prefix = level === 1 ? '🥈 SILVER' : '👑 GOLD';
-        joinVipBtn.innerText = this.isVipActive() ? (remStr ? `${prefix} (${remStr})` : `${prefix} ACTIVE`) : '💎 Join VIP';
+        const prefix = level === 1 ? 'SILVER' : 'GOLD';
+        joinVipBtn.innerText = this.isVipActive() ? (remStr ? `${prefix} (${remStr})` : `${prefix} ACTIVE`) : 'Join VIP';
         if (this.isVipActive()) {
           joinVipBtn.title = 'Click to view VIP remaining time details in My Profile';
-          joinVipBtn.style.background = level === 1 ? 'linear-gradient(135deg, #a8a8a8, #d4d4d4)' : '';
-          joinVipBtn.style.color = level === 1 ? '#000' : '';
+          joinVipBtn.style.background = level === 1 ? 'rgba(154, 163, 178, 0.16)' : '';
+          joinVipBtn.style.color = level === 1 ? '#f3f5f8' : '';
+          joinVipBtn.style.borderColor = level === 1 ? 'rgba(154, 163, 178, 0.35)' : '';
         } else {
           joinVipBtn.style.background = '';
           joinVipBtn.style.color = '';
+          joinVipBtn.style.borderColor = '';
         }
       }
       const linked = this.state.linkedWalletAddress;
@@ -1101,14 +1103,16 @@ export class PolyState {
         joinVipBtn.style.display = 'inline-block';
         const remStr = this.getVipTimeRemainingStr();
         const level = this.getVipLevel();
-        const prefix = level === 1 ? '🥈 SILVER' : '👑 GOLD';
-        joinVipBtn.innerText = this.isVipActive() ? (remStr ? `${prefix} (${remStr})` : `${prefix} ACTIVE`) : '💎 Join VIP';
+        const prefix = level === 1 ? 'SILVER' : 'GOLD';
+        joinVipBtn.innerText = this.isVipActive() ? (remStr ? `${prefix} (${remStr})` : `${prefix} ACTIVE`) : 'Join VIP';
         if (this.isVipActive()) {
-          joinVipBtn.style.background = level === 1 ? 'linear-gradient(135deg, #a8a8a8, #d4d4d4)' : '';
-          joinVipBtn.style.color = level === 1 ? '#000' : '';
+          joinVipBtn.style.background = level === 1 ? 'rgba(154, 163, 178, 0.16)' : '';
+          joinVipBtn.style.color = level === 1 ? '#f3f5f8' : '';
+          joinVipBtn.style.borderColor = level === 1 ? 'rgba(154, 163, 178, 0.35)' : '';
         } else {
           joinVipBtn.style.background = '';
           joinVipBtn.style.color = '';
+          joinVipBtn.style.borderColor = '';
         }
       }
       if (connectBtn) connectBtn.style.display = 'flex';
@@ -1583,24 +1587,24 @@ export class PolyState {
     const bannerSigninBtn = document.getElementById('btn-banner-signin');
     const bannerSecondaryBtn = document.getElementById('btn-banner-faucet');
     if (bannerSigninBtn) {
-      bannerSigninBtn.style.display = isConn ? 'none' : 'flex';
+      bannerSigninBtn.style.display = isConn ? 'none' : 'inline-flex';
     }
     if (bannerPrimaryBtn) {
       if (isConn) {
         bannerPrimaryBtn.setAttribute('onclick', "switchTab('faucet')");
-        bannerPrimaryBtn.innerHTML = '<span>💧</span> <span>1. Claim Free Faucet</span>';
+        bannerPrimaryBtn.textContent = 'Claim 24h Faucet';
       } else {
         bannerPrimaryBtn.setAttribute('onclick', "if(window.launchInstantDemo){ window.launchInstantDemo(); } else { switchTab('games', 'earn'); }");
-        bannerPrimaryBtn.innerHTML = '<span>🎮</span> <span>Play Free Now (Instant)</span>';
+        bannerPrimaryBtn.textContent = 'Play Free Now';
       }
     }
     if (bannerSecondaryBtn) {
       if (isConn) {
         bannerSecondaryBtn.setAttribute('onclick', "switchTab('games', 'earn')");
-        bannerSecondaryBtn.innerHTML = '<span>🎮</span> <span>2. Play Arcade Games</span>';
+        bannerSecondaryBtn.textContent = 'Play Arcade Games';
       } else {
         bannerSecondaryBtn.setAttribute('onclick', "switchTab('faucet')");
-        bannerSecondaryBtn.innerHTML = '<span>💧</span> <span>Claim Free Faucet</span>';
+        bannerSecondaryBtn.textContent = '24h Faucet';
       }
     }
     const dashRefAuth = document.getElementById('dashboard-ref-auth-row');

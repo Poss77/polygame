@@ -111,7 +111,10 @@
         var panel = document.getElementById('view-' + tabId) || document.getElementById('view-dashboard');
         if (panel) panel.classList.add('active');
         var title = document.getElementById('view-title');
-        if (title) title.innerText = link ? link.innerText.trim() : (tabId === 'buy-referrals' ? 'Referral Marketplace' : 'Dashboard');
+        if (title) {
+          var desktopLabel = link ? link.querySelector('.nav-label-desktop') : null;
+          title.innerText = desktopLabel ? desktopLabel.textContent.trim() : (link ? link.innerText.trim() : (tabId === 'holders' ? 'Top Token Holders' : (tabId === 'buy-referrals' ? 'Referral Marketplace' : 'Home')));
+        }
       };
     }
 
@@ -239,7 +242,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Polygon Gaming">
   <link rel="apple-touch-icon" href="pgt-token-icon.jpg">
-  <meta name="theme-color" content="#00f0ff">
+  <meta name="theme-color" content="#0b0e14">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <!-- Open Graph / Facebook / Discord preview -->
@@ -452,26 +455,29 @@
   <link rel="canonical" href="https://polygongaming.io/">
   <link rel="icon" type="image/svg+xml" href="src/assets/logo.svg">
   <!-- Preconnect to critical API & CDN origins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://jgtfnsufemvqkyytscgl.supabase.co" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Direct parallel stylesheets (eliminates @import waterfall) -->
-  <link rel="stylesheet" href="src/css/variables.css?v=minor0">
-  <link rel="stylesheet" href="src/css/base.css?v=minor0">
-  <link rel="stylesheet" href="src/css/layout.css?v=minor0">
-  <link rel="stylesheet" href="src/css/sidebar.css?v=minor0">
-  <link rel="stylesheet" href="src/css/main_content.css?v=minor0">
-  <link rel="stylesheet" href="src/css/views.css?v=minor0">
-  <link rel="stylesheet" href="src/css/features/faucet.css?v=minor0">
-  <link rel="stylesheet" href="src/css/features/games.css?v=minor0">
-  <link rel="stylesheet" href="src/css/features/nft.css?v=minor0">
-  <link rel="stylesheet" href="src/css/features/staking.css?v=minor0">
-  <link rel="stylesheet" href="src/css/features/referrals.css?v=minor0">
-  <link rel="stylesheet" href="src/css/features/profile.css?v=minor0">
-  <link rel="stylesheet" href="src/css/modals.css?v=minor0">
-  <link rel="stylesheet" href="src/css/notifications.css?v=minor0">
-  <link rel="stylesheet" href="src/css/animations.css?v=minor0">
-  <link rel="stylesheet" href="src/css/mobile.css?v=minor0">
+  <link rel="stylesheet" href="src/css/variables.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/base.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/layout.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/sidebar.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/main_content.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/views.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/features/faucet.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/features/games.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/features/nft.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/features/staking.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/features/referrals.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/features/profile.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/modals.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/notifications.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/animations.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/mobile.css?v=1.6.074">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -497,90 +503,116 @@ twq('config','ri5fg');
       <div class="logo-container" onclick="switchTab('dashboard')">
         <img src="src/assets/pgt-token-icon.jpg" alt="Polygon Gaming Logo" class="brand-logo-img">
         <div class="logo-text">
-          <span class="brand-top logo-highlight">POLYGON</span>
-          <span class="brand-bottom">GAMING</span>
+          <span class="brand-top logo-highlight">Polygon Gaming</span>
+          <span class="brand-bottom">PGT · POLYGON POS</span>
         </div>
       </div>
 
       <nav class="nav-menu">
+        <li class="nav-group-label">Play</li>
         <li class="nav-item">
           <a class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')">
-            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span class="nav-label-desktop">Dashboard</span>
-            <span class="nav-label-mobile">Dash</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-tab="faucet" onclick="switchTab('faucet')">
-            <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-            <span class="nav-label-desktop">Faucet</span>
-            <span class="nav-label-mobile">Faucet</span>
-            <span class="nav-badge-counter" id="faucet-nav-badge" style="display: none;">1</span>
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+              <span class="nav-label-desktop">Home</span>
+              <span class="nav-label-mobile">Home</span>
+            </span>
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-tab="games" onclick="switchTab('games')">
-            <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M12 12h.01M16 10h.01M16 14h.01M6 12h4M8 10v4"></path></svg>
-            <span class="nav-label-desktop">Mini-Games</span>
-            <span class="nav-label-mobile">Games</span>
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
+              <span class="nav-label-desktop">Arcade Games</span>
+              <span class="nav-label-mobile">Games</span>
+            </span>
+            <span class="nav-tag live">10</span>
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-tab="space" onclick="switchTab('space')">
-            <svg viewBox="0 0 24 24" width="24" height="24" stroke="var(--color-accent)" stroke-width="1.75" fill="none"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg>
-            <span class="nav-label-desktop">PolySpace</span>
-            <span class="nav-label-mobile">Space</span>
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18"></path></svg>
+              <span class="nav-label-desktop">PolySpace</span>
+              <span class="nav-label-mobile">Space</span>
+            </span>
             <span class="nav-badge-counter" id="space-nav-badge" style="display: none;">0</span>
           </a>
         </li>
+
+        <li class="nav-group-label">Economy</li>
         <li class="nav-item">
-          <a class="nav-link" data-tab="nft" onclick="switchTab('nft')">
-            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-            <span class="nav-label-desktop">NFT Market</span>
-            <span class="nav-label-mobile">NFTs</span>
+          <a class="nav-link" data-tab="faucet" onclick="switchTab('faucet')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              <span class="nav-label-desktop">24h Faucet</span>
+              <span class="nav-label-mobile">Faucet</span>
+            </span>
+            <span class="nav-badge-counter" id="faucet-nav-badge" style="display: none;">1</span>
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-tab="staking" onclick="switchTab('staking')">
-            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path><circle cx="12" cy="12" r="10" stroke="none" fill="none"></circle></svg>
-            <span class="nav-label-desktop">Staking</span>
-            <span class="nav-label-mobile">Stake</span>
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+              <span class="nav-label-desktop">Staking Vault</span>
+              <span class="nav-label-mobile">Stake</span>
+            </span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="nft" onclick="switchTab('nft')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon></svg>
+              <span class="nav-label-desktop">Relics &amp; NFTs</span>
+              <span class="nav-label-mobile">NFTs</span>
+            </span>
           </a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-tab="referrals" onclick="switchTab('referrals')">
-            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span class="nav-label-desktop">Referrals</span>
-            <span class="nav-label-mobile">Refs</span>
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span class="nav-label-desktop">Referrals</span>
+              <span class="nav-label-mobile">Refs</span>
+            </span>
           </a>
         </li>
+
+        <li class="nav-group-label">Account</li>
         <li class="nav-item">
           <a class="nav-link" data-tab="profile" onclick="switchTab('profile')" style="position: relative;">
-            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span class="nav-label-desktop">My Profile</span>
-            <span class="nav-label-mobile">Profile</span>
-            <span id="nav-profile-unread-dot" style="display: none; position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; background: #ff0055; border-radius: 50%; box-shadow: 0 0 8px #ff0055;"></span>
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span class="nav-label-desktop">My Profile</span>
+              <span class="nav-label-mobile">Profile</span>
+            </span>
+            <span id="nav-profile-unread-dot" style="display: none; position: absolute; top: 8px; right: 10px; width: 7px; height: 7px; background: var(--danger); border-radius: 50%;"></span>
           </a>
         </li>
-        <li id="new-update-badge" style="display: none; opacity: 0; transition: opacity 0.5s ease; padding: 0.5rem 0.75rem; text-align: center;">
-          <span style="background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: #000; font-weight: 800; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.8); display: inline-flex; align-items: center; gap: 0.3rem;">
-            ⚡ NEW UPDATE
-          </span>
+        <li id="new-update-badge" style="display: none; opacity: 0; transition: opacity 0.5s ease; padding: 0.45rem 0.65rem; text-align: center;">
+          <span class="nav-tag live">NEW UPDATE</span>
         </li>
         <li class="nav-item" id="nav-item-admin" style="display: none !important;">
-          <a class="nav-link" data-tab="admin" onclick="switchTab('admin')" style="color: var(--color-danger);">
-            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
-            <span class="nav-label-desktop">Admin Panel</span>
-            <span class="nav-label-mobile">Admin</span>
+          <a class="nav-link" data-tab="admin" onclick="switchTab('admin')" style="color: var(--danger);">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+              <span class="nav-label-desktop">Admin Panel</span>
+              <span class="nav-label-mobile">Admin</span>
+            </span>
           </a>
         </li>
       </nav>
 
       <div class="sidebar-footer">
         <button class="sound-toggle-btn" id="sound-toggle-btn">
-          <span>Synthesizer SFX</span>
-          <span id="sound-status-label" style="color: var(--color-accent); font-weight: 700;">ON</span>
+          <span>Sound FX</span>
+          <span id="sound-status-label" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700;">ON</span>
         </button>
+        <a class="token-mini" href="https://dapp.quickswap.exchange/swap/best/ETH/0x701100D19b1a93672cfe7291EA455b4220631209?chainId=137" target="_blank" rel="noopener noreferrer">
+          <span>PGT / POL</span>
+          <strong>QuickSwap ↗</strong>
+        </a>
       </div>
     </aside>
 
@@ -611,39 +643,36 @@ twq('config','ri5fg');
 
       <!-- Top Header -->
       <header class="top-header">
-        <div class="header-title-container" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-          <h1 id="view-title">Dashboard</h1>
-          <div id="header-utc-clock" title="Current Universal Time (UTC) — Daily resets &amp; events follow UTC" style="display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.25); padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap;">
-            <span>🕒</span>
+        <div class="header-title-container">
+          <h1 id="view-title">Home</h1>
+          <div id="header-utc-clock" class="live-pill" title="Current Universal Time (UTC) — Daily resets &amp; events follow UTC">
+            <span class="live-dot"></span>
             <span id="header-utc-clock-text">--:--:-- UTC</span>
           </div>
           <div id="new-update-badge-mobile" style="display: none; opacity: 0; transition: opacity 0.5s ease;">
-            <span style="background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: #000; font-weight: 800; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.8); display: inline-flex; align-items: center; gap: 0.3rem;">
-              ⚡ NEW UPDATE
-            </span>
+            <span class="nav-tag live">NEW UPDATE</span>
           </div>
         </div>
         <div class="header-actions">
           <div class="wallet-badge">
             <div class="wallet-balance-pills">
-              <div class="token-pill pgt" title="🏆 Click to view Top Token Holders & Wealth Leaderboard" style="cursor: pointer; transition: all 0.2s ease;" onclick="if (!event.target.closest('button')) switchTab('holders')">
-                <span style="cursor: pointer;" onclick="switchTab('holders')">⚡ Onsite:</span> <span id="balance-pgt" style="cursor: pointer;" onclick="switchTab('holders')">0.00</span> <span style="cursor: pointer;" onclick="switchTab('holders')">PGT</span>
-                <button id="btn-header-deposit" style="background: var(--color-accent); border: none; border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; color: black; font-weight: 700; margin-left: 0.5rem; cursor: pointer;" onclick="event.stopPropagation(); openModal('deposit')">Deposit</button>
-                <button id="btn-header-withdraw" style="background: var(--color-primary); border: none; border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; color: black; font-weight: 700; margin-left: 0.25rem; cursor: pointer;" onclick="event.stopPropagation(); openModal('withdraw')">Withdraw</button>
+              <div class="token-pill pgt" title="Click to view Top Token Holders &amp; Wealth Leaderboard" onclick="if (!event.target.closest('button')) switchTab('holders')">
+                <span id="balance-pgt" onclick="switchTab('holders')">0.00</span> <span class="unit" onclick="switchTab('holders')">PGT</span>
+                <button id="btn-header-deposit" class="token-pill-action deposit" onclick="event.stopPropagation(); openModal('deposit')">Deposit</button>
+                <button id="btn-header-withdraw" class="token-pill-action withdraw" onclick="event.stopPropagation(); openModal('withdraw')">Withdraw</button>
               </div>
-              <div class="token-pill pgt-onchain" id="token-pill-pgt-onchain" title="PolyGame Onchain Tokens" style="border-color: var(--color-accent); display: none;">
-                <span>🔗 Onchain:</span> <span id="balance-pgt-onchain">0.00</span> <span>PGT</span>
+              <div class="token-pill pgt-onchain" id="token-pill-pgt-onchain" title="PolyGame Onchain Tokens" style="display: none;">
+                <span id="balance-pgt-onchain">0.00</span> <span class="unit">ON-CHAIN</span>
               </div>
               <div class="token-pill matic" title="Polygon Wallet Balance (POL)">
-                <span>💎</span> <span id="balance-matic">0.00</span> <span>POL</span>
+                <span id="balance-matic">0.00</span> <span class="unit">POL</span>
               </div>
             </div>
-            <button class="btn-primary" id="btn-header-join-vip" onclick="switchTab('profile')" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background: var(--color-warning); color: #000; font-weight: 700; border: none; margin-right: 0.5rem;">👑 Join VIP</button>
+            <button class="btn-vip" id="btn-header-join-vip" onclick="switchTab('profile')">Join VIP</button>
             <span class="wallet-address" id="wallet-address-display" onclick="openModal('wallet')" style="display: none;">0x71C...8976</span>
-            <button class="btn-secondary btn-account-logout" id="btn-header-logout" style="display: none; padding: 0.4rem 0.75rem; font-size: 0.8rem; margin-left: 0.4rem; white-space: nowrap;" title="Log Out Account">🚪 Log Out</button>
+            <button class="btn-secondary btn-account-logout" id="btn-header-logout" style="display: none; padding: 6px 12px; font-size: 12.5px; white-space: nowrap;" title="Log Out Account">Log Out</button>
             <button class="btn-connect" id="btn-wallet-connect" onclick="openModal('wallet')">
-              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" style="vertical-align: middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M12 2v9M8 5h8"></path></svg>
-              <span>Log In / Connect</span>
+              <span>Sign In</span>
             </button>
           </div>
         </div>
@@ -651,309 +680,273 @@ twq('config','ri5fg');
 
       <!-- ==================== VIEW: DASHBOARD ==================== -->
       <section class="view-panel active" id="view-dashboard">
-        <!-- Welcome Banner with 3-Step Quick Start Bar -->
-        <div class="card welcome-banner" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(0, 240, 255, 0.08) 0%, rgba(130, 71, 229, 0.08) 100%); border: 1px solid var(--border-cyan);">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
-            <div class="welcome-content" style="flex: 1 1 520px; min-width: 280px; max-width: 100%;">
-              <h2 style="font-size: 1.75rem; margin: 0 0 0.5rem 0; font-weight: 900; background: linear-gradient(135deg, #fff 40%, var(--color-accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Play Web3 Arcade Games & Earn PGT</h2>
-              <p style="margin-bottom: 0.85rem; font-size: 0.92rem; color: var(--text-dim); line-height: 1.5; max-width: 900px;">
-                Claim free daily tokens, conquer retro arcade leaderboards, solve daily puzzles, and multiply rewards with utility NFTs. 100% free to play, zero deposit required.
+        <!-- Split Editorial Hero -->
+        <div class="obsidian-hero">
+          <div>
+            <span class="hero-eyebrow">Free-to-play on Polygon</span>
+            <h2>Arcade games that pay real PGT. Zero deposit.</h2>
+            <p class="obsidian-hero-sub">
+              Jump into 10 skill-based retro games, claim the 24h faucet, collect Quantum Relics, and withdraw straight to Polygon.
+            </p>
+            <div class="hero-actions">
+              <button class="btn-primary" id="btn-banner-action" onclick="if(window.launchInstantDemo){ window.launchInstantDemo(); } else { switchTab('games', 'earn'); }">Play Free Now</button>
+              <button class="btn-primary" id="btn-banner-signin" onclick="openModal('wallet')" style="background: var(--bg-card-solid); color: var(--text); border: 1px solid var(--border-strong);">Sign In Free</button>
+              <button class="btn-secondary" id="btn-banner-faucet" onclick="switchTab('faucet')">24h Faucet</button>
+              <button class="btn-secondary" onclick="switchTab('games', 'daily')">Daily Puzzles</button>
+            </div>
+            <div class="hero-metrics">
+              <div title="Total Arcade Plays across all players">
+                <div class="metric-val" id="sitewide-stat-arcade-plays">--</div>
+                <div class="metric-label">Arcade runs played</div>
+              </div>
+              <div title="Total Quantum Relics Discovered across all players (Serie 1 &amp; Serie 2)">
+                <div class="metric-val" id="sitewide-stat-relics-found">--</div>
+                <div class="metric-label">Quantum Relics found</div>
+                <div class="metric-sub" id="sitewide-stat-relics-split">(S1: -- • S2: --)</div>
+              </div>
+              <div title="Total Faucet Claims completed across all players">
+                <div class="metric-val" id="sitewide-stat-faucet-claims">--</div>
+                <div class="metric-label">Faucet claims</div>
+              </div>
+              <div title="Total PGT permanently burned across the ecosystem">
+                <div class="metric-val" id="sitewide-stat-pgt-burned" style="color: var(--gold);">--</div>
+                <div class="metric-label">PGT burned</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="obsidian-spotlight">
+            <div class="spotlight-head">
+              <span style="color: var(--text-muted); font-weight: 600;">Featured this week</span>
+              <span class="spotlight-tag">NEW UPDATE</span>
+            </div>
+            <div class="spotlight-art">
+              <div class="spotlight-art-title">Cyber Bubble</div>
+              <div class="spotlight-art-sub">5 rotating arenas · Sticky Wire &amp; 2x Harpoon</div>
+            </div>
+            <div class="spotlight-row">
+              <span>Weekly Prize Pool</span>
+              <strong>150,000 PGT</strong>
+            </div>
+            <div class="spotlight-row">
+              <span>Relic Drops</span>
+              <strong>Season 2 Active</strong>
+            </div>
+            <button class="btn-secondary" onclick="switchGameModeView('bubble')" style="width: 100%;">Launch Cyber Bubble →</button>
+          </div>
+        </div>
+
+        <!-- Featured Games Grid -->
+        <div>
+          <div class="obsidian-section-head">
+            <h3>Play-to-Earn Arcade</h3>
+            <button type="button" class="obsidian-section-link" onclick="switchTab('games')">Browse all 10 games →</button>
+          </div>
+          <div class="obsidian-games-grid">
+            <article class="obsidian-game-card" onclick="if(window.launchAstroDodge){ window.launchAstroDodge(); } else { switchTab('games'); }">
+              <div class="obsidian-game-thumb thumb-astro">
+                <span class="obsidian-game-badge">SHOOTER</span>
+                <span class="obsidian-game-badge pool">150K POOL</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">Astro-Dodge</div>
+                <div class="obsidian-game-desc">Dodge asteroid fields, defeat sector bosses, and fly upgraded NFT starships.</div>
+                <div class="obsidian-game-foot">
+                  <span>60 FPS · Bosses</span>
+                  <span class="play-link">Play →</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="obsidian-game-card" onclick="switchGameModeView('runner')">
+              <div class="obsidian-game-thumb thumb-runner">
+                <span class="obsidian-game-badge">RUNNER</span>
+                <span class="obsidian-game-badge pool">S2 RELICS</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">Cyber Runner</div>
+                <div class="obsidian-game-desc">3-lane high-velocity synthwave sprint with vault/slide streaks and rare PGT coins.</div>
+                <div class="obsidian-game-foot">
+                  <span>Keyboard / Swipe</span>
+                  <span class="play-link">Play →</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="obsidian-game-card" onclick="switchGameModeView('bubble')">
+              <div class="obsidian-game-thumb thumb-bubble">
+                <span class="obsidian-game-badge">ARCADE</span>
+                <span class="obsidian-game-badge pool">NEW</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">Cyber Bubble</div>
+                <div class="obsidian-game-desc">Split neon orbs with vertical harpoons, build Fever combos, and keep boosts until hit.</div>
+                <div class="obsidian-game-foot">
+                  <span>5 Arenas</span>
+                  <span class="play-link">Play →</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="obsidian-game-card" onclick="launchPolySpace()">
+              <div class="obsidian-game-thumb thumb-space">
+                <span class="obsidian-game-badge">STRATEGY</span>
+                <span class="obsidian-game-badge pool">RADAR PGT</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">PolySpace Fleet</div>
+                <div class="obsidian-game-desc">Send expeditions across deep space, upgrade mining lasers, and harvest radar anomalies.</div>
+                <div class="obsidian-game-foot">
+                  <span>Passive Yield</span>
+                  <span class="play-link">Open →</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Invite & Earn 4-Tier Commissions -->
+        <div class="obsidian-ref-strip">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div>
+              <h3 style="font-size: 16px; color: var(--text); margin: 0; font-weight: 700;">Invite &amp; Earn 4-Tier Commissions</h3>
+              <p style="font-size: 13px; color: var(--text-muted); margin: 3px 0 0 0;">
+                Earn lifelong passive PGT on every arcade game, faucet claim, and staking harvest across 4 downline levels.
               </p>
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; font-size: 0.74rem; font-weight: 700;">
-                <span style="background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); color: #00f0ff; padding: 0.25rem 0.6rem; border-radius: 999px;">1. Play Free Arcade</span>
-                <span style="color: var(--text-dim);">→</span>
-                <span style="background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.3); color: #00ff88; padding: 0.25rem 0.6rem; border-radius: 999px;">2. Claim Faucet &amp; Relics</span>
-                <span style="color: var(--text-dim);">→</span>
-                <span style="background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3); color: #ffd700; padding: 0.25rem 0.6rem; border-radius: 999px;">3. Withdraw on Polygon ($0 Deposit)</span>
-              </div>
-              <!-- Fast Start Action Bar (Adapts dynamically: Guest vs Connected) -->
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.1rem;">
-                <button class="btn-primary" id="btn-banner-action" onclick="if(window.launchInstantDemo){ window.launchInstantDemo(); } else { switchTab('games', 'earn'); }" style="white-space: nowrap; font-weight: 800; padding: 0.7rem 1.3rem; display: flex; align-items: center; gap: 0.45rem;">
-                  <span>🎮</span> <span>Play Free Now (Instant)</span>
-                </button>
-                <button class="btn-primary" id="btn-banner-signin" onclick="openModal('wallet')" style="white-space: nowrap; font-weight: 800; padding: 0.7rem 1.25rem; display: flex; align-items: center; gap: 0.45rem; background: linear-gradient(135deg, #00ff88, #00f0ff); color: #000; border: none; box-shadow: 0 0 14px rgba(0, 255, 136, 0.35);">
-                  <span>🚀</span> <span>Sign In Free (Earn Real PGT)</span>
-                </button>
-                <button class="btn-secondary" id="btn-banner-faucet" onclick="switchTab('faucet')" style="white-space: nowrap; font-weight: 700; padding: 0.7rem 1.2rem; display: flex; align-items: center; gap: 0.45rem;">
-                  <span>💧</span> <span>Claim Free Faucet</span>
-                </button>
-                <button class="btn-secondary" onclick="switchTab('games', 'daily')" style="white-space: nowrap; font-weight: 700; padding: 0.7rem 1.2rem; display: flex; align-items: center; gap: 0.45rem;">
-                  <span>🧩</span> <span>Daily Puzzles</span>
-                </button>
-                <button class="btn-secondary" onclick="switchTab('staking')" style="white-space: nowrap; font-weight: 700; padding: 0.7rem 1.2rem; display: flex; align-items: center; gap: 0.45rem;">
-                  <span>🏛️</span> <span>Stake & Vault APY</span>
-                </button>
-              </div>
-              <!-- Sitewide Platform Stats Badges -->
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                <div style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(0, 240, 255, 0.25); padding: 0.35rem 0.65rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem;" title="Total Arcade Plays across all players">
-                  <span style="font-size: 0.85rem; line-height: 1;">🎮</span>
-                  <span style="color: var(--text-dim); text-transform: uppercase; font-size: 0.65rem; font-weight: 700;">Arcade Plays:</span>
-                  <strong id="sitewide-stat-arcade-plays" style="color: var(--color-primary); font-size: 0.85rem;">--</strong>
-                </div>
-                <div style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 170, 0, 0.3); padding: 0.35rem 0.65rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem;" title="Total Quantum Relics Discovered across all players (Serie 1 & Serie 2)">
-                  <span style="font-size: 0.85rem; line-height: 1;">🏺</span>
-                  <span style="color: var(--text-dim); text-transform: uppercase; font-size: 0.65rem; font-weight: 700;">Relics Found:</span>
-                  <strong id="sitewide-stat-relics-found" style="color: var(--color-warning); font-size: 0.85rem;">--</strong>
-                  <span id="sitewide-stat-relics-split" style="font-size: 0.68rem; color: var(--text-muted); font-weight: 700;">(S1: -- • S2: --)</span>
-                </div>
-                <div style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(0, 255, 135, 0.25); padding: 0.35rem 0.65rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem;" title="Total Faucet Claims completed across all players">
-                  <span style="font-size: 0.85rem; line-height: 1;">💧</span>
-                  <span style="color: var(--text-dim); text-transform: uppercase; font-size: 0.65rem; font-weight: 700;">Faucet Claims:</span>
-                  <strong id="sitewide-stat-faucet-claims" style="color: var(--color-accent); font-size: 0.85rem;">--</strong>
-                </div>
-                <div style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 107, 53, 0.35); padding: 0.35rem 0.65rem; border-radius: 8px; display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem;" title="Total PGT permanently burned across the ecosystem">
-                  <span style="font-size: 0.85rem; line-height: 1;">🔥</span>
-                  <span style="color: var(--text-dim); text-transform: uppercase; font-size: 0.65rem; font-weight: 700;">PGT Burned:</span>
-                  <strong id="sitewide-stat-pgt-burned" style="color: #ff6b35; font-size: 0.85rem;">--</strong>
-                </div>
-              </div>
             </div>
-            <div class="welcome-ill" style="flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
-              <img src="src/assets/polygongaming-logo.jpg" alt="Polygon Gaming Logo" style="width: 135px; height: 135px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 35px rgba(0, 240, 255, 0.6), 0 0 15px rgba(255, 0, 255, 0.3); border: 3px solid var(--border-cyan); animation: float 4s ease-in-out infinite;">
-            </div>
-          </div>
-        </div>
-        <!-- Featured Games Quick-Launch Grid -->
-        <div style="margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
-            <h3 style="font-size: 1.2rem; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-              <span>🕹️</span> <span>Featured Play-to-Earn Games</span>
-            </h3>
-            <button class="btn-secondary" onclick="switchTab('games')" style="font-size: 0.8rem; padding: 0.35rem 0.85rem;">
-              Browse All 10 Games & Betting ↗
-            </button>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
-            <!-- Astro-Dodge -->
-            <div class="card" style="margin: 0; background: linear-gradient(135deg, rgba(0, 240, 255, 0.08), rgba(0, 0, 0, 0.5)); border: 1px solid var(--border-cyan); display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <h4 style="margin: 0; font-size: 1.05rem; color: #fff;">🚀 Astro-Dodge</h4>
-                  <span style="font-size: 0.7rem; font-weight: 800; color: var(--color-accent); background: rgba(0, 240, 255, 0.15); padding: 0.15rem 0.5rem; border-radius: 10px;">150K PRIZE POOL</span>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--text-dim); line-height: 1.4; margin-bottom: 1rem;">
-                  Dodge asteroid fields, collect quantum shards, and convert score streaks into instant PGT tokens!
-                </p>
-              </div>
-              <button class="btn-primary" onclick="if(window.launchAstroDodge){ window.launchAstroDodge(); } else { switchTab('games'); }" style="width: 100%; font-size: 0.85rem; font-weight: 800;">
-                Play Astro-Dodge ↗
-              </button>
-            </div>
-            <!-- PolySpace Mining -->
-            <div class="card" style="margin: 0; background: linear-gradient(135deg, rgba(130, 71, 229, 0.1), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(130, 71, 229, 0.4); display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <h4 style="margin: 0; font-size: 1.05rem; color: #c48eff;">🌌 PolySpace Fleet</h4>
-                  <span style="font-size: 0.7rem; font-weight: 800; color: #c48eff; background: rgba(130, 71, 229, 0.2); padding: 0.15rem 0.5rem; border-radius: 10px;">PASSIVE YIELD</span>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--text-dim); line-height: 1.4; margin-bottom: 1rem;">
-                  Assemble procedural starships, drill planetary ore, and mine deep space sectors for high-yield loot.
-                </p>
-              </div>
-              <button class="btn-primary" onclick="launchPolySpace()" style="width: 100%; background: #9d4edd; color: #fff; font-size: 0.85rem; font-weight: 800; border: none;">
-                Launch Fleet ↗
-              </button>
-            </div>
-            <!-- Cyber Invaders -->
-            <div class="card" style="margin: 0; background: linear-gradient(135deg, rgba(255, 0, 128, 0.08), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(255, 0, 128, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <h4 style="margin: 0; font-size: 1.05rem; color: #ff66b2;">👾 Cyber Invaders</h4>
-                  <span style="font-size: 0.7rem; font-weight: 800; color: #ff66b2; background: rgba(255, 0, 128, 0.15); padding: 0.15rem 0.5rem; border-radius: 10px;">RETRO SHOOTER</span>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--text-dim); line-height: 1.4; margin-bottom: 1rem;">
-                  Classic alien wave shooter with combo blasts, pulse cannons, and boss battles for token rewards.
-                </p>
-              </div>
-              <button class="btn-secondary" onclick="if(window.launchInvaders){ window.launchInvaders(); } else { switchTab('games'); }" style="width: 100%; font-size: 0.85rem; font-weight: 800; border-color: rgba(255, 0, 128, 0.5); color: #ff66b2;">
-                Play Invaders ↗
-              </button>
-            </div>
-            <!-- Cyber Mines & Betting -->
-            <div class="card" style="margin: 0; background: linear-gradient(135deg, rgba(255, 170, 0, 0.08), rgba(0, 0, 0, 0.5)); border: 1px solid rgba(255, 170, 0, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <h4 style="margin: 0; font-size: 1.05rem; color: var(--color-warning);">💣 Cyber Mines & Minigames</h4>
-                  <span style="font-size: 0.7rem; font-weight: 800; color: var(--color-warning); background: rgba(255, 170, 0, 0.15); padding: 0.15rem 0.5rem; border-radius: 10px;">PROVABLY FAIR</span>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--text-dim); line-height: 1.4; margin-bottom: 1rem;">
-                  Uncover safe grid gems without detonating landmines, spin the lucky wheel, and test your luck.
-                </p>
-              </div>
-              <button class="btn-secondary" onclick="switchTab('games', 'bet')" style="width: 100%; font-size: 0.85rem; font-weight: 800; border-color: rgba(255, 170, 0, 0.5); color: var(--color-warning);">
-                Play Mines & Bets ↗
-              </button>
-            </div>
-          </div>
-        </div>
-        <!-- 🚀 Invite Players & Earn 4-Tier Rewards Card (Acquisition Engine) -->
-        <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(0, 240, 255, 0.06)); border: 1px solid rgba(16, 185, 129, 0.4); padding: 1.25rem; box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <span style="font-size: 1.6rem; line-height: 1;">🚀</span>
-              <div>
-                <h3 style="font-size: 1.15rem; color: #10b981; margin: 0; font-weight: 800;">Invite Players & Earn 4-Tier Crypto Commissions</h3>
-                <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0.15rem 0 0 0;">
-                  Earn lifelong passive PGT on every arcade game, faucet claim, and staking harvest across 4 downline levels!
-                </p>
-              </div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 0.4rem; background: rgba(0,0,0,0.4); padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 0.75rem; color: #10b981; font-weight: 800;">
-              <span>10% L1</span> • <span>5% L2</span> • <span>2% L3</span> • <span>1% L4</span>
-            </div>
+            <div class="obsidian-tier-pill">10% L1 · 5% L2 · 2% L3 · 1% L4</div>
           </div>
 
           <!-- Referral Tools: Authenticated (Logged In) -->
           <div id="dashboard-ref-auth-row" style="display: none; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.75rem;">
             <div style="flex: 1; min-width: 240px; position: relative;">
-              <input type="text" id="dashboard-ref-link" readonly value="https://polygongaming.io/" style="width: 100%; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-glass); border-radius: 6px; padding: 0.6rem 0.85rem; color: #00f0ff; font-family: monospace; font-size: 0.85rem;" onclick="this.select()">
+              <input type="text" id="dashboard-ref-link" readonly value="https://polygongaming.io/" style="width: 100%; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--accent); font-family: var(--font-mono); font-size: 12.5px;" onclick="this.select()">
             </div>
-            <button type="button" class="btn-primary" onclick="window.copyReferralShareLink()" style="padding: 0.6rem 1.1rem; font-size: 0.85rem; font-weight: 800; white-space: nowrap;">
-              📋 Copy Link
+            <button type="button" class="btn-primary" onclick="window.copyReferralShareLink()" style="white-space: nowrap;">Copy Link</button>
+            <button type="button" class="btn-secondary" onclick="window.shareDashboardInvite('twitter')" style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Post Invite
             </button>
-            <button type="button" onclick="window.shareDashboardInvite('twitter')" style="background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; padding: 0.6rem 1rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; white-space: nowrap;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> 𝕏 Tweet Invite
-            </button>
-            <button type="button" onclick="window.shareDashboardInvite('telegram')" style="background: rgba(0, 136, 204, 0.18); color: #00b0ff; border: 1px solid rgba(0, 136, 204, 0.4); border-radius: 6px; padding: 0.6rem 0.9rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
-              ✈️ Telegram
-            </button>
-            <button type="button" onclick="switchTab('referrals')" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-glass); border-radius: 6px; padding: 0.6rem 0.9rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap;" title="Open Downline Network & Referral Shop">
-              Downline & Marketplace ↗
-            </button>
+            <button type="button" class="btn-secondary" onclick="window.shareDashboardInvite('telegram')" style="white-space: nowrap;">Telegram</button>
+            <button type="button" class="btn-secondary" onclick="switchTab('referrals')" style="white-space: nowrap;" title="Open Downline Network &amp; Referral Shop">Downline Network ↗</button>
           </div>
           <!-- Referral Tools: Guest (Not Logged In) -->
-          <div id="dashboard-ref-guest-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.75rem; padding: 0.75rem 1rem; background: rgba(0, 0, 0, 0.45); border: 1px dashed rgba(16, 185, 129, 0.4); border-radius: 8px;">
-            <p style="margin: 0; font-size: 0.85rem; color: var(--text-dim); line-height: 1.4;">
-              🔒 <strong style="color: #fff;">Log in or connect your wallet</strong> to generate your personal 4-tier referral link and start earning lifelong PGT commissions.
+          <div id="dashboard-ref-guest-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.75rem; padding: 12px 14px; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);">
+            <p style="margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.4;">
+              <strong style="color: var(--text);">Sign in or connect your wallet</strong> to generate your personal 4-tier referral link and earn lifetime PGT commissions.
             </p>
-            <button type="button" class="btn-primary" onclick="openModal('wallet')" style="padding: 0.55rem 1.2rem; font-size: 0.85rem; font-weight: 800; white-space: nowrap; background: #10b981; color: #000; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);">
-              🔑 Log In / Connect
-            </button>
+            <button type="button" class="btn-primary" onclick="openModal('wallet')" style="white-space: nowrap;">Sign In / Connect</button>
           </div>
         </div>
+
         <div class="dashboard-grid">
           <!-- Main Left Column -->
           <div class="main-column">
-            <!-- 🎯 Daily Quests & Streak Rewards Card -->
-            <div class="card" id="dashboard-quests-card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(130, 71, 229, 0.15)); border: 1px solid var(--border-cyan); position: relative; overflow: hidden;">
+            <!-- Daily Quests & Streak Rewards Card -->
+            <div class="card" id="dashboard-quests-card" style="margin-bottom: 0;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                <h3 style="font-size: 1.15rem; color: var(--color-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;" onclick="switchTab('games')">
-                  🎯 Daily Quests & Login Streak
-                </h3>
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                  <div style="background: rgba(0,0,0,0.4); padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid var(--border-glass); font-size: 0.75rem; color: var(--color-warning); font-weight: 700;" id="quest-reset-timer">
+                <h3 class="card-title" style="margin: 0; cursor: pointer;" onclick="switchTab('games')">Daily Quests</h3>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <div style="background: var(--bg-card-solid); padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 11.5px; color: var(--gold); font-weight: 600;" id="quest-reset-timer">
                     Resets in: --h --m --s
                   </div>
-                  <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(0,0,0,0.4); padding: 0.35rem 0.75rem; border-radius: 20px; border: 1px solid var(--border-glass);">
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">Master Bonus:</span>
-                    <strong style="color: var(--color-success); font-size: 0.85rem;" id="quest-master-reward">+25 PGT</strong>
+                  <div style="display: flex; align-items: center; gap: 6px; background: var(--bg-card-solid); padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 12px;">
+                    <span style="color: var(--text-muted);">Master Bonus:</span>
+                    <strong style="color: var(--accent); font-family: var(--font-mono);" id="quest-master-reward">+25 PGT</strong>
                   </div>
                 </div>
               </div>
 
               <!-- 7-Day Quest Streak & Special Wheel Stepper -->
-              <div id="quest-streak-container" style="background: linear-gradient(135deg, rgba(130, 71, 229, 0.15), rgba(0, 240, 255, 0.08)); border: 1px solid rgba(130, 71, 229, 0.4); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div id="quest-streak-container" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                  <div style="display: flex; align-items: center; gap: 0.6rem;">
-                    <span style="font-size: 1.3rem;">🔥</span>
-                    <div>
-                      <strong style="color: #fff; font-size: 0.95rem;">7-Day Quest Streak</strong>
-                      <div style="font-size: 0.75rem; color: var(--text-dim);" id="quest-streak-subtext">Complete daily quests 7 days in a row to earn a Special Wheel Spin!</div>
-                    </div>
+                  <div>
+                    <strong style="color: var(--text); font-size: 13.5px;">7-Day Quest Streak</strong>
+                    <div style="font-size: 12px; color: var(--text-muted);" id="quest-streak-subtext">Complete daily quests 7 days in a row to earn a Special Wheel Spin!</div>
                   </div>
-                  <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <span style="background: rgba(255, 170, 0, 0.2); color: #ffaa00; border: 1px solid rgba(255, 170, 0, 0.5); font-size: 0.8rem; font-weight: 800; padding: 0.25rem 0.65rem; border-radius: 20px; letter-spacing: 0.5px;" id="quest-streak-badge">Streak: 0 Days</span>
-                    <button class="btn-primary" id="btn-open-streak-wheel" onclick="openStreakWheelModal()" style="display: none; background: linear-gradient(135deg, #ff007a, #7928ca); color: #fff; font-weight: 900; font-size: 0.82rem; padding: 0.4rem 0.9rem; border: 1px solid #ff66b2; border-radius: 8px; box-shadow: 0 0 15px rgba(255, 0, 122, 0.6); text-transform: uppercase; cursor: pointer;">
-                      🎡 Spin Special Wheel!
-                    </button>
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 4px;" id="quest-streak-badge">Streak: 0 Days</span>
+                    <button class="btn-primary" id="btn-open-streak-wheel" onclick="openStreakWheelModal()" style="display: none; background: var(--gold); color: var(--accent-ink); font-weight: 700; font-size: 12px; padding: 6px 12px;">Spin Special Wheel</button>
                   </div>
                 </div>
                 <!-- 7 Stepper Nodes -->
-                <div id="quest-streak-stepper" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem;">
+                <div id="quest-streak-stepper" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;">
                   <!-- Injected via renderDailyQuestsUI() -->
                 </div>
               </div>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
 
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px;">
                 <!-- Quest 1: Play 3 Mini-Games -->
-                <div class="card" style="margin: 0; padding: 1rem; background: rgba(0, 240, 255, 0.04); border-color: rgba(0, 240, 255, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="obsidian-quest-card">
                   <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                      <span style="font-size: 0.85rem; font-weight: 700; color: var(--color-accent); cursor: pointer;" onclick="switchTab('games')" title="Click to go to Mini-Games Arcade">🎮 Play 3 Arcade Games ↗</span>
-                      <span style="font-size: 0.75rem; color: var(--color-success); font-weight: 700;">+10 PGT</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="switchTab('games')" title="Click to go to Arcade Games">Play 3 Arcade Games ↗</span>
+                      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
                     </div>
-                    <p style="font-size: 0.75rem; color: #cbd5e1; margin-bottom: 0.75rem;">Play & finish 3 games in Astro-Dodge, Invaders, or Drift today.</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Play &amp; finish 3 games in Astro-Dodge, Invaders, or Drift today.</p>
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                    <span style="font-size: 0.75rem; color: var(--color-primary); font-weight: 700;" id="quest-games-status">0 / 3 Games</span>
-                    <button class="btn-primary" id="btn-claim-quest-games" onclick="claimQuestReward('games')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; background: rgba(0, 240, 255, 0.12); color: #00f0ff; border: 1px solid rgba(0, 240, 255, 0.4); font-weight: 700; border-radius: 6px; cursor: pointer;">Play Games</button>
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;" id="quest-games-status">0 / 3 Games</span>
+                    <button class="btn-secondary" id="btn-claim-quest-games" onclick="claimQuestReward('games')" style="padding: 5px 10px; font-size: 12px;">Play Games</button>
                   </div>
                 </div>
 
                 <!-- Quest 2: PolySpace Mining -->
-                <div class="card" style="margin: 0; padding: 1rem; background: rgba(189, 0, 255, 0.04); border-color: rgba(189, 0, 255, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="obsidian-quest-card">
                   <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                      <span style="font-size: 0.85rem; font-weight: 700; color: var(--color-secondary); cursor: pointer;" onclick="launchPolySpace()" title="Click to go to PolySpace Mining">⛏️ Space Miner ↗</span>
-                      <span style="font-size: 0.75rem; color: var(--color-success); font-weight: 700;">+10 PGT</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="launchPolySpace()" title="Click to go to PolySpace">Space Miner ↗</span>
+                      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
                     </div>
-                    <p style="font-size: 0.75rem; color: #cbd5e1; margin-bottom: 0.75rem;">Mine at least 3 Ore Shards in PolySpace Mining today.</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Mine at least 3 Ore Shards in PolySpace Mining today.</p>
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                    <span style="font-size: 0.75rem; color: var(--color-secondary); font-weight: 700;" id="quest-mining-status">0 / 3 Ores</span>
-                    <button class="btn-primary" id="btn-claim-quest-mining" onclick="claimQuestReward('mining')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; background: rgba(189, 0, 255, 0.12); color: #bd00ff; border: 1px solid rgba(189, 0, 255, 0.4); font-weight: 700; border-radius: 6px; cursor: pointer;">Mine Ores</button>
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--brand); font-weight: 700;" id="quest-mining-status">0 / 3 Ores</span>
+                    <button class="btn-secondary" id="btn-claim-quest-mining" onclick="claimQuestReward('mining')" style="padding: 5px 10px; font-size: 12px;">Mine Ores</button>
                   </div>
                 </div>
 
-                <!-- Quest 3: Win 1 Game Round -->
-                <div class="card" style="margin: 0; padding: 1rem; background: rgba(255, 170, 0, 0.04); border-color: rgba(255, 170, 0, 0.2); display: flex; flex-direction: column; justify-content: space-between;">
+                <!-- Quest 3: Win 3 Wager Rounds -->
+                <div class="obsidian-quest-card">
                   <div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                      <span style="font-size: 0.85rem; font-weight: 700; color: var(--color-warning); cursor: pointer;" onclick="switchTab('games', 'bet')" title="Click to go to Betting Games">🏆 Win 3 Wager Rounds ↗</span>
-                      <span style="font-size: 0.75rem; color: var(--color-success); font-weight: 700;">+10 PGT</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="switchTab('games', 'bet')" title="Click to go to Betting Games">Win 3 Wager Rounds ↗</span>
+                      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
                     </div>
-                    <p style="font-size: 0.75rem; color: #cbd5e1; margin-bottom: 0.75rem;">Win at least 3 rounds in Roshambo, Lucky Spinner, or Plinko today.</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Win at least 3 rounds in Roshambo, Lucky Spinner, or Plinko today.</p>
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                    <span style="font-size: 0.75rem; color: var(--color-warning); font-weight: 700;" id="quest-wins-status">0 / 3 Wins</span>
-                    <button class="btn-primary" id="btn-claim-quest-wins" onclick="claimQuestReward('wins')" style="padding: 0.35rem 0.75rem; font-size: 0.75rem; background: rgba(255, 170, 0, 0.12); color: #ffaa00; border: 1px solid rgba(255, 170, 0, 0.4); font-weight: 700; border-radius: 6px; cursor: pointer;">Play Games</button>
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--gold); font-weight: 700;" id="quest-wins-status">0 / 3 Wins</span>
+                    <button class="btn-secondary" id="btn-claim-quest-wins" onclick="claimQuestReward('wins')" style="padding: 5px 10px; font-size: 12px;">Play Games</button>
                   </div>
                 </div>
-
               </div>
 
               <!-- Daily Mastery Claim Bar -->
-              <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.4); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-glass); flex-wrap: wrap; gap: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-card-solid); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <span style="font-size: 0.85rem; color: var(--text-white); font-weight: 700;">👑 Daily Mastery Reward:</span>
-                  <span style="font-size: 0.8rem; color: #cbd5e1; font-weight: 600;" id="quest-mastery-progress">Complete all 3 quests (0/3)</span>
+                  <span style="font-size: 13px; color: var(--text); font-weight: 600;">Daily Mastery Reward:</span>
+                  <span style="font-size: 12.5px; color: var(--text-muted);" id="quest-mastery-progress">Complete all 3 quests (0/3)</span>
                 </div>
-                <button class="btn-primary" id="btn-claim-quest-master" onclick="claimQuestReward('master')" style="background: var(--color-success); color: #000; font-weight: 800; font-size: 0.8rem; padding: 0.4rem 1rem; border: none;">Claim +25 PGT Mastery</button>
+                <button class="btn-primary" id="btn-claim-quest-master" onclick="claimQuestReward('master')" style="padding: 6px 14px; font-size: 12.5px;">Claim +25 PGT Mastery</button>
               </div>
             </div>
-            <!-- Platform Specs & Leaderboards Action Bar (Replacing giant tokenomics block) -->
-            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, rgba(130, 71, 229, 0.08), rgba(0, 240, 255, 0.05)); border: 1px solid rgba(130, 71, 229, 0.35); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.25rem;">
+
+            <!-- Tokenomics & Transparency Bar -->
+            <div class="card" style="margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
               <div>
-                <h4 style="margin: 0 0 0.3rem 0; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 0.5rem;">
-                  <span>📊</span> <span>Tokenomics, Architecture & Transparency</span>
-                </h4>
-                <p style="margin: 0; font-size: 0.83rem; color: var(--text-dim);">
-                  Fixed 1 Billion PGT total supply, 10-year distribution schedule, smart contract addresses, and player wealth rankings.
+                <h4 style="margin: 0 0 4px 0; font-size: 15px; color: var(--text);">Tokenomics &amp; Transparency</h4>
+                <p style="margin: 0; font-size: 12.5px; color: var(--text-muted);">
+                  Fixed 1 Billion PGT total supply, 10-year distribution schedule, smart contracts, and wealth rankings.
                 </p>
               </div>
-              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem;">
-                <button class="btn-secondary" onclick="openModal('tokenomics')" style="border-color: var(--color-warning); color: var(--color-warning); font-size: 0.85rem; font-weight: 700; padding: 0.55rem 1rem;">
-                  🪙 View PGT Tokenomics Specs ↗
-                </button>
-                <button class="btn-secondary" onclick="switchTab('holders')" style="border-color: var(--color-accent); color: var(--color-accent); font-size: 0.85rem; font-weight: 700; padding: 0.55rem 1rem;">
-                  👑 Top Token Holders ↗
-                </button>
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <button class="btn-secondary" onclick="openModal('tokenomics')">PGT Tokenomics Specs ↗</button>
+                <button class="btn-secondary" onclick="switchTab('holders')">Top Token Holders ↗</button>
               </div>
             </div>
           </div><!-- End of main-column -->
-          <div class="side-column">
 
+          <div class="side-column">
             <!-- Live Activity feed -->
             <div class="card" style="flex-grow: 1;">
               <h3 class="card-title" style="margin-bottom: 1rem;">
@@ -964,49 +957,38 @@ twq('config','ri5fg');
                 <!-- Dynamically populated activity rows -->
               </div>
             </div>
-
           </div><!-- End of side-column -->
         </div><!-- End of dashboard-grid -->
-        <!-- 🎖️ Ambassador Program Promotional Card -->
-        <div class="card" style="margin-top: 1.5rem; background: linear-gradient(135deg, rgba(255, 170, 0, 0.1), rgba(15, 23, 42, 0.95)); border: 1px solid var(--color-warning); position: relative; overflow: hidden;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
+
+        <!-- Ambassador Program Promotional Card -->
+        <div class="obsidian-ambassador-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
             <div style="flex: 1; min-width: 280px;">
-              <h3 style="color: var(--color-warning); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem;">
-                🎖️ PolygonGaming Ambassador Program
-              </h3>
-              <p style="color: var(--text-color); font-size: 0.9rem; line-height: 1.4; margin-bottom: 0.75rem;">
-                Are you active on <strong>Discord</strong> and <strong>Social Media</strong>? Help promote <strong>PolygonGaming</strong> to unlock exclusive <strong>Ambassador Status</strong> with massive account perks & private channel access:
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                <h3 style="color: var(--gold); margin: 0; font-size: 17px;">Ambassador Program</h3>
+                <span class="spotlight-tag">PARTNER PERKS</span>
+              </div>
+              <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 12px;">
+                Active on <strong style="color: var(--text);">Discord</strong> and <strong style="color: var(--text);">X / Social Media</strong>? Promote Polygon Gaming to unlock Ambassador Status and private channel access.
               </p>
 
-              <div style="background: rgba(255, 170, 0, 0.08); border: 1px solid rgba(255, 170, 0, 0.3); border-radius: 6px; padding: 0.5rem 0.75rem; margin-bottom: 1rem; font-size: 0.82rem; color: #fff;">
-                📋 <strong>Ambassador Requirements:</strong> Active on social media, Active 👑 <strong>VIP</strong> &amp; more than <strong>5 active referrals</strong> (>5).
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--text-muted);">
+                <strong style="color: var(--text);">Requirements:</strong> Active on social media, Active <strong style="color: var(--gold);">VIP</strong>, and more than <strong style="color: var(--text);">5 active referrals</strong> (&gt;5).
               </div>
 
-              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem;">
-                <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--color-warning); padding: 0.45rem 0.75rem; border-radius: 8px; font-size: 0.82rem;">
-                  <strong style="color: var(--color-warning);">⚡ 2x Faucet Rewards</strong>
-                </div>
-                <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-cyan); padding: 0.45rem 0.75rem; border-radius: 8px; font-size: 0.82rem;">
-                  <strong style="color: var(--color-primary);">🎮 2x Arcade Game Earns</strong>
-                </div>
-                <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--color-warning); padding: 0.45rem 0.75rem; border-radius: 8px; font-size: 0.82rem;">
-                  <strong style="color: var(--color-warning);">🔒 1.1x Vault Staking APY Boost (+10%)</strong>
-                </div>
-                <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-glass); padding: 0.45rem 0.75rem; border-radius: 8px; font-size: 0.82rem;">
-                  <strong style="color: var(--color-accent);">🔗 1.5x PGT Referrals</strong>
-                </div>
-                <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border-glass); padding: 0.45rem 0.75rem; border-radius: 8px; font-size: 0.82rem;">
-                  <strong style="color: #fff;">💬 Private Ambassador Discord Channel Access</strong>
-                </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                <div class="obsidian-perk-pill" style="color: var(--gold);">2x Faucet Rewards</div>
+                <div class="obsidian-perk-pill" style="color: var(--accent);">2x Arcade Game Earns</div>
+                <div class="obsidian-perk-pill" style="color: var(--gold);">1.1x Vault Staking APY (+10%)</div>
+                <div class="obsidian-perk-pill" style="color: var(--accent);">1.5x PGT Referrals</div>
+                <div class="obsidian-perk-pill">Private Ambassador Discord Channel</div>
               </div>
 
-              <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-                <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" class="btn-primary" style="background: var(--color-warning); color: #000; font-weight: 800; text-decoration: none; padding: 0.55rem 1.25rem; font-size: 0.85rem;">💬 Join Discord & Apply</a>
-                <button class="btn-secondary" onclick="switchTab('profile')" style="font-size: 0.85rem;">View Status in Profile</button>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" class="btn-primary" style="background: var(--gold); color: var(--accent-ink); text-decoration: none;">Join Discord &amp; Apply</a>
+                <button class="btn-secondary" onclick="switchTab('profile')">View Status in Profile</button>
               </div>
             </div>
-
-            <div style="font-size: 4rem; padding: 1rem; opacity: 0.85; text-align: center;">🎖️</div>
           </div>
         </div>
       </section>
@@ -1081,13 +1063,13 @@ twq('config','ri5fg');
             </div>
 
             <!-- Bottom Card: VIP POL Faucet Portal (POL Below) -->
-            <div class="card" id="card-claim-vip-pol" style="border: 1px solid rgba(255, 215, 0, 0.35); padding: 1.75rem 1.5rem; text-align: center; position: relative;">
+            <div class="card" id="card-claim-vip-pol" style="border: 1px solid rgba(245, 185, 66, 0.35); padding: 1.75rem 1.5rem; text-align: center; position: relative;">
 
               <!-- Active Station for VIP Members -->
               <div id="vip-faucet-active-station" style="display: none;">
-                <h3 class="card-title" style="margin-bottom: 0.5rem; font-size: 1.3rem; color: #ffd700;">👑 VIP POL Faucet Portal</h3>
+                <h3 class="card-title" style="margin-bottom: 0.5rem; font-size: 1.3rem; color: var(--gold);">👑 VIP POL Faucet Portal</h3>
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">Claim native POL with up to 2.5x multiplier and faster cooldown. Captcha is automatically bypassed for VIP members.</p>
-                <div id="vip-faucet-tier-badge" style="color: #ffd700; font-weight: bold; margin-bottom: 1.5rem; text-align: center; font-size: 0.82rem; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.25); padding: 0.35rem 0.75rem; border-radius: 12px; display: inline-block;">👑 VIP Multiplier Active</div>
+                <div id="vip-faucet-tier-badge" style="color: var(--gold); font-weight: bold; margin-bottom: 1.5rem; text-align: center; font-size: 0.82rem; background: var(--gold-soft); border: 1px solid rgba(245, 185, 66, 0.3); padding: 0.35rem 0.75rem; border-radius: 6px; display: inline-block;">👑 VIP Multiplier Active</div>
 
                 <div class="radial-timer-container" style="margin: 0 auto 1.5rem;">
                   <svg width="200" height="200" viewBox="0 0 200 200">
@@ -1095,49 +1077,49 @@ twq('config','ri5fg');
                     <circle class="radial-progress-circle" id="vip-faucet-progress-ring" cx="100" cy="100" r="90" style="stroke: url(#vip-faucet-gradient);" />
                     <defs>
                       <linearGradient id="vip-faucet-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ffd700" />
-                        <stop offset="100%" stop-color="#ff8800" />
+                        <stop offset="0%" stop-color="#f5b942" />
+                        <stop offset="100%" stop-color="#e59428" />
                       </linearGradient>
                     </defs>
                   </svg>
                   <div class="timer-content">
-                    <svg class="timer-icon" viewBox="0 0 24 24" style="stroke: #ffd700;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    <div class="timer-countdown" id="vip-faucet-timer-text" style="color: #ffd700;">READY</div>
-                    <div class="timer-status" id="vip-faucet-status-subtext" style="color: #ffae00;">👑 VIP Ready</div>
+                    <svg class="timer-icon" viewBox="0 0 24 24" style="stroke: var(--gold);"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <div class="timer-countdown" id="vip-faucet-timer-text" style="color: var(--gold);">READY</div>
+                    <div class="timer-status" id="vip-faucet-status-subtext" style="color: var(--gold);">👑 VIP Ready</div>
                   </div>
                 </div>
 
-                <button class="btn-claim" id="btn-claim-vip-faucet" style="background: linear-gradient(135deg, #ffd700, #ff8800); color: #000; font-weight: 800; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); width: 100%;">
+                <button class="btn-claim" id="btn-claim-vip-faucet" style="background: var(--gold); color: var(--accent-ink); font-weight: 700; width: 100%;">
                   👑 Claim 0.0100 POL
                 </button>
               </div>
 
               <!-- Locked Station for Non-VIP Members -->
               <div id="vip-faucet-locked-station" style="display: block; text-align: center; padding: 0.75rem 0.25rem;">
-                <div style="width: 60px; height: 60px; margin: 0 auto 1rem; border-radius: 50%; background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,174,0,0.1)); border: 2px solid #ffd700; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 0 20px rgba(255,215,0,0.3);">
+                <div style="width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; background: var(--gold-soft); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.65rem;">
                   👑
                 </div>
-                <h3 style="color: #ffd700; font-size: 1.35rem; font-weight: 800; margin-bottom: 0.4rem; letter-spacing: 0.5px;">VIP-Exclusive POL Faucet</h3>
+                <h3 style="color: var(--gold); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.4rem;">VIP-Exclusive POL Faucet</h3>
                 <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1.25rem; line-height: 1.5;">
-                  Claim daily native <strong style="color: #fff;">POL gas token rewards</strong> with identical multipliers. Accumulate on-site and request on-chain payouts once you reach 5.0 POL!
+                  Claim daily native <strong style="color: var(--text);">POL gas token rewards</strong> with identical multipliers. Accumulate on-site and request on-chain payouts once you reach 5.0 POL!
                 </p>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; text-align: left;">
-                  <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,215,0,0.2); border-radius: 8px; padding: 0.75rem;">
-                    <div style="font-weight: 800; color: #ffd700; font-size: 0.95rem; margin-bottom: 0.2rem;">⚡ 0.010 Base</div>
+                  <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.92rem; margin-bottom: 0.2rem;">⚡ 0.010 Base</div>
                     <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.3;">Multiplied up to 0.10+ POL daily based on boosts.</div>
                   </div>
-                  <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,215,0,0.2); border-radius: 8px; padding: 0.75rem;">
-                    <div style="font-weight: 800; color: #ffd700; font-size: 0.95rem; margin-bottom: 0.2rem;">💎 5.0 POL</div>
+                  <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.92rem; margin-bottom: 0.2rem;">💎 5.0 POL</div>
                     <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.3;">Accumulate on-site &amp; request direct Web3 payout.</div>
                   </div>
-                  <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,215,0,0.2); border-radius: 8px; padding: 0.75rem;">
-                    <div style="font-weight: 800; color: #ffd700; font-size: 0.95rem; margin-bottom: 0.2rem;">🚀 1-Click</div>
+                  <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.92rem; margin-bottom: 0.2rem;">🚀 1-Click</div>
                     <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.3;">No captcha &amp; 10% faster cooldown for VIPs.</div>
                   </div>
                 </div>
 
-                <button class="btn-primary" id="btn-unlock-vip-faucet" onclick="unlockVipPass()" style="background: linear-gradient(135deg, #ffd700, #ff8800); color: #000; font-weight: 800; font-size: 0.92rem; padding: 0.75rem 1.75rem; border-radius: 8px; box-shadow: 0 0 20px rgba(255,215,0,0.4); cursor: pointer; width: 100%;">
+                <button class="btn-primary" id="btn-unlock-vip-faucet" onclick="unlockVipPass()" style="background: var(--gold); color: var(--accent-ink); font-weight: 700; font-size: 0.92rem; padding: 0.75rem 1.75rem; border-radius: var(--radius-sm); cursor: pointer; width: 100%;">
                   👑 Unlock VIP Pass (Starts at 20 POL / 30 Days)
                 </button>
               </div>
@@ -1422,65 +1404,65 @@ twq('config','ri5fg');
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Synthwave 3D racer!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Drift Relics</span>
           </div>
-          <div class="card nft-card" data-game-key="stacker" onclick="switchGameModeView('stacker')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: rgba(255, 170, 0, 0.4); box-shadow: 0 0 15px rgba(255, 170, 0, 0.1);">
+          <div class="card nft-card" data-game-key="stacker" onclick="switchGameModeView('stacker')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(245, 185, 66, 0.32);">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-warning)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="4" y="16" width="16" height="5" rx="1"></rect><rect x="6" y="10" width="12" height="5" rx="1"></rect><rect x="8" y="4" width="8" height="5" rx="1"></rect><line x1="12" y1="1" x2="12" y2="4"></line></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-warning)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="4" y="16" width="16" height="5" rx="1"></rect><rect x="6" y="10" width="12" height="5" rx="1"></rect><rect x="8" y="4" width="8" height="5" rx="1"></rect><line x1="12" y1="1" x2="12" y2="4"></line></svg>
             <h3 style="color:var(--color-warning); margin-bottom:0.3rem;">Cyber Stacker</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Stack the tallest neon tower!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Stacker Relics</span>
           </div>
-          <div class="card nft-card" data-game-key="skeet" onclick="switchGameModeView('skeet')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-accent); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);">
+          <div class="card nft-card" data-game-key="skeet" onclick="switchGameModeView('skeet')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line><circle cx="12" cy="12" r="3"></circle></svg>
             <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber Skeet</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Infinite shooter & gyro aim!</p>
             <span style="font-size:0.72rem; color:var(--color-success); font-weight:700;">❤️ 3 Lives • Up to 10x Combo</span>
           </div>
-          <div class="card nft-card" data-game-key="defense" id="game-card-defense" onclick="switchGameModeView('defense')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-primary); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);">
+          <div class="card nft-card" data-game-key="defense" id="game-card-defense" onclick="switchGameModeView('defense')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
             <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Defense</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">2D Tactical Neon Tower Defense!</p>
             <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">🛡️ 4 Turrets • Upgrade & Protect Core</span>
           </div>
-          <div class="card nft-card" data-game-key="runner" id="game-card-runner" onclick="switchGameModeView('runner')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-primary); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);">
+          <div class="card nft-card" data-game-key="runner" id="game-card-runner" onclick="switchGameModeView('runner')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
             <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Runner</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">High-speed 3D cyber parkour!</p>
             <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">⚡ 3 Lanes • Jump & Slide • High Velocity</span>
           </div>
 
-          <div class="card nft-card" data-game-key="bubble" id="game-card-bubble" onclick="switchGameModeView('bubble')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: #ff2a85; box-shadow: 0 0 15px rgba(255, 42, 133, 0.20);">
+          <div class="card nft-card" data-game-key="bubble" id="game-card-bubble" onclick="switchGameModeView('bubble')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(244, 63, 94, 0.35);">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="#ff2a85" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="10" cy="10" r="6"/><circle cx="17" cy="16" r="3.5" stroke="#00f0ff"/><path d="M12 21V15M10 17l2-2 2 2" stroke="#00f0ff"/></svg>
-            <h3 style="color:#ff2a85; margin-bottom:0.3rem;">Cyber Bubble</h3>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="#f43f5e" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="10" cy="10" r="6"/><circle cx="17" cy="16" r="3.5" stroke="var(--accent)"/><path d="M12 21V15M10 17l2-2 2 2" stroke="var(--accent)"/></svg>
+            <h3 style="color:#fb7185; margin-bottom:0.3rem;">Cyber Bubble</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Split bouncing plasma spheres with vertical arrows!</p>
-            <span style="font-size:0.72rem; color:#00f0ff; font-weight:700;">🫧 5 Ball Sizes • Escalating Swarms • Power-Ups</span>
+            <span style="font-size:0.72rem; color:var(--accent); font-weight:700;">🫧 5 Ball Sizes • Escalating Swarms • Power-Ups</span>
           </div>
 
           <!-- Puzzle Games Section Divider (PLAN-013) -->
           <div style="grid-column: 1 / -1; margin-top: 1.5rem; margin-bottom: 0.25rem;">
-            <div style="display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid rgba(0, 240, 255, 0.2); padding-bottom: 0.5rem;">
-              <span style="font-size: 1.3rem;">🧩</span>
-              <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; letter-spacing: 0.5px;">Puzzle Games</h3>
-              <span style="font-size: 0.72rem; color: var(--color-primary); background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); padding: 0.15rem 0.5rem; border-radius: 12px; font-weight: 700;">Tactical Mind</span>
+            <div style="display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+              <span style="font-size: 1.2rem;">🧩</span>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 0;">Puzzle Games</h3>
+              <span class="nav-tag live">Tactical Mind</span>
             </div>
-            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.3rem;">Test your logic, merge quantum matrix tiles, and climb the weekly leaderboard!</p>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.35rem;">Test your logic, merge quantum matrix tiles, and climb the weekly leaderboard!</p>
           </div>
 
-          <div class="card nft-card" data-game-key="q2048" id="game-card-q2048" onclick="switchGameModeView('q2048')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-accent); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);">
+          <div class="card nft-card" data-game-key="q2048" id="game-card-q2048" onclick="switchGameModeView('q2048')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber 2048</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Quantum tile merge challenge!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🧩 Merge to 2048 • Milestone PGT Rewards</span>
           </div>
 
-          <div class="card nft-card" data-game-key="tetris" id="game-card-tetris" onclick="switchGameModeView('tetris')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: #d500f9; box-shadow: 0 0 15px rgba(213, 0, 249, 0.18);">
+          <div class="card nft-card" data-game-key="tetris" id="game-card-tetris" onclick="switchGameModeView('tetris')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(139, 92, 246, 0.35);">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="#d500f9" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><path d="M4 4h4v4H4zM8 4h4v4H8zM12 4h4v4h-4zM8 8h4v4H8z"/></svg>
-            <h3 style="color:#d500f9; margin-bottom:0.3rem;">Cyber Tetris</h3>
+            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--brand)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><path d="M4 4h4v4H4zM8 4h4v4H8zM12 4h4v4h-4zM8 8h4v4H8z"/></svg>
+            <h3 style="color:#c4b5fd; margin-bottom:0.3rem;">Cyber Tetris</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Neon falling-block matrix puzzle!</p>
             <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">⚡ 7-Bag SRS • Exponential Gravity • 3-Min Surge</span>
           </div>
@@ -1489,13 +1471,13 @@ twq('config','ri5fg');
         <!-- Category Grid: Daily Cyber Games Hub (PLAN-020) -->
         <div id="grid-category-daily" style="margin-bottom: 2rem; display: none;">
           <!-- Top Cyber Hub Dashboard -->
-          <div class="daily-hub-banner card" style="background: linear-gradient(135deg, rgba(16, 24, 48, 0.95), rgba(8, 12, 28, 0.95)); border: 1px solid var(--border-cyan); border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 0 25px rgba(0, 242, 254, 0.12);">
+          <div class="daily-hub-banner card" style="background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
               <div>
-                <div style="font-size: 0.8rem; font-weight: 800; color: var(--color-primary); letter-spacing: 2px; text-transform: uppercase;">
+                <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase;">
                   📅 DAILY CYBER LOGIC MATRIX
                 </div>
-                <h2 style="font-size: 1.6rem; font-weight: 900; margin: 0.25rem 0; color: #fff; text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);">
+                <h2 style="font-size: 1.5rem; font-weight: 700; margin: 0.25rem 0; color: var(--text);">
                   Cryptographic Daily Challenges
                 </h2>
                 <div style="font-size: 0.85rem; color: var(--text-muted);">
@@ -1504,20 +1486,20 @@ twq('config','ri5fg');
               </div>
 
               <!-- Quick Status & Countdown Widget -->
-              <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
-                <div class="daily-stat-badge" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-glass); border-radius: 8px; padding: 0.5rem 1rem; text-align: center;">
-                  <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; display: block;">NEXT RESET (UTC)</span>
-                  <strong id="daily-hub-countdown" style="font-size: 1.15rem; color: var(--color-accent); font-family: monospace;">--:--:--</strong>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                <div class="daily-stat-badge" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; text-align: center;">
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; display: block;">NEXT RESET (UTC)</span>
+                  <strong id="daily-hub-countdown" style="font-size: 1.05rem; color: var(--accent); font-family: var(--font-mono);">--:--:--</strong>
                 </div>
 
-                <div class="daily-stat-badge" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-glass); border-radius: 8px; padding: 0.5rem 1rem; text-align: center;">
-                  <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; display: block;">DAILY STREAK</span>
-                  <strong id="daily-logic-streak-badge" style="font-size: 1.15rem; color: #ffb700;">🔥 0 Days</strong>
+                <div class="daily-stat-badge" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; text-align: center;">
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; display: block;">DAILY STREAK</span>
+                  <strong id="daily-logic-streak-badge" style="font-size: 1.05rem; color: var(--gold); font-family: var(--font-mono);">🔥 0 Days</strong>
                 </div>
 
-                <div class="daily-stat-badge" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-glass); border-radius: 8px; padding: 0.5rem 1rem; text-align: center;">
-                  <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; display: block;">TODAY'S MATRIX</span>
-                  <strong id="daily-matrix-progress-badge" style="font-size: 1.15rem; color: var(--color-success);">0 / 2 Done</strong>
+                <div class="daily-stat-badge" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; text-align: center;">
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; display: block;">TODAY'S MATRIX</span>
+                  <strong id="daily-matrix-progress-badge" style="font-size: 1.05rem; color: var(--accent); font-family: var(--font-mono);">0 / 2 Done</strong>
                 </div>
               </div>
             </div>
@@ -1526,26 +1508,26 @@ twq('config','ri5fg');
           <!-- Cards Grid for Wordle and Sudoku -->
           <div class="nft-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
             <!-- Game 1: Cyber Wordle -->
-            <div class="card nft-card" data-game-key="wordle" id="game-card-wordle" onclick="switchGameModeView('wordle')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-primary); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);">
+            <div class="card nft-card" data-game-key="wordle" id="game-card-wordle" onclick="switchGameModeView('wordle')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(46, 229, 157, 0.35);">
               <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;">
-                <span class="badge" id="badge-daily-wordle-status" style="background: rgba(0, 240, 255, 0.2); color: var(--color-primary); border: 1px solid var(--color-primary); font-size: 0.65rem; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
+                <span class="badge" id="badge-daily-wordle-status" style="background: rgba(46, 229, 157, 0.14); color: var(--accent); border: 1px solid rgba(46, 229, 157, 0.35); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
               </div>
-              <div style="width: 54px; height: 54px; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--color-primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 1rem; text-shadow: 0 0 10px var(--color-primary);">🔠</div>
-              <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Wordle</h3>
+              <div style="width: 52px; height: 52px; background: rgba(46, 229, 157, 0.1); border: 1px solid rgba(46, 229, 157, 0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; margin-bottom: 1rem;">🔠</div>
+              <h3 style="color:var(--accent); margin-bottom:0.3rem;">Cyber Wordle</h3>
               <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5-Letter Cryptographic Cipher • 6 Attempts</p>
-              <span style="font-size:0.75rem; color:var(--color-success); font-weight:700;">💎 20 PGT Base • Up to 40 PGT Accuracy Bonus</span>
+              <span style="font-size:0.75rem; color:var(--accent); font-weight:700;">💎 20 PGT Base • Up to 40 PGT Accuracy Bonus</span>
               <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.5rem;">Unique seeded word per player • 1 Play / Day</div>
             </div>
 
             <!-- Game 2: Cyber Sudoku -->
-            <div class="card nft-card" data-game-key="sudoku" id="game-card-sudoku" onclick="switchGameModeView('sudoku')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-warning); box-shadow: 0 0 15px rgba(255, 170, 0, 0.15);">
+            <div class="card nft-card" data-game-key="sudoku" id="game-card-sudoku" onclick="switchGameModeView('sudoku')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(245, 185, 66, 0.35);">
               <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;">
-                <span class="badge" id="badge-daily-sudoku-status" style="background: rgba(255, 170, 0, 0.2); color: #ffb700; border: 1px solid #ffb700; font-size: 0.65rem; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
+                <span class="badge" id="badge-daily-sudoku-status" style="background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.4); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
               </div>
-              <div style="width: 54px; height: 54px; background: rgba(255, 170, 0, 0.1); border: 1px solid var(--color-warning); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 1rem; text-shadow: 0 0 10px var(--color-warning);">🔢</div>
-              <h3 style="color:var(--color-warning); margin-bottom:0.3rem;">Cyber Sudoku</h3>
+              <div style="width: 52px; height: 52px; background: var(--gold-soft); border: 1px solid rgba(245, 185, 66, 0.35); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; margin-bottom: 1rem;">🔢</div>
+              <h3 style="color:var(--gold); margin-bottom:0.3rem;">Cyber Sudoku</h3>
               <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Choose: 🟢 Easy | 🟡 Medium | 🔴 Hard</p>
-              <span style="font-size:0.75rem; color:var(--color-warning); font-weight:700;">💎 20–60 PGT Base • +20% Flawless Solver Bonus</span>
+              <span style="font-size:0.75rem; color:var(--gold); font-weight:700;">💎 20–60 PGT Base • +20% Flawless Solver Bonus</span>
               <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.5rem;">Unique seeded board per player • 1 Play / Day</div>
             </div>
           </div>
@@ -1556,11 +1538,11 @@ twq('config','ri5fg');
             <!-- Left: Games & Jackpot -->
             <div class="nft-grid" style="flex: 2 1 500px; align-content: start;">
               <!-- Progressive Jackpot Header -->
-              <div class="card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(20, 5, 30, 0.9), rgba(5, 10, 20, 0.9)); border-color: var(--color-warning); text-align: center; padding: 1.5rem; position: relative; overflow: hidden; box-shadow: 0 0 20px rgba(255, 183, 0, 0.15);">
-                <div style="font-size: 0.85rem; color: var(--color-warning); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem;">🔥 Global Progressive Jackpot 🔥</div>
-                <div id="progressive-jackpot-counter" style="font-size: 2.5rem; font-weight: 900; color: #fff; text-shadow: 0 0 10px var(--color-warning), 0 0 20px var(--color-danger); font-family: 'Courier New', monospace; letter-spacing: -1px;">2000.00 PGT</div>
-                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
-                  1% of all bets fuel the pool. <strong style="color:var(--text-white);">1/10,000 chance</strong> to win on any bet!
+              <div class="card" style="grid-column: 1 / -1; background: var(--bg-elevated); border-color: rgba(245, 185, 66, 0.35); text-align: center; padding: 1.35rem; position: relative; overflow: hidden;">
+                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--gold); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem;">🔥 Global Progressive Jackpot 🔥</div>
+                <div id="progressive-jackpot-counter" style="font-size: 2.3rem; font-weight: 700; color: var(--text); font-family: var(--font-mono); letter-spacing: -0.02em;">2000.00 PGT</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.45rem;">
+                  1% of all bets fuel the pool. <strong style="color:var(--text);">1/10,000 chance</strong> to win on any bet!
                 </div>
               </div>
               <div class="card nft-card" data-game-key="roshambo" onclick="switchGameModeView('roshambo')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
@@ -1587,9 +1569,9 @@ twq('config','ri5fg');
                 <h3 style="color:var(--color-accent); margin-bottom:0.5rem;">Neon Plinko</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted);">Drop the ball for big multipliers.</p>
               </div>
-              <div class="card nft-card" data-game-key="mines" onclick="switchGameModeView('mines')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative; border-color: var(--color-primary); box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);">
+              <div class="card nft-card" data-game-key="mines" onclick="switchGameModeView('mines')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
                 <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-                <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+                <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
                 <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Mines</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5x5 Cyber Grid Cashout</p>
                 <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">💎 Up to 1,000x Multiplier</span>
@@ -1610,7 +1592,7 @@ twq('config','ri5fg');
               </div>
 
               <!-- Top 10 Weekly Wins Leaderboard -->
-              <div class="card" style="padding: 1.25rem; border-color: var(--color-accent); box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);">
+              <div class="card" style="padding: 1.25rem;">
                 <h4 style="margin-bottom: 1rem; color: var(--color-accent); display: flex; align-items: center; justify-content: space-between;">
                   <span style="display: flex; align-items: center; gap: 0.5rem;">
                     <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -3134,8 +3116,8 @@ twq('config','ri5fg');
 
         <!-- NFT Market View -->
         <div id="nft-market-panel">
-          <div class="info-alert" style="margin-bottom: 1.5rem; background: rgba(0, 255, 102, 0.05); border: 1px solid var(--color-primary); border-radius: var(--border-radius-md); padding: 1rem; font-size: 0.9rem; line-height: 1.4; color: var(--text-color);">
-            💡 <strong>Bonus System Note:</strong> All owned NFT bonuses are active and combine automatically! Percentage bonuses (Faucet, Arcade) add together, and Referral bonuses multiply together (e.g. +50% [1.5x] and +100% [2x] will give +200% [3x] total referral rewards).
+          <div class="info-alert" style="margin-bottom: 1.35rem; background: var(--bg-elevated); border: 1px solid rgba(46, 229, 157, 0.28); border-radius: var(--radius-md); padding: 0.95rem 1.15rem; font-size: 0.88rem; line-height: 1.45; color: var(--text-muted);">
+            💡 <strong style="color: var(--text);">Bonus System Note:</strong> All owned NFT bonuses are active and combine automatically! Percentage bonuses (Faucet, Arcade) add together, and Referral bonuses multiply together (e.g. +50% [1.5x] and +100% [2x] will give +200% [3x] total referral rewards).
           </div>
           <div class="nft-grid" id="nft-market-grid">
             <!-- Dynamic NFT Card templates inserted here -->
@@ -3144,8 +3126,8 @@ twq('config','ri5fg');
 
         <!-- NFT Mystery Crates View -->
         <div id="nft-crates-panel" style="display: none;">
-          <div class="info-alert" style="margin-bottom: 1.5rem; background: rgba(255, 170, 0, 0.06); border: 1px solid var(--color-warning); border-radius: var(--border-radius-md); padding: 1rem; font-size: 0.9rem; line-height: 1.4; color: var(--text-color);">
-            🎁 <strong>Cyber Mystery Crates:</strong> Unbox mystery crates for instant PGT rewards and a chance to unlock rare Utility Core NFTs!
+          <div class="info-alert" style="margin-bottom: 1.35rem; background: var(--bg-elevated); border: 1px solid rgba(245, 185, 66, 0.3); border-radius: var(--radius-md); padding: 0.95rem 1.15rem; font-size: 0.88rem; line-height: 1.45; color: var(--text-muted);">
+            🎁 <strong style="color: var(--gold);">Cyber Mystery Crates:</strong> Unbox mystery crates for instant PGT rewards and a chance to unlock rare Utility Core NFTs!
           </div>
           <div class="nft-grid" id="nft-crates-grid">
             <!-- Mystery Crate cards inserted here -->
@@ -3208,7 +3190,7 @@ twq('config','ri5fg');
                   </div>
                 </div>
 
-                <div class="staking-nft-boost-banner" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('market'); }" role="button" tabindex="0" title="Visit NFT Marketplace to boost your Staking APY" style="text-align: center; margin: 0.6rem 0 0.8rem 0; padding: 0.45rem 0.85rem; background: rgba(0, 229, 255, 0.08); border: 1px dashed rgba(0, 229, 255, 0.35); border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: var(--color-accent); display: flex; align-items: center; justify-content: center; gap: 0.45rem; cursor: pointer; transition: all 0.2s ease; user-select: none;" onmouseover="this.style.background='rgba(0, 229, 255, 0.16)'; this.style.borderColor='rgba(0, 229, 255, 0.6)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.background='rgba(0, 229, 255, 0.08)'; this.style.borderColor='rgba(0, 229, 255, 0.35)'; this.style.transform='none';">
+                <div class="staking-nft-boost-banner" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('market'); }" role="button" tabindex="0" title="Visit NFT Marketplace to boost your Staking APY">
                   <span>🚀</span> <span>APY up to 23% with NFT</span> <span style="font-size: 0.78rem; opacity: 0.85; margin-left: 0.2rem;">↗</span>
                 </div>
 
@@ -3340,8 +3322,8 @@ twq('config','ri5fg');
           <div class="card ref-link-card">
             <h3 class="card-title">Affiliate & Referral Network</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Invite friends to PolygonGaming and earn 4-tier commissions (<strong>10% Level 1</strong>, <strong>5% Level 2</strong>, <strong>2% Level 3</strong>, <strong>1% Level 4</strong> — <em>doubled with 👑 VIP!</em>) across all downline gameplay, plus <strong>💎 10% POL Commission on direct referral Utility NFT purchases</strong>! Commissions accumulate in your Unclaimed Pools to harvest or request on-chain payouts anytime.</p>
-            <div style="background: rgba(0, 240, 255, 0.08); border: 1px solid var(--border-cyan); border-radius: 6px; padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: #fff;">
-              💎 <strong>10% POL Utility NFT Referral Commission:</strong> Earn 10% instant POL commission whenever a direct referral (Level 1) purchases a Utility NFT in the marketplace! Accumulate your POL earnings and request direct POL payouts anytime.
+            <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+              💎 <strong style="color: var(--text);">10% POL Utility NFT Referral Commission:</strong> Earn 10% instant POL commission whenever a direct referral (Level 1) purchases a Utility NFT in the marketplace! Accumulate your POL earnings and request direct POL payouts anytime.
             </div>
             <div id="referral-vip-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 0.5rem;">👑 VIP 2x Commission Multiplier Active!</div>
             <div id="referral-ambassador-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 0.5rem;">🎖️ Ambassador 1.5x PGT Referral Multiplier Active!</div>
@@ -3464,7 +3446,7 @@ twq('config','ri5fg');
                 <h3 class="card-title" style="margin-bottom: 0.25rem; color: var(--color-secondary);">Top Referrers</h3>
                 <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0;">Global ranking of top network builders.</p>
               </div>
-              <button class="btn-primary" onclick="switchTab('buy-referrals')" style="font-size: 0.75rem; padding: 0.4rem 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 8px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0; box-shadow: 0 0 12px rgba(192, 132, 252, 0.25);">
+              <button class="btn-primary" onclick="switchTab('buy-referrals')" style="font-size: 0.78rem; padding: 0.45rem 0.85rem; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; cursor: pointer; flex-shrink: 0;">
                 🛒 Purchase Referrals
               </button>
             </div>
@@ -3570,7 +3552,7 @@ twq('config','ri5fg');
 
           <!-- Right Column: Sticky Order Summary & Price Calculator -->
           <div class="ref-shop-summary-card">
-            <div class="card" style="border: 1px solid rgba(0, 240, 255, 0.25); background: rgba(3, 7, 18, 0.88); backdrop-filter: blur(12px);">
+            <div class="card" style="border: 1px solid var(--border-strong); background: var(--bg-elevated);">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 0.6rem;">
                 <h3 class="card-title" style="margin-bottom: 0; font-size: 1.05rem; color: var(--color-primary);">
                   📋 Adoption Order Summary
@@ -3625,7 +3607,7 @@ twq('config','ri5fg');
                       class="btn btn-primary" 
                       onclick="window.openReferralCheckoutModal()" 
                       disabled
-                      style="width: 100%; padding: 0.75rem; font-size: 0.95rem; font-weight: 800; border-radius: var(--border-radius-md); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: #000; cursor: pointer;">
+                      style="width: 100%; padding: 0.75rem; font-size: 0.95rem; font-weight: 700;">
                 Proceed to Checkout
               </button>
             </div>
@@ -3653,15 +3635,15 @@ twq('config','ri5fg');
         </div>
 
         <!-- Profile Sub-Tab Navigation Header -->
-        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 1rem; flex-wrap: wrap;">
-          <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(0,240,255,0.15); border: 1px solid var(--border-cyan); color: var(--color-primary); font-weight: 800; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
+        <div style="display: flex; gap: 0.65rem; margin-bottom: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; flex-wrap: wrap;">
+          <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); color: var(--accent); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             👤 Account Overview &amp; Career
           </button>
-          <button id="tab-btn-profile-relics" onclick="switchProfileSubTab('relics')" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass); color: var(--text-muted); font-weight: 800; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-            🏺 Quantum Relics Vault (<span id="relics-progress-badge" style="color: var(--color-accent); font-weight: 900;">0/17</span>)
+          <button id="tab-btn-profile-relics" onclick="switchProfileSubTab('relics')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
+            🏺 Quantum Relics Vault (<span id="relics-progress-badge" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700;">0/17</span>)
           </button>
-          <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass); color: var(--text-muted); font-weight: 800; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; transition: all 0.2s;">
-            📬 Message Center <span id="profile-messages-badge" style="display: none; background: #ff0055; color: #fff; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 12px; font-weight: 900; box-shadow: 0 0 8px rgba(255,0,85,0.6);">0</span>
+          <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
+            📬 Message Center <span id="profile-messages-badge" style="display: none; background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">0</span>
           </button>
         </div>
 
@@ -3823,7 +3805,7 @@ twq('config','ri5fg');
             <div style="display: flex; flex-direction: column; gap: 1rem; justify-content: space-between;">
 
               <!-- VIP Subscription Card -->
-              <div class="card" style="margin-bottom: 0; flex: 1; background: linear-gradient(135deg, rgba(20,20,30,0.9), rgba(40,30,10,0.9)); border: 1px solid var(--color-warning); display: flex; flex-direction: column; justify-content: space-between;">
+              <div class="card" style="margin-bottom: 0; flex: 1; background: var(--bg-elevated); border: 1px solid rgba(245, 185, 66, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                     <h3 class="card-title" style="color: var(--color-warning); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0;">
@@ -4417,40 +4399,40 @@ twq('config','ri5fg');
             <!-- Global Ecosystem Statistics Grid (6 Stat Cards) -->
             <div class="holders-stats-grid" id="holders-global-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
               <!-- 1. Total Onsite Wealth -->
-              <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.2s ease, border-color 0.2s ease;" title="Total PGT tokens held in player accounts & staking vaults">
-                <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">💰 Total Onsite PGT</span>
-                <span id="global-stat-total-pgt" style="font-size: 1.1rem; font-weight: 900; color: var(--color-primary);">Loading...</span>
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total PGT tokens held in player accounts &amp; staking vaults">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">💰 Total Onsite PGT</span>
+                <span id="global-stat-total-pgt" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--accent);">Loading...</span>
               </div>
 
               <!-- 2. Staked PGT in Vaults -->
-              <div style="background: rgba(255, 0, 255, 0.05); border: 1px solid rgba(255, 0, 255, 0.3); border-radius: 8px; padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.2s ease, border-color 0.2s ease;" title="Total PGT actively earning APY interest in Staking Vaults">
-                <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">📈 Staked in Vaults</span>
-                <span id="global-stat-staked-pgt" style="font-size: 1.1rem; font-weight: 900; color: #ff00ff;">Loading...</span>
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--brand); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total PGT actively earning APY interest in Staking Vaults">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">📈 Staked in Vaults</span>
+                <span id="global-stat-staked-pgt" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #c4b5fd;">Loading...</span>
               </div>
 
               <!-- 3. Total Arcade Games Played -->
-              <div style="background: rgba(0, 255, 136, 0.05); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 8px; padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.2s ease, border-color 0.2s ease;" title="Total completed arcade runs across AstroDodge, Invaders, Drift, and Stacker">
-                <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">🎮 Arcade Plays</span>
-                <span id="global-stat-arcade-games" style="font-size: 1.1rem; font-weight: 900; color: var(--color-success);">Loading...</span>
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total completed arcade runs across AstroDodge, Invaders, Drift, and Stacker">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">🎮 Arcade Plays</span>
+                <span id="global-stat-arcade-games" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--accent);">Loading...</span>
               </div>
 
               <!-- 4. Total PolySpace Missions -->
-              <div style="background: rgba(255, 170, 0, 0.05); border: 1px solid rgba(255, 170, 0, 0.3); border-radius: 8px; padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.2s ease, border-color 0.2s ease;" title="Total planetary and deep space mining expeditions completed in PolySpace">
-                <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">🚀 Space Missions</span>
-                <span id="global-stat-space-missions" style="font-size: 1.1rem; font-weight: 900; color: var(--color-warning);">Loading...</span>
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--gold); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total planetary and deep space mining expeditions completed in PolySpace">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">🚀 Space Missions</span>
+                <span id="global-stat-space-missions" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--gold);">Loading...</span>
               </div>
 
               <!-- 5. Total Relics Discovered -->
-              <div style="background: rgba(255, 215, 0, 0.05); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 8px; padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.2s ease, border-color 0.2s ease;" title="Total Quantum Relics harvested across arcade gameplay & expeditions (Serie 1 & Serie 2)">
-                <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">🏺 Relics Found</span>
-                <span id="global-stat-relics-found" style="font-size: 1.1rem; font-weight: 900; color: #ffd700;">Loading...</span>
-                <span id="global-stat-relics-split" style="font-size: 0.7rem; color: var(--text-muted); font-weight: 700;">S1: -- • S2: --</span>
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--gold); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total Quantum Relics harvested across arcade gameplay &amp; expeditions (Serie 1 &amp; Serie 2)">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">🏺 Relics Found</span>
+                <span id="global-stat-relics-found" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--gold);">Loading...</span>
+                <span id="global-stat-relics-split" style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); font-weight: 600;">S1: -- • S2: --</span>
               </div>
 
               <!-- 6. Total Faucet Claims -->
-              <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.2s ease, border-color 0.2s ease;" title="Total free daily PGT faucet drops claimed by players">
-                <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">💧 Faucet Claims</span>
-                <span id="global-stat-faucet-claims" style="font-size: 1.1rem; font-weight: 900; color: var(--color-accent);">Loading...</span>
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total free daily PGT faucet drops claimed by players">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">💧 Faucet Claims</span>
+                <span id="global-stat-faucet-claims" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--accent);">Loading...</span>
               </div>
             </div>
 
@@ -4486,7 +4468,7 @@ twq('config','ri5fg');
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
 
           <!-- Card 1: PGT ERC-20 Token & PolygonScan -->
-          <div class="card" style="border-color: var(--color-primary); background: rgba(0, 255, 102, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
@@ -4534,19 +4516,19 @@ twq('config','ri5fg');
           </div>
 
           <!-- Card 2: QuickSwap DEX (POL ⇄ PGT Instant Swap) -->
-          <div class="card" style="border-color: var(--color-accent); background: rgba(0, 240, 255, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #00f0ff, #0055ff); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--bg-card-solid); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
                     🦄
                   </div>
                   <div>
-                    <h3 style="color: var(--color-accent); font-size: 1.15rem; margin: 0;">QuickSwap DEX Swap</h3>
+                    <h3 style="color: var(--accent); font-size: 1.15rem; margin: 0;">QuickSwap DEX Swap</h3>
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Decentralized Polygon AMM</span>
                   </div>
                 </div>
-                <span style="background: rgba(0, 240, 255, 0.15); color: var(--color-accent); font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid var(--color-accent);">
+                <span style="background: rgba(46, 229, 157, 0.12); color: var(--accent); font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid rgba(46, 229, 157, 0.3);">
                   🔄 POL ⇄ PGT Pair
                 </span>
               </div>
@@ -4555,8 +4537,8 @@ twq('config','ri5fg');
                 Trade PGT tokens instantly on <strong>QuickSwap</strong> — Polygon's primary decentralized automated market maker (AMM). Swap native POL (MATIC) directly for PGT with non-custodial Web3 security.
               </p>
 
-              <div style="background: rgba(0, 240, 255, 0.07); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem;">
-                <div style="font-size: 0.75rem; color: #fff; font-weight: 700; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.3rem;">
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem;">
+                <div style="font-size: 0.75rem; color: var(--text); font-weight: 700; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.3rem;">
                   <span>💡</span> How to Swap on QuickSwap:
                 </div>
                 <p style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; margin: 0;">
@@ -4566,7 +4548,7 @@ twq('config','ri5fg');
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <a href="https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: linear-gradient(135deg, var(--color-accent), #0066ff); color: #000; font-weight: 800; text-align: center; text-decoration: none; padding: 0.65rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);">
+              <a href="https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align: center; text-decoration: none; padding: 0.65rem; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
                 🦄 Open QuickSwap POL ➔ PGT Swap ↗
               </a>
               <a href="https://dapp.quickswap.exchange/pool?version=v3&from=0x701100D19b1a93672cfe7291EA455b4220631209&to=ETH&chainId=137" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="font-size: 0.78rem; padding: 0.5rem; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
@@ -4576,19 +4558,19 @@ twq('config','ri5fg');
           </div>
 
           <!-- Card 3: PolyGame Utility NFTs Collection -->
-          <div class="card" style="border-color: #bd00ff; background: rgba(189, 0, 255, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="border-color: rgba(139, 92, 246, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #bd00ff, #ff007f); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--brand-soft); border: 1px solid rgba(139, 92, 246, 0.35); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
                     🎨
                   </div>
                   <div>
-                    <h3 style="color: #d946ef; font-size: 1.15rem; margin: 0;">PolyGame Utility NFTs</h3>
+                    <h3 style="color: #c4b5fd; font-size: 1.15rem; margin: 0;">PolyGame Utility NFTs</h3>
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Polygon ERC-721 Collection</span>
                   </div>
                 </div>
-                <span style="background: rgba(189, 0, 255, 0.15); color: #d946ef; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #bd00ff;">
+                <span style="background: var(--brand-soft); color: #c4b5fd; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid rgba(139, 92, 246, 0.35);">
                   ⚡ Utility Multipliers
                 </span>
               </div>
@@ -4625,19 +4607,19 @@ twq('config','ri5fg');
           </div>
 
           <!-- Card 4: Quantum Relics NFT Collection -->
-          <div class="card" style="border-color: var(--color-warning); background: rgba(255, 170, 0, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="border-color: rgba(245, 185, 66, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #ffaa00, #ff0055); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--gold-soft); border: 1px solid rgba(245, 185, 66, 0.35); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
                     🏺
                   </div>
                   <div>
-                    <h3 style="color: var(--color-warning); font-size: 1.15rem; margin: 0;">Quantum Relics (Serie 1 & 2)</h3>
+                    <h3 style="color: var(--gold); font-size: 1.15rem; margin: 0;">Quantum Relics (Serie 1 & 2)</h3>
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Polygon ERC-721 Collection</span>
                   </div>
                 </div>
-                <span style="background: rgba(255, 170, 0, 0.15); color: var(--color-warning); font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid var(--color-warning);">
+                <span style="background: var(--gold-soft); color: var(--gold); font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid rgba(245, 185, 66, 0.35);">
                   ✨ Serie 1 & 2 Sets
                 </span>
               </div>
@@ -4674,19 +4656,19 @@ twq('config','ri5fg');
           </div>
 
           <!-- Card 5: PolyGame Starship Fleet NFT Collection -->
-          <div class="card" style="border-color: #00f0ff; background: rgba(0, 240, 255, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="border-color: rgba(46, 229, 157, 0.3); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #00f0ff, #0055ff); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
                     🚀
                   </div>
                   <div>
-                    <h3 style="color: #00f0ff; font-size: 1.15rem; margin: 0;">PolyGame Starship Fleet</h3>
+                    <h3 style="color: var(--accent); font-size: 1.15rem; margin: 0;">PolyGame Starship Fleet</h3>
                     <span style="font-size: 0.75rem; color: var(--text-muted);">Polygon ERC-721 Collection</span>
                   </div>
                 </div>
-                <span style="background: rgba(0, 240, 255, 0.15); color: #00f0ff; font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid #00f0ff;">
+                <span style="background: rgba(46, 229, 157, 0.12); color: var(--accent); font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid rgba(46, 229, 157, 0.3);">
                   🛸 Generative Fleet
                 </span>
               </div>
@@ -4709,7 +4691,7 @@ twq('config','ri5fg');
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <a href="https://opensea.io/assets/polygon/0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: linear-gradient(135deg, #00f0ff, #0066ff); color: #000; font-weight: 800; text-align: center; text-decoration: none; padding: 0.65rem; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);">
+              <a href="https://opensea.io/assets/polygon/0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-align: center; text-decoration: none; padding: 0.65rem; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
                 ⛵ View Starship Fleet on OpenSea ↗
               </a>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
@@ -4765,11 +4747,11 @@ twq('config','ri5fg');
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
 
           <!-- Card 1: Official Discord Community -->
-          <div class="card" style="border-color: #5865F2; background: rgba(88, 101, 242, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="border-color: rgba(88, 101, 242, 0.4); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 40px; height: 40px; border-radius: 50%; background: #5865F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(88, 101, 242, 0.5);">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: #5865F2; display: flex; align-items: center; justify-content: center;">
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
                   </div>
                   <div>
@@ -4799,7 +4781,7 @@ twq('config','ri5fg');
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: #5865F2; color: #fff; font-weight: 800; text-align: center; text-decoration: none; padding: 0.65rem; border-radius: 6px; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 0 15px rgba(88, 101, 242, 0.4); border: none;">
+              <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: #5865F2; color: #fff; font-weight: 700; text-align: center; text-decoration: none; padding: 0.65rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; border: none;">
                 💬 Join Official Discord Community ↗
               </a>
               <button class="btn-secondary" onclick="copyToClipboard('https://discord.gg/bdeK7Kv8Y2', 'Discord Invite Link')" style="font-size: 0.8rem; padding: 0.5rem;">
@@ -4809,19 +4791,19 @@ twq('config','ri5fg');
           </div>
 
           <!-- Card 2: Direct Email Inquiries -->
-          <div class="card" style="border-color: var(--color-primary); background: rgba(0, 240, 255, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="border-color: rgba(46, 229, 157, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #00f0ff, #0077ff); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);">
-                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="#000" stroke-width="2.2" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="var(--accent-ink)" stroke-width="2.2" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                   </div>
                   <div>
-                    <h3 style="color: var(--color-primary); font-size: 1.15rem; margin: 0;">Direct Email Contact</h3>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">Founder & Developer Inquiries</span>
+                    <h3 style="color: var(--accent); font-size: 1.15rem; margin: 0;">Direct Email Contact</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Founder &amp; Developer Inquiries</span>
                   </div>
                 </div>
-                <span style="background: rgba(0, 240, 255, 0.15); color: var(--color-primary); font-size: 0.72rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid var(--color-primary);">
+                <span style="background: rgba(46, 229, 157, 0.12); color: var(--accent); font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; border: 1px solid rgba(46, 229, 157, 0.3);">
                   ✉️ Direct Email
                 </span>
               </div>
@@ -4830,20 +4812,20 @@ twq('config','ri5fg');
                 For strategic business partnerships, liquidity/token integrations, sponsorship opportunities, responsible security disclosures, or direct feedback, email the founder directly.
               </p>
 
-              <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-glass); border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem;">
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem;">
                 <div style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 0.25rem;">Direct Contact Email:</div>
-                <div style="font-family: monospace; font-size: 0.95rem; color: #fff; word-break: break-all; font-weight: 700;">
+                <div style="font-family: var(--font-mono); font-size: 0.92rem; color: var(--text); word-break: break-all; font-weight: 700;">
                   posscrypto@gmail.com
                 </div>
                 <div style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-dim); flex-wrap: wrap;">
                   <span>Response Time: <strong>Within 24–48 Hours</strong></span>
-                  <span>Scope: <strong>Partnerships & Support</strong></span>
+                  <span>Scope: <strong>Partnerships &amp; Support</strong></span>
                 </div>
               </div>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <a href="mailto:posscrypto@gmail.com?subject=Polygon%20Gaming%20Inquiry" class="btn-primary" style="background: linear-gradient(135deg, var(--color-primary), #0077ff); color: #000; font-weight: 800; text-align: center; text-decoration: none; padding: 0.65rem; border-radius: 6px; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); border: none;">
+              <a href="mailto:posscrypto@gmail.com?subject=Polygon%20Gaming%20Inquiry" class="btn-primary" style="text-align: center; text-decoration: none; padding: 0.65rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
                 ✉️ Send Email (posscrypto@gmail.com) ↗
               </a>
               <button class="btn-secondary" onclick="copyToClipboard('posscrypto@gmail.com', 'Email Address')" style="font-size: 0.8rem; padding: 0.5rem;">
@@ -4853,11 +4835,11 @@ twq('config','ri5fg');
           </div>
 
           <!-- Card 3: Official X (Twitter) -->
-          <div class="card" style="border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.04); display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card" style="border-color: var(--border-strong); display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
-                  <div style="width: 40px; height: 40px; border-radius: 50%; background: #000; border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(255,255,255,0.2);">
+                  <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card-solid); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center;">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                   </div>
                   <div>
@@ -4890,7 +4872,7 @@ twq('config','ri5fg');
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-              <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: #fff; color: #000; font-weight: 800; text-align: center; text-decoration: none; padding: 0.65rem; border-radius: 6px; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; box-shadow: 0 0 15px rgba(255, 255, 255, 0.25); border: none;">
+              <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: var(--text); color: var(--bg); font-weight: 700; text-align: center; text-decoration: none; padding: 0.65rem; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; border: none;">
                 Follow @PossCrypto on X ↗
               </a>
               <button class="btn-secondary" onclick="copyToClipboard('@PossCrypto', 'X Handle')" style="font-size: 0.8rem; padding: 0.5rem;">
@@ -4929,30 +4911,25 @@ twq('config','ri5fg');
       </section>
 
       <!-- Global Footer -->
-      <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-cyan); text-align: center; color: var(--text-muted); font-size: 0.85rem; padding-bottom: 2rem;">
-        <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
-          <a href="#" onclick="switchTab('links'); return false;" style="color: var(--color-accent); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">🔗 Official Links & DEX</a>
-          <a href="#" onclick="switchTab('contact'); return false;" style="color: var(--color-primary); text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">📬 Contact & Support</a>
-          <a href="launch.html" target="_blank" style="color: var(--color-warning); text-decoration: none; font-weight: 700;">🚀 Launch Announcement</a>
-          <a href="privacy.html" target="_blank" style="color: var(--color-accent); text-decoration: none;">Privacy Policy</a>
-          <a href="terms.html" target="_blank" style="color: var(--color-accent); text-decoration: none;">Terms of Service</a>
-          <a href="#" onclick="openInfoModal('tokenomics')" style="color: var(--color-accent); text-decoration: none;">Tokenomics</a>
-          <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer" style="color: #5865F2; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-            Join Discord Community
+      <footer class="site-footer">
+        <div class="site-footer-links">
+          <a href="#" onclick="switchTab('links'); return false;">Official Links &amp; DEX</a>
+          <a href="#" onclick="switchTab('contact'); return false;">Contact &amp; Support</a>
+          <a href="launch.html" target="_blank">Launch Announcement</a>
+          <a href="privacy.html" target="_blank">Privacy Policy</a>
+          <a href="terms.html" target="_blank">Terms of Service</a>
+          <a href="#" onclick="openInfoModal('tokenomics')">Tokenomics</a>
+          <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            Discord
           </a>
-          <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer" style="color: #fff; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem;">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             @PossCrypto
           </a>
         </div>
-        <div id="new-update-badge" style="display: none; opacity: 0; transition: opacity 0.5s ease; margin-top: 0.75rem; text-align: center;">
-          <span style="background: linear-gradient(135deg, var(--color-accent), var(--color-primary)); color: #000; font-weight: 800; font-size: 0.72rem; padding: 0.25rem 0.65rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.8); display: inline-flex; align-items: center; gap: 0.3rem;">
-            ⚡ NEW UPDATE
-          </span>
-        </div>
-        <p style="margin-top: 0.5rem;">© 2026 PolyGame • <span id="app-version-display" style="color: var(--color-accent); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh & Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.4.462 🔄</span> • All rights reserved.</p>
-        <p style="margin-top: 0.35rem; font-size: 0.74rem; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.074</span> · All rights reserved.</p>
+        <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
     </main>
@@ -5660,7 +5637,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=minor0"></script>
+  <script type="module" src="src/js/app.js?v=1.6.074"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

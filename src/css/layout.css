@@ -1,7 +1,7 @@
-/* --- Layout Grid --- */
+/* --- Layout Grid (Obsidian Studio) --- */
 .app-container {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 236px 1fr;
   min-height: 100vh;
+  background: var(--bg);
 }
-

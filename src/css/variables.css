@@ -1,38 +1,61 @@
-/* --- CSS Variables & Design Tokens --- */
+/* --- CSS Variables & Obsidian Studio Design Tokens --- */
 :root {
-  --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  
-  /* Color Palette */
-  --bg-darkest: #060913;
-  --bg-darker: #0d1222;
-  --bg-dark: #141b30;
-  --bg-card: rgba(20, 27, 48, 0.6);
-  --bg-card-hover: rgba(28, 38, 66, 0.8);
-  
-  --color-primary: #00f0ff;      /* Electric Cyan */
-  --color-secondary: #bd00ff;    /* Neon Purple */
-  --color-accent: #00ff87;       /* Cyber Green */
-  --color-success: #00ff66;      /* Success Bright Green */
-  --color-warning: #ffb700;      /* Warning Gold */
-  --color-danger: #ff0055;       /* Cyber Red */
-  
-  --text-white: #ffffff;
-  --text-muted: #8899b8;
-  --text-dim: #5c6c8e;
-  
-  --border-cyan: rgba(0, 240, 255, 0.15);
-  --border-purple: rgba(189, 0, 255, 0.15);
-  --border-glass: rgba(255, 255, 255, 0.05);
-  
-  --glow-cyan: 0 0 15px rgba(0, 240, 255, 0.35);
-  --glow-purple: 0 0 15px rgba(189, 0, 255, 0.35);
-  --glow-accent: 0 0 15px rgba(0, 255, 87, 0.35);
-  
-  --border-radius-lg: 16px;
+  /* Obsidian Studio Semantic Tokens */
+  --bg: #0b0e14;
+  --bg-elevated: #121620;
+  --bg-card-solid: #151a26;
+  --bg-subtle: #0f131c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f5f8;
+  --text-muted: #9aa3b2;
+  --text-dim: #667085;
+  --accent: #2ee59d;
+  --accent-ink: #071a12;
+  --brand: #8b5cf6;
+  --brand-soft: rgba(139, 92, 246, 0.14);
+  --gold: #f5b942;
+  --gold-soft: rgba(245, 185, 66, 0.13);
+  --danger: #f43f5e;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Legacy Token Mappings */
+  --font-main: var(--font-sans);
+
+  --bg-darkest: #0b0e14;
+  --bg-darker: #121620;
+  --bg-dark: #151a26;
+  --bg-card: #151a26;
+  --bg-card-hover: #1b2232;
+
+  --color-primary: #2ee59d;
+  --color-secondary: #8b5cf6;
+  --color-accent: #2ee59d;
+  --color-success: #2ee59d;
+  --color-warning: #f5b942;
+  --color-danger: #f43f5e;
+
+  --text-white: #f3f5f8;
+  --text-color: #f3f5f8;
+
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --border-cyan: rgba(255, 255, 255, 0.14);
+  --border-purple: rgba(139, 92, 246, 0.28);
+  --border-yellow: rgba(245, 185, 66, 0.30);
+
+  --glow-cyan: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --glow-purple: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --glow-accent: 0 4px 14px rgba(46, 229, 157, 0.16);
+
+  --border-radius-lg: 14px;
   --border-radius-md: 10px;
   --border-radius-sm: 6px;
-  
-  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  --transition-fast: all 0.15s ease-out;
-}
 
+  --transition-smooth: all 0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-fast: all 0.12s ease-out;
+}

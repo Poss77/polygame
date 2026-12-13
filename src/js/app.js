@@ -176,10 +176,11 @@ export function switchTab(tabId, subcategory = null) {
     }
   }
 
-  // Update header text
+  // Update header text (read desktop label cleanly so nav badges/tags don't bleed into #view-title)
   const viewTitle = document.getElementById('view-title');
   if (viewTitle) {
-    viewTitle.innerText = targetLink ? targetLink.innerText.trim() : (tabId === 'contact' ? 'Contact & Support' : (tabId === 'faq' ? 'FAQ' : (tabId === 'links' ? 'Links' : (tabId === 'buy-referrals' ? 'Referral Marketplace' : 'Dashboard'))));
+    const desktopLabelEl = targetLink ? targetLink.querySelector('.nav-label-desktop') : null;
+    viewTitle.innerText = desktopLabelEl ? desktopLabelEl.textContent.trim() : (targetLink ? targetLink.innerText.trim() : (tabId === 'holders' ? 'Top Token Holders' : (tabId === 'contact' ? 'Contact & Support' : (tabId === 'faq' ? 'FAQ' : (tabId === 'links' ? 'Links' : (tabId === 'buy-referrals' ? 'Referral Marketplace' : 'Home'))))));
   }
 
   // Update document title & meta description dynamically for SEO

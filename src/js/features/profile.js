@@ -1308,21 +1308,21 @@ export function switchProfileSubTab(subTab) {
     
     if (tabCareerBtn) {
       tabCareerBtn.classList.remove('active');
-      tabCareerBtn.style.background = 'rgba(255,255,255,0.05)';
+      tabCareerBtn.style.background = 'var(--bg-card-solid)';
       tabCareerBtn.style.color = 'var(--text-muted)';
-      tabCareerBtn.style.borderColor = 'var(--border-glass)';
+      tabCareerBtn.style.borderColor = 'var(--border)';
     }
     if (tabMessagesBtn) {
       tabMessagesBtn.classList.remove('active');
-      tabMessagesBtn.style.background = 'rgba(255,255,255,0.05)';
+      tabMessagesBtn.style.background = 'var(--bg-card-solid)';
       tabMessagesBtn.style.color = 'var(--text-muted)';
-      tabMessagesBtn.style.borderColor = 'var(--border-glass)';
+      tabMessagesBtn.style.borderColor = 'var(--border)';
     }
     if (tabRelicsBtn) {
       tabRelicsBtn.classList.add('active');
-      tabRelicsBtn.style.background = 'linear-gradient(135deg, rgba(255,215,0,0.2) 0%, rgba(0,240,255,0.15) 100%)';
-      tabRelicsBtn.style.color = '#fff';
-      tabRelicsBtn.style.borderColor = 'var(--border-cyan)';
+      tabRelicsBtn.style.background = 'var(--gold-soft)';
+      tabRelicsBtn.style.color = 'var(--gold)';
+      tabRelicsBtn.style.borderColor = 'rgba(245, 185, 66, 0.4)';
     }
     if (typeof hydrateAndRenderRelicsVault === 'function') {
       hydrateAndRenderRelicsVault();
@@ -1336,21 +1336,21 @@ export function switchProfileSubTab(subTab) {
 
     if (tabCareerBtn) {
       tabCareerBtn.classList.remove('active');
-      tabCareerBtn.style.background = 'rgba(255,255,255,0.05)';
+      tabCareerBtn.style.background = 'var(--bg-card-solid)';
       tabCareerBtn.style.color = 'var(--text-muted)';
-      tabCareerBtn.style.borderColor = 'var(--border-glass)';
+      tabCareerBtn.style.borderColor = 'var(--border)';
     }
     if (tabRelicsBtn) {
       tabRelicsBtn.classList.remove('active');
-      tabRelicsBtn.style.background = 'rgba(255,255,255,0.05)';
+      tabRelicsBtn.style.background = 'var(--bg-card-solid)';
       tabRelicsBtn.style.color = 'var(--text-muted)';
-      tabRelicsBtn.style.borderColor = 'var(--border-glass)';
+      tabRelicsBtn.style.borderColor = 'var(--border)';
     }
     if (tabMessagesBtn) {
       tabMessagesBtn.classList.add('active');
-      tabMessagesBtn.style.background = 'linear-gradient(135deg, rgba(255,0,85,0.2) 0%, rgba(0,240,255,0.15) 100%)';
-      tabMessagesBtn.style.color = '#fff';
-      tabMessagesBtn.style.borderColor = 'var(--border-cyan)';
+      tabMessagesBtn.style.background = 'rgba(244, 63, 94, 0.14)';
+      tabMessagesBtn.style.color = 'var(--text)';
+      tabMessagesBtn.style.borderColor = 'rgba(244, 63, 94, 0.4)';
     }
 
     if (typeof window.loadPlayerMessages === 'function') {
@@ -1370,21 +1370,21 @@ export function switchProfileSubTab(subTab) {
 
     if (tabCareerBtn) {
       tabCareerBtn.classList.add('active');
-      tabCareerBtn.style.background = 'rgba(0,240,255,0.15)';
-      tabCareerBtn.style.color = 'var(--color-primary)';
-      tabCareerBtn.style.borderColor = 'var(--border-cyan)';
+      tabCareerBtn.style.background = 'rgba(46, 229, 157, 0.12)';
+      tabCareerBtn.style.color = 'var(--accent)';
+      tabCareerBtn.style.borderColor = 'rgba(46, 229, 157, 0.35)';
     }
     if (tabRelicsBtn) {
       tabRelicsBtn.classList.remove('active');
-      tabRelicsBtn.style.background = 'rgba(255,255,255,0.05)';
+      tabRelicsBtn.style.background = 'var(--bg-card-solid)';
       tabRelicsBtn.style.color = 'var(--text-muted)';
-      tabRelicsBtn.style.borderColor = 'var(--border-glass)';
+      tabRelicsBtn.style.borderColor = 'var(--border)';
     }
     if (tabMessagesBtn) {
       tabMessagesBtn.classList.remove('active');
-      tabMessagesBtn.style.background = 'rgba(255,255,255,0.05)';
+      tabMessagesBtn.style.background = 'var(--bg-card-solid)';
       tabMessagesBtn.style.color = 'var(--text-muted)';
-      tabMessagesBtn.style.borderColor = 'var(--border-glass)';
+      tabMessagesBtn.style.borderColor = 'var(--border)';
     }
   }
 }
