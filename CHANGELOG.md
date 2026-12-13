@@ -5,6 +5,32 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Weekly Featured Game Rotation (+10% PGT), Dashboard Launch Fix & Cyber Bubble Stall Guard (`v1.6.075`–`v1.6.079`)**:
+  - **Cyber Bubble Portal & Pace Fix (`v1.6.079`)**: Capped ceiling portal spawns in [`bubble.js`](bubble.js) to 1 extra bubble on Waves 1–3 and 2 max on Wave 4+, and scaled `wavePace` with elapsed time so Wave 1 reaches `1.0x` by 60s.
+  - **Dashboard Game Launch & Featured +10% Sync (`v1.6.078`)**: Fixed `switchGameModeView()` in [`src/js/features/games.js`](src/js/features/games.js) to switch to `#view-games` when launched from Dashboard cards/Spotlight, added `getFeaturedMultiplierForGame()` in [`src/js/core/games-registry.js`](src/js/core/games-registry.js), and synced the `1.10x (+10%)` Featured boost across all 10 Earn Arcade HUDs and breakdowns.
+  - **Weekly Featured Game + Admin Scheduler + Compact Mobile Header (`v1.6.076`–`v1.6.077`)**: Added `global_settings.featured_game_schedule`, `public.get_featured_arcade_game()`, and authoritative `1.10x` multiplier in `end_arcade_session()` ([`supabase/rpcs/02_arcade_sessions.sql`](supabase/rpcs/02_arcade_sessions.sql)), dynamic Spotlight & Arcade tile badge, Admin Portal ISO-week override scheduler ([`tools/admin/admin.html`](tools/admin/admin.html)), and a 3-line mobile top header layout ([`src/css/mobile.css`](src/css/mobile.css)).
+  - **PolySpace Map Toggle (`v1.6.075`)**: Replaced the tiny Expand/Collapse corner icon in [`src/js/features/polyspace-galaxy.js`](src/js/features/polyspace-galaxy.js) with a high-visibility button.
+
+- **Obsidian Studio Full-Sweep UI Redesign (`v1.6.074`)**:
+  - Redesigned the dashboard, sidebar navigation, hero split spotlight card, game cards, and typography under the Obsidian Studio dark theme (`index.html`, `src/css/`).
+
+- **Security Hardening, 3D Rift Radar Polish & Official Support Links (`v1.6.058`–`v1.6.073`)**:
+  - Added `@PossCrypto` X handle links (`v1.6.073`), reduced Cyber Runner earn payout by 25% with persistent `game_metrics.alltime_payout` (`v1.6.072`), restored passkey-gated Admin Portal RPC grants (`v1.6.071`), and tightened Edge Function CORS & `admin_verify_caller` (`v1.6.069`).
+  - Launched auto-generated **PolySpace Weekly Black Hole Rift** (`v1.6.058`–`v1.6.070`) with 30s Mothership invulnerability shields, 1 PGT per ship kill (up to 80/run), 3D shield dome, off-screen Mothership pointers, Galaxy Coordinate Bookmarks, toggleable 300px corner radar minimap, and Neon flight trail.
+  - Added subtle PC/Mobile & bold Fullscreen platform icons on arcade leaderboards (`v1.6.068`), fullscreen Top-Layer Anomaly modal (`v1.6.066`), and mobile Turnstile auto-retry resilience (`v1.6.057`).
+
+- **Loyalty NFTs, Singularity Conqueror, Vault Citadel & Arcade HUD Sync (`v1.6.040`–`v1.6.056`)**:
+  - Added 1-Year, 3-Year & 5-Year Loyalty Member NFTs (`+5%/+15%/+25%` faucet boosts, `v1.6.056`), Singularity Conqueror on-chain Polygon minting (`v1.6.055`), PolySpace **Vault Citadel** ore staking station (`v1.6.044`, `v1.6.048`), 3D Enemy Hologram Codex & Home Planet (`v1.6.040`–`v1.6.045`), and coalesced `syncUI` frame-pacing optimizations (`v1.6.046`–`v1.6.047`).
+  - Synced Astro-Dodge Starship `tierEarnMultiplier` and Relic multipliers cleanly across HUDs (`v1.6.049`–`v1.6.052`) and raised Cyber Bubble base cap to `50.00` PGT (`v1.6.050`).
+
+- **PolySpace 3D Planet Series, 75/25 Arcade Weekly Total Pools & PvP Duels (`v1.6.001`–`v1.6.039`)**:
+  - Introduced the **75/25 Earn Arcade split** (`100%` instant player payout + `+25%` additive Weekly Total prize pools) across all 10 Earn Arcade games (`v1.6.022`, `v1.6.032`, `v1.6.038`), exact net player PGT HUD previews (`v1.6.037`), and continuous 1-day staking yield past lock expiry (`v1.6.039`).
+  - Launched 4 distinct PolySpace 3D planet series with asteroid PGT salvage, tuned enemy curves (`v1.6.001`–`v1.6.029`), Flagship Stats modal on self-click (`v1.6.034`–`v1.6.036`), AFK pilot dimming (`v1.6.015`), and slower 3.2s/round Tactical Duels (`v1.6.033`).
+
+- **PolySpace Public Launch, 2D Galaxy Map, Quantum Leviathan Boss & Black Friday BOGO (`v1.5.893`–`v1.5.999`)**:
+  - Removed the PolySpace beta gate (`v1.5.990`), unified the 2D Galaxy + 6 Mining Planets + **Forge Prime** Refinery + **Bazaar Moon** Trade Exchange (`v1.5.971`–`v1.5.983`), **Aegis Shipyard** (`v1.5.979`), **Vanguard Relay** & hidden coordinate caches (`v1.5.947`, `v1.5.994`), **Quantum Leviathan** World Boss (`v1.5.962`–`v1.5.964`), live Realtime pilot movement, 3D Combat Mode + Singularity Leviathan Boss (`v1.5.923`–`v1.5.965`), and Weekly Total Points leaderboards (`v1.5.976`).
+  - Launched **Black Friday 2026 BOGO NFT Deal** (`v1.5.900`), free onsite-to-onchain Utility NFT mint escrow (`v1.5.899`), server-verified DEX liquidity sync (`v1.5.895`–`v1.5.896`), on-chain PGT burn counter & live UTC clock (`v1.5.893`–`v1.5.894`), and Cyber 2048 skill-gated progression (`v1.5.977`).
+
 - **PolySpace Mineral & Mission Outcome Log Rollback Protection (`v1.5.892`)**:
   - Updated `prevent_direct_balance_mutation()` (`SECURITY INVOKER`) in [`supabase/rpcs/12_anticheat_triggers.sql`](supabase/rpcs/12_anticheat_triggers.sql) and `save_polyspace_state()` in [`supabase/rpcs/06_polyspace_fleet.sql`](supabase/rpcs/06_polyspace_fleet.sql) (migration [`supabase/fix_polyspace_mineral_rollback_guard.sql`](supabase/fix_polyspace_mineral_rollback_guard.sql)) so direct client `PATCH /rest/v1/users` or `save_polyspace_state` calls can never roll back server-awarded PolySpace minerals (`iron`, `titanium`, `quantum`, `pgtOre`), module levels, career totals, or `missionLogs`.
   - Removed `dbPayload.space_state` from direct `PATCH /rest/v1/users` payloads in [`src/js/core/state.js`](src/js/core/state.js) (`equipped_starship` has its own column) and updated [`space.js`](space.js) and [`src/js/features/hangar.js`](src/js/features/hangar.js) to call `window.appState.save()` whenever `spaceState` is mutated so `polygame_state` in `localStorage` never holds stale `spaceState` snapshots.
