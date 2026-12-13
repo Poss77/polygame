@@ -774,6 +774,7 @@ export function updateBlackFridayBannerUI() {
     const m = Math.floor((diffSec % 3600) / 60);
     countdownEl.textContent = `⏳ ${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m left`;
   }
+  banner.style.display = 'flex';
 }
 
 export function resumePendingBlackFridayBogo() {
