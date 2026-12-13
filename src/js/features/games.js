@@ -1,4 +1,4 @@
-import { ARCADE_GAMES_REGISTRY, ARCADE_GAMES_LIST, initArcadeLeaderboardCards } from '../core/games-registry.js';
+import { ARCADE_GAMES_REGISTRY, ARCADE_GAMES_LIST, initArcadeLeaderboardCards, getFeaturedWeeklyGame } from '../core/games-registry.js';
 import { PolyArcadeHost, PolyGameSDK } from '../core/arcade-host.js';
 import { ensureGameLoaded, isGameLoaded } from '../core/game-loader.js';
 export const ARCADE_GAMES = ARCADE_GAMES_LIST;
@@ -231,6 +231,9 @@ export function updateGameTileBadges(settings) {
   const activeSettings = Object.assign({}, defaultFallback, settings || {});
 
   const isWhitelistedTester = isWhitelistedGameTester();
+  const schedule = (window.appState && window.appState.state) ? window.appState.state.featuredGameSchedule : {};
+  const featuredInfo = getFeaturedWeeklyGame(activeSettings, schedule);
+  const featuredKey = featuredInfo ? featuredInfo.gameKey : null;
 
   const cards = document.querySelectorAll('.nft-card[data-game-key], .profile-game-card[data-game-key]');
   cards.forEach(card => {
@@ -246,6 +249,13 @@ export function updateGameTileBadges(settings) {
     }
 
     let badgesHtml = '';
+
+    // 0a. Featured Game of the Week (+10% PGT Bonus)
+    if (featuredKey && key === featuredKey && !card.classList.contains('profile-game-card')) {
+      badgesHtml += `
+        <div class="badge-featured-game" title="Featured Game of the Week (${featuredInfo.weekId}) — +10% PGT Bonus" style="background: linear-gradient(135deg, rgba(0, 255, 136, 0.24), rgba(0, 240, 255, 0.24)); color: #00ff88; border: 1px solid rgba(0, 255, 136, 0.65); font-size: 0.65rem; font-weight: 900; padding: 0.22rem 0.6rem; border-radius: 12px; letter-spacing: 0.5px; box-shadow: 0 0 12px rgba(0, 255, 136, 0.35);">⭐ FEATURED +10% PGT</div>
+      `;
+    }
 
     // 0. Test Mode Check (Hidden from public; only visible to Admin, Ambassadors, and Whitelisted Testers)
     if (conf.test_mode) {

@@ -7,7 +7,7 @@
 // 4. PolyArcadeHost — Unified Outer Frame, Top HUD Bar, Mute Toggle & Fullscreen Controls
 // ============================================================
 
-import { ARCADE_GAMES_REGISTRY } from './games-registry.js';
+import { ARCADE_GAMES_REGISTRY, getFeaturedWeeklyGame } from './games-registry.js';
 
 const EXTRA_GAME_META = {
   roshambo: { key: 'roshambo', title: 'Cyber Roshambo', icon: '✊', category: 'bet', frameMaxWidth: '640px', aspectPreset: 'landscape' },
@@ -120,8 +120,17 @@ export const PolyGameSDK = {
       }
     }
 
-    const total = nftMult * vipMult * ambMult * relicMult * starshipMult;
+    let featuredMult = 1.0;
+    const payoutSettings = (typeof window !== 'undefined' && window.appState && window.appState.state) ? window.appState.state.gamePayoutSettings : {};
+    const featuredSchedule = (typeof window !== 'undefined' && window.appState && window.appState.state) ? window.appState.state.featuredGameSchedule : {};
+    const featuredInfo = getFeaturedWeeklyGame(payoutSettings, featuredSchedule);
+    if (featuredInfo && normalizedKey && featuredInfo.gameKey === normalizedKey) {
+      featuredMult = Number(featuredInfo.bonusMultiplier || 1.10);
+    }
+
+    const total = nftMult * vipMult * ambMult * relicMult * starshipMult * featuredMult;
     const parts = [];
+    if (featuredMult > 1.0) parts.push(`Featured ${featuredMult.toFixed(2)}x (+10%)`);
     if (nftMult > 1.0) parts.push(`NFTs ${nftMult.toFixed(2)}x (+${nftBonusPct}%)`);
     if (vipMult > 1.0) parts.push(`${vipLevel >= 2 ? 'Gold' : 'Silver'} VIP ${vipMult.toFixed(1)}x`);
     if (ambMult > 1.0) parts.push(`Ambassador ${ambMult.toFixed(1)}x`);
@@ -139,6 +148,7 @@ export const PolyGameSDK = {
       ambMult,
       relicMult,
       starshipMult,
+      featuredMult,
       shipTierLabel,
       parts,
       breakdownText

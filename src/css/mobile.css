@@ -185,38 +185,126 @@
     box-sizing: border-box;
   }
 
-  /* Header scaling */
+  /* Header scaling (Compact 3-line mobile topbar) */
   .top-header {
+    position: relative;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin: 0 -1rem 1.25rem;
-    padding: 0.75rem 1rem;
+    align-items: stretch;
+    min-height: 0;
+    gap: 6px;
+    margin: 0 -1rem 0.9rem;
+    padding: 8px 12px;
+  }
+
+  .header-title-container {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .header-title-container h1 {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .live-pill {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    gap: 5px;
   }
 
   .header-actions {
     width: 100%;
-    flex-direction: column;
-    gap: 0.5rem;
+    flex-direction: row;
+    gap: 0;
   }
 
   .wallet-badge {
     width: 100%;
     display: flex;
-    flex-direction: column;
-    padding: 0.5rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 0;
     box-sizing: border-box;
   }
-  
+
   .wallet-balance-pills {
-    flex-wrap: wrap;
-    justify-content: center;
+    flex: 1 0 100%;
     width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
   }
-  
+
+  .wallet-balance-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .token-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 3px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .token-pill .unit {
+    font-size: 10px;
+  }
+
+  .token-pill-action {
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+
+  .token-pill-action.deposit {
+    margin-left: 2px;
+  }
+
+  #btn-header-join-vip {
+    padding: 4px 8px;
+    font-size: 11px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+
+  #wallet-address-display {
+    padding: 4px 8px;
+    font-size: 11px;
+    max-width: 115px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+  }
+
+  #btn-header-logout {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    flex-shrink: 0;
+  }
+
   #btn-wallet-connect {
-    width: 100%;
+    width: auto;
+    flex: 1 1 auto;
     justify-content: center;
+    padding: 5px 10px;
+    font-size: 11.5px;
   }
 
   /* Ensure inline display:none and grid-category-hidden are 100% respected on mobile */

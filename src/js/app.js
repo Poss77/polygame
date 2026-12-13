@@ -307,6 +307,7 @@ export function switchTab(tabId, subcategory = null) {
   if (tabId === 'dashboard') {
     if (typeof renderDailyQuestsUI === 'function') renderDailyQuestsUI();
     if (typeof loadSitewideStats === 'function') loadSitewideStats();
+    if (typeof window.renderDashboardSpotlight === 'function') window.renderDashboardSpotlight();
   }
   if (tabId === 'games') {
     if (subcategory && typeof window.switchGameCategory === 'function') {

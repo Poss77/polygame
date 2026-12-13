@@ -36,7 +36,9 @@ export const ARCADE_GAMES_REGISTRY = {
     archiveScoreField: 'astrododge_score',
     aspectPreset: 'landscape',
     frameMaxWidth: '640px',
-    touchPreset: 'pointer_touch'
+    touchPreset: 'pointer_touch',
+    spotlightTagline: 'Warp Speed · Dodge Mines & Boss Raids',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(0, 240, 255, 0.22), transparent 60%), linear-gradient(135deg, #0d1b2e 0%, #102a42 100%)'
   },
   invaders: {
     key: 'invaders',
@@ -69,7 +71,9 @@ export const ARCADE_GAMES_REGISTRY = {
     archiveScoreField: 'invaders_score',
     aspectPreset: 'landscape',
     frameMaxWidth: '640px',
-    touchPreset: 'pointer_touch'
+    touchPreset: 'pointer_touch',
+    spotlightTagline: 'Sector Assault · Spread Cannons & UFO Waves',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(0, 255, 136, 0.20), transparent 60%), linear-gradient(135deg, #0d211d 0%, #102b36 100%)'
   },
   drift: {
     key: 'drift',
@@ -104,7 +108,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'landscape',
     frameMaxWidth: '640px',
     touchPreset: 'left_right_action',
-    controlsHudId: 'drift-controls-hud'
+    controlsHudId: 'drift-controls-hud',
+    spotlightTagline: 'Synthwave 3D Racer · Nitro Overdrive & Orbs',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(255, 0, 128, 0.22), transparent 60%), linear-gradient(135deg, #251026 0%, #161835 100%)'
   },
   stacker: {
     key: 'stacker',
@@ -143,7 +149,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'classic',
     frameMaxWidth: '640px',
     touchPreset: 'pointer_touch',
-    controlsHudId: 'stacker-controls-hud'
+    controlsHudId: 'stacker-controls-hud',
+    spotlightTagline: 'Precision Neon Towers · Combo Block Drops',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(245, 185, 66, 0.24), transparent 60%), linear-gradient(135deg, #241b0c 0%, #191928 100%)'
   },
   skeet: {
     key: 'skeet',
@@ -178,7 +186,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'landscape',
     frameMaxWidth: '800px',
     touchPreset: 'pointer_touch',
-    controlsHudId: 'skeet-touchpad'
+    controlsHudId: 'skeet-touchpad',
+    spotlightTagline: 'Twin-Barrel Laser · 10x Air Clay Combos',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(255, 102, 0, 0.22), transparent 60%), linear-gradient(135deg, #26140e 0%, #171c2e 100%)'
   },
   defense: {
     key: 'defense',
@@ -213,7 +223,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'landscape',
     frameMaxWidth: '800px',
     touchPreset: 'pointer_touch',
-    controlsHudId: 'defense-turret-bar'
+    controlsHudId: 'defense-turret-bar',
+    spotlightTagline: 'Tactical Grid Turrets · Defend the Core',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(0, 210, 255, 0.22), transparent 60%), linear-gradient(135deg, #0e1c2b 0%, #181a30 100%)'
   },
   runner: {
     key: 'runner',
@@ -248,7 +260,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'landscape',
     frameMaxWidth: '640px',
     touchPreset: 'swipe',
-    controlsHudId: 'runner-controls-hud'
+    controlsHudId: 'runner-controls-hud',
+    spotlightTagline: 'Infinite Hyper-Parkour · Vaults & Data Shards',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(0, 240, 255, 0.24), transparent 60%), linear-gradient(135deg, #0c2231 0%, #1d1538 100%)'
   },
   q2048: {
     key: 'q2048',
@@ -283,7 +297,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'portrait',
     frameMaxWidth: '500px',
     touchPreset: 'swipe',
-    controlsHudId: 'q2048-controls-hud'
+    controlsHudId: 'q2048-controls-hud',
+    spotlightTagline: 'Quantum Matrix · Merge to 2048 & Multiplier Tiles',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.24), transparent 60%), linear-gradient(135deg, #1f1233 0%, #131c2e 100%)'
   },
   tetris: {
     key: 'tetris',
@@ -319,7 +335,9 @@ export const ARCADE_GAMES_REGISTRY = {
     aspectPreset: 'portrait',
     frameMaxWidth: '500px',
     touchPreset: 'dpad_action',
-    controlsHudId: 'tetris-controls-hud'
+    controlsHudId: 'tetris-controls-hud',
+    spotlightTagline: 'Hyper-Speed Falling Blocks · Back-to-Back Clears',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(213, 0, 249, 0.24), transparent 60%), linear-gradient(135deg, #241033 0%, #14192e 100%)'
   },
   bubble: {
     key: 'bubble',
@@ -352,11 +370,120 @@ export const ARCADE_GAMES_REGISTRY = {
     archiveScoreField: 'bubble_score',
     aspectPreset: 'landscape',
     frameMaxWidth: '640px',
-    touchPreset: 'pointer_touch'
+    touchPreset: 'pointer_touch',
+    spotlightTagline: '5 rotating arenas · Sticky Wire & 2x Harpoon',
+    spotlightGradient: 'radial-gradient(circle at 20% 25%, rgba(255, 42, 133, 0.24), transparent 60%), linear-gradient(135deg, #251029 0%, #151830 100%)'
   }
 };
 
 export const ARCADE_GAMES_LIST = Object.values(ARCADE_GAMES_REGISTRY);
+
+export const FEATURED_ROTATION_ORDER = [
+  'bubble', 'astrododge', 'runner', 'invaders', 'drift',
+  'skeet', 'q2048', 'tetris', 'stacker', 'defense'
+];
+
+export const FEATURED_BONUS_MULTIPLIER = 1.10;
+const FEATURED_EPOCH_ANCHOR_SEC = 1767571200; // Monday 2026-01-05 00:00:00 UTC
+
+/**
+ * Returns the canonical ISO 8601 UTC week string (e.g., "2026-W50"),
+ * matching PostgreSQL TO_CHAR(NOW() AT TIME ZONE 'UTC', 'IYYY-"W"IW').
+ */
+export function getCurrentIsoWeekId(date = new Date()) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+/**
+ * Returns UTC Monday 00:00:00 and NEXT Monday 00:00:00 for a given date.
+ */
+export function getUtcWeekBounds(date = new Date()) {
+  const dayNum = date.getUTCDay() || 7; // 1=Mon..7=Sun
+  const startUtc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - (dayNum - 1)));
+  const endUtc = new Date(startUtc.getTime() + 7 * 86400000);
+  return { startUtc, endUtc };
+}
+
+/**
+ * Resolves the active Featured Game of the Week (manual admin override or
+ * deterministic Monday 00:00 UTC auto-rotation across eligible public Earn games).
+ */
+export function getFeaturedWeeklyGame(payoutSettings, schedule, date = new Date()) {
+  const defaultPayoutFallbacks = {
+    stacker: { vip_only: true, test_mode: false, harvest_enabled: true },
+    defense: { vip_only: false, test_mode: true, harvest_enabled: true }
+  };
+  const resolvedSettings = Object.assign({}, defaultPayoutFallbacks, payoutSettings || {});
+  const resolvedSchedule = (schedule && typeof schedule === 'object') ? schedule : {};
+  const weekId = getCurrentIsoWeekId(date);
+  const { startUtc, endUtc } = getUtcWeekBounds(date);
+
+  const rawOverride = typeof resolvedSchedule[weekId] === 'string' ? resolvedSchedule[weekId].trim() : '';
+  if (rawOverride && ARCADE_GAMES_REGISTRY[rawOverride]) {
+    return {
+      gameKey: rawOverride,
+      game: ARCADE_GAMES_REGISTRY[rawOverride],
+      weekId,
+      isOverride: true,
+      bonusMultiplier: FEATURED_BONUS_MULTIPLIER,
+      bonusPct: 10,
+      weekStartAt: startUtc,
+      nextRotationAt: endUtc
+    };
+  }
+
+  let eligible = FEATURED_ROTATION_ORDER.filter((key) => {
+    const conf = resolvedSettings[key] || {};
+    const isTest = Boolean(conf.test_mode);
+    const isVip = Boolean(conf.vip_only);
+    const harvestOk = conf.harvest_enabled !== false;
+    return !isTest && !isVip && harvestOk;
+  });
+
+  if (eligible.length === 0) {
+    eligible = ['bubble', 'astrododge', 'runner', 'invaders', 'drift', 'skeet', 'q2048', 'tetris'];
+  }
+
+  const nowSec = Math.floor(date.getTime() / 1000);
+  const weekIndex = Math.floor((nowSec - FEATURED_EPOCH_ANCHOR_SEC) / 604800);
+  const pickIdx = ((weekIndex % eligible.length) + eligible.length) % eligible.length;
+  const gameKey = eligible[pickIdx] || 'bubble';
+
+  return {
+    gameKey,
+    game: ARCADE_GAMES_REGISTRY[gameKey] || ARCADE_GAMES_REGISTRY.bubble,
+    weekId,
+    isOverride: false,
+    bonusMultiplier: FEATURED_BONUS_MULTIPLIER,
+    bonusPct: 10,
+    weekStartAt: startUtc,
+    nextRotationAt: endUtc
+  };
+}
+
+/**
+ * Generates an ordered list of the next N UTC weeks for Admin scheduling.
+ */
+export function getUpcomingIsoWeeks(count = 8, fromDate = new Date()) {
+  const { startUtc } = getUtcWeekBounds(fromDate);
+  const weeks = [];
+  for (let i = 0; i < count; i++) {
+    const monday = new Date(startUtc.getTime() + i * 7 * 86400000);
+    const sunday = new Date(monday.getTime() + 6 * 86400000);
+    weeks.push({
+      weekId: getCurrentIsoWeekId(monday),
+      startDate: monday,
+      endDate: sunday,
+      isCurrent: i === 0
+    });
+  }
+  return weeks;
+}
 
 /**
  * Generates and populates the inner HTML of all 9 arcade leaderboard cards
@@ -407,6 +534,10 @@ export function initArcadeLeaderboardCards() {
 if (typeof window !== 'undefined') {
   window.ARCADE_GAMES_REGISTRY = ARCADE_GAMES_REGISTRY;
   window.ARCADE_GAMES_LIST = ARCADE_GAMES_LIST;
+  window.FEATURED_ROTATION_ORDER = FEATURED_ROTATION_ORDER;
+  window.getCurrentIsoWeekId = getCurrentIsoWeekId;
+  window.getFeaturedWeeklyGame = getFeaturedWeeklyGame;
+  window.getUpcomingIsoWeeks = getUpcomingIsoWeeks;
   window.initArcadeLeaderboardCards = initArcadeLeaderboardCards;
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {

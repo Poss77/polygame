@@ -462,22 +462,22 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Direct parallel stylesheets (eliminates @import waterfall) -->
-  <link rel="stylesheet" href="src/css/variables.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/base.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/layout.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/sidebar.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/main_content.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/views.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/features/faucet.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/features/games.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/features/nft.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/features/staking.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/features/referrals.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/features/profile.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/modals.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/notifications.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/animations.css?v=1.6.074">
-  <link rel="stylesheet" href="src/css/mobile.css?v=1.6.074">
+  <link rel="stylesheet" href="src/css/variables.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/base.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/layout.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/sidebar.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/main_content.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/views.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/features/faucet.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/features/games.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/features/nft.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/features/staking.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/features/referrals.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/features/profile.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/modals.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/notifications.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/animations.css?v=1.6.077">
+  <link rel="stylesheet" href="src/css/mobile.css?v=1.6.077">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -715,24 +715,28 @@ twq('config','ri5fg');
             </div>
           </div>
 
-          <div class="obsidian-spotlight">
+          <div class="obsidian-spotlight" id="dashboard-featured-spotlight">
             <div class="spotlight-head">
               <span style="color: var(--text-muted); font-weight: 600;">Featured this week</span>
-              <span class="spotlight-tag">NEW UPDATE</span>
+              <span class="spotlight-tag" id="spotlight-tag">+10% PGT BONUS</span>
             </div>
-            <div class="spotlight-art">
-              <div class="spotlight-art-title">Cyber Bubble</div>
-              <div class="spotlight-art-sub">5 rotating arenas · Sticky Wire &amp; 2x Harpoon</div>
+            <div class="spotlight-art" id="spotlight-art">
+              <div class="spotlight-art-title" id="spotlight-art-title">Cyber Bubble</div>
+              <div class="spotlight-art-sub" id="spotlight-art-sub">5 rotating arenas · Sticky Wire &amp; 2x Harpoon</div>
+            </div>
+            <div class="spotlight-row">
+              <span>Current #1 Leader</span>
+              <strong id="spotlight-leader-val" style="color: var(--color-primary);">Loading...</strong>
             </div>
             <div class="spotlight-row">
               <span>Weekly Prize Pool</span>
-              <strong>150,000 PGT</strong>
+              <strong id="spotlight-pool-val">50,000 PGT</strong>
             </div>
             <div class="spotlight-row">
-              <span>Relic Drops</span>
-              <strong>Season 2 Active</strong>
+              <span>Spotlight Boost</span>
+              <strong id="spotlight-bonus-val" style="color: #00ff88;">+10% PGT (1.10x)</strong>
             </div>
-            <button class="btn-secondary" onclick="switchGameModeView('bubble')" style="width: 100%;">Launch Cyber Bubble →</button>
+            <button class="btn-secondary" id="spotlight-launch-btn" onclick="switchGameModeView('bubble')" style="width: 100%;">Launch Cyber Bubble →</button>
           </div>
         </div>
 
@@ -4928,7 +4932,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.074</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.077</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5637,7 +5641,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.074"></script>
+  <script type="module" src="src/js/app.js?v=1.6.077"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

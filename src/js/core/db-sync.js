@@ -1,4 +1,4 @@
-import { ARCADE_GAMES_LIST } from './games-registry.js';
+import { ARCADE_GAMES_LIST, getFeaturedWeeklyGame } from './games-registry.js';
 import { supabase, ADMIN_WALLET_ADDRESS, BURN_RECEIVER_ADDRESS, web3Provider, realSigner, setWeb3Provider, setRealSigner, APP_VERSION } from './config.js';
 import { sfx } from './audio.js';
 import { appState, PolyState } from './state.js';
@@ -2034,6 +2034,9 @@ export function applyGlobalSettings(data) {
   if (data.turnstile_arcade_vip_bypass !== undefined && data.turnstile_arcade_vip_bypass !== null) {
     appState.update({ turnstileArcadeVipBypass: Boolean(data.turnstile_arcade_vip_bypass) });
   }
+  if (data.featured_game_schedule !== undefined) {
+    appState.update({ featuredGameSchedule: data.featured_game_schedule || {} });
+  }
   if (data.game_payout_settings) {
     appState.update({ gamePayoutSettings: data.game_payout_settings });
     updateLeaderboardPoolHeaders(data.game_payout_settings);
@@ -2043,7 +2046,10 @@ export function applyGlobalSettings(data) {
     if (typeof window.loadTopWeeklyArcadePlayers === 'function') {
       window.loadTopWeeklyArcadePlayers();
     }
+  } else if (data.featured_game_schedule !== undefined && typeof window.updateGameTileBadges === 'function') {
+    window.updateGameTileBadges();
   }
+  renderDashboardSpotlight();
   // 🛡️ Webhook Concealment: Purge any legacy webhook URLs from client storage
   try {
     localStorage.removeItem('polygame_discord_webhooks');
@@ -2066,6 +2072,106 @@ export function applyGlobalSettings(data) {
   }
 }
 window.applyGlobalSettings = applyGlobalSettings;
+
+let _spotlightLeaderCache = { gameKey: '', scoreField: '', label: '', fetchedAt: 0 };
+
+export async function renderDashboardSpotlight(forceLeaderRefresh = false) {
+  if (typeof document === 'undefined') return;
+  const cardEl = document.getElementById('dashboard-featured-spotlight');
+  if (!cardEl) return;
+
+  const stateObj = getAppState()?.state || {};
+  const featured = getFeaturedWeeklyGame(stateObj.gamePayoutSettings, stateObj.featuredGameSchedule);
+  if (!featured || !featured.game) return;
+
+  const game = featured.game;
+  const payoutConf = (stateObj.gamePayoutSettings && stateObj.gamePayoutSettings[featured.gameKey]) || {};
+  const poolAmount = Number(payoutConf.pool_pgt || game.defaultPool || 50000);
+
+  const tagEl = document.getElementById('spotlight-tag');
+  const artEl = document.getElementById('spotlight-art');
+  const titleEl = document.getElementById('spotlight-art-title');
+  const subEl = document.getElementById('spotlight-art-sub');
+  const poolEl = document.getElementById('spotlight-pool-val');
+  const bonusEl = document.getElementById('spotlight-bonus-val');
+  const launchBtn = document.getElementById('spotlight-launch-btn');
+  const leaderEl = document.getElementById('spotlight-leader-val');
+
+  if (tagEl) {
+    tagEl.textContent = '+10% PGT BONUS';
+    tagEl.title = `Featured Game (${featured.weekId}${featured.isOverride ? ' · Scheduled' : ' · Auto-Rotation'})`;
+  }
+  if (artEl && game.spotlightGradient) {
+    artEl.style.background = game.spotlightGradient;
+  }
+  if (titleEl) {
+    titleEl.textContent = game.title;
+  }
+  if (subEl) {
+    subEl.textContent = game.spotlightTagline || game.lbSubtitle || '';
+  }
+  if (poolEl) {
+    poolEl.textContent = `${poolAmount.toLocaleString()} PGT`;
+  }
+  if (bonusEl) {
+    bonusEl.textContent = `+10% PGT (${featured.bonusMultiplier.toFixed(2)}x)`;
+  }
+  if (launchBtn) {
+    launchBtn.textContent = `Launch ${game.title} →`;
+    launchBtn.setAttribute('onclick', `switchGameModeView('${game.modeView}')`);
+  }
+
+  if (!leaderEl) return;
+
+  const scoreField = game.scoreField;
+  const now = Date.now();
+  if (
+    !forceLeaderRefresh &&
+    _spotlightLeaderCache.gameKey === featured.gameKey &&
+    _spotlightLeaderCache.scoreField === scoreField &&
+    (now - _spotlightLeaderCache.fetchedAt) < 15000 &&
+    _spotlightLeaderCache.label
+  ) {
+    leaderEl.textContent = _spotlightLeaderCache.label;
+    return;
+  }
+
+  if (!supabase || !scoreField) {
+    leaderEl.textContent = 'Be the 1st this week!';
+    return;
+  }
+
+  try {
+    const { data: topRows, error } = await supabase
+      .from('users')
+      .select(`username, player_id, linked_wallet_address, ${scoreField}`)
+      .gt(scoreField, 0)
+      .or('is_banned.is.null,is_banned.eq.false')
+      .order(scoreField, { ascending: false })
+      .limit(1);
+
+    if (error || !topRows || topRows.length === 0) {
+      _spotlightLeaderCache = { gameKey: featured.gameKey, scoreField, label: 'Be the 1st this week!', fetchedAt: now };
+      leaderEl.textContent = 'Be the 1st this week!';
+      return;
+    }
+
+    const row = topRows[0];
+    const scoreVal = Number(row[scoreField] || 0);
+    const rawName = (row.username && row.username.trim())
+      ? row.username.trim()
+      : (row.linked_wallet_address
+          ? `${row.linked_wallet_address.slice(0, 6)}...${row.linked_wallet_address.slice(-4)}`
+          : (row.player_id ? `${row.player_id.slice(0, 6)}...${row.player_id.slice(-4)}` : 'Player'));
+    const safeName = rawName.length > 14 ? `${rawName.slice(0, 12)}…` : rawName;
+    const label = `${safeName} · ${scoreVal.toLocaleString()} pts`;
+    _spotlightLeaderCache = { gameKey: featured.gameKey, scoreField, label, fetchedAt: now };
+    leaderEl.textContent = label;
+  } catch (e) {
+    leaderEl.textContent = _spotlightLeaderCache.label || 'Be the 1st this week!';
+  }
+}
+window.renderDashboardSpotlight = renderDashboardSpotlight;
 
 export async function syncGlobalSettings() {
   // 1. Instant Cache Hydration: Apply cached settings immediately with zero network delay

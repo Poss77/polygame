@@ -169,7 +169,11 @@ export class PolyState {
       // Cloudflare Turnstile Arcade Anti-Bot Shield (PLAN-010)
       turnstileArcadeEnabled: true,
       turnstileArcadeFrequency: 3,
-      turnstileArcadeVipBypass: false
+      turnstileArcadeVipBypass: false,
+
+      // Arcade Payout Rules & Weekly Featured Game Schedule
+      gamePayoutSettings: {},
+      featuredGameSchedule: {}
     };
 
     this._dbSaveTimer = null;
