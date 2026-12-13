@@ -486,6 +486,22 @@ export function getUpcomingIsoWeeks(count = 8, fromDate = new Date()) {
 }
 
 /**
+ * Returns the active weekly featured bonus multiplier (1.10) if `gameKey`
+ * matches the currently featured Earn game, or 1.0 otherwise.
+ */
+export function getFeaturedMultiplierForGame(gameKey) {
+  const keyMap = { arcade: 'astrododge', catcher: 'stacker' };
+  const normalized = keyMap[gameKey] || gameKey;
+  if (!normalized) return 1.0;
+  const stateObj = (typeof window !== 'undefined' && window.appState && window.appState.state) ? window.appState.state : {};
+  const featured = getFeaturedWeeklyGame(stateObj.gamePayoutSettings, stateObj.featuredGameSchedule);
+  if (featured && featured.gameKey === normalized) {
+    return Number(featured.bonusMultiplier || FEATURED_BONUS_MULTIPLIER);
+  }
+  return 1.0;
+}
+
+/**
  * Generates and populates the inner HTML of all 9 arcade leaderboard cards
  * from the unified ARCADE_GAMES_REGISTRY so index.html only needs mount divs.
  */
@@ -538,6 +554,7 @@ if (typeof window !== 'undefined') {
   window.getCurrentIsoWeekId = getCurrentIsoWeekId;
   window.getFeaturedWeeklyGame = getFeaturedWeeklyGame;
   window.getUpcomingIsoWeeks = getUpcomingIsoWeeks;
+  window.getFeaturedMultiplierForGame = getFeaturedMultiplierForGame;
   window.initArcadeLeaderboardCards = initArcadeLeaderboardCards;
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') {

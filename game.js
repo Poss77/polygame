@@ -556,12 +556,19 @@ class NeonAstroDodge {
     const ambMult = appState.state.isAmbassador ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
     const starshipMult = this.nftTierEarnMultiplier || 1.0;
-    const initialPlayerMult = nftMult * vipMult * ambMult * relicMult * starshipMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('astrododge') : 1.0;
+    const initialPlayerMult = nftMult * vipMult * ambMult * relicMult * starshipMult * featuredMult;
+    this._cachedFeaturedMult = featuredMult;
     this._cachedPlayerMult = initialPlayerMult;
     this._cachedGlobalEarnMult = (typeof appState !== 'undefined' && appState.state && appState.state.globalEarnMultiplier !== undefined) ? Number(appState.state.globalEarnMultiplier) : 1.0;
     this._cachedShipRarity = this.nftRarity || (this.nftDna && window.PolyHangar && typeof window.PolyHangar.getStarshipRarity === 'function' ? window.PolyHangar.getStarshipRarity(this.nftDna) : null);
     const boostLabel = document.getElementById('game-nft-boost-label');
-    if (boostLabel) boostLabel.innerText = `${initialPlayerMult.toFixed(1)}x`;
+    const initialFeatBadge = featuredMult > 1.0 ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+    const initialBoostHtml = `${initialPlayerMult.toFixed(2)}x${initialFeatBadge}`;
+    if (boostLabel) {
+      boostLabel.innerHTML = initialBoostHtml;
+      this._lastBoostVal = initialBoostHtml;
+    }
     this.bonusTokensCollected = 0;
     this.sessionId = sessId;
     this.sessionRelicsDroppedCount = 0;
@@ -617,7 +624,8 @@ class NeonAstroDodge {
     const ambMult = isAmb ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
     const starshipMult = this.nftTierEarnMultiplier || 1.0;
-    const playerMult = nftMult * vipMult * ambMult * relicMult * starshipMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('astrododge') : 1.0;
+    const playerMult = nftMult * vipMult * ambMult * relicMult * starshipMult * featuredMult;
     
     const cleanScore = Math.floor(this.score || 0);
 
@@ -690,7 +698,8 @@ class NeonAstroDodge {
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.8rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.8rem;">(Silver VIP 1.5x)</span>') : '') +
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.8rem;">(Ambassador 2.0x)</span>' : '') +
       (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
-      (starshipMult > 1.0 ? (this.isTier3PlusShip ? ` 🚀 <span style="color:#00f0ff; font-size:0.8rem;">(Tier 3+ Ship ${starshipLabelMult}x)</span>` : ` 🚀 <span style="color:#00f0ff; font-size:0.8rem;">(Starship ${starshipLabelMult}x)</span>`) : '');
+      (starshipMult > 1.0 ? (this.isTier3PlusShip ? ` 🚀 <span style="color:#00f0ff; font-size:0.8rem;">(Tier 3+ Ship ${starshipLabelMult}x)</span>` : ` 🚀 <span style="color:#00f0ff; font-size:0.8rem;">(Starship ${starshipLabelMult}x)</span>`) : '') +
+      (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
 
     const isPlayerConnected = (window.appState && typeof window.appState.isPlayerConnected === 'function') ? window.appState.isPlayerConnected() : false;
     let verifiedPgt = this.sessionId ? finalPgt : (isPlayerConnected ? 0.0 : finalPgt);
@@ -746,7 +755,7 @@ class NeonAstroDodge {
       descEl.innerHTML = `
         ${isNewHigh ? '<strong style="color:var(--color-warning);">🏆 NEW HIGH SCORE!</strong><br>' : ''}
         Score: <strong style="color:var(--color-primary);">${cleanScore.toLocaleString()}</strong> | Shards: <strong style="color:var(--color-accent);">${this.shardsCollected}</strong>${this.bossDefeatedCount > 0 ? ` | Bosses: <strong style="color:#ff0055;">☠️ ${this.bossDefeatedCount}</strong>` : ''}<br>
-        <span style="font-size:0.9rem; color:var(--text-muted);">Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(1)}x</strong> (${multis.nftGameMultiplier}% NFT${vipBadgeStr})</span><br>
+        <span style="font-size:0.9rem; color:var(--text-muted);">Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(2)}x</strong> (${multis.nftGameMultiplier}% NFT${vipBadgeStr})</span><br>
         <span style="font-size:1.1rem; font-weight:800; color:var(--color-success); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
           <span>Final Payout: ${payoutDisplay}</span>
           <span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">
@@ -1056,10 +1065,11 @@ class NeonAstroDodge {
       }
 
       if (!this._boostLabelEl) this._boostLabelEl = document.getElementById('game-nft-boost-label');
-      const boostStr = `${playerMult.toFixed(1)}x`;
-      if (this._boostLabelEl && this._lastBoostVal !== boostStr) {
-        this._lastBoostVal = boostStr;
-        this._boostLabelEl.textContent = boostStr;
+      const featBadge = (this._cachedFeaturedMult > 1.0) ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+      const boostHtml = `${playerMult.toFixed(2)}x${featBadge}`;
+      if (this._boostLabelEl && this._lastBoostVal !== boostHtml) {
+        this._lastBoostVal = boostHtml;
+        this._boostLabelEl.innerHTML = boostHtml;
       }
     } else {
       this._hudTick++;

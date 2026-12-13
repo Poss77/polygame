@@ -326,7 +326,9 @@ class CyberStackerGame {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
-    this._cachedPlayerMult = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('stacker') : 1.0;
+    this._cachedFeaturedMult = featuredMult;
+    this._cachedPlayerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
     this._cachedGlobalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined)
       ? Number(window.appState.state.globalEarnMultiplier)
       : 1.0;
@@ -857,10 +859,11 @@ class CyberStackerGame {
       this._earnedEl.textContent = earnedStr;
     }
     if (!this._boostLabelEl) this._boostLabelEl = document.getElementById('stacker-nft-boost-label');
-    const boostStr = `${playerMult.toFixed(1)}x`;
+    const featBadge = (this._cachedFeaturedMult > 1.0) ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+    const boostStr = `${playerMult.toFixed(2)}x${featBadge}`;
     if (this._boostLabelEl && this._lastBoostStr !== boostStr) {
       this._lastBoostStr = boostStr;
-      this._boostLabelEl.textContent = boostStr;
+      this._boostLabelEl.innerHTML = boostStr;
     }
   }
 
@@ -1097,7 +1100,8 @@ class CyberStackerGame {
     const isAmb = window.appState && window.appState.state && window.appState.state.isAmbassador;
     const ambMult = isAmb ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
-    const playerMult = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('stacker') : 1.0;
+    const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
 
     const cleanScore = Math.floor(this.score || 0);
 
@@ -1201,9 +1205,10 @@ class CyberStackerGame {
 
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.8rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.8rem;">(Silver VIP 1.5x)</span>') : '') +
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.8rem;">(Ambassador 2.0x)</span>' : '') +
-      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '');
+      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
+      (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
     if (multBreakdownEl) {
-      multBreakdownEl.innerHTML = `Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(1)}x</strong> (${nftPct}% NFT${vipBadgeStr})`;
+      multBreakdownEl.innerHTML = `Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(2)}x</strong> (${nftPct}% NFT${vipBadgeStr})`;
     }
 
     if (highscoreText) {

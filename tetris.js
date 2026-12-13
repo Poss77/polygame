@@ -1235,7 +1235,8 @@ class CyberTetrisGame {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const isAmb = !!(window.appState && window.appState.state && window.appState.state.isAmbassador);
     const ambMult = isAmb ? 2.0 : 1.0;
-    const playerMult = nftMult * relicMult * vipMult * ambMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('tetris') : 1.0;
+    const playerMult = nftMult * relicMult * vipMult * ambMult * featuredMult;
 
     const globalEarnMult = (window.appState && window.appState.state && (window.appState.state.globalEarnMultiplier !== undefined || window.appState.state.globalArcadeEarnMultiplier !== undefined))
       ? Number(window.appState.state.globalEarnMultiplier !== undefined ? window.appState.state.globalEarnMultiplier : window.appState.state.globalArcadeEarnMultiplier)
@@ -1272,9 +1273,10 @@ class CyberTetrisGame {
 
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.8rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.8rem;">(Silver VIP 1.5x)</span>') : '') + 
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.8rem;">(Amb 2.0x)</span>' : '') +
-      (isApex ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Apex 1.5x)</span>' : '');
+      (isApex ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Apex 1.5x)</span>' : '') +
+      (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
     if (multBreakdown) {
-      multBreakdown.innerHTML = `Base: <strong style="color:#fff;">${rawBase.toFixed(2)} PGT</strong> • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(1)}x</strong> (${nftPct}% NFT${vipBadgeStr})`;
+      multBreakdown.innerHTML = `Base: <strong style="color:#fff;">${rawBase.toFixed(2)} PGT</strong> • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(2)}x</strong> (${nftPct}% NFT${vipBadgeStr})`;
     }
     if (finalPgtEl) finalPgtEl.innerText = 'Settling...';
     if (highscoreText) highscoreText.style.display = 'none';
@@ -1335,7 +1337,7 @@ class CyberTetrisGame {
     }
 
     if (multBreakdown) {
-      multBreakdown.innerHTML = `Base: <strong style="color:#fff;">${verifiedBase.toFixed(2)} PGT</strong> • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(1)}x</strong> (${nftPct}% NFT${vipBadgeStr})`;
+      multBreakdown.innerHTML = `Base: <strong style="color:#fff;">${verifiedBase.toFixed(2)} PGT</strong> • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(2)}x</strong> (${nftPct}% NFT${vipBadgeStr})`;
     }
 
     if (highscoreText) {

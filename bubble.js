@@ -553,11 +553,16 @@ class BubbleTroubleGame {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
-    this._cachedPlayerMult = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('bubble') : 1.0;
+    this._cachedFeaturedMult = featuredMult;
+    this._cachedPlayerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
     this._cachedGlobalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined)
       ? Number(window.appState.state.globalEarnMultiplier)
       : 1.0;
-    if (this._boostLabelEl) this._boostLabelEl.textContent = `${parseFloat(this._cachedPlayerMult || 1).toFixed(1)}x`;
+    if (this._boostLabelEl) {
+      const featBadge = featuredMult > 1.0 ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+      this._boostLabelEl.innerHTML = `${parseFloat(this._cachedPlayerMult || 1).toFixed(2)}x${featBadge}`;
+    }
 
     this.spawnWave(1);
     this.updateLiveHud();
@@ -1244,10 +1249,12 @@ class BubbleTroubleGame {
     const isAmb = !!(window.appState && window.appState.state && window.appState.state.isAmbassador);
     const ambMult = isAmb ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
-    const playerMult = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('bubble') : 1.0;
+    const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.8rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.8rem;">(Silver VIP 1.5x)</span>') : '') +
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.8rem;">(Ambassador 2.0x)</span>' : '') +
-      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '');
+      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
+      (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
 
     const cleanScore = Math.floor(this.score || 0);
     const globalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined)
@@ -1321,7 +1328,7 @@ class BubbleTroubleGame {
           <div class="game-title" style="color: #ff2a85; font-size: 1.4rem; margin-bottom: 0.35rem;">🫧 Run Complete!</div>
           ${isNewHigh ? '<div style="color: #ffd700; font-weight: 800; font-size: 0.85rem; margin-bottom: 0.35rem;">🏆 NEW PERSONAL BEST!</div>' : ''}
           <div style="font-size: 1rem; color: #e2e8f0; margin-bottom: 0.25rem;">Score: <strong style="color: #00f0ff;">${cleanScore.toLocaleString()}</strong> | Popped: <strong style="color: var(--color-accent);">${this.ballsPopped}</strong> • ${timeStr}</div>
-          <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.45rem; line-height: 1.4;">Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color: var(--color-secondary);">${playerMult.toFixed(1)}x</strong> (${multis.nftGameMultiplier || 0}% NFT${vipBadgeStr})</div>
+          <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.45rem; line-height: 1.4;">Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color: var(--color-secondary);">${playerMult.toFixed(2)}x</strong> (${multis.nftGameMultiplier || 0}% NFT${vipBadgeStr})</div>
           <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-success); display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem;">
             <span>Final Payout: ${payoutDisplay}</span>
             <span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">

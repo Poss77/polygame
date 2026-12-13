@@ -340,6 +340,12 @@ export function switchGameModeView(mode) {
     return;
   }
 
+  // Ensure Games view is active when launched directly from Dashboard or external links
+  const gamesViewEl = document.getElementById('view-games');
+  if (gamesViewEl && !gamesViewEl.classList.contains('active') && typeof window.switchTab === 'function') {
+    window.switchTab('games');
+  }
+
   const activeContainer = document.getElementById('active-game-container');
   const tabsContainer = document.getElementById('games-category-tabs');
   
@@ -681,6 +687,24 @@ export function switchGameModeView(mode) {
   // Synchronize Unified Arcade Top HUD Bar (Game Badge, Active Multiplier Pill, Audio Mute, Aspect Frame)
   if (PolyArcadeHost && typeof PolyArcadeHost.syncHeaderBar === 'function') {
     PolyArcadeHost.syncHeaderBar(mode);
+  }
+
+  // Immediately sync bottom Earn Multiplier labels before game start
+  const bottomBoostMap = {
+    astrododge: 'game-nft-boost-label',
+    invaders: 'invaders-nft-boost-label',
+    bubble: 'bubble-nft-boost-label'
+  };
+  const bottomBoostId = bottomBoostMap[gKey];
+  if (bottomBoostId && PolyGameSDK && typeof PolyGameSDK.getActiveMultiplier === 'function') {
+    const bottomEl = document.getElementById(bottomBoostId);
+    const multData = PolyGameSDK.getActiveMultiplier(gKey);
+    if (bottomEl && multData) {
+      const featSpan = (multData.featuredMult > 1.0)
+        ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>'
+        : '';
+      bottomEl.innerHTML = `${Number(multData.total || 1).toFixed(2)}x${featSpan}`;
+    }
   }
 
   // Automatically trigger full screen mode on mobile screens (≤768px width or landscape mobile ≤500px height)

@@ -253,13 +253,15 @@ class CyberInvaders {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
     const relicMult = (multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? 1.5 : 1.0;
-    const totalBoost = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('invaders') : 1.0;
+    const totalBoost = nftMult * vipMult * ambMult * relicMult * featuredMult;
     const boostLabel = document.getElementById('invaders-nft-boost-label');
     if (boostLabel) {
       const shipSkinBadge = (this.nftShip && this.nftRarity)
         ? ` <span style="font-size:0.75rem; color:${this.nftRarity?.flame || '#00f0ff'};">(${this.nftRarity.tier} Ship)</span>`
         : '';
-      boostLabel.innerHTML = `${parseFloat(totalBoost || 1).toFixed(1)}x${shipSkinBadge}`;
+      const featBadge = featuredMult > 1.0 ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+      boostLabel.innerHTML = `${parseFloat(totalBoost || 1).toFixed(2)}x${shipSkinBadge}${featBadge}`;
     }
 
     this.bonusTokensCollected = 0;
@@ -1278,7 +1280,8 @@ class CyberInvaders {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
-    const playerMult = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('invaders') : 1.0;
+    const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
 
     const cleanScore = Math.floor(this.score || 0);
     const globalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined) ? Number(window.appState.state.globalEarnMultiplier) : 1.0;
@@ -1292,7 +1295,8 @@ class CyberInvaders {
       const shipSkinBadge = (this.nftShip && this.nftRarity)
         ? ` <span style="font-size:0.75rem; color:${this.nftRarity?.flame || '#00f0ff'};">(${this.nftRarity.tier} Ship)</span>`
         : '';
-      const nextHtml = `${playerMult.toFixed(1)}x${shipSkinBadge}`;
+      const featBadge = featuredMult > 1.0 ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+      const nextHtml = `${playerMult.toFixed(2)}x${shipSkinBadge}${featBadge}`;
       if (boostLabelEl.innerHTML !== nextHtml) boostLabelEl.innerHTML = nextHtml;
     }
   }
@@ -1347,7 +1351,8 @@ class CyberInvaders {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
     const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
-    const playerMult = nftMult * vipMult * ambMult * relicMult;
+    const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('invaders') : 1.0;
+    const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
 
     const cleanScore = Math.floor(this.score || 0);
 
@@ -1447,6 +1452,7 @@ class CyberInvaders {
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.75rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.75rem;">(Silver VIP 1.5x)</span>') : '') + 
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.75rem;">(Ambassador 2.0x)</span>' : '') +
       (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.75rem;">(Relics 1.5x)</span>' : '') +
+      (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.75rem;">(Featured +10%)</span>' : '') +
       shipSkinBadge;
 
     // Render Game Over Overlay
@@ -1474,7 +1480,7 @@ class CyberInvaders {
               </div>
             </div>
             <div style="margin-bottom: 0.35rem; padding: 0.25rem 0.5rem; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 4px; font-size: 0.72rem; color: var(--text-muted); text-align: center;">
-              Base: <strong style="color:#fff;">${verifiedBase.toFixed(2)} PGT</strong> • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(1)}x</strong> <span style="font-size:0.68rem;">(${nftPct}% NFT${vipBadgeStr})</span>
+              Base: <strong style="color:#fff;">${verifiedBase.toFixed(2)} PGT</strong> • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(2)}x</strong> <span style="font-size:0.68rem;">(${nftPct}% NFT${vipBadgeStr})</span>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 0.25rem; font-size: 0.88rem;">
               <span style="color: var(--color-warning); font-weight: 700;">Earned:</span>
