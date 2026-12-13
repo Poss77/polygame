@@ -42,6 +42,8 @@ class BubbleTroubleGame {
     this.flashColor = '255, 42, 133';
     this.waveBannerTimer = 0;
     this.portalSpawnTimer = 18;
+    this.wavePortalsSpawned = 0;
+    this.maxWavePortals = 1;
 
     // Power-ups & Dash
     this.doubleArrowTimer = 0;
@@ -516,6 +518,8 @@ class BubbleTroubleGame {
     this.dashTimer = 0;
     this.dashGhosts = [];
     this.portalSpawnTimer = 22;
+    this.wavePortalsSpawned = 0;
+    this.maxWavePortals = 1;
 
     this.keys = { a: false, d: false, ArrowLeft: false, ArrowRight: false };
     this.touchActive = false;
@@ -624,6 +628,9 @@ class BubbleTroubleGame {
 
   spawnWave(waveNum) {
     this.waveBannerTimer = 2.0;
+    this.wavePortalsSpawned = 0;
+    this.maxWavePortals = waveNum >= 4 ? 2 : 1;
+    this.portalSpawnTimer = Math.max(10, 20 - Math.floor((waveNum - 1) * 1.5));
     this.platforms = this.buildWavePlatforms(waveNum);
     const speedMult = 1 + Math.min(0.65, (waveNum - 1) * 0.06);
 
@@ -792,12 +799,13 @@ class BubbleTroubleGame {
     }
     this.dashGhosts.length = ghostWrite;
 
-    // 2. Escalating Ceiling Portal Drops (keeps pressure climbing after ~40s)
-    if (this.elapsedSec > 40) {
+    // 2. Escalating Ceiling Portal Drops (capped at 1 extra bubble on Waves 1-3, max 2 on Wave 4+)
+    if (this.elapsedSec > 40 && this.wavePortalsSpawned < this.maxWavePortals) {
       this.portalSpawnTimer -= dt;
       if (this.portalSpawnTimer <= 0) {
-        const interval = Math.max(7.5, 21 - Math.floor(this.elapsedSec / 10));
+        const interval = Math.max(9.0, 20 - Math.floor(this.elapsedSec / 12));
         this.portalSpawnTimer = interval;
+        this.wavePortalsSpawned += 1;
         const dropSize = this.elapsedSec > 115 ? 5 : (this.elapsedSec > 75 ? 4 : 3);
         const dropX = 70 + Math.random() * (this.width - 140);
         this.portals.push({ x: dropX, y: this.ceilingY + 12, timer: 1.35, maxTimer: 1.35, size: dropSize, spawned: false });
@@ -855,8 +863,10 @@ class BubbleTroubleGame {
     }
 
     // 4. Balls Physics, Platform Bounces & Player Collision
-    // Start 30% slower on Wave 1 (0.70x pace) and ramp smoothly to full 1.0x pace by Wave 5
-    const wavePace = Math.min(1.0, 0.70 + Math.max(0, this.wave - 1) * 0.075);
+    // Start 30% slower on Wave 1 (0.70x pace) and ramp smoothly to full 1.0x pace by Wave 5 or 60s elapsed
+    const waveProgressPace = 0.70 + Math.max(0, this.wave - 1) * 0.075;
+    const timeProgressPace = 0.70 + (this.elapsedSec / 60) * 0.30;
+    const wavePace = Math.min(1.0, Math.max(waveProgressPace, timeProgressPace));
     const timeScale = this.freezeTimer > 0 ? 0.35 : wavePace;
     for (let i = 0; i < this.balls.length; i++) {
       const ball = this.balls[i];
