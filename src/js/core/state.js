@@ -1669,7 +1669,13 @@ export class PolyState {
     const ambMult = !!this.state.isAmbassador ? 2.0 : 1.0;
     const apexMult = (multis.isApexUnlocked || multis.isSeason1ApexUnlocked) ? 1.5 : 1.0;
     const baseArcadeMult = nftMult * vipMult * ambMult * apexMult;
-    const totalBoostStr = `${baseArcadeMult.toFixed(1)}x`;
+    const getFeatMult = (key) => (typeof window !== 'undefined' && typeof window.getFeaturedMultiplierForGame === 'function')
+      ? window.getFeaturedMultiplierForGame(key)
+      : 1.0;
+    const formatBoostHtml = (mult, featMult) => {
+      const featBadge = featMult > 1.0 ? ' <span style="color:#00ff88; font-size:0.75rem;">(⭐ +10%)</span>' : '';
+      return `${mult.toFixed(2)}x${featBadge}`;
+    };
 
     // Astro-Dodge also applies the equipped NFT Starship earn multiplier
     let astroStarshipMult = 1.0;
@@ -1681,11 +1687,22 @@ export class PolyState {
       }
     }
     const astroBoostEl = document.getElementById('game-nft-boost-label');
-    if (astroBoostEl) astroBoostEl.innerText = `${(baseArcadeMult * astroStarshipMult).toFixed(1)}x`;
+    if (astroBoostEl) {
+      const astroFeatMult = getFeatMult('astrododge');
+      astroBoostEl.innerHTML = formatBoostHtml(baseArcadeMult * astroStarshipMult * astroFeatMult, astroFeatMult);
+    }
 
-    ['invaders-nft-boost-label', 'drift-nft-boost-label', 'stacker-nft-boost-label', 'bubble-nft-boost-label'].forEach(id => {
+    [
+      ['invaders-nft-boost-label', 'invaders'],
+      ['drift-nft-boost-label', 'drift'],
+      ['stacker-nft-boost-label', 'stacker'],
+      ['bubble-nft-boost-label', 'bubble']
+    ].forEach(([id, gKey]) => {
       const el = document.getElementById(id);
-      if (el) el.innerText = totalBoostStr;
+      if (el) {
+        const featMult = getFeatMult(gKey);
+        el.innerHTML = formatBoostHtml(baseArcadeMult * featMult, featMult);
+      }
     });
 
     if (typeof window !== 'undefined' && window.PolyArcadeHost && typeof window.PolyArcadeHost.refreshMultiplierPill === 'function') {
