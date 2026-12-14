@@ -19,6 +19,9 @@
 
 ## Key Links
 - [Main Website](https://polygongaming.io/)
+- [24h PGT Faucet Guide](https://polygongaming.io/faucet.html)
+- [10 Play-to-Earn Arcade Games](https://polygongaming.io/arcade-games.html)
+- [PolySpace 2D/3D Mining & Strategy](https://polygongaming.io/polyspace.html)
 - [Official X (@PossCrypto)](https://x.com/PossCrypto)
 - [PolygonScan Contract](https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209)
 - [Official Discord Community](https://discord.gg/bdeK7Kv8Y2)
