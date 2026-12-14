@@ -128,6 +128,10 @@ export function captureReferralCode() {
       refCode = params.get('ref') || params.get('referrer');
     }
 
+    if (!refCode) {
+      refCode = sessionStorage.getItem('pg_referral_source') || null;
+    }
+
     if (refCode) {
       localStorage.setItem('polygame_pending_referral', refCode);
       sessionStorage.setItem('polygame_pending_referral', refCode);

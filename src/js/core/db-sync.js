@@ -3524,6 +3524,55 @@ export function formatShortAddress(address) {
 }
 window.formatShortAddress = formatShortAddress;
 
+// --- Lightweight Landing ?ref=... Campaign Tracking & Immediate URL Cleanup ---
+let _landingRefHandled = false;
+
+export function sanitizeReferralSource(raw) {
+  return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48);
+}
+
+export function stripRefFromUrlString(href) {
+  const url = new URL(href);
+  url.searchParams.delete('ref');
+  const searchStr = url.searchParams.toString();
+  return url.pathname + (searchStr ? `?${searchStr}` : '') + (url.hash || '');
+}
+
+export function initLandingReferralTracking() {
+  if (_landingRefHandled || typeof window === 'undefined') return;
+  _landingRefHandled = true;
+
+  try {
+    const rawRef = new URLSearchParams(window.location.search || '').get('ref');
+    const cleanRef = sanitizeReferralSource(rawRef);
+    if (!cleanRef) return;
+
+    try {
+      sessionStorage.setItem('pg_referral_source', cleanRef);
+      if (!localStorage.getItem('polygame_pending_referral')) {
+        localStorage.setItem('polygame_pending_referral', cleanRef);
+      }
+      if (!sessionStorage.getItem('polygame_pending_referral')) {
+        sessionStorage.setItem('polygame_pending_referral', cleanRef);
+      }
+    } catch (e) {}
+
+    // Immediately clean ?ref= from the address bar while preserving other query params and hash
+    try {
+      if (window.history && typeof window.history.replaceState === 'function') {
+        const cleanPath = stripRefFromUrlString(window.location.href);
+        window.history.replaceState({}, '', cleanPath);
+      }
+    } catch (e) {}
+  } catch (e) {
+    if (window.POLY_DEBUG) console.warn('[initLandingReferralTracking] Notice:', e);
+  }
+}
+if (typeof window !== 'undefined') {
+  window.initLandingReferralTracking = initLandingReferralTracking;
+  initLandingReferralTracking();
+}
+
 // --- Native Privacy-First Daily Traffic & Guest Analytics ---
 
 export async function trackDailyVisit() {
@@ -3540,30 +3589,38 @@ export async function trackDailyVisit() {
     const pid = activeSt?.state?.playerId || activeSt?.state?.walletAddress || localStorage.getItem('polygame_wallet_address') || '0xguest_anon';
     const isGuest = !activeSt?.state?.authUserId && !activeSt?.state?.walletConnected && String(pid).toLowerCase().startsWith('0xguest');
 
-    // Extract UTM source/term (e.g. A-ADS Goal Tracking) or clean referrer domain
-    let ref = 'direct';
+    // Prioritize incoming ?ref= source -> UTM source/term -> external referrer hostname -> 'direct'
+    let savedRefSource = '';
+    try {
+      savedRefSource = sanitizeReferralSource(sessionStorage.getItem('pg_referral_source'));
+    } catch (e) {}
+
+    let utmRef = '';
     try {
       const params = new URLSearchParams(window.location.search || '');
       const utmSource = (params.get('utm_source') || '').trim();
       const utmTerm = (params.get('utm_term') || '').trim();
       if (utmSource) {
-        ref = (utmTerm && !utmTerm.includes('{{'))
+        utmRef = (utmTerm && !utmTerm.includes('{{'))
           ? `${utmSource.toLowerCase()}:${utmTerm}`
           : utmSource.toLowerCase();
-        sessionStorage.setItem('polygame_utm_tag', ref);
+        sessionStorage.setItem('polygame_utm_tag', utmRef);
       } else {
-        const savedUtm = sessionStorage.getItem('polygame_utm_tag');
-        if (savedUtm) ref = savedUtm;
+        utmRef = sessionStorage.getItem('polygame_utm_tag') || '';
       }
     } catch (e) {}
-    if (ref === 'direct' && typeof document !== 'undefined' && document.referrer) {
+
+    let referrerHost = '';
+    if (typeof document !== 'undefined' && document.referrer) {
       try {
         const u = new URL(document.referrer);
         if (u.hostname && u.hostname !== window.location.hostname) {
-          ref = u.hostname.replace(/^www\./, '');
+          referrerHost = u.hostname.replace(/^www\./, '');
         }
       } catch (e) {}
     }
+
+    const ref = (savedRefSource || utmRef || referrerHost || 'direct').slice(0, 64);
 
     // Determine device category
     let dev = 'desktop';
