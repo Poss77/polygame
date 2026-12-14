@@ -35,7 +35,8 @@
   flex-wrap: wrap;
 }
 
-.header-title-container h1 {
+.header-title-container h1,
+.header-title-container #view-title {
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 700;

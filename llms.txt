@@ -1,20 +1,24 @@
 # Polygon Gaming (PGT)
 
-> Polygon Gaming (https://polygongaming.io/) is the premier Web3 Play-to-Earn gaming ecosystem built on the Polygon blockchain network. Features include 60 FPS retro arcade games, PolySpace planetary space mining, daily PGT faucets, high-yield staking vaults, and a 4-tier referral program.
+> Polygon Gaming (https://polygongaming.io/) is a free-to-play Web3 Play-to-Earn gaming portal on Polygon PoS featuring 10 skill-based retro arcade games, PolySpace 2D/3D planetary mining & boss battles, Daily Wordle & Sudoku puzzles, a 24h PGT Faucet, NFT multipliers & Quantum Relics, Vault Staking, and 4-tier referral rewards.
 
 ## Core Features & Architecture
 
 - **Token Name**: Polygon Gaming Token (PGT)
-- **Token Contract Address (Polygon Mainnet)**: `0x701100D19b1a93672cfe7291EA455b4220631209`
+- **Token Contract (Polygon Mainnet, Chain ID 137)**: `0x701100D19b1a93672cfe7291EA455b4220631209`
+- **NFT Contracts (Polygon)**:
+  - Utility NFTs: `0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8`
+  - Quantum Relics (S1 & S2): `0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e`
+  - Starships: `0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99`
 - **Total Supply**: 1,000,000,000 PGT (1 Billion)
-- **Ecosystem Network**: Polygon (Chain ID: 137)
-- **Play-to-Earn Arcade Games**: Astro-Dodge, Cyber Invaders, Cyber Drift, Cyber-Roshambo, Lucky Spinner, Neon Plinko, Cyber-Crash.
-- **PolySpace Mining Expedition**: Planetary starship fleet mining for PGT, Iron, Titanium, and Quantum Crystals.
-- **Daily Faucet**: Earn free PGT daily with optional VIP Supporter Subscription (+100% 2x multiplier, 10% faster 21.6h cooldown).
-- **Staking Vaults**: Lock PGT for high APY yield rewards.
-- **Referral Program**: 4-tier downline structure (L1: 10%, L2: 5%, L3: 2%, L4: 1%, doubled with VIP).
+- **Play-to-Earn Arcade (10 Games + Weekly Featured +10% PGT Bonus)**: Astro-Dodge, Cyber Invaders, Cyber Drift, Cyber Stacker, Cyber Skeet, Cyber Defense, Cyber Runner, Cyber 2048, Cyber Tetris, and Cyber Bubble. Each features Best Run & 75/25 Weekly Total PGT leaderboards.
+- **Betting & Daily Puzzles**: Cyber Roshambo, Lucky Spinner, Neon Plinko, Cyber-Crash, Cyber Mines, plus Daily Cyber Wordle and Daily Cyber Sudoku.
+- **PolySpace 2D/3D Strategy**: 2D Galaxy Radar exploration, 6 mining planets, Forge Prime Refinery, Bazaar Moon Player Trade Exchange, Vault Citadel Staking, 3D Solar System missions, and Weekly Quantum Leviathan / Black Hole Rift boss events.
+- **24h Faucet & VIP Pass**: Free daily PGT claims boosted by Utility NFTs, Relics, Loyalty NFTs, DEX Liquidity, and Silver/Gold VIP Passes.
+- **4-Tier Referral Program**: 10% L1, 5% L2, 2% L3, 1% L4 downline commissions (doubled with VIP) plus 10% POL commission on direct Utility NFT purchases.
 
 ## Key Links
 - [Main Website](https://polygongaming.io/)
+- [Official X (@PossCrypto)](https://x.com/PossCrypto)
 - [PolygonScan Contract](https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209)
 - [Official Discord Community](https://discord.gg/bdeK7Kv8Y2)

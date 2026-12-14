@@ -1,12 +1,13 @@
 # Polygon Gaming (PGT) - Complete AI Knowledge Base
 
-> Polygon Gaming (https://polygongaming.io/) is an all-in-one Web3 Play-to-Earn gaming ecosystem on Polygon.
+> Polygon Gaming (https://polygongaming.io/) is an all-in-one free-to-play Web3 Play-to-Earn gaming ecosystem on Polygon PoS (zero deposit required).
 
-## 1. Tokenomics & Smart Contracts
+## 1. Tokenomics & Smart Contracts (Polygon Mainnet, Chain ID 137)
 - **Token Name**: Polygon Gaming Token (PGT)
-- **Token Symbol**: PGT
-- **Polygon Contract Address**: `0x701100D19b1a93672cfe7291EA455b4220631209`
-- **PolyGame NFT Contract**: `0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8`
+- **PGT Contract Address**: `0x701100D19b1a93672cfe7291EA455b4220631209`
+- **Utility NFTs Contract**: `0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8`
+- **Quantum Relics Contract**: `0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e`
+- **PolySpace Starships Contract**: `0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99`
 - **Total Max Supply**: 1,000,000,000 PGT (1 Billion)
   - 70% (700M) - Players & Play-to-Earn Rewards
   - 10% (100M) - Publicity & Ecosystem Growth
@@ -14,16 +15,23 @@
   - 10% (100M) - Liquidity Pools
 
 ## 2. Gameplay Features
-- **Astro-Dodge Arcade**: 60 FPS neon arcade dodging game. Convert high scores to PGT.
-- **Cyber Invaders**: Space shooter arcade game with weekly leaderboard payouts.
-- **Cyber Drift**: Neon racing drift game earning PGT rewards.
-- **PolySpace Mining Operations**: Fleet exploration simulator where players launch starships, upgrade plasma drills, and harvest PGT, Iron, Titanium, and Quantum Crystals.
-- **Crypto Faucet**: Daily faucet payout for instant free tokens. VIP Supporter Subscription grants 2x rewards and 10% faster 21.6-hour cooldowns.
-- **Staking Vault**: Deposit PGT into APY pools for passive yield accumulation.
-- **NFT Marketplace**: Purchase Utility NFTs for permanent passive payout multipliers across faucet, arcade, and referrals.
-- **4-Tier Referral System**: Earn 10% (L1), 5% (L2), 2% (L3), 1% (L4) on downline earnings. VIP doubles rates to 20% / 10% / 4% / 2%.
+- **Play-to-Earn Arcade (10 Skill Games + Weekly Featured Spotlight)**:
+  - **Astro-Dodge**, **Cyber Invaders**, **Cyber Drift**, **Cyber Stacker**, **Cyber Skeet**, **Cyber Defense**, **Cyber Runner**, **Cyber 2048**, **Cyber Tetris**, and **Cyber Bubble**.
+  - **Weekly Featured Game**: Automatically rotates every Monday at 00:00 UTC and awards an extra **+10% PGT (1.10x)** on every run.
+  - **75/25 Dual Leaderboards**: Every game runs weekly Best Run and cumulative Weekly Total PGT pools.
+- **Daily Puzzles & Provably Fair Games**:
+  - **Daily Puzzles**: Daily Cyber Wordle & Daily Cyber Sudoku (Easy/Medium/Hard).
+  - **Wager Games**: Cyber Roshambo, Lucky Spinner, Neon Plinko, Cyber-Crash, and Cyber Mines.
+- **PolySpace 2D/3D Fleet & Galaxy Strategy**:
+  - Launch mining expeditions across 6 planets, refine Iron/Titanium/Quantum ores at Forge Prime, trade on Bazaar Moon, stake PGT & ores at Vault Citadel, battle 50 3D Solar System missions, fight 60s PvP Tactical Duels, and raid the Quantum Leviathan World Boss & Weekly Black Hole Rift.
+- **Quantum Relics (Season 1 & Season 2) & Utility NFTs**:
+  - 35 collectible Relics (17 Season 1 + 18 Season 2) plus permanent Utility NFT multipliers and 1/3/5-Year Loyalty Member NFTs.
+- **24h PGT Faucet & Staking Vault**: Daily faucet claims (with Turnstile anti-bot protection, Streak Wheel, and VIP 2x boost) plus flexible Vault Staking APY pools.
+- **4-Tier Referral Network**: Earn 10% (L1), 5% (L2), 2% (L3), 1% (L4) across downline PGT earnings (doubled with VIP) plus 10% instant POL commissions on L1 Utility NFT purchases.
 
-## 3. Official Links
+## 3. Official Links & Support
 - Website: https://polygongaming.io/
-- PolygonScan: https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209
+- Official X: https://x.com/PossCrypto
+- PolygonScan Token: https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209
 - Discord: https://discord.gg/bdeK7Kv8Y2
+- Contact Page: https://polygongaming.io/contact.html

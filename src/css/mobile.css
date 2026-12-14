@@ -203,7 +203,8 @@
     flex-wrap: nowrap;
   }
 
-  .header-title-container h1 {
+  .header-title-container h1,
+  .header-title-container #view-title {
     font-size: 15px;
     white-space: nowrap;
     overflow: hidden;

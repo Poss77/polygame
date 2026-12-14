@@ -147,6 +147,7 @@
   font-weight: 600;
 }
 
+.obsidian-hero h1,
 .obsidian-hero h2 {
   font-family: var(--font-display);
   font-size: 32px;
@@ -482,7 +483,8 @@
   .obsidian-hero {
     padding: 18px;
   }
-  .obsidian-hero h2 {
+  .obsidian-hero h1,
+.obsidian-hero h2 {
     font-size: 24px;
   }
 }
