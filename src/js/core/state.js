@@ -483,6 +483,7 @@ export class PolyState {
       const updatePayload = { ...dbPayload };
       delete updatePayload.player_id;
       delete updatePayload.linked_wallet_address;
+      delete updatePayload.signup_source;
 
       let saveRes;
       if (canonicalId) {
@@ -506,6 +507,9 @@ export class PolyState {
             saveRes = await supabase.from('users').update(updatePayload).eq('player_id', realPid).select('player_id');
             return;
           }
+        }
+        if (!dbPayload.signup_source && typeof window !== 'undefined' && typeof window.getSignupSource === 'function') {
+          dbPayload.signup_source = window.getSignupSource();
         }
         saveRes = await supabase.from('users').insert(dbPayload);
       }

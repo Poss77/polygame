@@ -727,6 +727,7 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
             username: activeAppState.state.username || '',
             auth_provider: isWeb3Address ? 'web3' : 'google',
             referral_code: genCode,
+            signup_source: getSignupSource(),
             balance_pgt: 0.0,
             staked_balance_pgt: 0.0,
             faucet_streak: 0,
@@ -764,7 +765,9 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
           const { data: existingRows } = await supabase.from('users').select('player_id').or(`player_id.eq.${internalId},linked_wallet_address.eq.${internalId}`).order('created_at', { ascending: true }).limit(1);
           const existingUser = (Array.isArray(existingRows) && existingRows.length > 0) ? existingRows[0] : null;
           if (existingUser) {
-            await supabase.from('users').update(initUserRecord).eq('player_id', existingUser.player_id || internalId);
+            const existingUpdate = { ...initUserRecord };
+            delete existingUpdate.signup_source;
+            await supabase.from('users').update(existingUpdate).eq('player_id', existingUser.player_id || internalId);
           } else {
             // Check 2-accounts-per-IP creation limit before inserting a new profile
             let signupIp = (typeof window !== 'undefined' && window._userPublicIP) ? window._userPublicIP : null;
@@ -794,7 +797,11 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
               return null;
             }
 
-            const { error: insertErr } = await supabase.from('users').insert(initUserRecord);
+            let { error: insertErr } = await supabase.from('users').insert(initUserRecord);
+            if (insertErr && (insertErr.code === 'PGRST204' || (insertErr.message && insertErr.message.includes('signup_source')))) {
+              delete initUserRecord.signup_source;
+              ({ error: insertErr } = await supabase.from('users').insert(initUserRecord));
+            }
             if (insertErr) {
               if (insertErr.message && (insertErr.message.includes('REGISTRATION_REJECTED') || insertErr.message.includes('maximum 2 accounts'))) {
                 if (typeof triggerToast === 'function') {
@@ -2982,6 +2989,7 @@ async function syncAuthenticatedUser(user, force = false) {
           player_id: internalWallet,
           username: initialUsername,
           auth_provider: providerName,
+          signup_source: getSignupSource(),
           balance_pgt: 0.0,
           staked_balance_pgt: 0.0,
           app_version: APP_VERSION ? `v${APP_VERSION}` : 'v1.5.033',
@@ -2990,11 +2998,20 @@ async function syncAuthenticatedUser(user, force = false) {
         if (detectedWeb3) {
           newRecord.linked_wallet_address = detectedWeb3;
         }
-        const { data: inserted } = await supabase
+        let { data: inserted, error: insertErr } = await supabase
           .from('users')
           .insert(newRecord)
           .select('*')
           .maybeSingle();
+
+        if (insertErr && (insertErr.code === 'PGRST204' || (insertErr.message && insertErr.message.includes('signup_source')))) {
+          delete newRecord.signup_source;
+          ({ data: inserted, error: insertErr } = await supabase
+            .from('users')
+            .insert(newRecord)
+            .select('*')
+            .maybeSingle());
+        }
         
         if (inserted) userRow = inserted;
       }
@@ -3531,6 +3548,23 @@ export function sanitizeReferralSource(raw) {
   return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48);
 }
 
+export function sanitizeTrafficSource(raw) {
+  return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9._:-]/g, '').slice(0, 64);
+}
+
+export function isIgnoredReferrerHost(host) {
+  const cleanHost = String(host || '').trim().toLowerCase().replace(/^www\./, '');
+  if (!cleanHost) return true;
+  if (typeof window !== 'undefined' && window.location && cleanHost === String(window.location.hostname || '').toLowerCase().replace(/^www\./, '')) {
+    return true;
+  }
+  if (cleanHost === 'accounts.google.com' || cleanHost === 'appleid.apple.com' || cleanHost === 'challenges.cloudflare.com') {
+    return true;
+  }
+  if (cleanHost.endsWith('.supabase.co')) return true;
+  return false;
+}
+
 export function stripRefFromUrlString(href) {
   const url = new URL(href);
   url.searchParams.delete('ref');
@@ -3538,30 +3572,87 @@ export function stripRefFromUrlString(href) {
   return url.pathname + (searchStr ? `?${searchStr}` : '') + (url.hash || '');
 }
 
+export function getSignupSource() {
+  try {
+    const src =
+      sessionStorage.getItem('pg_referral_source') ||
+      sessionStorage.getItem('pg_session_source') ||
+      localStorage.getItem('pg_first_touch_source') ||
+      'direct';
+    return sanitizeTrafficSource(src) || 'direct';
+  } catch (e) {
+    return 'direct';
+  }
+}
+
 export function initLandingReferralTracking() {
   if (_landingRefHandled || typeof window === 'undefined') return;
   _landingRefHandled = true;
 
   try {
-    const rawRef = new URLSearchParams(window.location.search || '').get('ref');
+    const params = new URLSearchParams(window.location.search || '');
+    const rawRef = params.get('ref');
     const cleanRef = sanitizeReferralSource(rawRef);
-    if (!cleanRef) return;
 
+    // Inspect UTM tags (e.g. a-ads:212585_2388131)
+    let utmTag = '';
     try {
-      sessionStorage.setItem('pg_referral_source', cleanRef);
-      if (!localStorage.getItem('polygame_pending_referral')) {
-        localStorage.setItem('polygame_pending_referral', cleanRef);
-      }
-      if (!sessionStorage.getItem('polygame_pending_referral')) {
-        sessionStorage.setItem('polygame_pending_referral', cleanRef);
+      const utmSource = (params.get('utm_source') || '').trim();
+      const utmTerm = (params.get('utm_term') || '').trim();
+      if (utmSource) {
+        utmTag = sanitizeTrafficSource(
+          (utmTerm && !utmTerm.includes('{{'))
+            ? `${utmSource}:${utmTerm}`
+            : utmSource
+        );
+        if (utmTag) sessionStorage.setItem('polygame_utm_tag', utmTag);
+      } else {
+        utmTag = sanitizeTrafficSource(sessionStorage.getItem('polygame_utm_tag'));
       }
     } catch (e) {}
 
-    // Immediately clean ?ref= from the address bar while preserving other query params and hash
+    // Inspect external document.referrer while filtering out OAuth / CAPTCHA / self hops
+    let externalReferrerHost = '';
+    if (typeof document !== 'undefined' && document.referrer) {
+      try {
+        const u = new URL(document.referrer);
+        const host = u.hostname ? u.hostname.replace(/^www\./, '').toLowerCase() : '';
+        if (host && !isIgnoredReferrerHost(host)) {
+          externalReferrerHost = sanitizeTrafficSource(host);
+        }
+      } catch (e) {}
+    }
+
+    if (cleanRef) {
+      try {
+        sessionStorage.setItem('pg_referral_source', cleanRef);
+        if (!localStorage.getItem('polygame_pending_referral')) {
+          localStorage.setItem('polygame_pending_referral', cleanRef);
+        }
+        if (!sessionStorage.getItem('polygame_pending_referral')) {
+          sessionStorage.setItem('polygame_pending_referral', cleanRef);
+        }
+      } catch (e) {}
+
+      // Immediately clean ?ref= from the address bar while preserving other query params and hash
+      try {
+        if (window.history && typeof window.history.replaceState === 'function') {
+          const cleanPath = stripRefFromUrlString(window.location.href);
+          window.history.replaceState({}, '', cleanPath);
+        }
+      } catch (e) {}
+    }
+
+    const landingSource = sanitizeTrafficSource(cleanRef || utmTag || externalReferrerHost || '');
     try {
-      if (window.history && typeof window.history.replaceState === 'function') {
-        const cleanPath = stripRefFromUrlString(window.location.href);
-        window.history.replaceState({}, '', cleanPath);
+      if (landingSource) {
+        sessionStorage.setItem('pg_session_source', landingSource);
+        const existingFirstTouch = localStorage.getItem('pg_first_touch_source');
+        if (!existingFirstTouch || existingFirstTouch === 'direct') {
+          localStorage.setItem('pg_first_touch_source', landingSource);
+        }
+      } else if (!localStorage.getItem('pg_first_touch_source')) {
+        localStorage.setItem('pg_first_touch_source', 'direct');
       }
     } catch (e) {}
   } catch (e) {
@@ -3570,6 +3661,7 @@ export function initLandingReferralTracking() {
 }
 if (typeof window !== 'undefined') {
   window.initLandingReferralTracking = initLandingReferralTracking;
+  window.getSignupSource = getSignupSource;
   initLandingReferralTracking();
 }
 
@@ -3589,7 +3681,7 @@ export async function trackDailyVisit() {
     const pid = activeSt?.state?.playerId || activeSt?.state?.walletAddress || localStorage.getItem('polygame_wallet_address') || '0xguest_anon';
     const isGuest = !activeSt?.state?.authUserId && !activeSt?.state?.walletConnected && String(pid).toLowerCase().startsWith('0xguest');
 
-    // Prioritize incoming ?ref= source -> UTM source/term -> external referrer hostname -> 'direct'
+    // Prioritize incoming ?ref= source -> UTM source/term -> external referrer hostname (excluding OAuth hops) -> session/first-touch source -> 'direct'
     let savedRefSource = '';
     try {
       savedRefSource = sanitizeReferralSource(sessionStorage.getItem('pg_referral_source'));
@@ -3614,13 +3706,21 @@ export async function trackDailyVisit() {
     if (typeof document !== 'undefined' && document.referrer) {
       try {
         const u = new URL(document.referrer);
-        if (u.hostname && u.hostname !== window.location.hostname) {
-          referrerHost = u.hostname.replace(/^www\./, '');
+        const host = u.hostname ? u.hostname.replace(/^www\./, '').toLowerCase() : '';
+        if (host && !isIgnoredReferrerHost(host)) {
+          referrerHost = host;
         }
       } catch (e) {}
     }
 
-    const ref = (savedRefSource || utmRef || referrerHost || 'direct').slice(0, 64);
+    let persistedSource = '';
+    try {
+      const sessSrc = sessionStorage.getItem('pg_session_source') || '';
+      const firstTouch = localStorage.getItem('pg_first_touch_source') || '';
+      persistedSource = sessSrc || (firstTouch !== 'direct' ? firstTouch : '');
+    } catch (e) {}
+
+    const ref = (sanitizeTrafficSource(savedRefSource || utmRef || referrerHost || persistedSource) || 'direct').slice(0, 64);
 
     // Determine device category
     let dev = 'desktop';
