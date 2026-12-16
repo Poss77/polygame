@@ -5580,11 +5580,19 @@ class PolySpaceEngine {
     }
     this._lastLocalSaveTimestamp = Date.now();
     this.updateUI();
+    if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.renderFleetCommandModal === 'function') {
+      const fm = document.getElementById('fleet-command-modal');
+      if (fm && fm.style.display === 'flex') window.PolySpaceGalaxy.instance.renderFleetCommandModal();
+    }
 
     setTimeout(() => {
       if (window.closeModal) window.closeModal('hyperdrive-boost');
       this.stopHyperdriveLoop();
       this.updateUI();
+      if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.renderFleetCommandModal === 'function') {
+        const fm = document.getElementById('fleet-command-modal');
+        if (fm && fm.style.display === 'flex') window.PolySpaceGalaxy.instance.renderFleetCommandModal();
+      }
       if (window.triggerToast) window.triggerToast(`⚡ WARP HARMONICS LOCKED: -${boostPct}% Flight Duration Applied!`, "success");
     }, 1200);
   }
@@ -5623,11 +5631,19 @@ class PolySpaceEngine {
     }
     this._lastLocalSaveTimestamp = Date.now();
     this.updateUI();
+    if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.renderFleetCommandModal === 'function') {
+      const fm = document.getElementById('fleet-command-modal');
+      if (fm && fm.style.display === 'flex') window.PolySpaceGalaxy.instance.renderFleetCommandModal();
+    }
 
     setTimeout(() => {
       if (window.closeModal) window.closeModal('hyperdrive-boost');
       this.stopHyperdriveLoop();
       this.updateUI();
+      if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.renderFleetCommandModal === 'function') {
+        const fm = document.getElementById('fleet-command-modal');
+        if (fm && fm.style.display === 'flex') window.PolySpaceGalaxy.instance.renderFleetCommandModal();
+      }
       if (window.triggerToast) window.triggerToast("⚠️ Calibration timeout! Hyperdrive boost missed for this mission.", "warning");
     }, 1500);
   }

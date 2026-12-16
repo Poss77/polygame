@@ -460,3 +460,12 @@
     min-height: 48px;
   }
 }
+
+/* Ensure PolySpace Hyperdrive Calibration modal stacks cleanly above fullscreen 2D Galaxy Map (100000010) & Fleet Command modal (100000020) */
+#modal-hyperdrive-boost,
+#modal-hyperdrive-boost.active {
+  z-index: 100000050 !important;
+}
+#modal-hyperdrive-boost.active .modal-content {
+  z-index: 100000051 !important;
+}
