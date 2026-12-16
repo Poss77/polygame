@@ -429,7 +429,7 @@ if (btnClaimFaucet) {
   btnClaimFaucet.addEventListener('click', () => {
     const stateObj = getFaucetAppState();
     if (!stateObj || !stateObj.isPlayerConnected || !stateObj.isPlayerConnected()) {
-      triggerToast("Please sign in with Google or connect a wallet first.", "error");
+      openModal('wallet');
       return;
     }
     if (stateObj.isVipActive && stateObj.isVipActive()) {
@@ -557,8 +557,13 @@ export async function executeFaucetClaim() {
 
   const multis = typeof stateObj.getMultipliers === 'function' ? stateObj.getMultipliers() : { totalFaucetBoostPercent: 0 };
   
-  if (!stateObj.isPlayerConnected() || !supabase) {
-    triggerToast("Please sign in with Google or connect a wallet first.", "error");
+  if (!stateObj.isPlayerConnected()) {
+    openModal('wallet');
+    setFaucetClaimActive(true);
+    return;
+  }
+  if (!supabase) {
+    triggerToast("Database connection unavailable. Please try again in a moment.", "error");
     setFaucetClaimActive(true);
     return;
   }
@@ -1059,8 +1064,12 @@ export async function executeVipFaucetClaim() {
   const stateObj = getFaucetAppState();
   if (!stateObj || !stateObj.state) return;
 
-  if (!stateObj.isPlayerConnected() || !supabase) {
-    triggerToast("Please sign in or connect a wallet first.", "error");
+  if (!stateObj.isPlayerConnected()) {
+    openModal('wallet');
+    return;
+  }
+  if (!supabase) {
+    triggerToast("Database connection unavailable. Please try again in a moment.", "error");
     return;
   }
 
