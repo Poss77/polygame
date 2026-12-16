@@ -538,7 +538,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.087">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.088">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -749,9 +749,14 @@ twq('config','ri5fg');
             <p class="obsidian-hero-sub">
               Jump into 10 skill-based retro games, claim the 24h faucet, collect Quantum Relics, and withdraw straight to Polygon.
             </p>
+            <div id="dashboard-welcome-spins-promo" style="display: flex; align-items: center; gap: 0.65rem; background: linear-gradient(135deg, rgba(255, 0, 122, 0.14), rgba(0, 240, 255, 0.1)); border: 1px solid rgba(255, 0, 122, 0.45); border-radius: 10px; padding: 0.6rem 0.9rem; margin: 0 0 1.05rem 0; font-size: 0.85rem; line-height: 1.4; color: #f8fafc; max-width: 560px;">
+              <span style="font-size: 1.35rem; flex-shrink: 0;">🎁</span>
+              <span><strong style="color: #ff66b2;">New Player Welcome Bonus:</strong> Sign in free to unlock <strong style="color: #00ff88;">5 Free Bonus Wheel Spins</strong> immediately — win up to <strong style="color: var(--gold);">10,000 PGT</strong>, Mystery Crates, Ores &amp; Silver VIP!</span>
+            </div>
             <div class="hero-actions">
               <button class="btn-primary" id="btn-banner-action" onclick="if(window.launchInstantDemo){ window.launchInstantDemo(); } else { switchTab('games', 'earn'); }">Play Free Now</button>
-              <button class="btn-primary" id="btn-banner-signin" onclick="openModal('wallet')" style="background: var(--bg-card-solid); color: var(--text); border: 1px solid var(--border-strong);">Sign In Free</button>
+              <button class="btn-primary" id="btn-banner-bonus-spins" onclick="openStreakWheelModal()" style="display: none; background: linear-gradient(135deg, #ff007a 0%, #7928ca 100%); color: #fff; border: 1px solid #ff66b2; box-shadow: 0 0 16px rgba(255, 0, 122, 0.35);">🎡 Bonus Wheel (5 Free)</button>
+              <button class="btn-primary" id="btn-banner-signin" onclick="openModal('wallet')" style="background: var(--bg-card-solid); color: var(--text); border: 1px solid var(--border-strong);">🎁 Sign In — 5 Free Spins</button>
               <button class="btn-secondary" id="btn-banner-faucet" onclick="switchTab('faucet')">24h Faucet</button>
               <button class="btn-secondary" onclick="switchTab('games', 'daily')">Daily Puzzles</button>
             </div>
@@ -4996,7 +5001,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.087</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.088</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5502,11 +5507,12 @@ twq('config','ri5fg');
       <button class="modal-close-btn" onclick="closeStreakWheelResult()">&times;</button>
       <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.25rem;">
         <span style="font-size: 1.5rem;">🎡</span>
-        <h3 style="color: #fff; margin: 0; font-size: 1.25rem; font-weight: 900; background: linear-gradient(135deg, #ff007a, #00f0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">7-Day Streak Special Wheel</h3>
+        <h3 id="streak-wheel-modal-title" style="color: #fff; margin: 0; font-size: 1.25rem; font-weight: 900; background: linear-gradient(135deg, #ff007a, #00f0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">7-Day Streak Special Wheel</h3>
       </div>
-      <p style="color: var(--text-dim); font-size: 0.8rem; margin: 0 0 1rem 0;">
+      <p id="streak-wheel-modal-subtitle" style="color: var(--text-dim); font-size: 0.8rem; margin: 0 0 0.75rem 0;">
         You completed 7 consecutive days of Daily Quests! Spin to claim your exclusive milestone reward!
       </p>
+      <div id="streak-wheel-spins-badge" style="display: none; align-items: center; justify-content: center; gap: 0.4rem; margin: 0 auto 0.85rem auto; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: rgba(255, 0, 122, 0.16); border: 1px solid rgba(255, 0, 122, 0.5); color: #ff85c1; width: fit-content;"></div>
       <!-- Wheel Visual Container -->
       <div id="streak-wheel-visual-container" style="position: relative; width: min(290px, 68vw); height: min(290px, 68vw); margin: 0 auto 0.85rem auto;">
         <!-- Top Pointer Needle -->
@@ -5531,6 +5537,9 @@ twq('config','ri5fg');
         <p id="streak-wheel-result-desc" style="margin: 0 0 1.25rem 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.4;"></p>
         <button id="btn-streak-wheel-claim-close" class="btn-primary" onclick="closeStreakWheelResult()" style="width: 100%; min-height: 48px; padding: 0.85rem; font-size: 1rem; font-weight: 900; background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%); color: #02200f; border: 1px solid #66ffb3; border-radius: 10px; cursor: pointer; box-shadow: 0 0 20px rgba(0, 255, 136, 0.6); text-transform: uppercase; letter-spacing: 0.5px;">
           Awesome! Collect Reward
+        </button>
+        <button id="btn-streak-wheel-save-later" class="btn-secondary" onclick="closeStreakWheelResult()" style="display: none; width: 100%; margin-top: 0.55rem; padding: 0.65rem; font-size: 0.85rem; font-weight: 700; border-radius: 10px;">
+          Keep Remaining Spins for Later
         </button>
       </div>
     </div>
@@ -5705,7 +5714,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.087"></script>
+  <script type="module" src="src/js/app.js?v=1.6.088"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

@@ -637,7 +637,9 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
           }
         }
 
+        activeAppState.state.bonusWheelSpins = Math.max(0, parseInt(data.bonus_wheel_spins || 0, 10));
         restoreDailyQuestsFromDb(activeAppState, data.daily_quests);
+        maybeAutoLaunchWelcomeWheel(activeAppState, data, false);
 
         if (window.polySpace && typeof window.polySpace.loadSpaceState === 'function') {
           window.polySpace.loadSpaceState();
@@ -815,6 +817,18 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
               }
               throw insertErr;
             }
+            try {
+              const { data: freshNewRow } = await supabase
+                .from('users')
+                .select('player_id, bonus_wheel_spins, created_at, daily_quests')
+                .eq('player_id', internalId)
+                .maybeSingle();
+              if (freshNewRow) {
+                activeAppState.state.bonusWheelSpins = Math.max(0, parseInt(freshNewRow.bonus_wheel_spins || 0, 10));
+                if (typeof activeAppState.syncUI === 'function') activeAppState.syncUI();
+                maybeAutoLaunchWelcomeWheel(activeAppState, freshNewRow, true);
+              }
+            } catch (_) {}
           }
         } catch (initErr) {
           console.error("Failed to create initial user record in Supabase:", initErr);
@@ -3013,7 +3027,10 @@ async function syncAuthenticatedUser(user, force = false) {
             .maybeSingle());
         }
         
-        if (inserted) userRow = inserted;
+        if (inserted) {
+          inserted._isBrandNewSignup = true;
+          userRow = inserted;
+        }
       }
     }
 
@@ -3387,7 +3404,9 @@ async function syncAuthenticatedUser(user, force = false) {
       if (typeof window.updateStakingUI === 'function') {
         window.updateStakingUI();
       }
+      activeAppState.state.bonusWheelSpins = Math.max(0, parseInt(userRow.bonus_wheel_spins || 0, 10));
       restoreDailyQuestsFromDb(activeAppState, userRow.daily_quests);
+      maybeAutoLaunchWelcomeWheel(activeAppState, userRow, !!userRow._isBrandNewSignup);
       if (typeof window.updateGameTileBadges === 'function') {
         window.updateGameTileBadges();
       }
@@ -3542,6 +3561,38 @@ export function formatShortAddress(address) {
 window.formatShortAddress = formatShortAddress;
 
 // --- Lightweight Landing ?ref=... Campaign Tracking & Immediate URL Cleanup ---
+function maybeAutoLaunchWelcomeWheel(activeAppState, userRow = null, isBrandNewSignup = false) {
+  if (typeof window === 'undefined' || !activeAppState || !activeAppState.state) return;
+  try {
+    if (typeof activeAppState.isPlayerConnected === 'function' && !activeAppState.isPlayerConnected()) return;
+    const pid = (activeAppState.state.playerId || userRow?.player_id || '').toLowerCase();
+    const bonusSpins = Math.max(0, parseInt(
+      userRow && userRow.bonus_wheel_spins !== undefined ? userRow.bonus_wheel_spins : (activeAppState.state.bonusWheelSpins || 0),
+      10
+    ));
+    if (!pid || bonusSpins <= 0) return;
+
+    const totalSpins = parseInt(userRow?.daily_quests?.total_streak_spins || activeAppState.state.dailyQuests?.total_streak_spins || 0, 10);
+    const createdMs = userRow?.created_at ? new Date(userRow.created_at).getTime() : 0;
+    const isFreshAccount = isBrandNewSignup || (createdMs > 0 && (Date.now() - createdMs) < 10 * 60 * 1000 && totalSpins === 0);
+    if (!isFreshAccount) return;
+
+    const promptKey = `pg_welcome_wheel_prompted_${pid}`;
+    try {
+      if (sessionStorage.getItem(promptKey)) return;
+      sessionStorage.setItem(promptKey, '1');
+    } catch (_) {}
+
+    setTimeout(() => {
+      try {
+        if (typeof window.openStreakWheelModal === 'function') {
+          window.openStreakWheelModal();
+        }
+      } catch (_) {}
+    }, 850);
+  } catch (e) {}
+}
+
 let _landingRefHandled = false;
 
 export function sanitizeReferralSource(raw) {

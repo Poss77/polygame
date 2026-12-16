@@ -145,6 +145,7 @@ export class PolyState {
       },
       vipUntil: null,
       vipLevel: 0,
+      bonusWheelSpins: 0,
       authUserId: null,
       authUserEmail: null,
       authProvider: null,
@@ -484,6 +485,7 @@ export class PolyState {
       delete updatePayload.player_id;
       delete updatePayload.linked_wallet_address;
       delete updatePayload.signup_source;
+      delete updatePayload.bonus_wheel_spins;
 
       let saveRes;
       if (canonicalId) {
@@ -1591,11 +1593,26 @@ export class PolyState {
       refInput.value = `${cleanBaseUrl}?ref=${this.state.referralCode}`;
     }
     const isConn = this.isPlayerConnected();
+    const bonusSpins = Math.max(0, parseInt(this.state.bonusWheelSpins || 0, 10));
+    const welcomePromoEl = document.getElementById('dashboard-welcome-spins-promo');
     const bannerPrimaryBtn = document.getElementById('btn-banner-action');
     const bannerSigninBtn = document.getElementById('btn-banner-signin');
     const bannerSecondaryBtn = document.getElementById('btn-banner-faucet');
+    const bannerBonusSpinsBtn = document.getElementById('btn-banner-bonus-spins');
+    if (welcomePromoEl) {
+      welcomePromoEl.style.display = isConn ? 'none' : 'flex';
+    }
     if (bannerSigninBtn) {
       bannerSigninBtn.style.display = isConn ? 'none' : 'inline-flex';
+      if (!isConn) bannerSigninBtn.textContent = '🎁 Sign In — 5 Free Spins';
+    }
+    if (bannerBonusSpinsBtn) {
+      if (isConn && bonusSpins > 0) {
+        bannerBonusSpinsBtn.style.display = 'inline-flex';
+        bannerBonusSpinsBtn.textContent = `🎡 Bonus Wheel (${bonusSpins} Free)`;
+      } else {
+        bannerBonusSpinsBtn.style.display = 'none';
+      }
     }
     if (bannerPrimaryBtn) {
       if (isConn) {

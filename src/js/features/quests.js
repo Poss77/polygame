@@ -237,12 +237,18 @@ setInterval(() => {
   }
 }, 1000);
 
+export function getBonusWheelSpins() {
+  return Math.max(0, parseInt((appState && appState.state && appState.state.bonusWheelSpins) || 0, 10));
+}
+
 export function renderDailyQuestsUI() {
   const q = getUserQuests();
 
   // 7-Day Quest Streak Stepper & Special Wheel UI
   const streakDays = Math.max(0, parseInt(q.streak_days || 0, 10));
   const streakWheelAvailable = !!q.streak_wheel_available || (streakDays >= 7);
+  const bonusSpins = getBonusWheelSpins();
+  const totalAvailableSpins = bonusSpins + (streakWheelAvailable ? 1 : 0);
 
   const streakBadge = document.getElementById('quest-streak-badge');
   const streakSubtext = document.getElementById('quest-streak-subtext');
@@ -250,18 +256,25 @@ export function renderDailyQuestsUI() {
   const stepperEl = document.getElementById('quest-streak-stepper');
 
   if (streakBadge) {
-    streakBadge.innerText = `Streak: ${streakDays} / 7 Days`;
+    streakBadge.innerText = bonusSpins > 0
+      ? `Streak: ${streakDays} / 7 • 🎁 ${bonusSpins} Bonus`
+      : `Streak: ${streakDays} / 7 Days`;
   }
   if (streakSubtext) {
-    if (streakWheelAvailable) {
+    if (bonusSpins > 0) {
+      streakSubtext.innerHTML = `<span style="color:#00ff88; font-weight:700;">🎁 You have ${bonusSpins} Free Bonus Spin${bonusSpins === 1 ? '' : 's'} in reserve! Spin anytime or keep them for later!</span>`;
+    } else if (streakWheelAvailable) {
       streakSubtext.innerHTML = '<span style="color:#00ff88; font-weight:700;">🎉 7-Day Milestone Unlocked! Your Special Wheel Spin is Ready!</span>';
     } else {
       streakSubtext.innerText = `Complete daily quests 7 days in a row to earn a Special Wheel Spin! (${streakDays}/7)`;
     }
   }
   if (btnOpenStreakWheel) {
-    if (streakWheelAvailable) {
+    if (totalAvailableSpins > 0) {
       btnOpenStreakWheel.style.display = 'inline-flex';
+      btnOpenStreakWheel.innerText = bonusSpins > 0
+        ? `🎡 Spin Bonus Wheel (${totalAvailableSpins} Ready!)`
+        : '🎡 Spin 7-Day Wheel!';
     } else {
       btnOpenStreakWheel.style.display = 'none';
     }
@@ -280,7 +293,7 @@ export function renderDailyQuestsUI() {
       let icon = `${day}`;
 
       if (isMilestone) {
-        if (streakWheelAvailable || isDone) {
+        if (streakWheelAvailable || isDone || bonusSpins > 0) {
           bg = 'linear-gradient(135deg, rgba(255, 0, 122, 0.35), rgba(0, 240, 255, 0.35))';
           border = '#ff007a';
           textColor = '#ff007a';
@@ -302,8 +315,8 @@ export function renderDailyQuestsUI() {
         textColor = '#00f0ff';
       }
 
-      const cursor = (isMilestone && streakWheelAvailable) ? 'cursor: pointer;' : '';
-      const onclick = (isMilestone && streakWheelAvailable) ? 'onclick="openStreakWheelModal()"' : '';
+      const cursor = (isMilestone && totalAvailableSpins > 0) ? 'cursor: pointer;' : '';
+      const onclick = (isMilestone && totalAvailableSpins > 0) ? 'onclick="openStreakWheelModal()"' : '';
 
       stepperHtml += `
         <div ${onclick} style="background: ${bg}; border: 1px solid ${border}; border-radius: 8px; padding: 0.5rem 0.2rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; transition: transform 0.2s; ${cursor}">
@@ -622,22 +635,55 @@ export function drawStreakWheelCanvas() {
 }
 window.drawStreakWheelCanvas = drawStreakWheelCanvas;
 
+function configureStreakWheelModalHeader() {
+  const q = getUserQuests();
+  const streakDays = Math.max(0, parseInt(q.streak_days || 0, 10));
+  const streakWheelAvailable = !!q.streak_wheel_available || (streakDays >= 7);
+  const bonusSpins = getBonusWheelSpins();
+  const totalSpins = bonusSpins + (streakWheelAvailable ? 1 : 0);
+
+  const titleEl = document.getElementById('streak-wheel-modal-title');
+  const subtitleEl = document.getElementById('streak-wheel-modal-subtitle');
+  const spinsBadge = document.getElementById('streak-wheel-spins-badge');
+  const btnSpin = document.getElementById('btn-spin-streak-wheel');
+  const btnSaveLater = document.getElementById('btn-streak-wheel-save-later');
+
+  if (btnSaveLater) btnSaveLater.style.display = 'none';
+
+  if (bonusSpins > 0) {
+    if (titleEl) titleEl.innerText = 'Bonus Reward Wheel';
+    if (subtitleEl) subtitleEl.innerText = 'Spin now to claim instant PGT, Mystery Crates, PolySpace Ores & Silver VIP — or close anytime to save remaining spins for later!';
+    if (spinsBadge) {
+      spinsBadge.style.display = 'inline-flex';
+      spinsBadge.innerText = `🎁 ${totalSpins} Spin${totalSpins === 1 ? '' : 's'} in Reserve`;
+    }
+    if (btnSpin) {
+      btnSpin.disabled = false;
+      btnSpin.innerText = `🎡 SPIN NOW (${totalSpins} LEFT)`;
+    }
+  } else {
+    if (titleEl) titleEl.innerText = '7-Day Streak Special Wheel';
+    if (subtitleEl) subtitleEl.innerText = 'You completed 7 consecutive days of Daily Quests! Spin to claim your exclusive milestone reward!';
+    if (spinsBadge) spinsBadge.style.display = 'none';
+    if (btnSpin) {
+      btnSpin.disabled = false;
+      btnSpin.innerText = '🎡 SPIN THE WHEEL!';
+    }
+  }
+}
+
 export function openStreakWheelModal() {
   _pendingCrateResult = null;
   const actionSec = document.getElementById('streak-wheel-action-section');
   const resultSec = document.getElementById('streak-wheel-result-section');
   const wheelContainer = document.getElementById('streak-wheel-visual-container');
   if (wheelContainer) wheelContainer.style.display = 'block';
-  const btnSpin = document.getElementById('btn-spin-streak-wheel');
   const amountEl = document.getElementById('streak-wheel-prize-amount');
 
   if (actionSec) actionSec.style.display = 'block';
   if (resultSec) resultSec.style.display = 'none';
   if (amountEl) amountEl.innerText = '';
-  if (btnSpin) {
-    btnSpin.disabled = false;
-    btnSpin.innerText = '🎡 SPIN THE WHEEL!';
-  }
+  configureStreakWheelModalHeader();
 
   if (typeof openModal === 'function') {
     openModal('streak-wheel');
@@ -650,15 +696,33 @@ export function openStreakWheelModal() {
 }
 window.openStreakWheelModal = openStreakWheelModal;
 
+export function spinAgainStreakWheel() {
+  _pendingCrateResult = null;
+  const actionSec = document.getElementById('streak-wheel-action-section');
+  const resultSec = document.getElementById('streak-wheel-result-section');
+  const wheelContainer = document.getElementById('streak-wheel-visual-container');
+  const amountEl = document.getElementById('streak-wheel-prize-amount');
+
+  if (wheelContainer) wheelContainer.style.display = 'block';
+  if (actionSec) actionSec.style.display = 'block';
+  if (resultSec) resultSec.style.display = 'none';
+  if (amountEl) amountEl.innerText = '';
+  configureStreakWheelModalHeader();
+  drawStreakWheelCanvas();
+}
+window.spinAgainStreakWheel = spinAgainStreakWheel;
+
 export async function spinStreakWheelAction() {
   if (_isSpinningStreakWheel) return;
 
   const q = getUserQuests();
   const streakDays = Math.max(0, parseInt(q.streak_days || 0, 10));
   const streakWheelAvailable = !!q.streak_wheel_available || (streakDays >= 7);
+  const bonusSpins = getBonusWheelSpins();
+  const totalAvailableSpins = bonusSpins + (streakWheelAvailable ? 1 : 0);
 
-  if (!streakWheelAvailable) {
-    triggerToast("7-Day Quest Streak required to spin!", "warning");
+  if (totalAvailableSpins <= 0) {
+    triggerToast("No Bonus Spins remaining — complete a 7-Day Quest Streak to unlock a spin!", "warning");
     return;
   }
 
@@ -682,13 +746,15 @@ export async function spinStreakWheelAction() {
       if (error) {
         triggerToast("Spin failed: " + (error.message || error), "error");
         _isSpinningStreakWheel = false;
-        if (btnSpin) {
-          btnSpin.disabled = false;
-          btnSpin.innerText = '🎡 SPIN THE WHEEL!';
-        }
+        configureStreakWheelModalHeader();
         return;
       }
       res = Array.isArray(data) ? data[0] : data;
+    } else if (bonusSpins > 0) {
+      triggerToast("Please sign in to spin your server-verified Bonus Wheel!", "warning");
+      _isSpinningStreakWheel = false;
+      configureStreakWheelModalHeader();
+      return;
     } else {
       // Local / Guest Fallback Roll
       const roll = Math.floor(Math.random() * 1000);
@@ -740,10 +806,7 @@ export async function spinStreakWheelAction() {
     if (!res || !res.success) {
       triggerToast(res?.message || "Spin failed.", "error");
       _isSpinningStreakWheel = false;
-      if (btnSpin) {
-        btnSpin.disabled = false;
-        btnSpin.innerText = '🎡 SPIN THE WHEEL!';
-      }
+      configureStreakWheelModalHeader();
       return;
     }
 
@@ -812,18 +875,57 @@ export function handleStreakWheelLanding(res, segmentIdx) {
 
   if (iconEl) iconEl.innerText = slice.icon;
 
+  // Apply authoritative spin counts immediately so Spin Again / Reserve labels are exact
+  const updatedBonusSpins = (typeof res.bonus_wheel_spins === 'number')
+    ? Math.max(0, parseInt(res.bonus_wheel_spins, 10))
+    : getBonusWheelSpins();
+  const updatedQuests = res.daily_quests || getUserQuests();
+  const remainingStreakReady = !!updatedQuests.streak_wheel_available || (parseInt(updatedQuests.streak_days || 0, 10) >= 7);
+  const remainingSpins = updatedBonusSpins + (remainingStreakReady ? 1 : 0);
+
+  if (appState && appState.state) {
+    const immediateUpdates = { bonusWheelSpins: updatedBonusSpins };
+    if (res.daily_quests) {
+      immediateUpdates.dailyQuests = res.daily_quests;
+      try { localStorage.setItem('polygame_daily_quests', JSON.stringify(res.daily_quests)); } catch(e){}
+    }
+    appState.update(immediateUpdates);
+  }
+
   const claimBtn = document.getElementById('btn-streak-wheel-claim-close');
+  const saveLaterBtn = document.getElementById('btn-streak-wheel-save-later');
   if (claimBtn) {
     if (res.prize_type === 'crate') {
       claimBtn.innerText = '🎁 Open Cyber Crate Now!';
+      claimBtn.setAttribute('onclick', 'closeStreakWheelResult()');
       claimBtn.style.background = 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)';
       claimBtn.style.borderColor = '#f472b6';
       claimBtn.style.color = '#fff';
+      if (saveLaterBtn) {
+        if (remainingSpins > 0) {
+          saveLaterBtn.style.display = 'block';
+          saveLaterBtn.innerText = `Open Crate & Save ${remainingSpins} Spin${remainingSpins === 1 ? '' : 's'} for Later`;
+        } else {
+          saveLaterBtn.style.display = 'none';
+        }
+      }
+    } else if (remainingSpins > 0) {
+      claimBtn.innerText = `🎡 Spin Again (${remainingSpins} Left)`;
+      claimBtn.setAttribute('onclick', 'spinAgainStreakWheel()');
+      claimBtn.style.background = 'linear-gradient(135deg, #ff007a 0%, #7928ca 100%)';
+      claimBtn.style.borderColor = '#ff66b2';
+      claimBtn.style.color = '#fff';
+      if (saveLaterBtn) {
+        saveLaterBtn.style.display = 'block';
+        saveLaterBtn.innerText = `Keep ${remainingSpins} Spin${remainingSpins === 1 ? '' : 's'} for Later`;
+      }
     } else {
       claimBtn.innerText = 'Awesome! Collect Reward';
+      claimBtn.setAttribute('onclick', 'closeStreakWheelResult()');
       claimBtn.style.background = 'linear-gradient(135deg, #00ff88 0%, #00cc66 100%)';
       claimBtn.style.borderColor = '#66ffb3';
       claimBtn.style.color = '#02200f';
+      if (saveLaterBtn) saveLaterBtn.style.display = 'none';
     }
     setTimeout(() => {
       try { claimBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e){}
@@ -902,6 +1004,9 @@ export function handleStreakWheelLanding(res, segmentIdx) {
     if (typeof res.new_balance === 'number') {
       updates.balancePgt = res.new_balance;
     }
+    if (typeof res.bonus_wheel_spins === 'number') {
+      updates.bonusWheelSpins = Math.max(0, parseInt(res.bonus_wheel_spins, 10));
+    }
     if (res.daily_quests) {
       updates.dailyQuests = res.daily_quests;
       try { localStorage.setItem('polygame_daily_quests', JSON.stringify(res.daily_quests)); } catch(e){}
@@ -928,7 +1033,7 @@ export function handleStreakWheelLanding(res, segmentIdx) {
     if (typeof window.syncProfileView === 'function') {
       window.syncProfileView();
     }
-    appState.addActivity('You', 'won 7-Day Quest Streak Wheel', res.prize_title || slice.label);
+    appState.addActivity('You', res.used_bonus_spin ? 'won Bonus Reward Wheel' : 'won 7-Day Quest Streak Wheel', res.prize_title || slice.label);
   });
 }
 window.handleStreakWheelLanding = handleStreakWheelLanding;
