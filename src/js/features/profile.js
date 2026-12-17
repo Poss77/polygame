@@ -1019,7 +1019,7 @@ export async function openPublicProfile(walletAddress) {
 
     if (activeRefEl) {
       activeRefEl.innerText = `${activeL1Count} Active`;
-      activeRefEl.title = `${activeL1Count} active direct referrals (Tier L1-L5, not dormant) out of ${totalL1Count || (user.referrals_l1 || 0)} direct L1 referrals`;
+      activeRefEl.title = `${activeL1Count} active direct referrals (Activity Levels L1–L5, not dormant) out of ${totalL1Count || (user.referrals_l1 || 0)} Tier 1 referrals`;
     }
 
     const refPgtEl = document.getElementById('pub-profile-ref-pgt');

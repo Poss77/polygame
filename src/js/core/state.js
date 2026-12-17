@@ -1208,18 +1208,18 @@ export class PolyState {
         const pct = Math.min(100, Math.max(0, (refCount / 20) * 100));
         refFill.style.width = `${pct}%`;
         refFill.style.background = 'linear-gradient(90deg, #00f2fe, #4facfe)';
-        refCountEl.innerText = `${refCount} / 20 L1 Referrals`;
-        refNextEl.innerText = `Next: +${refCount + 1}% (+1%/L1 ref)`;
+        refCountEl.innerText = `${refCount} / 20 Tier 1 Referrals`;
+        refNextEl.innerText = `Next: +${refCount + 1}% (+1%/Tier 1 ref)`;
       } else if (refCount < 100) {
         const pct = Math.min(100, Math.max(20, (refCount / 100) * 100));
         refFill.style.width = `${pct}%`;
         refFill.style.background = 'linear-gradient(90deg, #4facfe, #a855f7)';
-        refCountEl.innerText = `${refCount} / 100 L1 Referrals`;
+        refCountEl.innerText = `${refCount} / 100 Tier 1 Referrals`;
         refNextEl.innerText = `${100 - refCount} more for Final Step (+30%)`;
       } else {
         refFill.style.width = '100%';
         refFill.style.background = 'linear-gradient(90deg, #ffd700, #f59e0b)';
-        refCountEl.innerText = `${refCount} L1 Referrals`;
+        refCountEl.innerText = `${refCount} Tier 1 Referrals`;
         refNextEl.innerText = '🏆 Final Step Unlocked: +30% MAX';
       }
     }

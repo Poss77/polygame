@@ -436,7 +436,7 @@ export function renderReferralLedger() {
         <div style="text-align: center; padding: 2rem 1rem; color: var(--text-dim); font-size: 0.85rem;">
           <div style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.6;">💸</div>
           <strong style="color: #fff; display: block; margin-bottom: 0.3rem;">No Commission Earnings Recorded Yet</strong>
-          When players in your 4-tier downline claim the 24h Faucet, harvest Staking Yield, or win Arcade games, your live commissions (e.g. <code>L2 (5%), Player123, Faucet Claim, +300 PGT</code>) will stream here!
+          When players in your 4-tier downline claim the 24h Faucet, harvest Staking Yield, or win Arcade games, your live commissions (e.g. <code>Tier 2 (5%), Player123, Faucet Claim, +300 PGT</code>) will stream here!
         </div>
       `;
       return;
@@ -463,12 +463,12 @@ export function renderReferralLedger() {
     let html = '';
     earnings.forEach(item => {
       const lvl = Number(item.level || 1);
-      let tierLabel = 'L1 (10%)';
+      let tierLabel = 'Tier 1 (10%)';
       let tierColor = 'var(--color-primary)';
 
-      if (lvl === 2) { tierLabel = 'L2 (5%)'; tierColor = 'var(--color-accent)'; }
-      else if (lvl === 3) { tierLabel = 'L3 (2%)'; tierColor = '#ff00ff'; }
-      else if (lvl === 4) { tierLabel = 'L4 (1%)'; tierColor = 'var(--color-warning)'; }
+      if (lvl === 2) { tierLabel = 'Tier 2 (5%)'; tierColor = 'var(--color-accent)'; }
+      else if (lvl === 3) { tierLabel = 'Tier 3 (2%)'; tierColor = '#ff00ff'; }
+      else if (lvl === 4) { tierLabel = 'Tier 4 (1%)'; tierColor = 'var(--color-warning)'; }
 
       let rawName = (item.name || item.player || '').trim();
       let resolvedName = rawName;
@@ -561,11 +561,11 @@ export function renderReferralLedger() {
 
   let html = '';
   list.forEach(u => {
-    let tier = 'L1 (10%)';
+    let tier = 'Tier 1 (10%)';
     let tierColor = 'var(--color-primary)';
-    if (isMyAddr(u.referred_by_l2)) { tier = 'L2 (5%)'; tierColor = 'var(--color-accent)'; }
-    else if (isMyAddr(u.referred_by_l3)) { tier = 'L3 (2%)'; tierColor = '#ff00ff'; }
-    else if (isMyAddr(u.referred_by_l4)) { tier = 'L4 (1%)'; tierColor = 'var(--color-warning)'; }
+    if (isMyAddr(u.referred_by_l2)) { tier = 'Tier 2 (5%)'; tierColor = 'var(--color-accent)'; }
+    else if (isMyAddr(u.referred_by_l3)) { tier = 'Tier 3 (2%)'; tierColor = '#ff00ff'; }
+    else if (isMyAddr(u.referred_by_l4)) { tier = 'Tier 4 (1%)'; tierColor = 'var(--color-warning)'; }
 
     const isInternal = (addr) => !addr || addr.toLowerCase().startsWith('0xpgt') || addr.toLowerCase().startsWith('0xg');
     const pid = u.player_id || u.wallet_address || '';
