@@ -7,6 +7,7 @@
 import { supabase, SUPABASE_URL, SUPABASE_KEY, ADMIN_WALLET_ADDRESS } from '../core/config.js';
 import { triggerToast, openModal, closeModal } from '../core/ui.js';
 import { appState } from '../core/state.js';
+import { fetchPolPriceUsd } from './dex.js';
 
 // Configuration of the 7 Referral Adoption Categories with baseline & max boost yield
 export const REFERRAL_TIERS = [
@@ -141,6 +142,32 @@ function getActiveSupabase() {
   return null;
 }
 
+let livePolPriceUsd = 0.058;
+
+async function refreshLivePolPrice() {
+  try {
+    const price = await fetchPolPriceUsd();
+    if (price && price > 0) {
+      livePolPriceUsd = price;
+      updateOrderSummary();
+      const checkoutModal = document.getElementById('modal-buy-referrals-checkout');
+      if (checkoutModal && checkoutModal.classList.contains('active')) {
+        let subtotal = 0.0;
+        REFERRAL_TIERS.forEach(tier => {
+          subtotal += (cartQuantities[tier.level] || 0) * tier.fictivePriceUSD;
+        });
+        const disc = calculateDiscounts(subtotal);
+        const elModalPol = document.getElementById('modal-ref-cost-pol');
+        if (elModalPol) elModalPol.innerText = `${disc.finalPricePOL.toFixed(2)} POL`;
+        selectPaymentMethod(selectedPaymentMethod || 'pol');
+      }
+    }
+  } catch (err) {
+    console.warn('[ReferralShop] Failed to refresh live POL/USD price:', err);
+  }
+  return livePolPriceUsd;
+}
+
 /**
  * Calculate volume and VIP tier discounts
  * - Purchases >= $20: -10% volume discount
@@ -162,8 +189,9 @@ export function calculateDiscounts(subtotalUSD) {
   const discountUSD = Math.round((subtotalUSD * (totalPercent / 100.0)) * 100) / 100;
   const finalPriceUSD = Math.max(0, Math.round((subtotalUSD - discountUSD) * 100) / 100);
 
-  // Conversions: 1 POL = $0.40 USD | 1 PGT = $0.002 USD (500 PGT / $1)
-  const finalPricePOL = Math.round((finalPriceUSD / 0.40) * 100) / 100;
+  // Conversions: Live Chainlink POL/USD oracle | 1 PGT = $0.002 USD (500 PGT / $1)
+  const polPriceUsd = (livePolPriceUsd && livePolPriceUsd > 0) ? livePolPriceUsd : 0.058;
+  const finalPricePOL = Math.round((finalPriceUSD / polPriceUsd) * 100) / 100;
   const finalPricePGT = Math.round(finalPriceUSD * 500);
 
   return {
@@ -175,6 +203,7 @@ export function calculateDiscounts(subtotalUSD) {
     finalPriceUSD,
     finalPricePOL,
     finalPricePGT,
+    polPriceUsd,
     isVip
   };
 }
@@ -603,6 +632,7 @@ export function openReferralCheckoutModal() {
 
   selectPaymentMethod(selectedPaymentMethod || 'pol');
   openModal('buy-referrals-checkout');
+  refreshLivePolPrice();
 }
 window.openReferralCheckoutModal = openReferralCheckoutModal;
 
@@ -639,7 +669,6 @@ export async function executeReferralAdoption() {
   REFERRAL_TIERS.forEach(tier => {
     subtotal += (cartQuantities[tier.level] || 0) * tier.fictivePriceUSD;
   });
-  const disc = calculateDiscounts(subtotal);
 
   const buyerId = (appState?.state?.playerId || appState?.state?.walletAddress || '').toLowerCase();
   if (!buyerId) {
@@ -656,6 +685,8 @@ export async function executeReferralAdoption() {
   let confirmedTxHash = null;
 
   try {
+    await refreshLivePolPrice();
+    const disc = calculateDiscounts(subtotal);
     // --- POL ON-CHAIN PAYMENT (Polygon Web3) ---
     if (!window.ethereum) {
       triggerToast("Please connect MetaMask or a Web3 wallet on Polygon!", "error");
@@ -776,6 +807,7 @@ window.executeReferralAdoption = executeReferralAdoption;
  * Initialize the Referral Shop view when routed
  */
 export function initReferralShop() {
+  refreshLivePolPrice();
   fetchUnreferredCensus();
 }
 window.initReferralShop = initReferralShop;

@@ -98,7 +98,7 @@ async function rpcCall(toAddress, dataHex) {
   return null;
 }
 
-let cachedPolPrice = { usd: 0.098, timestamp: 0 };
+let cachedPolPrice = { usd: 0.058, timestamp: 0 };
 
 /**
  * Fetch latest POL/USD oracle price from Chainlink on Polygon
