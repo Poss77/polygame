@@ -2347,6 +2347,32 @@ body.game-fullscreen-open #panel-game-defense:not([style*="display: none"]):not(
   box-sizing: border-box !important;
 }
 
+@media (min-width: 769px) {
+  .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) {
+    padding-top: 72px !important;
+    padding-bottom: 16px !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) .tetris-side-col > div {
+    padding: clamp(5px, calc(5px * var(--tetris-scale, 1)), 12px) !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) .tetris-side-col span,
+  .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) .tetris-side-col button {
+    font-size: clamp(0.65rem, calc(0.65rem * var(--tetris-scale, 1)), 1.05rem) !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) #tetris-board-wrapper .game-overlay .game-desc {
+    max-width: 85% !important;
+    font-size: clamp(0.82rem, calc(0.82rem * var(--tetris-scale, 1)), 1.05rem) !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) #tetris-board-wrapper .game-overlay .game-controls-hint {
+    gap: clamp(0.35rem, calc(0.35rem * var(--tetris-scale, 1)), 0.65rem) !important;
+    font-size: clamp(0.72rem, calc(0.72rem * var(--tetris-scale, 1)), 0.95rem) !important;
+  }
+}
+
 @media (max-width: 480px) {
   .tetris-layout-container {
     gap: 8px !important;

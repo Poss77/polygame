@@ -69,6 +69,7 @@ class CyberTetrisGame {
     this.nextCanvas = null;
     this.nextCtx = null;
     this.cellSize = 26;
+    this.sideScale = 1;
 
     // Line Clear Animation
     this.clearingLines = [];
@@ -340,22 +341,48 @@ class CyberTetrisGame {
   resizeCanvases() {
     if (!this.mainCanvas) return;
 
+    const gameWindow = document.getElementById('game-window-container');
+    const isFullscreen = !!(
+      (gameWindow && gameWindow.classList.contains('fullscreen-active')) ||
+      (document.body && (document.body.classList.contains('game-fullscreen-open') || document.body.classList.contains('mobile-fullscreen-active'))) ||
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement
+    );
+
     const isMobile = window.innerWidth <= 768 || window.innerHeight <= 500;
-    const sidebarWidth = isMobile ? 76 : 84;
-    const gap = isMobile ? 8 : 10;
-    const padding = isMobile ? 16 : 24;
+    const controlsHud = document.getElementById('tetris-controls-hud');
+    const hasTouchHud = !!(controlsHud && window.getComputedStyle(controlsHud).display !== 'none');
 
-    // Available width for board canvas
-    const availWidth = Math.max(160, window.innerWidth - sidebarWidth - gap - padding);
-    const maxCellByWidth = Math.floor(availWidth / this.cols);
+    let sideScale = 1;
+    if (isFullscreen && !isMobile) {
+      const reservedHeight = hasTouchHud ? 176 : 104;
+      const availHeight = Math.max(360, window.innerHeight - reservedHeight);
+      const maxCellByHeight = Math.floor(availHeight / this.rows);
+      const maxCellByWidth = Math.floor(Math.max(260, window.innerWidth - 48) / 14);
 
-    // Available height for board canvas (account for top HUD ~50px and bottom touch controls ~65px)
-    const reservedHeight = isMobile ? 150 : 160;
-    const availHeight = Math.max(320, Math.min(window.innerHeight - reservedHeight, 540));
-    const maxCellByHeight = Math.floor(availHeight / this.rows);
+      this.cellSize = Math.max(24, Math.min(96, maxCellByWidth, maxCellByHeight));
+      sideScale = Math.max(1, this.cellSize / 26);
+    } else {
+      const sidebarWidth = isMobile ? 76 : 84;
+      const gap = isMobile ? 8 : 10;
+      const padding = isMobile ? 16 : 24;
 
-    // Pick cell size guaranteeing zero clipping both horizontally and vertically
-    this.cellSize = Math.max(16, Math.min(26, maxCellByWidth, maxCellByHeight));
+      // Available width for board canvas
+      const availWidth = Math.max(160, window.innerWidth - sidebarWidth - gap - padding);
+      const maxCellByWidth = Math.floor(availWidth / this.cols);
+
+      // Available height for board canvas (account for top HUD ~50px and bottom touch controls ~65px)
+      const reservedHeight = isMobile ? 150 : 160;
+      const availHeight = Math.max(320, Math.min(window.innerHeight - reservedHeight, 540));
+      const maxCellByHeight = Math.floor(availHeight / this.rows);
+
+      // Pick cell size guaranteeing zero clipping both horizontally and vertically
+      this.cellSize = Math.max(16, Math.min(26, maxCellByWidth, maxCellByHeight));
+      sideScale = 1;
+    }
+
+    this.sideScale = sideScale;
 
     const boardW = this.cols * this.cellSize;
     const boardH = this.rows * this.cellSize;
@@ -369,11 +396,59 @@ class CyberTetrisGame {
     if (container) {
       container.style.width = `${boardW}px`;
       container.style.height = `${boardH}px`;
+      container.style.boxSizing = 'content-box';
       container.style.flexShrink = '0';
       container.style.flexGrow = '0';
     }
 
+    const panel = document.getElementById('panel-game-tetris');
+    if (panel) {
+      panel.style.setProperty('--tetris-scale', sideScale.toFixed(3));
+      const layoutEl = panel.querySelector('.tetris-layout-container');
+      if (layoutEl) {
+        layoutEl.style.gap = `${Math.round((isMobile ? 8 : 10) * sideScale)}px`;
+      }
+    }
+
+    const sideCol = document.getElementById('tetris-side-col');
+    if (sideCol) {
+      sideCol.style.width = `${Math.round((isMobile ? 76 : 80) * sideScale)}px`;
+      sideCol.style.gap = `${Math.round((isMobile ? 5 : 6) * sideScale)}px`;
+    }
+
+    if (this.holdCanvas) {
+      if (sideScale > 1) {
+        const holdPx = Math.round(68 * sideScale);
+        this.holdCanvas.width = holdPx;
+        this.holdCanvas.height = holdPx;
+        this.holdCanvas.style.width = `${holdPx}px`;
+        this.holdCanvas.style.height = `${holdPx}px`;
+      } else {
+        this.holdCanvas.width = 72;
+        this.holdCanvas.height = 72;
+        this.holdCanvas.style.width = '68px';
+        this.holdCanvas.style.height = '68px';
+      }
+    }
+
+    if (this.nextCanvas) {
+      if (sideScale > 1) {
+        const nextW = Math.round(68 * sideScale);
+        const nextH = Math.round(170 * sideScale);
+        this.nextCanvas.width = nextW;
+        this.nextCanvas.height = nextH;
+        this.nextCanvas.style.width = `${nextW}px`;
+        this.nextCanvas.style.height = `${nextH}px`;
+      } else {
+        this.nextCanvas.width = 72;
+        this.nextCanvas.height = 180;
+        this.nextCanvas.style.width = '68px';
+        this.nextCanvas.style.height = '170px';
+      }
+    }
+
     this.renderSideQueues();
+    if (this.mainCtx) this.render();
   }
 
   // --- 7-Bag Randomizer ---
@@ -1101,18 +1176,19 @@ class CyberTetrisGame {
       ctx.fillText('5', x + size / 2, y + size / 2);
     } else {
       // Cell Body
+      const bevel = Math.max(3, Math.round(size * 0.11));
       ctx.fillStyle = color;
       ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
 
       // Inner Bevel Highlight
       ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fillRect(x + 2, y + 2, size - 4, 3);
-      ctx.fillRect(x + 2, y + 2, 3, size - 4);
+      ctx.fillRect(x + 2, y + 2, size - 4, bevel);
+      ctx.fillRect(x + 2, y + 2, bevel, size - 4);
 
       // Inner Bevel Shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.fillRect(x + 2, y + size - 5, size - 4, 3);
-      ctx.fillRect(x + size - 5, y + 2, 3, size - 4);
+      ctx.fillRect(x + 2, y + size - 2 - bevel, size - 4, bevel);
+      ctx.fillRect(x + size - 2 - bevel, y + 2, bevel, size - 4);
 
       // Outer Glow Border
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
@@ -1124,6 +1200,7 @@ class CyberTetrisGame {
 
   // --- Render Hold & Next Queues ---
   renderSideQueues() {
+    const s = this.sideScale || 1;
     // Hold Canvas
     if (this.holdCtx && this.holdCanvas) {
       const ctx = this.holdCtx;
@@ -1134,7 +1211,7 @@ class CyberTetrisGame {
       if (this.holdPieceType) {
         const shape = this.shapes[this.holdPieceType];
         const color = this.canHold ? this.colors[this.holdPieceType] : '#55607a';
-        this.drawCenteredPiece(ctx, shape, color, this.holdCanvas.width, this.holdCanvas.height, 15);
+        this.drawCenteredPiece(ctx, shape, color, this.holdCanvas.width, this.holdCanvas.height, Math.round(15 * s));
       }
     }
 
@@ -1151,7 +1228,7 @@ class CyberTetrisGame {
         const color = this.colors[type];
         ctx.save();
         ctx.translate(0, idx * previewHeight);
-        this.drawCenteredPiece(ctx, shape, color, this.nextCanvas.width, previewHeight, 14);
+        this.drawCenteredPiece(ctx, shape, color, this.nextCanvas.width, previewHeight, Math.round(14 * s));
         ctx.restore();
       });
     }
@@ -1558,7 +1635,13 @@ class CyberTetrisGame {
 
     window.addEventListener('resize', () => {
       this.resizeCanvases();
-      if (this.isPlaying) this.render();
+    });
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        this.resizeCanvases();
+        setTimeout(() => this.resizeCanvases(), 120);
+      });
     });
   }
 
