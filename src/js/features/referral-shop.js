@@ -653,6 +653,8 @@ export async function executeReferralAdoption() {
     btnConfirm.innerText = "Processing POL Payment...";
   }
 
+  let confirmedTxHash = null;
+
   try {
     // --- POL ON-CHAIN PAYMENT (Polygon Web3) ---
     if (!window.ethereum) {
@@ -676,6 +678,7 @@ export async function executeReferralAdoption() {
 
     triggerToast("POL payment submitted to Polygon! Awaiting on-chain confirmation...", "info");
     await tx.wait();
+    confirmedTxHash = tx.hash;
 
     const client = getActiveSupabase();
     const prevTotal = appState.state.referralsCount || 0;
@@ -718,9 +721,9 @@ export async function executeReferralAdoption() {
 
     // Instantly decrement local inventory census to update pool cards in real time
     Object.keys(cartQuantities).forEach(lvlStr => {
-      const lvl = parseInt(lvlStr, 10);
-      if (availableCensus[lvl] !== undefined) {
-        availableCensus[lvl] = Math.max(0, availableCensus[lvl] - (cartQuantities[lvl] || 0));
+      const key = lvlStr === 'recruit' ? 'recruit' : parseInt(lvlStr, 10);
+      if (availableCensus[key] !== undefined) {
+        availableCensus[key] = Math.max(0, availableCensus[key] - (cartQuantities[lvlStr] || 0));
       }
     });
 
@@ -754,8 +757,12 @@ export async function executeReferralAdoption() {
     }
     fetchUnreferredCensus(true);
   } catch (err) {
-    console.error("[ReferralShop] Adoption error:", err);
-    triggerToast("Payment cancelled or failed: " + (err.reason || err.message || err), "error");
+    console.error("[ReferralShop] Adoption error:", err, confirmedTxHash ? { confirmedTxHash } : undefined);
+    if (confirmedTxHash) {
+      triggerToast(`POL payment confirmed on-chain (tx: ${confirmedTxHash}), but referral verification failed: ${err.message || err}. Please share this tx hash on Discord for manual credit.`, "error");
+    } else {
+      triggerToast("Payment cancelled or failed: " + (err.reason || err.message || err), "error");
+    }
   } finally {
     if (btnConfirm) {
       btnConfirm.disabled = false;
