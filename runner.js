@@ -47,6 +47,10 @@ class CyberRunnerGame {
     this.targetLane = 0;
     this.laneX = 0; // Current rendered X (-1 to 1)
     this.laneWidth = 135; // Virtual world units
+    this.renderWidth = 640;
+    this.renderHeight = 360;
+    this.renderScaleX = 1;
+    this.renderScaleY = 1;
 
     this.y = 0; // Vertical offset from ground (jumping)
     this.velocityY = 0;
@@ -289,29 +293,38 @@ class CyberRunnerGame {
     const rect = container ? container.getBoundingClientRect() : this.canvas.getBoundingClientRect();
     const aspect = 9 / 16;
 
-    let w = Math.round(rect.width || 640);
-    let h = Math.round(w * aspect);
-
     const isFullscreen = document.body.classList.contains('game-fullscreen-open') ||
       document.getElementById('game-window-container')?.classList.contains('fullscreen-active');
+
+    let w, h;
     if (isFullscreen) {
-      const maxH = Math.round(window.innerHeight * 0.82);
-      if (h > maxH) {
-        h = maxH;
-        w = Math.round(h / aspect);
-      }
+      const availW = Math.max(320, window.innerWidth - 16);
+      const availH = Math.max(200, window.innerHeight - 140);
+      w = Math.min(availW, Math.round(availH * (16 / 9)));
+      h = Math.min(availH, Math.round(w * aspect));
+    } else {
+      w = Math.round(rect.width || 640);
+      h = Math.round(w * aspect);
     }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-    this.canvas.width = w * dpr;
-    this.canvas.height = h * dpr;
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.scale(dpr, dpr);
-    this.renderWidth = w;
-    this.renderHeight = h;
-    this.laneWidth = Math.min(135, Math.max(70, Math.round(w * 0.21)));
+    this.canvas.width = Math.max(640, Math.round(w * dpr));
+    this.canvas.height = Math.max(360, Math.round(h * dpr));
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
+
+    // Lock internal gameplay coordinate space to 640x360 (16:9) for identical track proportions everywhere
+    this.renderWidth = 640;
+    this.renderHeight = 360;
+    this.laneWidth = 135;
+    this.renderScaleX = this.canvas.width / this.renderWidth;
+    this.renderScaleY = this.canvas.height / this.renderHeight;
+    if (this.ctx) {
+      this.ctx.setTransform(this.renderScaleX, 0, 0, this.renderScaleY, 0, 0);
+    }
+    if (this.isRunning) {
+      this.render();
+    }
   }
 
   // --- Input Binding ---
@@ -1214,6 +1227,7 @@ class CyberRunnerGame {
     }
 
     ctx.save();
+    ctx.setTransform(this.renderScaleX || 1, 0, 0, this.renderScaleY || 1, 0, 0);
 
     // Screen Shake Offset
     if (this.screenShake > 0) {

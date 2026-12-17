@@ -343,9 +343,9 @@ export class CyberSkeetEngine {
     this.canvas.style.setProperty('margin', '0px', 'important');
     this.canvas.style.setProperty('display', 'block', 'important');
 
-    // Buffer dimensions strictly locked to 16:9
-    const bufW = Math.min(960, Math.max(800, fitW));
-    const bufH = Math.round(bufW * (9 / 16));
+    // Buffer dimensions strictly locked to 800x450 (16:9) for identical hitbox & target scale everywhere
+    const bufW = 800;
+    const bufH = 450;
 
     if (this.canvas.width !== bufW || this.canvas.height !== bufH) {
       this.canvas.width = bufW;

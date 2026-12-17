@@ -524,7 +524,9 @@ body.game-fullscreen-open .games-dashboard {
 .game-window-container.fullscreen-active #panel-game-q2048:not([style*="display: none"]):not([style*="display:none"]),
 .mobile-fullscreen-active #panel-game-q2048:not([style*="display: none"]):not([style*="display:none"]),
 .game-window-container.fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]),
-.mobile-fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]) {
+.mobile-fullscreen-active #panel-game-tetris:not([style*="display: none"]):not([style*="display:none"]),
+.game-window-container.fullscreen-active #panel-game-bubble:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-bubble:not([style*="display: none"]):not([style*="display:none"]) {
   position: relative !important;
   width: 100vw !important;
   height: 100vh !important;
@@ -544,9 +546,25 @@ body.game-fullscreen-open .games-dashboard {
 /* Cyber 2048: Responsive board wrapper scaling in fullscreen mode */
 .game-window-container.fullscreen-active #panel-game-q2048 .q2048-board-wrapper,
 .mobile-fullscreen-active #panel-game-q2048 .q2048-board-wrapper {
-  max-width: min(calc(100vw - 20px), calc(100vh - 210px), 420px) !important;
+  max-width: min(calc(100vw - 24px), calc(100vh - 160px), 720px) !important;
   margin: auto !important;
   touch-action: none !important;
+}
+
+@media (max-width: 768px) {
+  .game-window-container.fullscreen-active #panel-game-q2048 .q2048-board-wrapper,
+  .mobile-fullscreen-active #panel-game-q2048 .q2048-board-wrapper {
+    max-width: min(calc(100vw - 20px), calc(100vh - 210px), 440px) !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .game-window-container.fullscreen-active #panel-game-q2048 .q2048-grid {
+    gap: clamp(10px, 1.4vmin, 16px) !important;
+  }
+  .game-window-container.fullscreen-active #panel-game-q2048 .q2048-tile {
+    font-size: clamp(1.85rem, 4vmin, 3.2rem) !important;
+  }
 }
 
 /* Ensure inactive game panels remain strictly hidden when in fullscreen */
@@ -596,11 +614,15 @@ body.game-fullscreen-open .games-dashboard {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Cyber Drift: Locked to authentic 16:10 fitted bounds in fullscreen mode */
+/* Cyber Drift & Cyber Bubble: Locked to authentic 16:10 fitted bounds in fullscreen mode */
 .game-window-container.fullscreen-active #container-drift,
 .mobile-fullscreen-active #container-drift,
 .game-window-container.fullscreen-active #panel-game-drift .game-canvas-wrapper,
-.mobile-fullscreen-active #panel-game-drift .game-canvas-wrapper {
+.mobile-fullscreen-active #panel-game-drift .game-canvas-wrapper,
+.game-window-container.fullscreen-active #container-bubble,
+.mobile-fullscreen-active #container-bubble,
+.game-window-container.fullscreen-active #panel-game-bubble .game-canvas-wrapper,
+.mobile-fullscreen-active #panel-game-bubble .game-canvas-wrapper {
   aspect-ratio: 16 / 10 !important;
   width: min(calc(100vw - 16px), calc((100vh - 140px) * (16 / 10))) !important;
   height: min(calc((100vw - 16px) * (10 / 16)), calc(100vh - 140px)) !important;
@@ -616,7 +638,8 @@ body.game-fullscreen-open .games-dashboard {
 #panel-game-drift canvas#drift-canvas,
 #panel-game-stacker canvas#stacker-canvas,
 #panel-game-skeet canvas#skeet-canvas,
-#panel-game-defense canvas#defense-canvas {
+#panel-game-defense canvas#defense-canvas,
+#panel-game-bubble canvas#bubble-canvas {
   width: 100% !important;
   height: 100% !important;
   max-width: 100% !important;

@@ -649,6 +649,15 @@ function startLeaderboardResetTimer() {
 }
 
 // Fullscreen Mobile Game Canvas Helpers
+function syncAllArcadeGameResizes() {
+  if (window.cyberStacker && typeof window.cyberStacker.resize === 'function') window.cyberStacker.resize();
+  if (window.skeetEngine && typeof window.skeetEngine.resizeCanvas === 'function') window.skeetEngine.resizeCanvas();
+  if (window.cyberDrift && typeof window.cyberDrift.resize === 'function') window.cyberDrift.resize();
+  if (window.defenseEngine && typeof window.defenseEngine.resizeCanvas === 'function') window.defenseEngine.resizeCanvas();
+  if (window.cyberRunner && typeof window.cyberRunner.resize === 'function') window.cyberRunner.resize();
+  if (window.cyberTetrisGame && typeof window.cyberTetrisGame.resizeCanvases === 'function') window.cyberTetrisGame.resizeCanvases();
+}
+
 window.openMobileGameFullscreen = function() {
   const container = document.getElementById('game-window-container');
   if (!container) return;
@@ -671,17 +680,13 @@ window.openMobileGameFullscreen = function() {
   }
 
   setTimeout(() => {
-    if (window.cyberTetrisGame && typeof window.cyberTetrisGame.resizeCanvases === 'function') {
-      window.cyberTetrisGame.resizeCanvases();
-    }
+    syncAllArcadeGameResizes();
     window.dispatchEvent(new Event('resize'));
   }, 80);
 
   if (!isMobile) {
     setTimeout(() => {
-      if (window.cyberTetrisGame && typeof window.cyberTetrisGame.resizeCanvases === 'function') {
-        window.cyberTetrisGame.resizeCanvases();
-      }
+      syncAllArcadeGameResizes();
       window.dispatchEvent(new Event('resize'));
     }, 220);
   }
@@ -720,11 +725,7 @@ window.exitGameFullscreen = function() {
   // Trigger game resize handlers immediately and after transition
   const triggerResizes = () => {
     if (typeof window !== 'undefined' && typeof window.isAnyArcadeGamePlaying === 'function' && window.isAnyArcadeGamePlaying()) return;
-    if (window.cyberStacker && typeof window.cyberStacker.resize === 'function') window.cyberStacker.resize();
-    if (window.skeetEngine && typeof window.skeetEngine.resizeCanvas === 'function') window.skeetEngine.resizeCanvas();
-    if (window.cyberDrift && typeof window.cyberDrift.resize === 'function') window.cyberDrift.resize();
-    if (window.defenseEngine && typeof window.defenseEngine.resizeCanvas === 'function') window.defenseEngine.resizeCanvas();
-    if (window.cyberTetrisGame && typeof window.cyberTetrisGame.resizeCanvases === 'function') window.cyberTetrisGame.resizeCanvases();
+    syncAllArcadeGameResizes();
     window.dispatchEvent(new Event('resize'));
   };
 
@@ -741,17 +742,12 @@ window.exitGameFullscreen = function() {
       document.body.classList.remove('game-fullscreen-open');
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
-
-      if (window.cyberStacker && typeof window.cyberStacker.resize === 'function') window.cyberStacker.resize();
-      if (window.skeetEngine && typeof window.skeetEngine.resizeCanvas === 'function') window.skeetEngine.resizeCanvas();
-      if (window.cyberDrift && typeof window.cyberDrift.resize === 'function') window.cyberDrift.resize();
-      if (window.defenseEngine && typeof window.defenseEngine.resizeCanvas === 'function') window.defenseEngine.resizeCanvas();
-      if (window.cyberTetrisGame && typeof window.cyberTetrisGame.resizeCanvases === 'function') window.cyberTetrisGame.resizeCanvases();
-      setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
-    } else {
-      if (window.cyberTetrisGame && typeof window.cyberTetrisGame.resizeCanvases === 'function') window.cyberTetrisGame.resizeCanvases();
-      setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
     }
+    syncAllArcadeGameResizes();
+    setTimeout(() => {
+      syncAllArcadeGameResizes();
+      window.dispatchEvent(new Event('resize'));
+    }, 80);
   });
 });
 

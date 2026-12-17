@@ -19,7 +19,9 @@ class CyberStackerGame {
     this.container = null;
 
     this.width = 640;
-    this.height = 600;
+    this.height = 480;
+    this.renderScaleX = 1;
+    this.renderScaleY = 1;
     this.isPlaying = false;
     this.animationId = null;
     this.lastTime = 0;
@@ -186,10 +188,14 @@ class CyberStackerGame {
     const rect = this.container.getBoundingClientRect();
     const isFullscreen = document.body.classList.contains('game-fullscreen-open') || document.getElementById('game-window-container')?.classList.contains('fullscreen-active');
 
+    // Lock internal gameplay physics to 640x480 so difficulty & tolerances are identical everywhere
+    this.width = 640;
+    this.height = 480;
+
     let w, h;
     if (isFullscreen) {
       const availW = Math.max(320, window.innerWidth - 16);
-      const availH = Math.max(360, window.innerHeight - 124);
+      const availH = Math.max(360, window.innerHeight - 140);
       w = Math.min(availW, Math.round(availH * (4 / 3)));
       h = Math.min(availH, Math.round(w * (3 / 4)));
     } else {
@@ -197,10 +203,11 @@ class CyberStackerGame {
       h = Math.round(rect.height || (w * 0.75) || 480);
     }
 
-    this.width = w;
-    this.height = h;
-    this.canvas.width = w;
-    this.canvas.height = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    this.canvas.width = Math.max(640, Math.round(w * dpr));
+    this.canvas.height = Math.max(480, Math.round(h * dpr));
+    this.renderScaleX = this.canvas.width / this.width;
+    this.renderScaleY = this.canvas.height / this.height;
 
     this.crane.y = Math.round(Math.min(90, Math.max(65, this.height * 0.14)));
     this.crane.minX = 60;
@@ -219,7 +226,11 @@ class CyberStackerGame {
 
     const hudControls = document.getElementById('stacker-controls-hud');
     if (hudControls) {
-      hudControls.style.display = (w <= 640) ? 'flex' : 'none';
+      hudControls.style.display = (window.innerWidth <= 768 || w <= 640) ? 'flex' : 'none';
+    }
+
+    if (this.ctx && (this.isPlaying || (this.tower && this.tower.length > 0))) {
+      this.render();
     }
   }
 
@@ -872,6 +883,7 @@ class CyberStackerGame {
     if (!ctx) return;
 
     ctx.save();
+    ctx.setTransform(this.renderScaleX || 1, 0, 0, this.renderScaleY || 1, 0, 0);
     ctx.shadowBlur = 0;
 
     // 1. Dynamic Atmospheric Background (Cached gradient instance per altitude tier & canvas height)
