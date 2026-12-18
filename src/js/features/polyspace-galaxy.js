@@ -184,6 +184,7 @@
         this.lastGiftScan = null;      // { x, y, heat, radius, at }
         this.giftScanHistory = [];     // Up to 3 recent scan rings for visual triangulation
         this._giftScanPulse = null;    // { x, y, maxRadius, heat, startAt, duration }
+        this._giftScanOverlayUntil = 0; // Show scanner radius rings only after manual scanner click
         this._lastGiftPingAt = 0;
         this._lastGiftPingX = 0;
         this._lastGiftPingY = 0;
@@ -2015,86 +2016,100 @@
       drawGiftScannerOverlay2D(ctx, zoom) {
         const z = Math.max(0.04, zoom || this.camZoom || 1);
         const now = Date.now();
+        const remaining = (this._giftScanOverlayUntil || 0) - now;
+        if (remaining <= 0 && !this._giftScanPulse) {
+          if (this.giftScanHistory && this.giftScanHistory.length > 0) {
+            this.giftScanHistory = [];
+          }
+          if (this.lastGiftScan) {
+            this.lastGiftScan = null;
+          }
+          return;
+        }
+        const fade = remaining > 0 ? Math.min(1, remaining / 3000) : 0;
         const radii = this.giftScanRadii || { lock: 260, hot: 1150, warm: 2900 };
         const history = Array.isArray(this.giftScanHistory) ? this.giftScanHistory : [];
 
         // 1. Historical & Active Deep-Space Scanner Ping Rings (visual triangulation!)
-        for (let i = 0; i < history.length; i++) {
-          const entry = history[i];
-          if (!entry || !entry.radius) continue;
-          const isLatest = i === history.length - 1;
-          const theme = this._getGiftScanTheme(entry.heat);
-          const alpha = isLatest ? 0.82 : (i === history.length - 2 ? 0.34 : 0.20);
+        if (fade > 0) {
+          for (let i = 0; i < history.length; i++) {
+            const entry = history[i];
+            if (!entry || !entry.radius) continue;
+            const isLatest = i === history.length - 1;
+            const theme = this._getGiftScanTheme(entry.heat);
+            const alpha = (isLatest ? 0.82 : (i === history.length - 2 ? 0.34 : 0.20));
 
-          ctx.save();
-          if (isLatest) {
-            ctx.fillStyle = theme.fill;
-            ctx.beginPath();
-            ctx.arc(entry.x, entry.y, entry.radius, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${alpha})`;
-          ctx.lineWidth = (isLatest ? 2.2 : 1.4) / z;
-          const dashUnit = Math.max(10, 14 / z);
-          ctx.setLineDash(isLatest ? [dashUnit, dashUnit * 0.65] : [dashUnit * 0.7, dashUnit * 0.9]);
-          if (isLatest) {
-            ctx.lineDashOffset = -(now * 0.025) / z;
-          }
-          ctx.beginPath();
-          ctx.arc(entry.x, entry.y, entry.radius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // Origin crosshair marker so triangulation center is always clear
-          const crossSz = Math.max(8, 10 / z);
-          ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${isLatest ? 0.7 : 0.35})`;
-          ctx.lineWidth = 1.3 / z;
-          ctx.beginPath();
-          ctx.moveTo(entry.x - crossSz, entry.y); ctx.lineTo(entry.x + crossSz, entry.y);
-          ctx.moveTo(entry.x, entry.y - crossSz); ctx.lineTo(entry.x, entry.y + crossSz);
-          ctx.stroke();
-
-          if (isLatest) {
-            // Subtle inner 260u lock-range reference if signal is hot
-            if (entry.heat === 'hot' && radii.lock < entry.radius) {
-              ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
-              ctx.lineWidth = 1.1 / z;
-              ctx.setLineDash([5 / z, 7 / z]);
+            ctx.save();
+            ctx.globalAlpha = fade;
+            if (isLatest) {
+              ctx.fillStyle = theme.fill;
               ctx.beginPath();
-              ctx.arc(entry.x, entry.y, radii.lock, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.setLineDash([]);
+              ctx.arc(entry.x, entry.y, entry.radius, 0, Math.PI * 2);
+              ctx.fill();
             }
 
-            // Zoom-adaptive pill label anchored cleanly above the top edge of the ring
-            const fontSize = Math.max(10, Math.round(11 / z));
-            const labelY = entry.y - entry.radius - Math.max(14, 14 / z);
-            ctx.font = `800 ${fontSize}px sans-serif`;
-            const textW = ctx.measureText(theme.label).width;
-            const padX = Math.max(8, 8 / z);
-            const padY = Math.max(4, 4 / z);
-            const boxW = textW + padX * 2;
-            const boxH = fontSize + padY * 2;
-
-            ctx.fillStyle = 'rgba(6, 12, 28, 0.88)';
-            ctx.strokeStyle = `rgba(${theme.strokeRgb}, 0.75)`;
-            ctx.lineWidth = 1.2 / z;
+            ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${alpha})`;
+            ctx.lineWidth = (isLatest ? 2.2 : 1.4) / z;
+            const dashUnit = Math.max(10, 14 / z);
+            ctx.setLineDash(isLatest ? [dashUnit, dashUnit * 0.65] : [dashUnit * 0.7, dashUnit * 0.9]);
+            if (isLatest) {
+              ctx.lineDashOffset = -(now * 0.025) / z;
+            }
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(entry.x - boxW / 2, labelY - boxH / 2, boxW, boxH, Math.max(5, 5 / z));
-            else ctx.rect(entry.x - boxW / 2, labelY - boxH / 2, boxW, boxH);
-            ctx.fill();
+            ctx.arc(entry.x, entry.y, entry.radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Origin crosshair marker so triangulation center is always clear
+            const crossSz = Math.max(8, 10 / z);
+            ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${isLatest ? 0.7 : 0.35})`;
+            ctx.lineWidth = 1.3 / z;
+            ctx.beginPath();
+            ctx.moveTo(entry.x - crossSz, entry.y); ctx.lineTo(entry.x + crossSz, entry.y);
+            ctx.moveTo(entry.x, entry.y - crossSz); ctx.lineTo(entry.x, entry.y + crossSz);
             ctx.stroke();
 
-            ctx.fillStyle = theme.stroke;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(theme.label, entry.x, labelY + 0.5 / z);
+            if (isLatest) {
+              // Subtle inner 260u lock-range reference if signal is hot
+              if (entry.heat === 'hot' && radii.lock < entry.radius) {
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.lineWidth = 1.1 / z;
+                ctx.setLineDash([5 / z, 7 / z]);
+                ctx.beginPath();
+                ctx.arc(entry.x, entry.y, radii.lock, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+              }
+
+              // Zoom-adaptive pill label anchored cleanly above the top edge of the ring
+              const fontSize = Math.max(10, Math.round(11 / z));
+              const labelY = entry.y - entry.radius - Math.max(14, 14 / z);
+              ctx.font = `800 ${fontSize}px sans-serif`;
+              const textW = ctx.measureText(theme.label).width;
+              const padX = Math.max(8, 8 / z);
+              const padY = Math.max(4, 4 / z);
+              const boxW = textW + padX * 2;
+              const boxH = fontSize + padY * 2;
+
+              ctx.fillStyle = 'rgba(6, 12, 28, 0.88)';
+              ctx.strokeStyle = `rgba(${theme.strokeRgb}, 0.75)`;
+              ctx.lineWidth = 1.2 / z;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(entry.x - boxW / 2, labelY - boxH / 2, boxW, boxH, Math.max(5, 5 / z));
+              else ctx.rect(entry.x - boxW / 2, labelY - boxH / 2, boxW, boxH);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = theme.stroke;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(theme.label, entry.x, labelY + 0.5 / z);
+            }
+            ctx.restore();
           }
-          ctx.restore();
         }
 
-        // 2. Expanding Sonar Pulse Animation on New Ping
+        // 2. Expanding Sonar Pulse Animation on Manual Ping
         if (this._giftScanPulse) {
           const elapsed = now - this._giftScanPulse.startAt;
           const dur = this._giftScanPulse.duration || 1100;
@@ -2115,11 +2130,12 @@
           }
         }
 
-        // 3. Live Ship Discovery / Lock-On Radius Ring (exact 260u server threshold)
-        if (this.ship2D) {
+        // 3. Live Ship Discovery / Lock-On Radius Ring (only visible while scanner overlay is active)
+        if (fade > 0 && this.ship2D) {
           const curTheme = this._getGiftScanTheme(this.giftHint || this.giftScanHeat || 'cold');
           const shipRingAlpha = (this.giftHint === 'hot' || this.giftHint === 'locked') ? 0.42 : (this.giftHint === 'warm' ? 0.28 : 0.18);
           ctx.save();
+          ctx.globalAlpha = fade;
           ctx.strokeStyle = `rgba(${curTheme.strokeRgb}, ${shipRingAlpha})`;
           ctx.lineWidth = 1.3 / z;
           ctx.setLineDash([4 / z, 5 / z]);
@@ -2239,6 +2255,9 @@
         }
         const now = Date.now();
         if (isManual && now - this._lastGiftPingAt < 1600) {
+          if (Array.isArray(this.giftScanHistory) && this.giftScanHistory.length > 0) {
+            this._giftScanOverlayUntil = now + 25000;
+          }
           const wait = Math.ceil((1600 - (now - this._lastGiftPingAt)) / 1000);
           this.showToast(`📡 Deep-Space Scanner recharging (${wait}s)...`);
           return;
@@ -2303,30 +2322,33 @@
           this.giftScanHeat = heat;
           this.giftHint = heat;
 
-          const theme = this._getGiftScanTheme(heat);
-          const scanEntry = {
-            x: pingX,
-            y: pingY,
-            heat,
-            radius: theme.radius,
-            at: Date.now()
-          };
-          this.lastGiftScan = scanEntry;
-          this._giftScanPulse = {
-            x: pingX,
-            y: pingY,
-            maxRadius: theme.radius,
-            heat,
-            startAt: Date.now(),
-            duration: 1100
-          };
-          if (!Array.isArray(this.giftScanHistory)) this.giftScanHistory = [];
-          const prevEntry = this.giftScanHistory[this.giftScanHistory.length - 1];
-          if (prevEntry && Math.hypot(prevEntry.x - pingX, prevEntry.y - pingY) < 40) {
-            this.giftScanHistory[this.giftScanHistory.length - 1] = scanEntry;
-          } else {
-            this.giftScanHistory.push(scanEntry);
-            if (this.giftScanHistory.length > 3) this.giftScanHistory.shift();
+          if (isManual) {
+            const theme = this._getGiftScanTheme(heat);
+            const scanEntry = {
+              x: pingX,
+              y: pingY,
+              heat,
+              radius: theme.radius,
+              at: Date.now()
+            };
+            this.lastGiftScan = scanEntry;
+            this._giftScanOverlayUntil = Date.now() + 25000;
+            this._giftScanPulse = {
+              x: pingX,
+              y: pingY,
+              maxRadius: theme.radius,
+              heat,
+              startAt: Date.now(),
+              duration: 1100
+            };
+            if (!Array.isArray(this.giftScanHistory)) this.giftScanHistory = [];
+            const prevEntry = this.giftScanHistory[this.giftScanHistory.length - 1];
+            if (prevEntry && Math.hypot(prevEntry.x - pingX, prevEntry.y - pingY) < 40) {
+              this.giftScanHistory[this.giftScanHistory.length - 1] = scanEntry;
+            } else {
+              this.giftScanHistory.push(scanEntry);
+              if (this.giftScanHistory.length > 3) this.giftScanHistory.shift();
+            }
           }
 
           let newlyRevealed = null;
@@ -2409,6 +2431,7 @@
           g.claimed_at = new Date().toISOString();
           this.giftScanHistory = [];
           this.lastGiftScan = null;
+          this._giftScanOverlayUntil = 0;
           if (!g.is_easter_egg && !g.isEasterEgg) {
             this.giftClaimedCount = (this.giftClaimedCount ?? 0) + 1;
             const total = this.giftTotalStandard ?? 10;
@@ -5024,8 +5047,10 @@
           ctx.fill();
         }
 
-        // Deep-Space Scanner Rings & Discovered Caches on Corner Radar Minimap
-        if (Array.isArray(this.giftScanHistory)) {
+        // Deep-Space Scanner Rings (manual-only with fade) & Discovered Caches on Corner Radar Minimap
+        const scanRemaining = (this._giftScanOverlayUntil || 0) - Date.now();
+        if (scanRemaining > 0 && Array.isArray(this.giftScanHistory)) {
+          const scanFade = Math.min(1, scanRemaining / 3000);
           for (let i = 0; i < this.giftScanHistory.length; i++) {
             const entry = this.giftScanHistory[i];
             if (!entry || !entry.radius) continue;
@@ -5033,7 +5058,7 @@
             const theme = this._getGiftScanTheme(entry.heat);
             const spRing = toMap(entry.x, entry.y);
             const rPx = (entry.radius / mapRange) * rad;
-            ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${isLatest ? 0.72 : 0.28})`;
+            ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${(isLatest ? 0.72 : 0.28) * scanFade})`;
             ctx.lineWidth = isLatest ? 1.3 : 0.9;
             if (!isLatest) ctx.setLineDash([2, 2]);
             ctx.beginPath();
