@@ -176,12 +176,18 @@
         // Phase 3: Server-authoritative Hidden Coordinate Gifts (materialized ONLY when scanned within <= 260 units)
         this.hiddenGifts = [];
         this.giftScanHeat = 'cold';
-        this.giftsClaimedCount = 0;
-        this.giftsTotalStandard = 10;
+        this.giftHint = 'cold';
+        this.giftClaimedCount = 0;
+        this.giftTotalStandard = 10;
+        this.giftRemainingCount = 10;
+        this.giftScanRadii = { lock: 260, hot: 1150, warm: 2900 };
+        this.lastGiftScan = null;      // { x, y, heat, radius, at }
+        this.giftScanHistory = [];     // Up to 3 recent scan rings for visual triangulation
+        this._giftScanPulse = null;    // { x, y, maxRadius, heat, startAt, duration }
         this._lastGiftPingAt = 0;
         this._lastGiftPingX = 0;
         this._lastGiftPingY = 0;
-        this._isPingingGifts = false;
+        this._giftScanInFlight = false;
         this._breachNotified = false;
         this.voidBound = 12200; // Secret Deep Void space beyond the NW corner breach of ±10,000
 
@@ -1605,18 +1611,24 @@
         if (this._handleMinimapClick(sx, sy)) return;
         const world = this.screenToWorld(sx, sy);
 
-        // Check if clicked on an unlocked/revealed Hidden Gift (Server-Verified Claim)
+        // Check if clicked on an unlocked/revealed or discovered Hidden Gift (Server-Verified Claim)
         for (const g of this.hiddenGifts) {
           const distToShip = Math.hypot(this.ship2D.x - g.x, this.ship2D.y - g.y);
           const distClick = Math.hypot(world.x - g.x, world.y - g.y);
-          if (!g.claimed && distClick <= Math.max(48, 65 / this.camZoom)) {
+          if (distClick <= Math.max(48, 65 / this.camZoom)) {
+            if (g.claimed) {
+              const gName = g.name || g.title || 'Galactic Cache';
+              const gReward = Math.round(Number(g.reward_pgt || (g.isEasterEgg || g.is_easter_egg ? 1000 : 100)));
+              this.showToast(`✅ Discovered: ${gName} (+${gReward.toLocaleString()} PGT) at (${g.x}, ${g.y})`);
+              return;
+            }
             if (distToShip <= 320) {
               this.claimGalacticGift(g);
             } else {
               this.ship2D.targetX = g.x;
               this.ship2D.targetY = g.y;
               this.followShip2D = true;
-              this.showToast(`🛸 Flying closer to ${g.title || 'Hidden Cache'} (${Math.round(distToShip)}u away)...`);
+              this.showToast(`🛸 Flying closer to ${g.name || g.title || 'Hidden Cache'} (${Math.round(distToShip)}u away)...`);
             }
             return;
           }
@@ -1915,12 +1927,280 @@
         };
       }
 
+      _normalizeGiftEntry(item, claimedOverride = null) {
+        if (!item || !item.id) return null;
+        const isEgg = !!(item.is_easter_egg || item.isEasterEgg);
+        const label = item.name || item.title || 'Galactic Cache';
+        const claimed = claimedOverride !== null ? Boolean(claimedOverride) : Boolean(item.claimed);
+        return {
+          id: item.id,
+          x: Number(item.x),
+          y: Number(item.y),
+          name: label,
+          title: label,
+          reward_pgt: Number(item.reward_pgt || (isEgg ? 1000 : 100)),
+          is_easter_egg: isEgg,
+          isEasterEgg: isEgg,
+          claimed,
+          claimed_at: item.claimed_at || null
+        };
+      }
+
+      _mergeClaimedGifts(claimedList) {
+        if (!Array.isArray(claimedList) || claimedList.length === 0) return;
+        for (const raw of claimedList) {
+          const normalized = this._normalizeGiftEntry(raw, true);
+          if (!normalized) continue;
+          const existing = this.hiddenGifts.find(g => g.id === normalized.id);
+          if (existing) {
+            existing.x = normalized.x;
+            existing.y = normalized.y;
+            existing.name = normalized.name;
+            existing.title = normalized.title;
+            existing.reward_pgt = normalized.reward_pgt;
+            existing.is_easter_egg = normalized.is_easter_egg;
+            existing.isEasterEgg = normalized.isEasterEgg;
+            existing.claimed = true;
+            existing.claimed_at = normalized.claimed_at || existing.claimed_at;
+          } else {
+            this.hiddenGifts.push(normalized);
+          }
+        }
+        const stdClaimed = this.hiddenGifts.filter(g => g.claimed && !g.isEasterEgg && !g.is_easter_egg).length;
+        if (stdClaimed > (this.giftClaimedCount ?? 0)) {
+          this.giftClaimedCount = stdClaimed;
+        }
+        const total = this.giftTotalStandard ?? 10;
+        this.giftRemainingCount = Math.max(0, total - (this.giftClaimedCount ?? 0));
+      }
+
+      _getGiftScanTheme(heat) {
+        const radii = this.giftScanRadii || { lock: 260, hot: 1150, warm: 2900 };
+        if (heat === 'locked') {
+          return {
+            stroke: '#fbbf24',
+            strokeRgb: '251, 191, 36',
+            fill: 'rgba(251, 191, 36, 0.08)',
+            radius: radii.lock || 260,
+            label: `🎁 SIGNAL LOCKED — ${radii.lock || 260}u`
+          };
+        }
+        if (heat === 'hot') {
+          return {
+            stroke: '#ff4d79',
+            strokeRgb: '255, 77, 121',
+            fill: 'rgba(255, 77, 121, 0.065)',
+            radius: radii.hot || 1150,
+            label: `🔥 HOT SIGNAL — CACHE WITHIN ${(radii.hot || 1150).toLocaleString()}u`
+          };
+        }
+        if (heat === 'warm') {
+          return {
+            stroke: '#f59e0b',
+            strokeRgb: '245, 158, 11',
+            fill: 'rgba(245, 158, 11, 0.045)',
+            radius: radii.warm || 2900,
+            label: `📡 WARM SIGNAL — CACHE WITHIN ${(radii.warm || 2900).toLocaleString()}u`
+          };
+        }
+        return {
+          stroke: '#38bdf8',
+          strokeRgb: '56, 189, 248',
+          fill: 'rgba(56, 189, 248, 0.018)',
+          radius: radii.warm || 2900,
+          label: `❄️ COLD — NO CACHE WITHIN ${(radii.warm || 2900).toLocaleString()}u`
+        };
+      }
+
+      drawGiftScannerOverlay2D(ctx, zoom) {
+        const z = Math.max(0.04, zoom || this.camZoom || 1);
+        const now = Date.now();
+        const radii = this.giftScanRadii || { lock: 260, hot: 1150, warm: 2900 };
+        const history = Array.isArray(this.giftScanHistory) ? this.giftScanHistory : [];
+
+        // 1. Historical & Active Deep-Space Scanner Ping Rings (visual triangulation!)
+        for (let i = 0; i < history.length; i++) {
+          const entry = history[i];
+          if (!entry || !entry.radius) continue;
+          const isLatest = i === history.length - 1;
+          const theme = this._getGiftScanTheme(entry.heat);
+          const alpha = isLatest ? 0.82 : (i === history.length - 2 ? 0.34 : 0.20);
+
+          ctx.save();
+          if (isLatest) {
+            ctx.fillStyle = theme.fill;
+            ctx.beginPath();
+            ctx.arc(entry.x, entry.y, entry.radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${alpha})`;
+          ctx.lineWidth = (isLatest ? 2.2 : 1.4) / z;
+          const dashUnit = Math.max(10, 14 / z);
+          ctx.setLineDash(isLatest ? [dashUnit, dashUnit * 0.65] : [dashUnit * 0.7, dashUnit * 0.9]);
+          if (isLatest) {
+            ctx.lineDashOffset = -(now * 0.025) / z;
+          }
+          ctx.beginPath();
+          ctx.arc(entry.x, entry.y, entry.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Origin crosshair marker so triangulation center is always clear
+          const crossSz = Math.max(8, 10 / z);
+          ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${isLatest ? 0.7 : 0.35})`;
+          ctx.lineWidth = 1.3 / z;
+          ctx.beginPath();
+          ctx.moveTo(entry.x - crossSz, entry.y); ctx.lineTo(entry.x + crossSz, entry.y);
+          ctx.moveTo(entry.x, entry.y - crossSz); ctx.lineTo(entry.x, entry.y + crossSz);
+          ctx.stroke();
+
+          if (isLatest) {
+            // Subtle inner 260u lock-range reference if signal is hot
+            if (entry.heat === 'hot' && radii.lock < entry.radius) {
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+              ctx.lineWidth = 1.1 / z;
+              ctx.setLineDash([5 / z, 7 / z]);
+              ctx.beginPath();
+              ctx.arc(entry.x, entry.y, radii.lock, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // Zoom-adaptive pill label anchored cleanly above the top edge of the ring
+            const fontSize = Math.max(10, Math.round(11 / z));
+            const labelY = entry.y - entry.radius - Math.max(14, 14 / z);
+            ctx.font = `800 ${fontSize}px sans-serif`;
+            const textW = ctx.measureText(theme.label).width;
+            const padX = Math.max(8, 8 / z);
+            const padY = Math.max(4, 4 / z);
+            const boxW = textW + padX * 2;
+            const boxH = fontSize + padY * 2;
+
+            ctx.fillStyle = 'rgba(6, 12, 28, 0.88)';
+            ctx.strokeStyle = `rgba(${theme.strokeRgb}, 0.75)`;
+            ctx.lineWidth = 1.2 / z;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(entry.x - boxW / 2, labelY - boxH / 2, boxW, boxH, Math.max(5, 5 / z));
+            else ctx.rect(entry.x - boxW / 2, labelY - boxH / 2, boxW, boxH);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = theme.stroke;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(theme.label, entry.x, labelY + 0.5 / z);
+          }
+          ctx.restore();
+        }
+
+        // 2. Expanding Sonar Pulse Animation on New Ping
+        if (this._giftScanPulse) {
+          const elapsed = now - this._giftScanPulse.startAt;
+          const dur = this._giftScanPulse.duration || 1100;
+          if (elapsed >= dur) {
+            this._giftScanPulse = null;
+          } else {
+            const p = Math.max(0, Math.min(1, elapsed / dur));
+            const eased = 1 - Math.pow(1 - p, 3);
+            const pulseR = Math.max(20, this._giftScanPulse.maxRadius * eased);
+            const theme = this._getGiftScanTheme(this._giftScanPulse.heat);
+            ctx.save();
+            ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${(1 - p) * 0.75})`;
+            ctx.lineWidth = Math.max(1.5, (3.2 * (1 - p)) / z);
+            ctx.beginPath();
+            ctx.arc(this._giftScanPulse.x, this._giftScanPulse.y, pulseR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 3. Live Ship Discovery / Lock-On Radius Ring (exact 260u server threshold)
+        if (this.ship2D) {
+          const curTheme = this._getGiftScanTheme(this.giftHint || this.giftScanHeat || 'cold');
+          const shipRingAlpha = (this.giftHint === 'hot' || this.giftHint === 'locked') ? 0.42 : (this.giftHint === 'warm' ? 0.28 : 0.18);
+          ctx.save();
+          ctx.strokeStyle = `rgba(${curTheme.strokeRgb}, ${shipRingAlpha})`;
+          ctx.lineWidth = 1.3 / z;
+          ctx.setLineDash([4 / z, 5 / z]);
+          ctx.beginPath();
+          ctx.arc(this.ship2D.x, this.ship2D.y, radii.lock || 260, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
+
+      drawHiddenGifts2D(ctx, zoom) {
+        if (!Array.isArray(this.hiddenGifts) || this.hiddenGifts.length === 0) return;
+        const z = Math.max(0.04, zoom || this.camZoom || 1);
+        const now = Date.now();
+        const scale = Math.max(0.85, 1.05 / Math.sqrt(z));
+
+        for (const g of this.hiddenGifts) {
+          if (!g || !Number.isFinite(Number(g.x)) || !Number.isFinite(Number(g.y))) continue;
+          const isEgg = !!(g.isEasterEgg || g.is_easter_egg);
+          const label = g.name || g.title || 'Galactic Cache';
+
+          ctx.save();
+          if (g.claimed) {
+            // Discovered / Claimed Cache: always visible across the entire map!
+            const r = (isEgg ? 16 : 13) * scale;
+            ctx.fillStyle = isEgg ? 'rgba(168, 85, 247, 0.22)' : 'rgba(16, 185, 129, 0.20)';
+            ctx.strokeStyle = isEgg ? '#c084fc' : '#34d399';
+            ctx.lineWidth = 1.8 / z;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = `${Math.round(12 * scale)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isEgg ? '👑' : '✅', g.x, g.y + 0.5);
+
+            if (z >= 0.14) {
+              const fontSize = Math.max(9, Math.round(10 * scale));
+              ctx.font = `700 ${fontSize}px sans-serif`;
+              ctx.fillStyle = isEgg ? '#e9d5ff' : '#6ee7b7';
+              ctx.textBaseline = 'alphabetic';
+              const rewardTag = z >= 0.28 && g.reward_pgt ? ` (+${Math.round(g.reward_pgt)} PGT)` : '';
+              ctx.fillText(`✅ ${label}${rewardTag}`, g.x, g.y - r - 6 * scale);
+            }
+          } else {
+            // Revealed Unclaimed Cache (within lock range during session)
+            const pulse = Math.sin(now / 180) * 3;
+            const r = ((isEgg ? 22 : 17) + pulse) * scale;
+            ctx.strokeStyle = isEgg ? '#c084fc' : '#ffd700';
+            ctx.fillStyle = isEgg ? 'rgba(192, 132, 252, 0.32)' : 'rgba(255, 215, 0, 0.28)';
+            ctx.lineWidth = (isEgg ? 2.8 : 2.2) / z;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = `${Math.round(15 * scale)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isEgg ? '👑' : '🎁', g.x, g.y + 1);
+
+            ctx.font = `bold ${Math.max(10, Math.round(11 * scale))}px sans-serif`;
+            ctx.fillStyle = isEgg ? '#fde047' : '#ffd700';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText(`${isEgg ? '👑' : '🎁'} ${label} — CLICK TO CLAIM!`, g.x, g.y - r - 7 * scale);
+          }
+          ctx.restore();
+        }
+      }
+
       _updateGiftScanBadge(heat, claimedCount, totalStandard) {
         const badge = document.getElementById('gift-scan-badge');
+        const btn = document.getElementById('btn-gift-scan');
         if (!badge) return;
         const claimed = typeof claimedCount === 'number' ? claimedCount : (this.giftClaimedCount ?? 0);
         const total = typeof totalStandard === 'number' ? totalStandard : (this.giftTotalStandard ?? 10);
         const progress = `${claimed}/${total}`;
+        const radii = this.giftScanRadii || { lock: 260, hot: 1150, warm: 2900 };
         if (heat === 'locked') {
           badge.style.display = 'inline-flex';
           badge.style.color = '#fbbf24';
@@ -1938,6 +2218,16 @@
           badge.style.color = '#67e8f9';
           badge.innerText = `❄️ ${progress}`;
         }
+        if (btn) {
+          const statusLine = heat === 'locked'
+            ? `Current: 🎁 SIGNAL LOCKED within ${radii.lock}u`
+            : (heat === 'hot'
+              ? `Current: 🔥 HOT within ${radii.hot.toLocaleString()}u`
+              : (heat === 'warm'
+                ? `Current: 📡 WARM within ${radii.warm.toLocaleString()}u`
+                : `Current: ❄️ COLD (clear within ${radii.warm.toLocaleString()}u)`));
+          btn.title = `Deep-Space Cache Scanner (${progress} Discovered)\n${statusLine}\n• ❄️ COLD: >${radii.warm.toLocaleString()}u away\n• 📡 WARM: within ${radii.warm.toLocaleString()}u ring\n• 🔥 HOT: within ${radii.hot.toLocaleString()}u ring\n• 🎁 LOCKED: within ${radii.lock}u ring (reveals on map!)\nDiscovered caches remain visible with ✅ on map & radar.`;
+        }
       }
 
       async scanForGalacticGifts(isManual = false) {
@@ -1948,21 +2238,23 @@
           return;
         }
         const now = Date.now();
-        if (isManual && now - this._lastGiftPingAt < 3100) {
-          const wait = Math.ceil((3100 - (now - this._lastGiftPingAt)) / 1000);
+        if (isManual && now - this._lastGiftPingAt < 1600) {
+          const wait = Math.ceil((1600 - (now - this._lastGiftPingAt)) / 1000);
           this.showToast(`📡 Deep-Space Scanner recharging (${wait}s)...`);
           return;
         }
-
-        this._giftScanInFlight = true;
-        this._lastGiftPingAt = now;
-        this._lastGiftPingX = Math.round(this.ship2D.x);
-        this._lastGiftPingY = Math.round(this.ship2D.y);
 
         if (!(await this._hasAuthenticatedSession(sb, pid))) {
           if (isManual) this.showToast('⚠️ Connect your account to scan for Galactic Caches.');
           return;
         }
+
+        const pingX = Math.round(this.ship2D.x);
+        const pingY = Math.round(this.ship2D.y);
+        this._giftScanInFlight = true;
+        this._lastGiftPingAt = Date.now();
+        this._lastGiftPingX = pingX;
+        this._lastGiftPingY = pingY;
 
         const badge = document.getElementById('gift-scan-badge');
         const prevBadgeText = badge ? badge.innerText : '';
@@ -1971,8 +2263,8 @@
         try {
           const { data, error } = await sb.rpc('ping_galactic_coordinates', {
             p_player_id: pid,
-            p_x: this._lastGiftPingX,
-            p_y: this._lastGiftPingY
+            p_x: pingX,
+            p_y: pingY
           });
           if (error) {
             if (badge && isManual) badge.innerText = prevBadgeText || '❄️ 0/10';
@@ -1986,8 +2278,20 @@
           }
           if (data.rate_limited) {
             if (badge && isManual) badge.innerText = prevBadgeText || '❄️ 0/10';
-            if (isManual) this.showToast('📡 Scanner cooling down — try again in 3s.');
+            if (isManual) this.showToast('📡 Scanner cooling down — try again in 2s.');
             return;
+          }
+
+          if (typeof data.lock_radius === 'number' || typeof data.hot_radius === 'number' || typeof data.warm_radius === 'number') {
+            this.giftScanRadii = {
+              lock: Number(data.lock_radius || 260),
+              hot: Number(data.hot_radius || 1150),
+              warm: Number(data.warm_radius || 2900)
+            };
+          }
+
+          if (Array.isArray(data.claimed_gifts)) {
+            this._mergeClaimedGifts(data.claimed_gifts);
           }
 
           const claimedCount = typeof data.claimed_count === 'number' ? data.claimed_count : (this.giftClaimedCount ?? 0);
@@ -1996,26 +2300,49 @@
           this.giftTotalStandard = totalStandard;
           this.giftRemainingCount = Math.max(0, totalStandard - claimedCount);
           const heat = data.heat || 'cold';
+          this.giftScanHeat = heat;
           this.giftHint = heat;
+
+          const theme = this._getGiftScanTheme(heat);
+          const scanEntry = {
+            x: pingX,
+            y: pingY,
+            heat,
+            radius: theme.radius,
+            at: Date.now()
+          };
+          this.lastGiftScan = scanEntry;
+          this._giftScanPulse = {
+            x: pingX,
+            y: pingY,
+            maxRadius: theme.radius,
+            heat,
+            startAt: Date.now(),
+            duration: 1100
+          };
+          if (!Array.isArray(this.giftScanHistory)) this.giftScanHistory = [];
+          const prevEntry = this.giftScanHistory[this.giftScanHistory.length - 1];
+          if (prevEntry && Math.hypot(prevEntry.x - pingX, prevEntry.y - pingY) < 40) {
+            this.giftScanHistory[this.giftScanHistory.length - 1] = scanEntry;
+          } else {
+            this.giftScanHistory.push(scanEntry);
+            if (this.giftScanHistory.length > 3) this.giftScanHistory.shift();
+          }
 
           let newlyRevealed = null;
           if (data.locked_gift && data.locked_gift.id) {
-            const item = data.locked_gift;
-            const existing = this.hiddenGifts.find(g => g.id === item.id);
-            if (existing) {
-              existing.title = item.name || existing.title;
-              existing.is_easter_egg = !!item.is_easter_egg;
-            } else {
-              newlyRevealed = {
-                id: item.id,
-                x: Number(item.x),
-                y: Number(item.y),
-                title: item.name || 'Galactic Cache',
-                reward_pgt: item.is_easter_egg ? 1000 : 100,
-                is_easter_egg: !!item.is_easter_egg,
-                claimed: false
-              };
-              this.hiddenGifts.push(newlyRevealed);
+            const normalized = this._normalizeGiftEntry(data.locked_gift, false);
+            if (normalized) {
+              const existing = this.hiddenGifts.find(g => g.id === normalized.id);
+              if (existing) {
+                existing.name = normalized.name;
+                existing.title = normalized.title;
+                existing.is_easter_egg = normalized.is_easter_egg;
+                existing.isEasterEgg = normalized.isEasterEgg;
+              } else {
+                newlyRevealed = normalized;
+                this.hiddenGifts.push(newlyRevealed);
+              }
             }
           }
 
@@ -2028,14 +2355,15 @@
               this.showToast(`🎁 SIGNAL LOCKED! ${newlyRevealed.title} revealed on map — click the 🎁 to claim!`);
             }
           } else if (isManual) {
+            const radii = this.giftScanRadii || { lock: 260, hot: 1150, warm: 2900 };
             if (heat === 'locked') {
-              this.showToast(`🎁 Hidden Cache locked right here! Click the glowing 🎁 on the map to claim.`);
+              this.showToast(`🎁 Hidden Cache locked within ${radii.lock}u! Click the glowing 🎁 on the map to claim.`);
             } else if (heat === 'hot') {
-              this.showToast(`🔥 HOT SIGNAL! A Hidden Cache is within ~1,150u of (${this._lastGiftPingX}, ${this._lastGiftPingY})!`);
+              this.showToast(`🔥 HOT SIGNAL! Search inside the red ${radii.hot.toLocaleString()}u circle around (${pingX}, ${pingY})!`);
             } else if (heat === 'warm') {
-              this.showToast(`📡 WARM SIGNAL! A Hidden Cache is within ~2,900u. Keep sweeping this quadrant!`);
+              this.showToast(`📡 WARM SIGNAL! Search inside the amber ${radii.warm.toLocaleString()}u circle around (${pingX}, ${pingY})!`);
             } else {
-              this.showToast(`❄️ Cold sector (${this.giftRemainingCount} of ${totalStandard} unclaimed caches remaining).`);
+              this.showToast(`❄️ Cold sector — no cache inside the ${radii.warm.toLocaleString()}u ring (${this.giftRemainingCount} of ${totalStandard} remaining).`);
             }
           }
         } catch (err) {
@@ -2073,14 +2401,21 @@
             return;
           }
           g.claimed = true;
-          if (!g.is_easter_egg) {
+          const reward = Number(data.reward_pgt || g.reward_pgt || 0);
+          const giftName = data.gift_name || g.name || g.title || 'HIDDEN CACHE';
+          g.reward_pgt = reward;
+          g.name = giftName;
+          g.title = giftName;
+          g.claimed_at = new Date().toISOString();
+          this.giftScanHistory = [];
+          this.lastGiftScan = null;
+          if (!g.is_easter_egg && !g.isEasterEgg) {
             this.giftClaimedCount = (this.giftClaimedCount ?? 0) + 1;
             const total = this.giftTotalStandard ?? 10;
             this.giftRemainingCount = Math.max(0, total - this.giftClaimedCount);
             this._updateGiftScanBadge('cold', this.giftClaimedCount, total);
           }
-          const reward = Number(data.reward_pgt || g.reward_pgt || 0);
-          const giftName = data.gift_name || g.title || 'HIDDEN CACHE';
+          setTimeout(() => { if (!this.paused) this.scanForGalacticGifts(false); }, 1700);
           if (typeof data.new_balance === 'number') {
             if (window.appState && window.appState.state) {
               window.appState.state.balance_pgt = data.new_balance;
@@ -4689,6 +5024,51 @@
           ctx.fill();
         }
 
+        // Deep-Space Scanner Rings & Discovered Caches on Corner Radar Minimap
+        if (Array.isArray(this.giftScanHistory)) {
+          for (let i = 0; i < this.giftScanHistory.length; i++) {
+            const entry = this.giftScanHistory[i];
+            if (!entry || !entry.radius) continue;
+            const isLatest = i === this.giftScanHistory.length - 1;
+            const theme = this._getGiftScanTheme(entry.heat);
+            const spRing = toMap(entry.x, entry.y);
+            const rPx = (entry.radius / mapRange) * rad;
+            ctx.strokeStyle = `rgba(${theme.strokeRgb}, ${isLatest ? 0.72 : 0.28})`;
+            ctx.lineWidth = isLatest ? 1.3 : 0.9;
+            if (!isLatest) ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.arc(spRing.mx, spRing.my, Math.max(2, rPx), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+        if (Array.isArray(this.hiddenGifts)) {
+          for (const g of this.hiddenGifts) {
+            if (!g || !Number.isFinite(Number(g.x)) || !Number.isFinite(Number(g.y))) continue;
+            const gp = toMap(g.x, g.y);
+            if (g.claimed) {
+              ctx.fillStyle = (g.isEasterEgg || g.is_easter_egg) ? '#c084fc' : '#34d399';
+              ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.arc(gp.mx, gp.my, 2.4 * dotScale, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            } else {
+              const pulse = 3.4 + Math.sin(t * 5) * 1.1;
+              ctx.strokeStyle = 'rgba(255, 215, 0, 0.9)';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(gp.mx, gp.my, pulse, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillStyle = '#ffd700';
+              ctx.beginPath();
+              ctx.arc(gp.mx, gp.my, 2.2 * dotScale, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
         // Current Camera Viewport Box
         const viewW = ((this.width || 800) / (this.camZoom || 1)) / mapRange * rad;
         const viewH = ((this.height || 600) / (this.camZoom || 1)) / mapRange * rad;
@@ -7279,6 +7659,9 @@
             s.vy = 0;
             s.targetX = null;
             s.targetY = null;
+            if (Math.hypot(s.x - this._lastGiftPingX, s.y - this._lastGiftPingY) >= 140 && Date.now() - this._lastGiftPingAt >= 1800) {
+              this.scanForGalacticGifts(false);
+            }
           }
         } else {
           s._isManualThrust = false;
@@ -7295,8 +7678,13 @@
           }
         }
 
-        // Silent movement-gated Galactic Cache proximity scan (0 requests while idle!)
-        if (Math.hypot(s.x - this._lastGiftPingX, s.y - this._lastGiftPingY) >= 450 && Date.now() - this._lastGiftPingAt >= 6000) {
+        // Heat-adaptive movement-gated Galactic Cache proximity scan (0 requests while idle!)
+        const _scanDist = Math.hypot(s.x - this._lastGiftPingX, s.y - this._lastGiftPingY);
+        const _scanElapsed = Date.now() - this._lastGiftPingAt;
+        const _curHeat = this.giftHint || this.giftScanHeat || 'cold';
+        const _reqDist = _curHeat === 'hot' ? 180 : (_curHeat === 'warm' ? 320 : 450);
+        const _reqElapsed = _curHeat === 'hot' ? 2000 : (_curHeat === 'warm' ? 3000 : 4000);
+        if (_scanDist >= _reqDist && _scanElapsed >= _reqElapsed) {
           this.scanForGalacticGifts(false);
         }
 
@@ -7865,31 +8253,9 @@
           this.renderSolarSystemPlanet(ctx, sys, nowPlanet);
         }
 
-        // 5. Hidden Coordinate Gifts (Server-Discovered Caches & Beyond-the-Rim Vault)
-        for (const g of this.hiddenGifts) {
-          const dist = Math.hypot(this.ship2D.x - g.x, this.ship2D.y - g.y);
-          if (dist <= 360 || g.claimed) {
-            ctx.save();
-            const isEgg = !!g.isEasterEgg;
-            ctx.strokeStyle = g.claimed ? '#64748b' : (isEgg ? '#c084fc' : '#ffd700');
-            ctx.fillStyle = g.claimed ? 'rgba(100,116,139,0.2)' : (isEgg ? 'rgba(192,132,252,0.32)' : 'rgba(255,215,0,0.28)');
-            ctx.lineWidth = isEgg ? 3 : 2;
-            ctx.beginPath();
-            ctx.arc(g.x, g.y, (isEgg ? 24 : 18) + Math.sin(Date.now() / 180) * 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.font = 'bold 12px sans-serif';
-            ctx.fillStyle = g.claimed ? '#94a3b8' : (isEgg ? '#fde047' : '#ffd700');
-            ctx.textAlign = 'center';
-            ctx.fillText(
-              g.claimed ? `✅ ${g.name} (Claimed)` : `${isEgg ? '👑' : '🎁'} ${g.name} — CLICK TO CLAIM!`,
-              g.x,
-              g.y - (isEgg ? 30 : 24)
-            );
-            ctx.restore();
-          }
-        }
+        // 5. Deep-Space Scanner Radius Rings + Hidden & Discovered Galactic Caches
+        this.drawGiftScannerOverlay2D(ctx, this.camZoom);
+        this.drawHiddenGifts2D(ctx, this.camZoom);
 
         // 5a. Render Open Map Trade Beacons (Glowing Green 🤝 Icons Any Pilot Can 1-Click Accept!)
         if (this.tradeBeacons) {
@@ -8018,13 +8384,6 @@
           ctx.arc(s.targetX, s.targetY, 10 / this.camZoom, 0, Math.PI * 2);
           ctx.stroke();
         }
-
-        // Ship Radar Scanner Ring (210 unit discovery radius)
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.18)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 210, 0, Math.PI * 2);
-        ctx.stroke();
 
         // Thruster Particles (tapered plasma wake)
         for (const tr of s.trail) {
@@ -8363,6 +8722,13 @@
           this.combatXpWeekly = Number(data.combat_xp_weekly || 0);
           this.totalKills = Number(data.kills_total || 0);
           this.duelWins = Number(data.duel_wins || 0);
+          if (typeof data.gifts_total_standard === 'number') {
+            this.giftTotalStandard = data.gifts_total_standard;
+          }
+          if (Array.isArray(data.claimed_gifts)) {
+            this._mergeClaimedGifts(data.claimed_gifts);
+            this._updateGiftScanBadge(this.giftHint || this.giftScanHeat || 'cold', this.giftClaimedCount, this.giftTotalStandard);
+          }
           if (window.polySpace && typeof window.polySpace.renderStarterChecklist === 'function') {
             window.polySpace.renderStarterChecklist();
           }
@@ -12901,28 +13267,9 @@
         inst.renderSolarSystemPlanet(ctx, sys, nowPlanet);
       }
 
-      // Discovered Hidden Coordinate Gifts on Embedded Radar
-      if (inst.hiddenGifts && inst.hiddenGifts.length > 0) {
-        for (const g of inst.hiddenGifts) {
-          const dist = Math.hypot(inst.ship2D.x - g.x, inst.ship2D.y - g.y);
-          if (dist <= 360 || g.claimed) {
-            ctx.save();
-            const isEgg = !!g.isEasterEgg;
-            ctx.strokeStyle = g.claimed ? '#64748b' : (isEgg ? '#c084fc' : '#ffd700');
-            ctx.fillStyle = g.claimed ? 'rgba(100,116,139,0.2)' : (isEgg ? 'rgba(192,132,252,0.32)' : 'rgba(255,215,0,0.28)');
-            ctx.lineWidth = isEgg ? 3 : 2;
-            ctx.beginPath();
-            ctx.arc(g.x, g.y, (isEgg ? 24 : 18) + Math.sin(nowPlanet / 180) * 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.font = 'bold 12px sans-serif';
-            ctx.fillStyle = g.claimed ? '#94a3b8' : '#ffd700';
-            ctx.textAlign = 'center';
-            ctx.fillText(g.claimed ? `✅ ${g.name}` : `${isEgg ? '👑' : '🎁'} ${g.name} — CLICK TO CLAIM!`, g.x, g.y - 26);
-            ctx.restore();
-          }
-        }
-      }
+      // Deep-Space Scanner Search Radius Rings & Discovered/Revealed Gifts on Embedded Radar
+      inst.drawGiftScannerOverlay2D(ctx, zoom);
+      inst.drawHiddenGifts2D(ctx, zoom);
 
       // Open Map Resource Trade Beacons
       if (inst.tradeBeacons) {
@@ -13045,9 +13392,17 @@
       for (const g of inst.hiddenGifts) {
         const distToShip = Math.hypot(inst.ship2D.x - g.x, inst.ship2D.y - g.y);
         const distClick = Math.hypot(wx - g.x, wy - g.y);
-        if (!g.claimed && distToShip <= 320 && distClick <= Math.max(46, 65 / inst.camZoom)) {
-          inst.claimGalacticGift(g);
-          return;
+        if (distClick <= Math.max(46, 65 / inst.camZoom)) {
+          if (g.claimed) {
+            const gName = g.name || g.title || 'Galactic Cache';
+            const gReward = Math.round(Number(g.reward_pgt || (g.isEasterEgg || g.is_easter_egg ? 1000 : 100)));
+            inst.showToast(`✅ Discovered: ${gName} (+${gReward.toLocaleString()} PGT) at (${g.x}, ${g.y})`);
+            return;
+          }
+          if (distToShip <= 320) {
+            inst.claimGalacticGift(g);
+            return;
+          }
         }
       }
       if (inst.tradeBeacons) {
