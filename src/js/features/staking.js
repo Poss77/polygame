@@ -1,4 +1,4 @@
-import { TOKEN_CONTRACT_ADDRESS, TOKEN_1FLR_CONTRACT_ADDRESS, web3Provider, realSigner, VAULT_RECEIVER_ADDRESS, BURN_RECEIVER_ADDRESS, supabase } from '../core/config.js';
+import { TOKEN_CONTRACT_ADDRESS, TOKEN_1FLR_CONTRACT_ADDRESS, web3Provider, realSigner, setRealSigner, setWeb3Provider, VAULT_RECEIVER_ADDRESS, BURN_RECEIVER_ADDRESS, supabase } from '../core/config.js';
 import { sfx } from '../core/audio.js';
 import { getSecureNow } from './faucet.js';
 import { cyb53, CHECKSUM_SALT } from '../utils/crypto.js';
@@ -870,13 +870,23 @@ export async function executePgtDeposit() {
 
     // STRICT REQUIREMENT: Web3 Signer & Provider must be active
     let activeSigner = realSigner;
-    if (!activeSigner && window.ethereum && ethers) {
-      const provider = new ethers.providers.Web3Provider(window.ethereum);
-      activeSigner = provider.getSigner();
+    if (!activeSigner && window.ethereum && window.ethers) {
+      try {
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const provider = new window.ethers.BrowserProvider(window.ethereum);
+        activeSigner = await provider.getSigner();
+        setWeb3Provider(provider);
+        setRealSigner(activeSigner);
+      } catch (connErr) {
+        console.warn("[Deposit] Wallet reconnect failed:", connErr);
+        triggerToast("Wallet session expired or locked. Please unlock MetaMask and reconnect to deposit.", "error");
+        if (typeof window.openModal === 'function') window.openModal('wallet');
+        return;
+      }
     }
 
     if (!activeSigner || !ethers) {
-      triggerToast("Web3 wallet not connected. Please use Desktop PC (Chrome) or MetaMask Mobile Browser!", "error");
+      triggerToast("Web3 wallet not detected or disconnected. Please unlock MetaMask or reconnect your wallet.", "error");
       if (typeof window.openModal === 'function') window.openModal('wallet');
       return;
     }

@@ -6,7 +6,7 @@
 import { appState } from '../core/state.js';
 import { triggerToast, closeModal } from '../core/ui.js';
 import { sfx } from '../core/audio.js';
-import { TOKEN_CONTRACT_ADDRESS, SUPABASE_URL, realSigner, supabase, TURNSTILE_SITE_KEY } from '../core/config.js';
+import { TOKEN_CONTRACT_ADDRESS, SUPABASE_URL, realSigner, setRealSigner, setWeb3Provider, supabase, TURNSTILE_SITE_KEY } from '../core/config.js';
 import { sendAdminAlert } from '../utils/discord.js';
 import { executeAuthenticatedRpc } from '../core/auth-web3.js';
 
@@ -284,6 +284,7 @@ export async function executeWithdrawPGT() {
 
   let activeNonce = null;
   let withdrawAmount = 0;
+  let activeSigner = realSigner;
 
   try {
     const amountInput = document.getElementById('withdraw-input-amount');
@@ -320,7 +321,7 @@ export async function executeWithdrawPGT() {
     }
 
     const targetWallet = appState.state.linkedWalletAddress || appState.state.walletAddress;
-    if (!appState.state.walletConnected || !targetWallet || targetWallet.startsWith('0xg') || (typeof window.isValidEthereumAddress === 'function' && !window.isValidEthereumAddress(targetWallet))) {
+    if (!targetWallet || targetWallet.startsWith('0xg') || targetWallet.startsWith('0xpgt') || (typeof window.isValidEthereumAddress === 'function' && !window.isValidEthereumAddress(targetWallet))) {
       triggerToast("Please link a valid real Web3 wallet first to withdraw tokens!", "error");
       if (window.openModal) window.openModal('wallet');
       return;
@@ -344,28 +345,57 @@ export async function executeWithdrawPGT() {
       return;
     }
 
-    if (!realSigner) {
-      triggerToast("Web3 wallet not connected. Please use Desktop PC (Chrome) or MetaMask Mobile Browser!", "error");
+    const recipient = targetWallet.toLowerCase();
+
+    if ((!activeSigner || !appState.state.walletConnected) && window.ethereum && window.ethers) {
+      try {
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const browserProvider = new window.ethers.BrowserProvider(window.ethereum);
+        activeSigner = await browserProvider.getSigner();
+        setWeb3Provider(browserProvider);
+        setRealSigner(activeSigner);
+        appState.update({ walletConnected: true });
+      } catch (connErr) {
+        console.warn("[Withdraw] Wallet reconnect failed:", connErr);
+        triggerToast("Wallet session expired or locked. Please unlock MetaMask and reconnect to withdraw.", "error");
+        if (typeof window.openModal === 'function') window.openModal('wallet');
+        return;
+      }
+    }
+
+    if (!activeSigner) {
+      triggerToast("Web3 wallet not detected or disconnected. Please unlock MetaMask or reconnect your wallet.", "error");
       if (typeof window.openModal === 'function') window.openModal('wallet');
       return;
     }
 
-    const recipient = targetWallet.toLowerCase();
+    try {
+      const signerAddr = (await activeSigner.getAddress()).toLowerCase();
+      if (signerAddr !== recipient) {
+        triggerToast(`Wrong MetaMask account active (${signerAddr.slice(0, 6)}...${signerAddr.slice(-4)}). Please switch to your linked wallet (${recipient.slice(0, 6)}...${recipient.slice(-4)}) to withdraw.`, "error");
+        return;
+      }
+    } catch (addrErr) {
+      console.warn("[Withdraw] Could not read active signer address:", addrErr);
+      triggerToast("Wallet session expired or locked. Please unlock MetaMask and reconnect to withdraw.", "error");
+      if (typeof window.openModal === 'function') window.openModal('wallet');
+      return;
+    }
 
     // 1. PRE-FLIGHT CHECK: Query on-chain withdrawal fee and verify player has sufficient POL
     let feeWei = window.ethers.parseEther("0.5"); // Default fallback
     try {
       const feeContract = new window.ethers.Contract(TOKEN_CONTRACT_ADDRESS, [
         "function withdrawalFee() view returns (uint256)"
-      ], realSigner);
+      ], activeSigner);
       feeWei = await feeContract.withdrawalFee();
     } catch (e) {
       console.warn("Could not query withdrawalFee from contract, using default 0.5 POL:", e);
     }
 
-    if (realSigner.provider) {
+    if (activeSigner.provider) {
       try {
-        const polBalance = await realSigner.provider.getBalance(recipient);
+        const polBalance = await activeSigner.provider.getBalance(recipient);
         if (polBalance < feeWei) {
           const userPol = (Number(polBalance) / 1e18).toFixed(4);
           const requiredPol = (Number(feeWei) / 1e18).toFixed(2);
@@ -381,7 +411,7 @@ export async function executeWithdrawPGT() {
     const messageToSign = `Withdraw PGT: ${nonceRequest}`;
 
     triggerToast("Please sign the MetaMask message to verify identity...", "success");
-    const playerSignature = await realSigner.signMessage(messageToSign);
+    const playerSignature = await activeSigner.signMessage(messageToSign);
 
     triggerToast("Generating authorization voucher securely...", "success");
 
@@ -417,7 +447,7 @@ export async function executeWithdrawPGT() {
       "function claimTokens(uint256 amount, uint256 nonce, bytes memory signature) payable",
       "function withdrawalFee() view returns (uint256)",
       "function usedNonces(uint256) view returns (bool)"
-    ], realSigner);
+    ], activeSigner);
 
     triggerToast("Confirm transaction in MetaMask...", "success");
 
@@ -479,10 +509,10 @@ export async function executeWithdrawPGT() {
         // Quick verification that nonce was not actually consumed on-chain before issuing refund
         let isClaimedOnChain = false;
         try {
-          if (realSigner?.provider) {
+          if (activeSigner?.provider) {
             const checkContract = new window.ethers.Contract(TOKEN_CONTRACT_ADDRESS, [
               "function usedNonces(uint256) view returns (bool)"
-            ], realSigner);
+            ], activeSigner);
             isClaimedOnChain = await checkContract.usedNonces(activeNonceVal);
           }
         } catch (nonceCheckErr) {
