@@ -4,6 +4,17 @@ import { appState } from '../core/state.js';
 import { triggerToast, openModal, closeModal } from '../core/ui.js';
 import { executeAuthenticatedRpc, ensureValidSupabaseSession } from '../core/auth-web3.js';
 
+async function extractEdgeFunctionError(data, err, fallbackMsg) {
+  if (data && data.error) return data.error;
+  if (err && err.context && typeof err.context.json === 'function') {
+    try {
+      const parsed = await err.context.json();
+      if (parsed && parsed.error) return parsed.error;
+    } catch (_) {}
+  }
+  return (err && err.message) ? err.message : fallbackMsg;
+}
+
 // --- Static NFT Cards Registry ---
 
 export const NFT_REGISTRY = [
@@ -1695,9 +1706,9 @@ export async function activateVipPass(passType) {
           }
         });
         if (verifyErr || !verifyRes || !verifyRes.success) {
-          const errMsg = verifyErr?.message || verifyRes?.error || "On-chain verification failed";
-          console.error("[activateVipPass] Edge Function failed:", verifyErr || verifyRes);
-          triggerToast(`❌ Verification failed: ${errMsg}`, "error");
+          const errMsg = await extractEdgeFunctionError(verifyRes, verifyErr, "On-chain verification failed");
+          console.error("[activateVipPass] Edge Function failed:", { burnTxHash, errMsg, verifyErr, verifyRes });
+          triggerToast(`❌ Verification failed (tx: ${burnTxHash}): ${errMsg}. Please share this tx hash on Discord so we can credit your VIP.`, "error");
           renderNftInventory();
           return;
         }
@@ -1946,8 +1957,9 @@ export async function buyPolMysteryBox() {
           });
         }, 1500);
       } else {
+        const errMsg = await extractEdgeFunctionError(data, error, "Failed to verify transaction");
         closeModal('mystery-box');
-        triggerToast("Crate processing error: " + (data?.error || error?.message || "Failed to verify transaction"), "error");
+        triggerToast(`Crate processing error (tx: ${tx.hash}): ${errMsg}`, "error");
       }
     }
   } catch (err) {

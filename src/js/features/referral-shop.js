@@ -746,7 +746,14 @@ export async function executeReferralAdoption() {
         if (data.referrals_l4 !== undefined) updatedL4 = data.referrals_l4;
         if (data.referrals_count !== undefined) updatedTotal = data.referrals_count;
       } else {
-        throw new Error(data?.error || error?.message || "Failed to verify on-chain POL payment.");
+        let errDetail = data?.error || error?.message || "Failed to verify on-chain POL payment.";
+        if (!data?.error && error?.context && typeof error.context.json === 'function') {
+          try {
+            const parsedErr = await error.context.json();
+            if (parsedErr?.error) errDetail = parsedErr.error;
+          } catch (_) {}
+        }
+        throw new Error(errDetail);
       }
     }
 
