@@ -205,6 +205,11 @@
         this.pendingIncomingDuel = null;
         this.pendingOutgoingDuel = null;
         this.acceptingDuelId = null;
+        this._waitingDuelId = null;
+        this._waitingDuelExpiresAt = 0;
+        this._waitingDuelOpponent = '';
+        this._waitingDuelWager = 0;
+        this._waitingDuelTimer = null;
         this._playedDuelIds = new Set();
         this.initOtherPilots();
 
@@ -661,17 +666,33 @@
           // 2. Outgoing pending status
           const out = Array.isArray(data.outgoing) && data.outgoing.length > 0 ? data.outgoing[0] : null;
           this.pendingOutgoingDuel = out;
+          if (out && out.id) {
+            this._waitingDuelId = out.id;
+            this._waitingDuelOpponent = out.opponent_name || this._waitingDuelOpponent || 'Opponent';
+            this._waitingDuelWager = Number(out.wager_pgt || 0);
+            if (out.expires_at) {
+              this._waitingDuelExpiresAt = new Date(out.expires_at).getTime();
+            }
+            this._startWaitingDuelTimer();
+          } else if (this._waitingDuelId && (!Array.isArray(data.recent) || !data.recent.some(d => d.id === this._waitingDuelId))) {
+            this._stopWaitingDuelTimer();
+          }
 
           // 3. Recently completed duel -> trigger synchronized 5s playback if not yet played
           if (Array.isArray(data.recent)) {
             for (const d of data.recent) {
               if (d.status === 'completed' && d.battle_log && !this._playedDuelIds.has(d.id)) {
                 this._playedDuelIds.add(d.id);
+                if (this._waitingDuelId === d.id) {
+                  this._waitingDuelId = null;
+                  this._stopWaitingDuelTimer();
+                }
                 this.playServerDuelLog(d.battle_log);
                 if (window.appState && typeof window.appState.syncUI === 'function') window.appState.syncUI();
                 break;
               } else if ((d.status === 'declined' || d.status === 'expired') && this._waitingDuelId === d.id) {
                 this._waitingDuelId = null;
+                this._stopWaitingDuelTimer();
                 this.showToast(d.status === 'expired' ? '⏱️ Duel challenge expired (60s) — wager refunded!' : '❌ Opponent declined the duel — wager refunded!');
                 this.closeTacticalDuel();
                 if (window.polySpace && typeof window.polySpace.syncCloudSpaceState === 'function') window.polySpace.syncCloudSpaceState(true);
@@ -745,6 +766,111 @@
         document.getElementById('duel-playback-phase').style.display = 'none';
         document.getElementById('tactical-duel-modal').style.display = 'flex';
         this.renderDuelSelector();
+      }
+
+      _startWaitingDuelTimer() {
+        if (this._waitingDuelTimer) {
+          clearInterval(this._waitingDuelTimer);
+          this._waitingDuelTimer = null;
+        }
+        this._updateWaitingDuelCountdown();
+        this._waitingDuelTimer = setInterval(() => {
+          this._updateWaitingDuelCountdown();
+        }, 250);
+      }
+
+      _stopWaitingDuelTimer() {
+        if (this._waitingDuelTimer) {
+          clearInterval(this._waitingDuelTimer);
+          this._waitingDuelTimer = null;
+        }
+        const badge = document.getElementById('psg-outgoing-duel-badge');
+        if (badge) badge.style.display = 'none';
+      }
+
+      _updateWaitingDuelCountdown() {
+        if (!this._waitingDuelId || !this._waitingDuelExpiresAt) {
+          this._stopWaitingDuelTimer();
+          return;
+        }
+        const remMs = Math.max(0, this._waitingDuelExpiresAt - Date.now());
+        const remSec = Math.ceil(remMs / 1000);
+        const pct = Math.max(0, Math.min(100, (remMs / 60000) * 100));
+        const secEl = document.getElementById('duel-wait-rem-sec');
+        if (secEl) secEl.textContent = String(remSec);
+        const barEl = document.getElementById('duel-wait-bar');
+        if (barEl) {
+          barEl.style.width = `${pct}%`;
+          barEl.style.background = remSec <= 15
+            ? 'linear-gradient(90deg, #ef4444, #f97316)'
+            : 'linear-gradient(90deg, #00f0ff, #38bdf8)';
+        }
+
+        // If user closed the modal while waiting, show a tiny floating countdown pill so they don't lose track
+        const modal = document.getElementById('tactical-duel-modal');
+        const modalOpen = modal && modal.style.display !== 'none';
+        let badge = document.getElementById('psg-outgoing-duel-badge');
+        if (!modalOpen && remSec > 0) {
+          if (!badge) {
+            badge = document.createElement('div');
+            badge.id = 'psg-outgoing-duel-badge';
+            badge.style.cssText = 'position:fixed; top:56px; left:50%; transform:translateX(-50%); z-index:100000024; background:rgba(12,18,38,0.96); border:1.5px solid #00f0ff; border-radius:10px; padding:7px 12px; display:flex; align-items:center; gap:9px; color:#fff; font-size:0.78rem; font-weight:800; box-shadow:0 0 20px rgba(0,240,255,0.35); max-width:94vw; flex-wrap:wrap; justify-content:center;';
+            document.body.appendChild(badge);
+          }
+          badge.style.display = 'flex';
+          const safeName = this._escapeHtml(this._waitingDuelOpponent || 'Opponent');
+          badge.innerHTML = `
+            <span>⏳ Waiting for <strong style="color:#00f0ff;">${safeName}</strong> (<span style="color:${remSec <= 15 ? '#ff4d79' : '#ffd700'}; font-variant-numeric:tabular-nums;">${remSec}s</span>)</span>
+            <button type="button" style="background:rgba(255,0,85,0.22); color:#ff94b4; border:1px solid #ff0055; border-radius:6px; padding:3px 8px; font-weight:800; font-size:0.72rem; cursor:pointer;" onclick="event.stopPropagation(); window.PolySpaceGalaxy.instance.cancelOutgoingDuel()">Cancel &amp; Refund</button>
+          `;
+        } else if (badge) {
+          badge.style.display = 'none';
+        }
+
+        if (remMs <= 0) {
+          if (this._waitingDuelTimer) {
+            clearInterval(this._waitingDuelTimer);
+            this._waitingDuelTimer = null;
+          }
+          // Immediately trigger server expiry check & wager refund
+          this.pollMyDuels();
+        }
+      }
+
+      async cancelOutgoingDuel() {
+        const duelId = this._waitingDuelId;
+        if (!duelId) return;
+        const { sb, pid } = this._getSupabaseAndPlayerId();
+        if (!sb || !pid) return;
+        try {
+          const { data, error } = await sb.rpc('cancel_or_decline_polyspace_duel', {
+            p_player_id: pid,
+            p_duel_id: duelId
+          });
+          if (error || !data || !data.success) {
+            this.showToast(`⚠️ ${(data && data.error) || (error && error.message) || 'Could not cancel duel.'}`);
+            this.pollMyDuels();
+            return;
+          }
+          this._waitingDuelId = null;
+          this._waitingDuelExpiresAt = 0;
+          this._stopWaitingDuelTimer();
+          this.pendingOutgoingDuel = null;
+          const refunded = Number(data.refunded_pgt || 0);
+          if (this.livePresenceChannel) {
+            this.livePresenceChannel.send({ type: 'broadcast', event: 'duel_resolved', payload: { p1Id: pid } });
+          }
+          this.closeTacticalDuel();
+          this.showToast(refunded > 0
+            ? `↩️ Duel cancelled — ${refunded.toLocaleString()} PGT refunded!`
+            : '↩️ Duel cancelled.');
+          if (typeof this.loadGalaxyProfileFromDB === 'function') this.loadGalaxyProfileFromDB();
+          if (window.appState && typeof window.appState.syncUI === 'function') window.appState.syncUI();
+          if (window.polySpace && typeof window.polySpace.syncCloudSpaceState === 'function') window.polySpace.syncCloudSpaceState(true);
+        } catch (err) {
+          console.warn('[PolySpaceGalaxy] cancelOutgoingDuel warning:', err);
+          this.showToast('⚠️ Failed to cancel duel — please retry.');
+        }
       }
 
       async declineIncomingDuel() {
@@ -7154,6 +7280,9 @@
             if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
           }
           this._waitingDuelId = data.duel_id;
+          this._waitingDuelOpponent = rival.name;
+          this._waitingDuelWager = wager;
+          this._waitingDuelExpiresAt = data.expires_at ? new Date(data.expires_at).getTime() : (Date.now() + 60000);
           if (this.livePresenceChannel) {
             this.livePresenceChannel.send({ type: 'broadcast', event: 'duel_challenge', payload: { duel_id: data.duel_id, opponent_id: rival.playerId || rival.id } });
           }
@@ -7161,7 +7290,17 @@
           document.getElementById('duel-playback-phase').style.display = 'block';
           document.getElementById('duel-result-actions').style.display = 'none';
           document.getElementById('duel-p2-name').innerText = rival.name.toUpperCase();
-          document.getElementById('duel-log-box').innerHTML = `⏳ <strong>Challenge sent to ${this._escapeHtml(rival.name)}!</strong> Waiting up to <strong>60 seconds</strong> for them to accept (${wager} PGT escrowed, 5% fee on win; auto-refunds if declined/expired).`;
+          document.getElementById('duel-log-box').innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <span>⏳ <strong>Challenge sent to ${this._escapeHtml(rival.name)}!</strong> Waiting <strong style="color:#ffd700; font-variant-numeric:tabular-nums;"><span id="duel-wait-rem-sec">60</span>s</strong> to accept.</span>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.cancelOutgoingDuel()" style="background:rgba(255,0,85,0.22); color:#ff94b4; border:1px solid #ff0055; border-radius:6px; padding:4px 10px; font-weight:800; font-size:0.72rem; cursor:pointer;">Cancel &amp; Refund</button>
+            </div>
+            <div style="width:100%; height:6px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden; margin-bottom:6px;">
+              <div id="duel-wait-bar" style="width:100%; height:100%; background:linear-gradient(90deg, #00f0ff, #38bdf8); transition:width 0.25s linear;"></div>
+            </div>
+            <div style="font-size:0.7rem; color:#94a3b8;">${wager} PGT escrowed (5% fee on win). Closing this window keeps the challenge active until the timer hits 0s or you cancel.</div>
+          `;
+          this._startWaitingDuelTimer();
           this.showToast(`⚔️ Duel challenge sent to ${rival.name} (60s to accept)!`);
           return;
         }
