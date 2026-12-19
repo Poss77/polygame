@@ -4,7 +4,7 @@
  * using POL (Polygon Web3) or PGT Token balance, with volume and VIP tier discounts.
  */
 
-import { supabase, SUPABASE_URL, SUPABASE_KEY, ADMIN_WALLET_ADDRESS } from '../core/config.js';
+import { supabase, SUPABASE_URL, SUPABASE_KEY, ADMIN_WALLET_ADDRESS, setRealSigner, setWeb3Provider } from '../core/config.js';
 import { triggerToast, openModal, closeModal } from '../core/ui.js';
 import { appState } from '../core/state.js';
 import { fetchPolPriceUsd } from './dex.js';
@@ -698,8 +698,44 @@ export async function executeReferralAdoption() {
     }
 
     triggerToast(`Confirming ${disc.finalPricePOL.toFixed(2)} POL payment in wallet...`, "info");
-    const provider = new window.ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
+    let signer = null;
+    let signerAddr = '';
+    try {
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      const provider = new window.ethers.BrowserProvider(window.ethereum);
+      signer = await provider.getSigner();
+      signerAddr = (await signer.getAddress()).toLowerCase();
+      setWeb3Provider(provider);
+      setRealSigner(signer);
+      appState.update({ walletConnected: true });
+    } catch (connErr) {
+      console.warn("[ReferralShop] Wallet reconnect failed:", connErr);
+      triggerToast("Wallet session expired or locked. Please unlock MetaMask and reconnect to complete your purchase.", "error");
+      if (btnConfirm) {
+        btnConfirm.disabled = false;
+        selectPaymentMethod('pol');
+      }
+      if (typeof openModal === 'function') openModal('wallet');
+      return;
+    }
+
+    const linkedWallet = (appState.getActiveWeb3Address && appState.getActiveWeb3Address())
+      || appState.state.linkedWalletAddress
+      || null;
+    const cleanLinked = (linkedWallet && /^0x[a-fA-F0-9]{40}$/.test(linkedWallet))
+      ? linkedWallet.toLowerCase()
+      : null;
+    if (cleanLinked && signerAddr !== cleanLinked) {
+      triggerToast(
+        `Wrong MetaMask account active (${signerAddr.slice(0, 6)}...${signerAddr.slice(-4)}). Please switch to your linked wallet (${cleanLinked.slice(0, 6)}...${cleanLinked.slice(-4)}) to complete your purchase.`,
+        "error"
+      );
+      if (btnConfirm) {
+        btnConfirm.disabled = false;
+        selectPaymentMethod('pol');
+      }
+      return;
+    }
 
     const receiver = ADMIN_WALLET_ADDRESS || "0x10B9993990c9EF8a212c9557cB02aD94da9a654d";
     const tx = await signer.sendTransaction({

@@ -5,7 +5,7 @@
 // ==============================================================================
 
 import { triggerToast, openModal, closeModal, escapeHtml } from '../core/ui.js';
-import { STARSHIP_CONTRACT_ADDRESS, TOKEN_CONTRACT_ADDRESS, ADMIN_WALLET_ADDRESS } from '../core/config.js';
+import { STARSHIP_CONTRACT_ADDRESS, TOKEN_CONTRACT_ADDRESS, ADMIN_WALLET_ADDRESS, setRealSigner, setWeb3Provider } from '../core/config.js';
 
 // --- ALPHA AUTHORIZED IDENTIFIERS ---
 export const POSS_WALLET_ADDRESS = "0x92206284cae2b1be18c8bcc9042ee5cd3cfcd7a5".toLowerCase();
@@ -77,7 +77,9 @@ export function isGoogleSessionActive() {
 export function hasWeb3WalletConnected() {
   try {
     const state = (window.appState && window.appState.state) ? window.appState.state : {};
-    return !!(state.authProvider === 'web3' || (state.walletConnected && (window.realSigner || window.web3Provider)));
+    const linked = (state.linkedWalletAddress || '').trim();
+    const hasLinkedEvm = /^0x[a-fA-F0-9]{40}$/.test(linked);
+    return !!(state.authProvider === 'web3' || hasLinkedEvm || (state.walletConnected && (window.realSigner || window.web3Provider)));
   } catch (e) {
     return false;
   }
@@ -1831,24 +1833,85 @@ export function equipSelectedShip() {
 
 // --- MINTING LOGIC (2.0 POL) ---
 
-export async function mintNewStarship() {
+async function ensureHangarWeb3Signer(actionLabel = 'continue') {
+  const state = (window.appState && window.appState.state) ? window.appState.state : {};
   const isGoogle = isGoogleSessionActive();
   const hasWeb3 = hasWeb3WalletConnected();
+  const linkedEvmWallet = (window.appState && typeof window.appState.getActiveWeb3Address === 'function' && window.appState.getActiveWeb3Address())
+    || (state.linkedWalletAddress && /^0x[a-fA-F0-9]{40}$/.test(state.linkedWalletAddress) ? state.linkedWalletAddress : null)
+    || (state.walletAddress && /^0x[a-fA-F0-9]{40}$/.test(state.walletAddress) ? state.walletAddress : null);
 
-  // When someone is connected with Google without an active Web3 wallet, do NOT try to connect
   if (isGoogle && !hasWeb3) {
-    triggerToast("Please sign in or connect your Web3 wallet first.", "warning");
+    triggerToast("Please link and connect your Web3 wallet first.", "warning");
     if (typeof window.openModal === 'function') window.openModal('wallet');
-    return;
+    return null;
   }
 
-  // If not connected to any Web3 wallet at all and not admin testing
-  if (!hasWeb3 && (!window.ethereum || !window.appState?.state?.walletConnected) && !isPossOrAdmin()) {
-    triggerToast("Please sign in or connect your Web3 wallet first.", "warning");
+  const isExternalMobile = typeof window !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.ethereum;
+  if (isExternalMobile) {
+    triggerToast("💡 On-chain Starship actions require a Web3 Browser. Please use PC Chrome or MetaMask Mobile Browser!", "warning");
     if (typeof window.openModal === 'function') window.openModal('wallet');
-    return;
+    return null;
   }
 
+  let signer = (typeof window.realSigner !== 'undefined' && window.realSigner) ? window.realSigner : null;
+  if (!signer && window.web3Provider && typeof window.web3Provider.getSigner === 'function') {
+    try {
+      signer = await window.web3Provider.getSigner();
+    } catch (_) {
+      signer = null;
+    }
+  }
+
+  if ((!signer || !state.walletConnected) && typeof window.ethereum !== 'undefined' && window.ethers) {
+    try {
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      const provider = new window.ethers.BrowserProvider(window.ethereum);
+      signer = await provider.getSigner();
+      setWeb3Provider(provider);
+      setRealSigner(signer);
+      if (window.appState && typeof window.appState.update === 'function') {
+        window.appState.update({ walletConnected: true });
+      }
+    } catch (connErr) {
+      console.warn(`[Hangar] Wallet reconnect failed (${actionLabel}):`, connErr);
+      triggerToast(`Wallet session expired or locked. Please unlock MetaMask and reconnect to ${actionLabel}.`, "error");
+      if (typeof window.openModal === 'function') window.openModal('wallet');
+      return null;
+    }
+  }
+
+  if (!signer) {
+    triggerToast(`Wallet session expired or locked. Please unlock MetaMask and reconnect to ${actionLabel}.`, "warning");
+    if (typeof window.openModal === 'function') window.openModal('wallet');
+    return null;
+  }
+
+  let userAddr = '';
+  try {
+    userAddr = (await signer.getAddress()).toLowerCase();
+  } catch (addrErr) {
+    console.warn(`[Hangar] Could not read active signer address (${actionLabel}):`, addrErr);
+    triggerToast(`Wallet session expired or locked. Please unlock MetaMask and reconnect to ${actionLabel}.`, "error");
+    if (typeof window.openModal === 'function') window.openModal('wallet');
+    return null;
+  }
+
+  const cleanLinked = (linkedEvmWallet && /^0x[a-fA-F0-9]{40}$/.test(linkedEvmWallet))
+    ? linkedEvmWallet.toLowerCase()
+    : null;
+  if (cleanLinked && userAddr !== cleanLinked) {
+    triggerToast(
+      `Wrong MetaMask account active (${userAddr.slice(0, 6)}...${userAddr.slice(-4)}). Please switch to your linked wallet (${cleanLinked.slice(0, 6)}...${cleanLinked.slice(-4)}) to ${actionLabel}.`,
+      "error"
+    );
+    return null;
+  }
+
+  return { signer, userAddr };
+}
+
+export async function mintNewStarship() {
   // If smart contract is deployed on Polygon:
   if (STARSHIP_CONTRACT_ADDRESS && window.ethers) {
     if (isMintingStarship) {
@@ -1857,22 +1920,9 @@ export async function mintNewStarship() {
     }
     isMintingStarship = true;
     try {
-      let signer = (typeof window.realSigner !== 'undefined' && window.realSigner) ? window.realSigner : null;
-      if (!signer && window.web3Provider && typeof window.web3Provider.getSigner === 'function') {
-        signer = await window.web3Provider.getSigner();
-      }
-      if (!signer && typeof window.ethereum !== 'undefined' && !isGoogle) {
-        const provider = new window.ethers.BrowserProvider(window.ethereum);
-        signer = await provider.getSigner();
-      }
-
-      if (!signer) {
-        triggerToast("Please sign in or connect your Web3 wallet first.", "warning");
-        if (typeof window.openModal === 'function') window.openModal('wallet');
-        return;
-      }
-
-      const userAddr = await signer.getAddress();
+      const walletCtx = await ensureHangarWeb3Signer('mint a Starship');
+      if (!walletCtx) return;
+      const { signer, userAddr } = walletCtx;
       
       const abi = [
         "function mintStarship(string memory customName) external payable returns (uint256)",
@@ -1941,42 +1991,12 @@ export async function upgradeSkill(skillType) {
     return;
   }
 
-  const isGoogle = isGoogleSessionActive();
-  const hasWeb3 = hasWeb3WalletConnected();
-
-  // When someone is connected with Google without an active Web3 wallet, do NOT try to connect
-  if (isGoogle && !hasWeb3) {
-    triggerToast("Please sign in or connect your Web3 wallet first.", "warning");
-    if (typeof window.openModal === 'function') window.openModal('wallet');
-    return;
-  }
-
-  // If not connected to any Web3 wallet at all and not admin testing
-  if (!hasWeb3 && (!window.ethereum || !window.appState?.state?.walletConnected) && !isPossOrAdmin()) {
-    triggerToast("Please sign in or connect your Web3 wallet first.", "warning");
-    if (typeof window.openModal === 'function') window.openModal('wallet');
-    return;
-  }
-
   // If on-chain contract is deployed, execute real Web3 upgrade transaction
   if (STARSHIP_CONTRACT_ADDRESS && window.ethers) {
     try {
-      let signer = (typeof window.realSigner !== 'undefined' && window.realSigner) ? window.realSigner : null;
-      if (!signer && window.web3Provider && typeof window.web3Provider.getSigner === 'function') {
-        signer = await window.web3Provider.getSigner();
-      }
-      if (!signer && typeof window.ethereum !== 'undefined' && !isGoogle) {
-        const provider = new window.ethers.BrowserProvider(window.ethereum);
-        signer = await provider.getSigner();
-      }
-
-      if (!signer) {
-        triggerToast("Please sign in or connect your Web3 wallet first.", "warning");
-        if (typeof window.openModal === 'function') window.openModal('wallet');
-        return;
-      }
-
-      const userAddr = await signer.getAddress();
+      const walletCtx = await ensureHangarWeb3Signer('upgrade your Starship');
+      if (!walletCtx) return;
+      const { signer, userAddr } = walletCtx;
 
       const costRaw = [5000, 42500, 85000, 150000][currentLevel - 1] || 5000;
       const costWei = window.ethers.parseEther(costRaw.toString());

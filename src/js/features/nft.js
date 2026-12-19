@@ -15,6 +15,64 @@ async function extractEdgeFunctionError(data, err, fallbackMsg) {
   return (err && err.message) ? err.message : fallbackMsg;
 }
 
+async function ensureActiveWeb3Signer(actionLabel = 'continue', expectedAddress = null) {
+  const ethLib = (typeof window !== 'undefined' && window.ethers) || (typeof ethers !== 'undefined' ? ethers : null);
+  let activeSigner = realSigner || (typeof window !== 'undefined' ? window.realSigner : null);
+
+  if ((!activeSigner || !appState.state.walletConnected) && typeof window !== 'undefined' && window.ethereum && ethLib) {
+    try {
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      const browserProvider = new ethLib.BrowserProvider(window.ethereum);
+      activeSigner = await browserProvider.getSigner();
+      setWeb3Provider(browserProvider);
+      setRealSigner(activeSigner);
+      appState.update({ walletConnected: true });
+    } catch (connErr) {
+      console.warn(`[Web3] Wallet reconnect failed (${actionLabel}):`, connErr);
+      triggerToast(`Wallet session expired or locked. Please unlock MetaMask and reconnect to ${actionLabel}.`, "error");
+      if (window.openModal) window.openModal('wallet');
+      return null;
+    }
+  }
+
+  if (!activeSigner) {
+    triggerToast(`Web3 wallet not detected or disconnected. Please unlock MetaMask or reconnect your wallet to ${actionLabel}.`, "error");
+    if (window.openModal) window.openModal('wallet');
+    return null;
+  }
+
+  let signerAddr = '';
+  try {
+    signerAddr = (await activeSigner.getAddress()).toLowerCase();
+  } catch (addrErr) {
+    console.warn(`[Web3] Could not read active signer address (${actionLabel}):`, addrErr);
+    triggerToast(`Wallet session expired or locked. Please unlock MetaMask and reconnect to ${actionLabel}.`, "error");
+    if (window.openModal) window.openModal('wallet');
+    return null;
+  }
+
+  const cleanExpected = (expectedAddress && /^0x[a-fA-F0-9]{40}$/.test(expectedAddress))
+    ? expectedAddress.toLowerCase()
+    : null;
+  if (cleanExpected && signerAddr !== cleanExpected) {
+    triggerToast(
+      `Wrong MetaMask account active (${signerAddr.slice(0, 6)}...${signerAddr.slice(-4)}). Please switch to your linked wallet (${cleanExpected.slice(0, 6)}...${cleanExpected.slice(-4)}) to ${actionLabel}.`,
+      "error"
+    );
+    return null;
+  }
+
+  // Non-blocking refresh of live POL balance for accurate pre-flight checks
+  try {
+    if (ethLib && activeSigner.provider && typeof activeSigner.provider.getBalance === 'function') {
+      const balWei = await activeSigner.provider.getBalance(signerAddr);
+      appState.state.balanceMatic = parseFloat(ethLib.formatEther(balWei));
+    }
+  } catch (_) {}
+
+  return { signer: activeSigner, address: signerAddr };
+}
+
 // --- Static NFT Cards Registry ---
 
 export const NFT_REGISTRY = [
@@ -1247,7 +1305,7 @@ export async function purchaseNft(nftId) {
 
   // 1. Check if connected to real Web3 provider (MetaMask or WalletConnect)
   const targetWallet = appState.getActiveWeb3Address() || appState.state.linkedWalletAddress || appState.state.walletAddress;
-  const hasRealWallet = targetWallet && !targetWallet.startsWith('0xg') && targetWallet.length >= 42;
+  const hasRealWallet = targetWallet && !targetWallet.startsWith('0xg') && !targetWallet.startsWith('0xpgt') && targetWallet.length === 42;
 
   const isExternalMobile = typeof window !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.ethereum;
   if (isExternalMobile) {
@@ -1256,11 +1314,15 @@ export async function purchaseNft(nftId) {
     return;
   }
 
-  if (!appState.state.walletConnected || !hasRealWallet || !realSigner) {
-    triggerToast("Please connect a Web3 wallet (MetaMask or WalletConnect) on Polygon to buy real NFTs!", "error");
+  if (!hasRealWallet) {
+    triggerToast("Please link or connect a real Web3 wallet on Polygon to buy real NFTs!", "error");
     if (window.openModal) window.openModal('wallet');
     return;
   }
+
+  const walletCtx = await ensureActiveWeb3Signer('buy NFTs', targetWallet);
+  if (!walletCtx) return;
+  const activeSigner = walletCtx.signer;
 
   if (!NFT_CONTRACT_ADDRESS || NFT_CONTRACT_ADDRESS.length !== 42) {
     triggerToast("Please deploy the NFT contract and paste the address in config.js!", "error");
@@ -1276,7 +1338,7 @@ export async function purchaseNft(nftId) {
 
     const nftContract = new ethers.Contract(NFT_CONTRACT_ADDRESS, [
       "function buyUtilityNFT(string memory nftTypeId) external payable returns (uint256)"
-    ], realSigner);
+    ], activeSigner);
 
     triggerToast(`Buying ${nft.name}... Confirm in MetaMask`, "success");
 
@@ -1567,35 +1629,9 @@ export async function activateVipPass(passType) {
       triggerToast("Consuming In-Game VIP Pass...", "info");
     } else {
       // 2. On-Chain (Wallet) Pass - Acquire or verify active Web3 signer
-      let activeSigner = realSigner || (typeof window !== 'undefined' ? window.realSigner : null);
-      if (!activeSigner && typeof window !== 'undefined' && window.ethereum && window.ethers) {
-        try {
-          const browserProvider = new window.ethers.BrowserProvider(window.ethereum);
-          activeSigner = await browserProvider.getSigner();
-          setRealSigner(activeSigner);
-          setWeb3Provider(browserProvider);
-          appState.update({ walletConnected: true });
-        } catch (err) {
-          console.warn("[activateVipPass] Auto-connecting window.ethereum signer notice:", err);
-        }
-      }
-
-      if (!activeSigner) {
-        triggerToast("Please connect your Web3 wallet (MetaMask) to burn your VIP Pass on Polygon!", "warning");
-        if (window.openModal) window.openModal('wallet');
-        return;
-      }
-
-      // Verify active MetaMask address matches player's linked Polygon wallet
-      try {
-        const signerAddress = (await activeSigner.getAddress()).toLowerCase();
-        if (address && signerAddress !== address) {
-          triggerToast(`⚠️ Please switch MetaMask to your linked Polygon wallet (${address.slice(0, 6)}...${address.slice(-4)})`, "warning");
-          return;
-        }
-      } catch (signerCheckErr) {
-        console.warn("[activateVipPass] Signer address check notice:", signerCheckErr);
-      }
+      const walletCtx = await ensureActiveWeb3Signer('burn your VIP Pass', address || null);
+      if (!walletCtx) return;
+      const activeSigner = walletCtx.signer;
 
       triggerToast("Locating your VIP Pass on Polygon...", "info");
 
@@ -1866,54 +1902,13 @@ export async function buyPgtMysteryBox() {
 }
 
 export async function buyPolMysteryBox() {
-  let signer = realSigner;
+  const linkedWallet = (appState.getActiveWeb3Address && appState.getActiveWeb3Address())
+    || appState.state.linkedWalletAddress
+    || (appState.state.walletAddress && /^0x[a-fA-F0-9]{40}$/.test(appState.state.walletAddress) ? appState.state.walletAddress : null);
 
-  // If state is not connected, attempt quick web3 connect directly
-  if (!appState.state.walletConnected || !appState.state.walletAddress || !signer) {
-    if (window.ethereum) {
-      try {
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        if (accounts && accounts.length > 0) {
-          const address = accounts[0];
-          const provider = new window.ethers.BrowserProvider(window.ethereum);
-          signer = await provider.getSigner();
-
-          const balWei = await provider.getBalance(address);
-          const polBal = parseFloat(window.ethers.formatEther(balWei));
-
-          appState.update({
-            walletConnected: true,
-            walletProvider: 'metamask',
-            walletAddress: address,
-            balanceMatic: polBal
-          });
-        }
-      } catch (err) {
-        console.error("Auto-connect failed:", err);
-        openModal('wallet');
-        triggerToast("Please connect your Web3 wallet to open POL Crates!", "error");
-        return;
-      }
-    } else {
-      openModal('wallet');
-      triggerToast("Please connect your Web3 wallet to open POL Crates!", "error");
-      return;
-    }
-  }
-
-  if (!signer) {
-    triggerToast("Please connect MetaMask on Polygon to send POL payments!", "error");
-    return;
-  }
-
-  // Refetch live balance to ensure accuracy
-  if (window.ethereum && appState.state.walletAddress) {
-    try {
-      const provider = new window.ethers.BrowserProvider(window.ethereum);
-      const balWei = await provider.getBalance(appState.state.walletAddress);
-      appState.state.balanceMatic = parseFloat(window.ethers.formatEther(balWei));
-    } catch (e) {}
-  }
+  const walletCtx = await ensureActiveWeb3Signer('open POL Crates', linkedWallet);
+  if (!walletCtx) return;
+  const signer = walletCtx.signer;
 
   if (appState.state.balanceMatic < 50) {
     triggerToast(`Insufficient POL balance! (Requires 50 POL, You have ${appState.state.balanceMatic.toFixed(2)} POL)`, "error");
