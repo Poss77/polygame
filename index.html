@@ -538,7 +538,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.103">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.104">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -3185,6 +3185,7 @@ twq('config','ri5fg');
           <button class="nft-tab active" data-nft-view="market" onclick="switchNftView('market')">Buy Utility NFTs</button>
           <button class="nft-tab" data-nft-view="crates" onclick="switchNftView('crates')">🎁 Mystery Crates</button>
           <button class="nft-tab" data-nft-view="inventory" onclick="switchNftView('inventory')">🎒 My NFT Backpack (<span id="inventory-count-badge">0</span>)</button>
+          <button class="nft-tab" data-nft-view="relics" onclick="switchNftView('relics')">🏺 Relics Vault (<span id="relics-progress-badge" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700;">0/17</span>)</button>
         </div>
 
         <!-- NFT Market View -->
@@ -3223,6 +3224,13 @@ twq('config','ri5fg');
           </div>
           <div class="nft-grid" id="nft-inventory-grid">
             <!-- Empty state or owned NFTs will be drawn here -->
+          </div>
+        </div>
+
+        <!-- Quantum Relics Vault View -->
+        <div id="nft-relics-panel" style="display: none;">
+          <div id="relics-vault-content">
+            <!-- Dynamically populated by renderRelicsVault() -->
           </div>
         </div>
 
@@ -3711,9 +3719,6 @@ twq('config','ri5fg');
         <div style="display: flex; gap: 0.65rem; margin-bottom: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; flex-wrap: wrap;">
           <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); color: var(--accent); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             👤 Account Overview &amp; Career
-          </button>
-          <button id="tab-btn-profile-relics" onclick="switchProfileSubTab('relics')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
-            🏺 Quantum Relics Vault (<span id="relics-progress-badge" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700;">0/17</span>)
           </button>
           <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             📬 Message Center <span id="profile-messages-badge" style="display: none; background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">0</span>
@@ -4353,10 +4358,10 @@ twq('config','ri5fg');
                 🛡️ Equipped Utility NFT Core
               </h3>
               <div style="display: flex; gap: 0.5rem;">
-                <button class="btn-icon-action purple" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('backpack'); }">
+                <button class="btn-icon-action purple" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('inventory'); }">
                   🎒 Manage Backpack
                 </button>
-                <button class="btn-icon-action" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('marketplace'); }">
+                <button class="btn-icon-action" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('market'); }">
                   🛒 NFT Store
                 </button>
               </div>
@@ -4414,14 +4419,7 @@ twq('config','ri5fg');
         </div>
         </div> <!-- End profile-career-section -->
 
-        <!-- Section 2: Quantum Relics Vault -->
-        <div id="profile-relics-section" style="display: none;">
-          <div id="relics-vault-content">
-            <!-- Dynamically populated by renderRelicsVault() -->
-          </div>
-        </div>
-
-        <!-- Section 3: Player Message Center & Notifications -->
+        <!-- Section 2: Player Message Center & Notifications -->
         <div id="profile-messages-section" style="display: none;">
           <div id="player-messages-container">
             <!-- Dynamically populated by renderPlayerMessageCenter() -->
@@ -5004,7 +5002,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.103</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.104</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5717,7 +5715,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.103"></script>
+  <script type="module" src="src/js/app.js?v=1.6.104"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

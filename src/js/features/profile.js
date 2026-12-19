@@ -1292,46 +1292,26 @@ export async function openPublicProfile(walletAddress) {
 }
 window.openPublicProfile = openPublicProfile;
 
-// Switch Sub-Tabs in My Profile (Career & Account vs Quantum Relics Vault)
+// Switch Sub-Tabs in My Profile (Career & Account vs Message Center)
 export function switchProfileSubTab(subTab) {
+  // Backwards compatibility: Quantum Relics Vault now lives under Relics & NFTs -> Relics Vault
+  if (subTab === 'relics') {
+    if (typeof window.openRelicsVault === 'function') {
+      window.openRelicsVault();
+      return;
+    }
+    if (typeof window.switchTab === 'function') window.switchTab('nft');
+    if (typeof window.switchNftView === 'function') window.switchNftView('relics');
+    return;
+  }
+
   const careerSection = document.getElementById('profile-career-section');
-  const relicsSection = document.getElementById('profile-relics-section');
   const messagesSection = document.getElementById('profile-messages-section');
   const tabCareerBtn = document.getElementById('tab-btn-profile-career');
-  const tabRelicsBtn = document.getElementById('tab-btn-profile-relics');
   const tabMessagesBtn = document.getElementById('tab-btn-profile-messages');
 
-  if (subTab === 'relics') {
+  if (subTab === 'messages') {
     if (careerSection) careerSection.style.display = 'none';
-    if (messagesSection) messagesSection.style.display = 'none';
-    if (relicsSection) relicsSection.style.display = 'block';
-    
-    if (tabCareerBtn) {
-      tabCareerBtn.classList.remove('active');
-      tabCareerBtn.style.background = 'var(--bg-card-solid)';
-      tabCareerBtn.style.color = 'var(--text-muted)';
-      tabCareerBtn.style.borderColor = 'var(--border)';
-    }
-    if (tabMessagesBtn) {
-      tabMessagesBtn.classList.remove('active');
-      tabMessagesBtn.style.background = 'var(--bg-card-solid)';
-      tabMessagesBtn.style.color = 'var(--text-muted)';
-      tabMessagesBtn.style.borderColor = 'var(--border)';
-    }
-    if (tabRelicsBtn) {
-      tabRelicsBtn.classList.add('active');
-      tabRelicsBtn.style.background = 'var(--gold-soft)';
-      tabRelicsBtn.style.color = 'var(--gold)';
-      tabRelicsBtn.style.borderColor = 'rgba(245, 185, 66, 0.4)';
-    }
-    if (typeof hydrateAndRenderRelicsVault === 'function') {
-      hydrateAndRenderRelicsVault();
-    } else if (typeof renderRelicsVault === 'function') {
-      renderRelicsVault();
-    }
-  } else if (subTab === 'messages') {
-    if (careerSection) careerSection.style.display = 'none';
-    if (relicsSection) relicsSection.style.display = 'none';
     if (messagesSection) messagesSection.style.display = 'block';
 
     if (tabCareerBtn) {
@@ -1339,12 +1319,6 @@ export function switchProfileSubTab(subTab) {
       tabCareerBtn.style.background = 'var(--bg-card-solid)';
       tabCareerBtn.style.color = 'var(--text-muted)';
       tabCareerBtn.style.borderColor = 'var(--border)';
-    }
-    if (tabRelicsBtn) {
-      tabRelicsBtn.classList.remove('active');
-      tabRelicsBtn.style.background = 'var(--bg-card-solid)';
-      tabRelicsBtn.style.color = 'var(--text-muted)';
-      tabRelicsBtn.style.borderColor = 'var(--border)';
     }
     if (tabMessagesBtn) {
       tabMessagesBtn.classList.add('active');
@@ -1365,7 +1339,6 @@ export function switchProfileSubTab(subTab) {
   } else {
     // Default: career
     if (careerSection) careerSection.style.display = 'block';
-    if (relicsSection) relicsSection.style.display = 'none';
     if (messagesSection) messagesSection.style.display = 'none';
 
     if (tabCareerBtn) {
@@ -1373,12 +1346,6 @@ export function switchProfileSubTab(subTab) {
       tabCareerBtn.style.background = 'rgba(46, 229, 157, 0.12)';
       tabCareerBtn.style.color = 'var(--accent)';
       tabCareerBtn.style.borderColor = 'rgba(46, 229, 157, 0.35)';
-    }
-    if (tabRelicsBtn) {
-      tabRelicsBtn.classList.remove('active');
-      tabRelicsBtn.style.background = 'var(--bg-card-solid)';
-      tabRelicsBtn.style.color = 'var(--text-muted)';
-      tabRelicsBtn.style.borderColor = 'var(--border)';
     }
     if (tabMessagesBtn) {
       tabMessagesBtn.classList.remove('active');

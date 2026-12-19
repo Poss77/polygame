@@ -1464,18 +1464,22 @@ export function switchNftView(viewName) {
   const marketBtn = document.querySelector('.nft-tab[data-nft-view="market"]');
   const cratesBtn = document.querySelector('.nft-tab[data-nft-view="crates"]');
   const inventoryBtn = document.querySelector('.nft-tab[data-nft-view="inventory"]');
+  const relicsBtn = document.querySelector('.nft-tab[data-nft-view="relics"]');
   
   const marketPanel = document.getElementById('nft-market-panel');
   const cratesPanel = document.getElementById('nft-crates-panel');
   const inventoryPanel = document.getElementById('nft-inventory-panel');
+  const relicsPanel = document.getElementById('nft-relics-panel');
 
   if (marketBtn) marketBtn.classList.remove('active');
   if (cratesBtn) cratesBtn.classList.remove('active');
   if (inventoryBtn) inventoryBtn.classList.remove('active');
+  if (relicsBtn) relicsBtn.classList.remove('active');
 
   if (marketPanel) marketPanel.style.display = 'none';
   if (cratesPanel) cratesPanel.style.display = 'none';
   if (inventoryPanel) inventoryPanel.style.display = 'none';
+  if (relicsPanel) relicsPanel.style.display = 'none';
 
   if (viewName === 'crates') {
     if (cratesBtn) cratesBtn.classList.add('active');
@@ -1485,6 +1489,14 @@ export function switchNftView(viewName) {
     if (inventoryBtn) inventoryBtn.classList.add('active');
     if (inventoryPanel) inventoryPanel.style.display = 'block';
     renderNftInventory();
+  } else if (viewName === 'relics') {
+    if (relicsBtn) relicsBtn.classList.add('active');
+    if (relicsPanel) relicsPanel.style.display = 'block';
+    if (typeof window.hydrateAndRenderRelicsVault === 'function') {
+      window.hydrateAndRenderRelicsVault();
+    } else if (typeof window.renderRelicsVault === 'function') {
+      window.renderRelicsVault();
+    }
   } else {
     // Default 'market'
     if (marketBtn) marketBtn.classList.add('active');

@@ -737,7 +737,7 @@ export async function hydrateAndRenderRelicsVault(force = false) {
   }
 }
 
-// Render the Dedicated Quantum Relics Vault UI in #view-profile
+// Render the Dedicated Quantum Relics Vault UI in #view-nft
 export function renderRelicsVault() {
   const container = document.getElementById('relics-vault-content');
   if (!container) return;
@@ -1065,10 +1065,10 @@ export async function mintRelicOnPolygon(relicId) {
 }
 export function openRelicsVault() {
   if (typeof window.switchTab === 'function') {
-    window.switchTab('profile');
+    window.switchTab('nft');
   }
-  if (typeof window.switchProfileSubTab === 'function') {
-    window.switchProfileSubTab('relics');
+  if (typeof window.switchNftView === 'function') {
+    window.switchNftView('relics');
   }
 }
 window.openRelicsVault = openRelicsVault;
