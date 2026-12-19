@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polygon Gaming (PGT) Official Whitepaper | Web3 Play-to-Earn Ecosystem</title>
+
+  <!-- SEO & Social Meta Tags -->
+  <meta name="description" content="Official Polygon Gaming (PGT) Whitepaper: 1B Fixed Supply tokenomics, verified Polygon PoS smart contracts, 10 skill-based arcade games, PolySpace 2D/3D strategy, NFTs & Starships, Staking, 4-tier referrals, and server-authoritative anti-cheat architecture.">
+  <meta name="keywords" content="Polygon Gaming Whitepaper, PGT Tokenomics, Polygon PoS, Play to Earn, Web3 Gaming, PolySpace Mining, Crypto Faucet, Utility NFTs, Procedural Starships, Staking">
+  <meta name="author" content="Polygon Gaming Team">
+  <link rel="canonical" href="https://polygongaming.io/whitepaper.html">
+
+  <!-- Open Graph / Discord / X Preview -->
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://polygongaming.io/whitepaper.html">
+  <meta property="og:title" content="Polygon Gaming (PGT) Official Whitepaper">
+  <meta property="og:description" content="Comprehensive technical and economic overview of Polygon Gaming: 1B PGT fixed supply, PolySpace 2D/3D strategy, 10 arcade games, NFTs, staking, referrals, and anti-cheat security.">
+  <meta property="og:image" content="https://polygongaming.io/polygon_gaming_banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Polygon Gaming (PGT) Official Whitepaper">
+  <meta name="twitter:description" content="Explore PGT tokenomics, verified Polygon smart contracts, PolySpace, arcade economics, referrals, security, and roadmap.">
+  <meta name="twitter:image" content="https://polygongaming.io/polygon_gaming_banner.jpg">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Polygon Gaming (PGT) Official Whitepaper",
+    "description": "Technical and economic documentation for Polygon Gaming (polygongaming.io), a free-to-play Web3 Play-to-Earn gaming ecosystem built on Polygon PoS.",
+    "url": "https://polygongaming.io/whitepaper.html",
+    "dateModified": "2026-12-19",
+    "author": {
+      "@type": "Organization",
+      "name": "Polygon Gaming",
+      "url": "https://polygongaming.io/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Polygon Gaming",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://polygongaming.io/pgt-token-icon.jpg"
+      }
+    }
+  }
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="pgt-token-icon.jpg">
+  <link rel="apple-touch-icon" href="pgt-token-icon.jpg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #030712;
+      --bg-elevated: #0b1120;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --color-primary: #00f0ff;
+      --color-emerald: #2ee59d;
+      --color-accent: #bd00ff;
+      --color-polygon: #8247e5;
+      --color-warning: #ffaa00;
+      --color-danger: #ff4d79;
+      --text-main: #f8fafc;
+      --text-body: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-cyan: rgba(0, 240, 255, 0.28);
+      --border-glass: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 86px;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(130, 71, 229, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 90% 18%, rgba(0, 240, 255, 0.11) 0%, transparent 36%),
+        radial-gradient(circle at 50% 85%, rgba(46, 229, 157, 0.07) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Sticky Top Header */
+    header {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(3, 7, 18, 0.88);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+    }
+
+    .brand-logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+      font-family: 'Outfit', sans-serif;
+      text-transform: uppercase;
+    }
+
+    .brand-top {
+      font-size: 1.05rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00f0ff 0%, #bd00ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-bottom {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .btn-ghost {
+      color: var(--text-body);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      color: #fff;
+      border-color: var(--border-cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .btn-cta-nav {
+      background: linear-gradient(135deg, var(--color-polygon) 0%, var(--color-accent) 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 0 16px rgba(130, 71, 229, 0.45);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn-cta-nav:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(189, 0, 255, 0.75);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3rem 0 2.25rem;
+      border-bottom: 1px solid var(--border-glass);
+      text-align: center;
+    }
+
+    .wp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 240, 255, 0.09);
+      border: 1px solid var(--border-cyan);
+      color: var(--color-primary);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 25%, #00f0ff 68%, #2ee59d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-body);
+      max-width: 780px;
+      margin: 0 auto 1.65rem;
+    }
+
+    .meta-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-glass);
+      color: var(--text-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .meta-pill strong {
+      color: var(--color-primary);
+    }
+
+    /* Mobile Horizontal TOC */
+    .mobile-toc {
+      display: none;
+      overflow-x: auto;
+      gap: 0.45rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border-glass);
+      scrollbar-width: thin;
+      position: sticky;
+      top: 67px;
+      z-index: 90;
+      background: rgba(3, 7, 18, 0.94);
+      backdrop-filter: blur(10px);
+    }
+
+    .mobile-toc a {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-body);
+      text-decoration: none;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-glass);
+      white-space: nowrap;
+    }
+
+    .mobile-toc a.active,
+    .mobile-toc a:hover {
+      color: #030712;
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      font-weight: 700;
+    }
+
+    /* Main Layout: Sidebar TOC + Document Content */
+    .wp-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 2.25rem;
+      padding: 2.25rem 0 4rem;
+      align-items: start;
+    }
+
+    .toc-sidebar {
+      position: sticky;
+      top: 86px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .toc-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-bottom: 0.85rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .toc-list a {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 0.42rem 0.65rem;
+      border-radius: 8px;
+      border-left: 2px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .toc-list a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .toc-list a.active {
+      color: var(--color-primary);
+      background: rgba(0, 240, 255, 0.08);
+      border-left-color: var(--color-primary);
+      font-weight: 700;
+    }
+
+    .toc-quick-links {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-glass);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .toc-quick-links a {
+      font-size: 0.8rem;
+      color: var(--color-emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .toc-quick-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Sections */
+    .wp-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+      min-width: 0;
+    }
+
+    .wp-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .wp-section h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .wp-section h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin: 1.4rem 0 0.55rem;
+    }
+
+    .wp-section p {
+      color: var(--text-body);
+      font-size: 0.96rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .wp-section ul {
+      color: var(--text-body);
+      font-size: 0.94rem;
+      padding-left: 1.35rem;
+      margin-bottom: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .wp-section li strong {
+      color: #f8fafc;
+    }
+
+    /* Economy Loop Flow */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .flow-step {
+      background: rgba(3, 7, 18, 0.7);
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .flow-num {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #030712;
+      background: var(--color-primary);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .flow-title {
+      font-weight: 800;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .flow-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Tokenomics Grid */
+    .tokenomics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .tok-card {
+      background: rgba(3, 7, 18, 0.72);
+      border-radius: 12px;
+      padding: 1.35rem 1.15rem;
+      text-align: center;
+      border: 1px solid var(--border-glass);
+    }
+
+    .tok-pct {
+      font-size: 2.1rem;
+      font-weight: 900;
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.1;
+      margin-bottom: 0.2rem;
+    }
+
+    .tok-name {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+
+    .tok-amount {
+      font-size: 0.82rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .tok-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+    /* Supply Bar */
+    .supply-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0 1.25rem;
+      border: 1px solid var(--border-glass);
+    }
+
+    /* Callout Box */
+    .callout {
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: var(--text-body);
+    }
+
+    .callout.warn {
+      background: rgba(255, 170, 0, 0.07);
+      border-color: rgba(255, 170, 0, 0.4);
+    }
+
+    .callout.emerald {
+      background: rgba(46, 229, 157, 0.07);
+      border-color: rgba(46, 229, 157, 0.35);
+    }
+
+    /* Action Row */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.1rem;
+    }
+
+    .btn-primary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-emerald) 100%);
+      color: #030712;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+    }
+
+    .btn-secondary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.62rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-cyan);
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary-pill:hover {
+      background: rgba(0, 240, 255, 0.14);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      background: rgba(3, 7, 18, 0.65);
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-glass);
+      font-size: 0.87rem;
+      vertical-align: middle;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--color-primary);
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .addr-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .btn-mini {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      color: #e0faff;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .btn-mini:hover {
+      background: var(--color-primary);
+      color: #030712;
+    }
+
+    /* Feature Mini Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .mini-card {
+      background: rgba(3, 7, 18, 0.68);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+
+    .mini-card h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.35rem;
+    }
+
+    .mini-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+    /* Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .roadmap-card {
+      background: rgba(3, 7, 18, 0.7);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.55rem;
+    }
+
+    .status-done {
+      background: rgba(46, 229, 157, 0.15);
+      color: var(--color-emerald);
+      border: 1px solid rgba(46, 229, 157, 0.45);
+    }
+
+    .status-active {
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--color-primary);
+      border: 1px solid var(--border-cyan);
+    }
+
+    .status-planned {
+      background: rgba(130, 71, 229, 0.18);
+      color: #c4b5fd;
+      border: 1px solid rgba(130, 71, 229, 0.5);
+    }
+
+    .roadmap-card ul {
+      font-size: 0.84rem;
+      padding-left: 1.15rem;
+      margin-bottom: 0;
+      gap: 0.35rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-glass);
+      padding: 2.25rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      background: rgba(3, 7, 18, 0.75);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.2rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .footer-links a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast */
+    #wp-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--color-primary);
+      color: #fff;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 999;
+    }
+
+    #wp-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 920px) {
+      .wp-layout {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding-top: 1.25rem;
+      }
+
+      .toc-sidebar {
+        display: none;
+      }
+
+      .mobile-toc {
+        display: flex;
+      }
+
+      .wp-section {
+        padding: 1.4rem 1.2rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .btn-ghost {
+        display: none;
+      }
+    }
+  </style>
+
+  <!-- X conversion tracking base code -->
+  <script>
+  !function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+  },s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+  a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+  twq('config','ri5fg');
+  </script>
+  <!-- End X conversion tracking base code -->
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo">
+        <img src="pgt-token-icon.jpg" alt="Polygon Gaming PGT Token Icon">
+        <div class="brand-text">
+          <span class="brand-top">POLYGON</span>
+          <span class="brand-bottom">GAMING</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="contact.html" class="btn-ghost">Contact</a>
+        <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer" class="btn-ghost">Discord</a>
+        <a href="index.html" class="btn-cta-nav">🎮 Launch App</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="wp-badge">📄 Official Technical &amp; Economic Whitepaper • Live on Polygon PoS</div>
+      <h1 class="hero-title">Polygon Gaming (PGT) Whitepaper</h1>
+      <p class="hero-subtitle">
+        A free-to-play Web3 Play-to-Earn gaming portal uniting 10 skill-based retro arcade games, PolySpace 2D/3D planetary strategy, daily puzzles, utility NFTs, procedural starships, vault staking, and a 4-tier referral network on Polygon PoS.
+      </p>
+      <div class="meta-pills">
+        <span class="meta-pill">Version: <strong>v2.0 (Live Mainnet)</strong></span>
+        <span class="meta-pill">Updated: <strong>December 2026</strong></span>
+        <span class="meta-pill">Network: <strong>Polygon PoS (Chain ID 137)</strong></span>
+        <span class="meta-pill">Max Supply: <strong>1,000,000,000 PGT</strong></span>
+      </div>
+      <div class="action-row" style="justify-content: center;">
+        <a href="index.html" class="btn-primary-pill">🎮 Play Free Now</a>
+        <a href="https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137" target="_blank" rel="noopener noreferrer" class="btn-secondary-pill">🦄 Swap PGT on QuickSwap ↗</a>
+        <a href="https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209" target="_blank" rel="noopener noreferrer" class="btn-secondary-pill">🔍 View on PolygonScan ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Sticky TOC -->
+  <nav class="mobile-toc container" aria-label="Whitepaper sections">
+    <a href="#summary">1. Summary</a>
+    <a href="#tokenomics">2. Tokenomics</a>
+    <a href="#contracts">3. Contracts</a>
+    <a href="#arcade">4. Arcade</a>
+    <a href="#polyspace">5. PolySpace</a>
+    <a href="#nfts">6. NFTs &amp; VIP</a>
+    <a href="#faucet-staking">7. Faucet &amp; Staking</a>
+    <a href="#referrals">8. Referrals</a>
+    <a href="#security">9. Security</a>
+    <a href="#roadmap">10. Roadmap</a>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container wp-layout">
+
+    <!-- Desktop Sticky TOC -->
+    <aside class="toc-sidebar" aria-label="Table of contents">
+      <div class="toc-heading">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#summary">1. Executive Summary</a></li>
+        <li><a href="#tokenomics">2. PGT Tokenomics</a></li>
+        <li><a href="#contracts">3. Smart Contracts &amp; Architecture</a></li>
+        <li><a href="#arcade">4. Arcade, Puzzles &amp; Bet Arena</a></li>
+        <li><a href="#polyspace">5. PolySpace 2D/3D Strategy</a></li>
+        <li><a href="#nfts">6. NFTs, Starships &amp; VIP</a></li>
+        <li><a href="#faucet-staking">7. 24h Faucet &amp; Vault Staking</a></li>
+        <li><a href="#referrals">8. Referrals &amp; Marketplace</a></li>
+        <li><a href="#security">9. Security &amp; Anti-Cheat</a></li>
+        <li><a href="#roadmap">10. Roadmap &amp; Disclaimer</a></li>
+      </ul>
+      <div class="toc-quick-links">
+        <a href="faucet.html">→ 24h PGT Faucet Guide</a>
+        <a href="arcade-games.html">→ 10 Arcade Games</a>
+        <a href="polyspace.html">→ PolySpace Strategy Guide</a>
+        <a href="terms.html">→ Terms of Service</a>
+        <a href="privacy.html">→ Privacy Policy</a>
+      </div>
+    </aside>
+
+    <!-- Document Body -->
+    <main class="wp-content">
+
+      <!-- 1. Executive Summary -->
+      <section id="summary" class="wp-section">
+        <div class="section-eyebrow">Section 01</div>
+        <h2>Executive Summary &amp; Core Economy Loop</h2>
+        <p>
+          <strong>Polygon Gaming</strong> (<em>polygongaming.io</em>) is a live, browser-based Web3 gaming ecosystem built on the <strong>Polygon PoS</strong> network (Chain ID <code>137</code>). Its mission is to make on-chain gaming genuinely fun, fast, and accessible with <strong>zero upfront investment required</strong>.
+        </p>
+        <p>
+          New players can sign in effortlessly using <strong>Google Sign-In</strong> or a Web3 wallet (<strong>MetaMask / WalletConnect</strong>) — and every new account unlocks <strong>5 Free Welcome Bonus Wheel Spins</strong> immediately. Players can play gas-free off-chain, climb weekly leaderboards, equip on-chain NFTs, and withdraw earned <strong>PGT</strong> directly to their Polygon wallet whenever they choose.
+        </p>
+
+        <div class="flow-grid">
+          <div class="flow-step">
+            <span class="flow-num">Step 1</span>
+            <div class="flow-title">Free Onboarding</div>
+            <div class="flow-desc">24h Faucet + 5 Free Welcome Spins with zero deposit required.</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">Step 2</span>
+            <div class="flow-title">Play &amp; Earn PGT</div>
+            <div class="flow-desc">10 Arcade games, Daily Puzzles, Bet Arena &amp; PolySpace mining.</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">Step 3</span>
+            <div class="flow-title">Boost &amp; Upgrade</div>
+            <div class="flow-desc">Utility NFTs, Quantum Relics, Starships &amp; Silver/Gold VIP Passes.</div>
+          </div>
+          <div class="flow-step">
+            <span class="flow-num">Step 4</span>
+            <div class="flow-title">Stake &amp; Settle</div>
+            <div class="flow-desc">Passive Vault Staking, DEX swaps on QuickSwap &amp; Polygon withdrawals.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Tokenomics -->
+      <section id="tokenomics" class="wp-section">
+        <div class="section-eyebrow">Section 02</div>
+        <h2>PGT Tokenomics (1,000,000,000 Fixed Supply)</h2>
+        <p>
+          <strong>Polygon Gaming Token (PGT)</strong> is an ERC-20 utility token deployed on Polygon Mainnet with a strictly capped maximum supply of <strong>1,000,000,000 PGT</strong> (1 Billion). No additional supply can be minted outside the fixed allocation below.
+        </p>
+
+        <div class="supply-bar" role="img" aria-label="PGT supply allocation: 70% player rewards, 10% liquidity pool, 10% developer and ecosystem, 10% publicity and marketing">
+          <div style="width: 70%; background: var(--color-emerald);"></div>
+          <div style="width: 10%; background: var(--color-accent);"></div>
+          <div style="width: 10%; background: var(--color-warning);"></div>
+          <div style="width: 10%; background: var(--color-primary);"></div>
+        </div>
+
+        <div class="tokenomics-grid">
+          <div class="tok-card" style="border-color: rgba(46, 229, 157, 0.45);">
+            <div class="tok-pct" style="color: var(--color-emerald);">70%</div>
+            <span class="tok-name">🎮 Player Rewards</span>
+            <div class="tok-amount">700,000,000 PGT</div>
+            <p>Distributed to players through faucets, arcade rewards, leaderboards, PolySpace mining, and staking yields.</p>
+          </div>
+          <div class="tok-card" style="border-color: rgba(189, 0, 255, 0.45);">
+            <div class="tok-pct" style="color: #e879f9;">10%</div>
+            <span class="tok-name">💧 Liquidity Pool</span>
+            <div class="tok-amount">100,000,000 PGT</div>
+            <p>Reserved for decentralized exchange liquidity pools (QuickSwap, Uniswap) and market depth.</p>
+          </div>
+          <div class="tok-card" style="border-color: rgba(255, 170, 0, 0.45);">
+            <div class="tok-pct" style="color: var(--color-warning);">10%</div>
+            <span class="tok-name">💻 Developer &amp; Ecosystem</span>
+            <div class="tok-amount">100,000,000 PGT</div>
+            <p>Funds ongoing game development, infrastructure, security audits, and smart contract maintenance.</p>
+          </div>
+          <div class="tok-card" style="border-color: rgba(0, 240, 255, 0.45);">
+            <div class="tok-pct" style="color: var(--color-primary);">10%</div>
+            <span class="tok-name">📣 Publicity &amp; Marketing</span>
+            <div class="tok-amount">100,000,000 PGT</div>
+            <p>Allocated to community contests, partnerships, creator campaigns, and global player growth.</p>
+          </div>
+        </div>
+
+        <h3>Deflationary Sinks &amp; Token Utility</h3>
+        <p>To balance rewards and sustain long-term utility, PGT features built-in gameplay sinks and permanent token burns:</p>
+        <ul>
+          <li><strong>Permanent Burns (<code>0x...dEaD</code>):</strong> On-chain Starship combat skill upgrades permanently burn <strong>10%</strong> of the PGT spent (with 90% routed to the ecosystem treasury).</li>
+          <li><strong>In-Game Sinks:</strong> PGT is used for Mystery Crates, PolySpace ship &amp; fleet upgrades, Bazaar Moon player-to-player resource trading, and optional Bet Arena wagers.</li>
+          <li><strong>Long-Term Lockups:</strong> Vault Staking encourages players to lock circulating PGT to earn passive yield over time.</li>
+        </ul>
+
+        <div class="action-row">
+          <a href="https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137" target="_blank" rel="noopener noreferrer" class="btn-secondary-pill">🦄 Trade PGT on QuickSwap ↗</a>
+        </div>
+      </section>
+
+      <!-- 3. Smart Contracts -->
+      <section id="contracts" class="wp-section">
+        <div class="section-eyebrow">Section 03</div>
+        <h2>Smart Contracts &amp; Hybrid Architecture</h2>
+        <p>
+          All core Polygon Gaming assets live directly on <strong>Polygon PoS (Chain ID 137)</strong>. Players always retain self-custody of their NFTs and withdrawn PGT.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contract / Address</th>
+                <th>Type</th>
+                <th>Polygon Mainnet Address</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>PGT Token</strong></td>
+                <td>ERC-20</td>
+                <td><span class="addr-code">0x701100D19b1a93672cfe7291EA455b4220631209</span></td>
+                <td>
+                  <button class="btn-mini" onclick="copyAddr('0x701100D19b1a93672cfe7291EA455b4220631209', 'PGT Token Contract')">Copy</button>
+                  <a class="btn-mini" href="https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209" target="_blank" rel="noopener noreferrer">Scan ↗</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Utility NFTs &amp; VIP Passes</strong></td>
+                <td>NFT</td>
+                <td><span class="addr-code">0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8</span></td>
+                <td>
+                  <button class="btn-mini" onclick="copyAddr('0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8', 'Utility NFT Contract')">Copy</button>
+                  <a class="btn-mini" href="https://polygonscan.com/address/0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8" target="_blank" rel="noopener noreferrer">Scan ↗</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Quantum Relics (S1 &amp; S2)</strong></td>
+                <td>NFT</td>
+                <td><span class="addr-code">0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e</span></td>
+                <td>
+                  <button class="btn-mini" onclick="copyAddr('0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e', 'Quantum Relics Contract')">Copy</button>
+                  <a class="btn-mini" href="https://polygonscan.com/address/0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e" target="_blank" rel="noopener noreferrer">Scan ↗</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Procedural Starships</strong></td>
+                <td>NFT</td>
+                <td><span class="addr-code">0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99</span></td>
+                <td>
+                  <button class="btn-mini" onclick="copyAddr('0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99', 'Starships Contract')">Copy</button>
+                  <a class="btn-mini" href="https://polygonscan.com/address/0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99" target="_blank" rel="noopener noreferrer">Scan ↗</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Deflationary Burn Address</strong></td>
+                <td>Sink</td>
+                <td><span class="addr-code">0x000000000000000000000000000000000000dEaD</span></td>
+                <td>
+                  <button class="btn-mini" onclick="copyAddr('0x000000000000000000000000000000000000dEaD', 'Burn Address')">Copy</button>
+                  <a class="btn-mini" href="https://polygonscan.com/address/0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener noreferrer">Scan ↗</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout emerald">
+          <strong>Hybrid Web3 Settlement:</strong> Every game round, faucet claim, and PolySpace mission executes gas-free against server-authoritative PostgreSQL procedures. When players withdraw, instant claims up to the configured per-withdrawal limit settle directly to their linked Polygon wallet, while larger amounts automatically use a split withdrawal (instant portion + admin-reviewed payout queue) with no hard maximum cap.
+        </div>
+      </section>
+
+      <!-- 4. Arcade, Puzzles & Bet Arena -->
+      <section id="arcade" class="wp-section">
+        <div class="section-eyebrow">Section 04</div>
+        <h2>Play-to-Earn Arcade, Daily Puzzles &amp; Bet Arena</h2>
+        <p>
+          Polygon Gaming hosts <strong>10 skill-based retro arcade games</strong> that run natively in desktop and mobile browsers with consistent difficulty scaling. Every week, a rotating <strong>Featured Game</strong> grants a <strong>+10% PGT earn boost</strong>.
+        </p>
+
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4>🚀 Astro-Dodge</h4>
+            <p>Dodge asteroid storms, blast enemy drones, and use your equipped Starship NFT for boosted PGT runs.</p>
+          </div>
+          <div class="mini-card">
+            <h4>👾 Cyber Invaders</h4>
+            <p>Classic wave-defense shooter with escalating alien formations and server-validated score payouts.</p>
+          </div>
+          <div class="mini-card">
+            <h4>🏎️ Cyber Drift</h4>
+            <p>High-speed 3D neon highway racer rewarding precision dodging and sustained combos.</p>
+          </div>
+          <div class="mini-card">
+            <h4>🧱 Cyber Stacker &amp; Tetris</h4>
+            <p>Precision block-stacking and falling-matrix puzzles scaled uniformly across screen sizes.</p>
+          </div>
+          <div class="mini-card">
+            <h4>🎯 Cyber Skeet &amp; Defense</h4>
+            <p>Reflex-based target shooting and tactical turret defense with progressive wave multipliers.</p>
+          </div>
+          <div class="mini-card">
+            <h4>🏃 Runner, 2048 &amp; Bubble</h4>
+            <p>Endless neon runner, strategic tile merging, and bouncing sphere splitting for every playstyle.</p>
+          </div>
+        </div>
+
+        <ul>
+          <li><strong>Weekly Leaderboards (Sunday UTC Reset):</strong> Each arcade game tracks both <strong>Best Run</strong> and <strong>Weekly Total</strong> rankings using a <strong>75% / 25%</strong> weekly PGT prize pool split.</li>
+          <li><strong>Daily Brain Puzzles:</strong> Fresh <strong>Daily Cyber Wordle</strong> and <strong>Daily Cyber Sudoku</strong> challenges reset daily for bonus PGT earnings.</li>
+          <li><strong>Bet Arena (Server-Side RNG):</strong> <em>Cyber Roshambo</em>, <em>Lucky Spinner</em> (including the 5 Free Welcome Spins &amp; 7-day streak spins), <em>Neon Plinko</em>, <em>Cyber-Crash</em>, and <em>Cyber Mines</em> all settle server-side for provable integrity.</li>
+        </ul>
+      </section>
+
+      <!-- 5. PolySpace -->
+      <section id="polyspace" class="wp-section">
+        <div class="section-eyebrow">Section 05</div>
+        <h2>PolySpace 2D/3D Strategy &amp; Galaxy Exploration</h2>
+        <p>
+          <strong>PolySpace</strong> is Polygon Gaming's flagship persistent strategy universe — combining an interactive 2D Milky Way Galaxy Radar with real-time 3D combat missions, resource harvesting, and player-driven trade.
+        </p>
+
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4>🌌 2D Milky Way &amp; 50 Systems</h4>
+            <p>Fly freely across a ±10,000-unit galaxy map with 50 outer solar systems, live pilot presence, and Deep Void secrets beyond the perimeter.</p>
+          </div>
+          <div class="mini-card">
+            <h4>⛏️ 6 Mining Planets &amp; Fleet</h4>
+            <p>Launch passive expeditions to harvest raw ores, boost missions directly from the 2D map, and upgrade fleet capacity and speed.</p>
+          </div>
+          <div class="mini-card">
+            <h4>🏭 5 Orbital Hubs</h4>
+            <p>Dock at <strong>Outpost Hub</strong>, <strong>Forge Prime</strong> (Refinery), <strong>Bazaar Moon</strong> (Player Trade Exchange), <strong>Aegis Shipyard</strong> (Hangar), and <strong>Vault Citadel</strong> (Staking).</p>
+          </div>
+          <div class="mini-card">
+            <h4>👾 World Bosses &amp; Rifts</h4>
+            <p>Team up weekly against the <strong>Quantum Leviathan</strong> World Boss and dive into the auto-generated <strong>Weekly Black Hole Rift</strong> for PGT reward pools.</p>
+          </div>
+          <div class="mini-card">
+            <h4>📡 Deep-Space Cache Scanner</h4>
+            <p>Scan the galaxy on demand with visual triangulation rings (WARM / HOT / LOCKED) to uncover hidden PGT caches — discovered caches remain pinned on your map.</p>
+          </div>
+          <div class="mini-card">
+            <h4>⚔️ Live PvP &amp; Trade Beacons</h4>
+            <p>Hail nearby pilots for Tactical Duels or drop Open Map Trade Beacons at your live coordinates for peer-to-peer resource swaps.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. NFTs, Starships & VIP -->
+      <section id="nfts" class="wp-section">
+        <div class="section-eyebrow">Section 06</div>
+        <h2>NFTs, Procedural Starships, Relics &amp; VIP Passes</h2>
+        <p>
+          NFTs in Polygon Gaming provide real, passive, stackable utility automatically detected from your connected Polygon wallet and in-game backpack:
+        </p>
+        <ul>
+          <li><strong>Utility NFTs:</strong> Rare, Epic, and Legendary items that grant permanent passive multipliers on faucet claims and arcade payouts — without needing to manually stake them.</li>
+          <li><strong>Quantum Relics (Series 1 &amp; 2):</strong> Collectible on-chain relics that add additional ecosystem bonuses across rewards and progression.</li>
+          <li><strong>Procedural Starship NFTs:</strong> Unique generative ships minted on Polygon with on-chain DNA traits across rarity tiers from <strong>Common</strong> up to <strong>Mythic</strong>. Equip a Starship for Astro-Dodge &amp; PolySpace earn boosts, and upgrade combat skills (Rapid Fire, Plasma Damage, Overdrive, Missile Pod) on-chain using PGT (with 10% burned).</li>
+          <li><strong>Silver &amp; Gold VIP Passes:</strong> Consumable 30-day passes unlocked via on-chain burn or crates:
+            <ul>
+              <li><strong>Silver VIP (1.25x):</strong> Boosted arcade/faucet earnings, boosted referral payouts, and extra perks.</li>
+              <li><strong>Gold VIP (2.0x):</strong> 2.0x payouts, captcha bypass, exclusive VIP Faucet access, doubled referral commissions, and higher daily PolySpace mission caps (40/day vs. 20/day).</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 7. Faucet & Staking -->
+      <section id="faucet-staking" class="wp-section">
+        <div class="section-eyebrow">Section 07</div>
+        <h2>24h Faucet &amp; Vault Staking</h2>
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4>💧 24h Free Crypto Faucet</h4>
+            <p>Claim free PGT every 24 hours with zero deposit required. Payouts automatically stack bonuses from Utility NFTs, Quantum Relics, Loyalty NFTs, DEX Liquidity positions, and active VIP Passes. Seasonal events (like Christmas Boosts) further amplify faucet rewards.</p>
+          </div>
+          <div class="mini-card">
+            <h4>🏦 Vault Staking (Passive Yield)</h4>
+            <p>Deposit PGT into the automated Staking Vault to generate passive PGT yield over time. Balances can also be deposited from or withdrawn to your linked Polygon wallet using verified on-chain transactions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Referrals & Marketplace -->
+      <section id="referrals" class="wp-section">
+        <div class="section-eyebrow">Section 08</div>
+        <h2>4-Tier Referral Program, Activity Levels &amp; Marketplace</h2>
+        <p>
+          Polygon Gaming rewards community builders with passive multi-tier commissions calculated automatically on downline gameplay and claims:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Referral Depth</th>
+                <th>Standard PGT Commission</th>
+                <th>Gold VIP (2x)</th>
+                <th>Utility NFT POL Commission</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tier 1 (Direct)</strong></td>
+                <td>10%</td>
+                <td>20%</td>
+                <td>10% paid in POL</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 2</strong></td>
+                <td>5%</td>
+                <td>10%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 3</strong></td>
+                <td>2%</td>
+                <td>4%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><strong>Tier 4</strong></td>
+                <td>1%</td>
+                <td>2%</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ul>
+          <li><strong>Weekly Activity Levels (L0 – L5):</strong> Every player is scored weekly on faucet and game engagement — from <strong>L0 Dormant</strong> and <strong>Recruit (&lt;7d)</strong> up to <strong>L1 Scout</strong>, <strong>L2 Contender</strong>, <strong>L3 Veteran</strong>, <strong>L4 Elite</strong>, and <strong>L5 Apex</strong>.</li>
+          <li><strong>Referral Adoption Marketplace:</strong> Players can adopt unreferred users grouped by weekly activity level using POL, priced dynamically using the live on-chain <strong>Chainlink POL/USD oracle</strong> (<code>0xAB594600376Ec9fD91F8e885dADF0CE036862dE0</code>) with volume and VIP discounts.</li>
+        </ul>
+      </section>
+
+      <!-- 9. Security & Anti-Cheat -->
+      <section id="security" class="wp-section">
+        <div class="section-eyebrow">Section 09</div>
+        <h2>Security, Anti-Cheat &amp; Fair Play Architecture</h2>
+        <p>
+          Polygon Gaming enforces defense-in-depth security so rewards remain fair for real players and protected from client-side manipulation:
+        </p>
+        <ul>
+          <li><strong>Server-Authoritative Economy:</strong> All PGT balance changes, arcade payouts, faucet claims, spinning wheel RNG, and staking yields execute strictly inside hardened PostgreSQL <code>SECURITY DEFINER</code> RPCs — the client can never write its own balance.</li>
+          <li><strong>Anti-Cheat Database Triggers:</strong> A strictly <code>SECURITY INVOKER</code> trigger blocks any direct PostgREST attempt to mutate <code>balance_pgt</code>, guaranteeing every credit passes server-side validation.</li>
+          <li><strong>Strict Row-Level Security (RLS):</strong> Zero anonymous database writes are permitted on player profiles; every persistent account requires a verified authenticated session.</li>
+          <li><strong>On-Chain Verification &amp; Anti-Replay:</strong> POL payments, VIP NFT burns, and deposits are independently verified on Polygon RPCs inside backend Edge Functions, recording unique transaction hashes to prevent replay attacks.</li>
+          <li><strong>Bot &amp; Withdrawal Protection:</strong> Cloudflare Turnstile verification, rate-limited cooldowns, automated split withdrawals for high-value requests, and new-account withdrawal quarantine periods safeguard the treasury.</li>
+        </ul>
+      </section>
+
+      <!-- 10. Roadmap & Disclaimer -->
+      <section id="roadmap" class="wp-section">
+        <div class="section-eyebrow">Section 10</div>
+        <h2>Roadmap (2026–2027) &amp; Legal Disclaimer</h2>
+
+        <div class="roadmap-grid">
+          <div class="roadmap-card" style="border-color: rgba(46, 229, 157, 0.35);">
+            <span class="status-pill status-done">Completed</span>
+            <h4 style="color:#fff; margin-bottom:0.5rem;">Phase 1 &amp; 2 — Core Live</h4>
+            <ul>
+              <li>PGT ERC-20, Utility NFTs, Relics &amp; Starships deployed on Polygon PoS</li>
+              <li>10 Play-to-Earn Arcade Games + Featured +10% weekly rotation</li>
+              <li>PolySpace 2D Milky Way, 3D Missions, World Boss &amp; Cache Scanner</li>
+              <li>24h Faucet, Staking Vault, 4-Tier Referrals &amp; Adoption Marketplace</li>
+              <li>Silver/Gold VIP Passes, QuickSwap integration &amp; live security audits</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-card" style="border-color: var(--border-cyan);">
+            <span class="status-pill status-active">In Progress</span>
+            <h4 style="color:#fff; margin-bottom:0.5rem;">Phase 3 — Growth &amp; Polish</h4>
+            <ul>
+              <li>Monthly POL / USDC Referral Contest with weighted L1–L5 activity scoring</li>
+              <li>In-app Bug Reporter &amp; Admin Triage Hub with screenshot uploads</li>
+              <li>Custom Profile Pictures &amp; Player Achievement Badges</li>
+              <li>Expanded Referral Marketplace options (Co-Sponsor slots under exploration)</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-card" style="border-color: rgba(130, 71, 229, 0.45);">
+            <span class="status-pill status-planned">Planned</span>
+            <h4 style="color:#fff; margin-bottom:0.5rem;">Phase 4 — Guilds &amp; Seasons</h4>
+            <ul>
+              <li>PolySpace Clans &amp; Bi-Weekly Galactic Territory Wars</li>
+              <li>Multi-language internationalization for global communities</li>
+              <li>Seasonal arcade championships &amp; new generative NFT collections</li>
+              <li>Deeper DEX liquidity initiatives &amp; partner integrations</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout warn" style="margin-top: 1.5rem;">
+          <strong>Disclaimer:</strong> This whitepaper is provided strictly for informational purposes and does not constitute financial, investment, legal, or tax advice. PGT is an in-ecosystem utility token intended for gameplay, upgrades, rewards, and community engagement. Game rules, emission rates, reward pools, and roadmap timelines may evolve to preserve long-term platform sustainability. Polygon Gaming (<em>polygongaming.io</em>) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.
+        </div>
+
+        <div class="action-row" style="justify-content: center; margin-top: 1.5rem;">
+          <a href="index.html" class="btn-primary-pill">🚀 Enter Polygon Gaming Now</a>
+          <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer" class="btn-secondary-pill">💬 Join Discord Community</a>
+          <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer" class="btn-secondary-pill">Follow @PossCrypto on X ↗</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html">Home Portal</a>
+        <a href="faucet.html">24h PGT Faucet</a>
+        <a href="arcade-games.html">Play-to-Earn Arcade</a>
+        <a href="polyspace.html">PolySpace Strategy</a>
+        <a href="whitepaper.html">Whitepaper</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer">@PossCrypto</a>
+        <a href="https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209" target="_blank" rel="noopener noreferrer">PolygonScan</a>
+      </div>
+      <p>© 2026 Polygon Gaming (polygongaming.io). Built independently on Polygon PoS.</p>
+    </div>
+  </footer>
+
+  <div id="wp-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    function showWpToast(msg) {
+      const el = document.getElementById('wp-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._wpToastTimer);
+      window._wpToastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function copyAddr(addr, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => {
+          showWpToast('✅ ' + label + ' copied!');
+        }).catch(() => {
+          showWpToast('📋 ' + addr);
+        });
+      } else {
+        showWpToast('📋 ' + addr);
+      }
+    }
+
+    // Highlight active section in desktop & mobile Table of Contents
+    (function initTocSpy() {
+      const sections = Array.from(document.querySelectorAll('.wp-section[id]'));
+      const links = Array.from(document.querySelectorAll('.toc-list a, .mobile-toc a'));
+      if (!sections.length || !links.length || !('IntersectionObserver' in window)) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            links.forEach((link) => {
+              link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+            });
+          }
+        });
+      }, { rootMargin: '-18% 0px -65% 0px', threshold: 0 });
+
+      sections.forEach((sec) => observer.observe(sec));
+    })();
+  </script>
+</body>
+</html>

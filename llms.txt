@@ -19,6 +19,7 @@
 
 ## Key Links
 - [Main Website](https://polygongaming.io/)
+- [Official Whitepaper](https://polygongaming.io/whitepaper.html)
 - [24h PGT Faucet Guide](https://polygongaming.io/faucet.html)
 - [10 Play-to-Earn Arcade Games](https://polygongaming.io/arcade-games.html)
 - [PolySpace 2D/3D Mining & Strategy](https://polygongaming.io/polyspace.html)
