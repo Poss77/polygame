@@ -538,7 +538,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.105">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.106">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -2931,15 +2931,12 @@ twq('config','ri5fg');
                     <span id="radar-laser-badge" style="font-size: 0.68rem; background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; padding: 2px 7px; border-radius: 4px; font-weight: 700;">🔬 Laser: Lvl 1 (+0% Yield)</span>
                   </div>
                   <div id="radar-harvest-subtitle" style="font-size: 0.72rem; color: var(--text-muted);">
-                    Cosmic PGT tokens drift across tactical radar • Click token to harvest (0.5 – 10 PGT) x 2 (45% chance)
+                    Cosmic PGT tokens drift across tactical radar • Click token to harvest (0.5 – 10 PGT)
                   </div>
                 </div>
               </div>
-              <!-- Right: Daily Counter Badge & 45% Double Toggle -->
+              <!-- Right: Daily Counter Badge -->
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <button id="radar-double-toggle-btn" onclick="window.polySpace && window.polySpace.toggleDoubleGambleMode()" style="font-size: 0.72rem; font-weight: 800; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); color: #d8b4fe; padding: 4px 10px; border-radius: 12px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px;">
-                  ⚡ 45% Double: <span id="radar-double-mode-label" style="color: #94a3b8;">OFF</span>
-                </button>
                 <span id="radar-harvest-badge" style="font-size: 0.72rem; font-weight: 800; background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; padding: 4px 10px; border-radius: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
                   🪙 Radar Harvest: <span id="radar-harvest-count" style="color: #fff;">0</span> / 10 Today
                 </span>
@@ -5002,7 +4999,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.105</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.106</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5715,7 +5712,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.105"></script>
+  <script type="module" src="src/js/app.js?v=1.6.106"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">
@@ -5937,66 +5934,6 @@ twq('config','ri5fg');
     </div>
   </div>
 
-  <!-- PolySpace Tactical Radar PGT Anomaly Interceptor Modal -->
-  <div class="modal-overlay" id="modal-radar-harvest" style="display: none; pointer-events: none;">
-    <div class="modal-content" style="max-width: 440px; width: 92%; padding: 1.25rem; background: radial-gradient(circle at center, #0a1128 0%, #030712 100%); border: 1px solid rgba(0, 240, 255, 0.45); border-radius: 14px; box-shadow: 0 0 35px rgba(0, 240, 255, 0.3); text-align: center;">
-      <div class="modal-header" style="border-bottom: 1px solid rgba(0, 240, 255, 0.2); padding-bottom: 0.6rem; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span style="font-size: 1.3rem;">📡</span>
-          <div style="text-align: left;">
-            <h3 class="modal-title" style="color: #00f0ff; font-size: 1rem; margin: 0; font-weight: 800; letter-spacing: 0.05em;">RADAR PGT ANOMALY</h3>
-            <span style="font-size: 0.7rem; color: var(--text-muted);">Tactical Tractor Beam Locked</span>
-          </div>
-        </div>
-        <button class="btn-modal-close" onclick="closeModal('radar-harvest')">&times;</button>
-      </div>
-      <!-- Anomaly Visual Display Box -->
-      <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 0.5rem;">
-          <img src="src/assets/pgt-token-icon.jpg" style="width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);" alt="PGT">
-          <span style="font-size: 1.15rem; font-weight: 800; color: #fff;">Cosmic PGT Cluster</span>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.75rem; text-align: left; background: rgba(3, 7, 18, 0.6); padding: 0.6rem 0.8rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-          <div>
-            <div style="color: var(--text-muted);">Base Loot:</div>
-            <strong style="color: #fff;">0.50 – 10.00 PGT</strong>
-          </div>
-          <div>
-            <div style="color: var(--text-muted);">Mining Laser:</div>
-            <strong id="radar-modal-laser-info" style="color: #00f0ff;">Lvl 1 (1.00x)</strong>
-          </div>
-          <div style="grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 4px; display: flex; justify-content: space-between;">
-            <span style="color: var(--text-muted);">Estimated Yield:</span>
-            <strong id="radar-modal-yield-range" style="color: #00ff88;">0.50 – 10.00 PGT</strong>
-          </div>
-        </div>
-      </div>
-      <!-- Action Protocol Buttons -->
-      <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-        <!-- Option 1: Secure Harvest -->
-        <button id="btn-radar-harvest-secure" onclick="window.polySpace && window.polySpace.executeRadarHarvest(false)" style="display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 150, 255, 0.2)); border: 1px solid #00f0ff; color: #fff; padding: 0.75rem 1rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);">
-          <div style="text-align: left;">
-            <div style="font-weight: 800; font-size: 0.88rem; color: #00f0ff;">🛡️ SECURE HARVEST</div>
-            <div style="font-size: 0.7rem; color: rgba(255,255,255,0.7);">100% Guaranteed PGT (Includes Mining Laser Multiplier)</div>
-          </div>
-          <span style="font-weight: 800; color: #00ff88; font-size: 0.85rem;">100% Safe</span>
-        </button>
-        <!-- Option 2: Overcharge Double -->
-        <button id="btn-radar-harvest-double" onclick="window.polySpace && window.polySpace.executeRadarHarvest(true)" style="display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(236, 72, 153, 0.25)); border: 1px solid #c084fc; color: #fff; padding: 0.75rem 1rem; border-radius: 10px; cursor: pointer; transition: all 0.2s; box-shadow: 0 0 15px rgba(192, 132, 252, 0.25);">
-          <div style="text-align: left;">
-            <div style="font-weight: 800; font-size: 0.88rem; color: #e879f9;">⚡ HYPER-OVERCHARGE (2X)</div>
-            <div style="font-size: 0.7rem; color: rgba(255,255,255,0.7);">45% Double PGT • 55% Overload (0 PGT)</div>
-          </div>
-          <span style="font-weight: 800; color: #ffd700; font-size: 0.85rem;">45% Win</span>
-        </button>
-      </div>
-      <!-- Quick Option Checkbox -->
-      <div style="margin-top: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.72rem; color: var(--text-muted);">
-        <input type="checkbox" id="radar-remember-choice" style="cursor: pointer;">
-        <label for="radar-remember-choice" style="cursor: pointer;">Remember protocol (don't ask again today)</label>
-      </div>
-    </div>
-  </div>
   <!-- PolySpace Sector Tactical Radar & Animated Outpost Raid Modal -->
   <div class="modal-overlay" id="modal-sector-radar" style="display: none; pointer-events: none;">
     <div class="modal-content" style="max-width: 520px; width: 94%; padding: 1.25rem; background: radial-gradient(circle at center, #0a1128 0%, #030712 100%); border: 1px solid rgba(0, 240, 255, 0.4); border-radius: 14px; box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);">

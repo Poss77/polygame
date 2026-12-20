@@ -6569,8 +6569,12 @@ class PolySpaceEngine {
     this._radarPgtMaxDaily = null;
     this._radarPgtCoinSpawned = false;
     this._radarPgtClaimInProgress = false;
-    this._radarDoubleGambleMode = (typeof localStorage !== 'undefined' && localStorage.getItem('polygame_radar_double_mode') === '1');
-    this.updateDoubleGambleUI();
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('polygame_radar_double_mode');
+        localStorage.removeItem('polygame_radar_harvest_pref');
+      }
+    } catch (e) {}
 
     await this.fetchRadarHarvestStatus();
 
@@ -6635,7 +6639,7 @@ class PolySpaceEngine {
     const maxYield = (10.0 * mult).toFixed(1);
     const subtitleEl = document.getElementById('radar-harvest-subtitle');
     if (subtitleEl) {
-      subtitleEl.innerHTML = `<span style="color:#00ff88; font-weight:800;">✨ Cosmic PGT Anomaly Intercepted!</span> Click token to harvest (${minYield} – ${maxYield} PGT) x 2 (45% chance)`;
+      subtitleEl.innerHTML = `<span style="color:#00ff88; font-weight:800;">✨ Cosmic PGT Anomaly Intercepted!</span> Click token to harvest (${minYield} – ${maxYield} PGT)`;
     }
     const indicatorEl = document.getElementById('radar-harvest-status-indicator');
     if (indicatorEl) {
@@ -6725,112 +6729,10 @@ class PolySpaceEngine {
   }
 
   handleRadarCoinClick() {
-    if (this._radarDoubleGambleMode) {
-      this.claimRadarPgtHarvest(true);
-      return;
-    }
-    const pref = (typeof localStorage !== 'undefined') ? localStorage.getItem('polygame_radar_harvest_pref') : null;
-    if (pref === 'double') {
-      this.claimRadarPgtHarvest(true);
-      return;
-    } else if (pref === 'secure') {
-      this.claimRadarPgtHarvest(false);
-      return;
-    }
-    this.openRadarHarvestModal();
+    this.claimRadarPgtHarvest();
   }
 
-  openRadarHarvestModal() {
-    const dailyLimit = this.getRadarHarvestDailyLimit();
-    if (this._radarPgtClaimsToday >= dailyLimit) {
-      if (window.triggerToast) window.triggerToast(`Daily limit of ${dailyLimit} radar PGT harvests reached!`, "warning");
-      return;
-    }
-    const laserLvl = (this.state && this.state.laserLevel) || 1;
-    const mult = this.getLaserMultiplier(laserLvl);
-    const pct = Math.round((mult - 1.0) * 100);
-    const minYield = (0.5 * mult).toFixed(2);
-    const maxYield = (10.0 * mult).toFixed(2);
-
-    const laserInfoEl = document.getElementById('radar-modal-laser-info');
-    if (laserInfoEl) {
-      laserInfoEl.innerText = `Lvl ${laserLvl} (+${pct}% / ${mult.toFixed(2)}x)`;
-    }
-    const yieldRangeEl = document.getElementById('radar-modal-yield-range');
-    if (yieldRangeEl) {
-      yieldRangeEl.innerText = `${minYield} – ${maxYield} PGT`;
-    }
-
-    if (window.openModal) {
-      const mEl = document.getElementById('modal-radar-harvest');
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (mEl && fsEl && mEl.parentElement !== fsEl) {
-        fsEl.appendChild(mEl);
-      } else if (mEl && !fsEl && mEl.parentElement !== document.body) {
-        document.body.appendChild(mEl);
-      }
-      window.openModal('radar-harvest');
-      if (mEl) {
-        mEl.style.zIndex = '100000030';
-        mEl.style.pointerEvents = 'auto';
-      }
-    }
-  }
-
-  executeRadarHarvest(isDouble) {
-    const rememberBox = document.getElementById('radar-remember-choice');
-    if (rememberBox && rememberBox.checked) {
-      try {
-        localStorage.setItem('polygame_radar_harvest_pref', isDouble ? 'double' : 'secure');
-      } catch (e) {}
-    }
-    if (window.closeModal) {
-      window.closeModal('radar-harvest');
-    }
-    const mEl = document.getElementById('modal-radar-harvest');
-    if (mEl && mEl.parentElement !== document.body) {
-      document.body.appendChild(mEl);
-    }
-    this.claimRadarPgtHarvest(Boolean(isDouble));
-  }
-
-  toggleDoubleGambleMode() {
-    this._radarDoubleGambleMode = !this._radarDoubleGambleMode;
-    try {
-      localStorage.setItem('polygame_radar_double_mode', this._radarDoubleGambleMode ? '1' : '0');
-    } catch (e) {}
-    this.updateDoubleGambleUI();
-    if (window.sfx && window.sfx.playClick) window.sfx.playClick();
-    if (window.triggerToast) {
-      if (this._radarDoubleGambleMode) {
-        window.triggerToast("⚡ 45% Double Mode ENABLED! Next radar harvest will gamble 2X!", "info");
-      } else {
-        window.triggerToast("🛡️ Standard Harvest Mode (100% Secure)", "info");
-      }
-    }
-  }
-
-  updateDoubleGambleUI() {
-    const label = document.getElementById('radar-double-mode-label');
-    const btn = document.getElementById('radar-double-toggle-btn');
-    if (label) {
-      label.innerText = this._radarDoubleGambleMode ? 'ACTIVE (2X)' : 'OFF';
-      label.style.color = this._radarDoubleGambleMode ? '#00ff88' : '#94a3b8';
-    }
-    if (btn) {
-      if (this._radarDoubleGambleMode) {
-        btn.style.background = 'rgba(168, 85, 247, 0.35)';
-        btn.style.borderColor = '#d8b4fe';
-        btn.style.boxShadow = '0 0 10px rgba(168, 85, 247, 0.5)';
-      } else {
-        btn.style.background = 'rgba(168, 85, 247, 0.15)';
-        btn.style.borderColor = 'rgba(168, 85, 247, 0.4)';
-        btn.style.boxShadow = 'none';
-      }
-    }
-  }
-
-  async claimRadarPgtHarvest(isDouble = false) {
+  async claimRadarPgtHarvest() {
     if (this._radarPgtClaimInProgress) return;
     const dailyLimit = this.getRadarHarvestDailyLimit();
     if (this._radarPgtClaimsToday >= dailyLimit) {
@@ -6858,7 +6760,7 @@ class PolySpaceEngine {
     try {
       const { data, error } = await sb.rpc('claim_polyspace_radar_harvest', {
         p_player_id: String(pid).toLowerCase(),
-        p_gamble_double: Boolean(isDouble)
+        p_gamble_double: false
       });
 
       if (!error && data && data.success) {
@@ -6878,46 +6780,21 @@ class PolySpaceEngine {
         const rewardVal = parseFloat(data.reward_pgt || 0).toFixed(2);
         const laserMult = parseFloat(data.laser_mult || this.getLaserMultiplier(this.state.laserLevel || 1)).toFixed(2);
 
-        if (data.double_gamble) {
-          if (data.gamble_won) {
-            try {
-              if (window.confetti) window.confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
-              if (window.sfx && typeof window.sfx.playJackpot === 'function') {
-                window.sfx.playJackpot();
-              } else if (window.sfx && typeof window.sfx.playDeposit === 'function') {
-                window.sfx.playDeposit();
-              }
-            } catch (e) {}
-            if (window.triggerToast) {
-              window.triggerToast(`⚡ OVERCHARGE CRITICAL SUCCESS! +${rewardVal} PGT (2X DOUBLED)!`, "success");
-            }
-          } else {
-            try {
-              if (window.sfx && typeof window.sfx.playError === 'function') {
-                window.sfx.playError();
-              }
-            } catch (e) {}
-            if (window.triggerToast) {
-              window.triggerToast(`💥 ANOMALY OVERLOAD! Destabilized (0 PGT). Tip: Disable "45% Double" if you want guaranteed PGT every time!`, "warning");
-            }
+        try {
+          if (data.is_jackpot && window.confetti) {
+            window.confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
           }
-        } else {
-          try {
-            if (data.is_jackpot && window.confetti) {
-              window.confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
-            }
-            if (window.sfx && typeof window.sfx.playDeposit === 'function') {
-              window.sfx.playDeposit();
-            } else if (window.sfx && typeof window.sfx.playLaser === 'function') {
-              window.sfx.playLaser();
-            }
-          } catch (e) {}
-          const msg = data.is_jackpot 
-            ? `🌟 SUPERNOVA JACKPOT! +${rewardVal} PGT Harvested (x${laserMult} Laser Bonus)!` 
-            : `✨ Radar PGT Harvested: +${rewardVal} PGT (x${laserMult} Laser Bonus)!`;
-          if (window.triggerToast) {
-            window.triggerToast(msg, "success");
+          if (window.sfx && typeof window.sfx.playDeposit === 'function') {
+            window.sfx.playDeposit();
+          } else if (window.sfx && typeof window.sfx.playLaser === 'function') {
+            window.sfx.playLaser();
           }
+        } catch (e) {}
+        const msg = data.is_jackpot 
+          ? `🌟 SUPERNOVA JACKPOT! +${rewardVal} PGT Harvested (x${laserMult} Laser Bonus)!` 
+          : `✨ Radar PGT Harvested: +${rewardVal} PGT (x${laserMult} Laser Bonus)!`;
+        if (window.triggerToast) {
+          window.triggerToast(msg, "success");
         }
 
         this.updateRadarHarvestUI(this._radarPgtClaimsToday, data.claims_remaining, this._radarPgtMaxDaily);
@@ -6997,9 +6874,9 @@ class PolySpaceEngine {
       }
       if (subtitleEl) {
         if (this._radarPgtCoinSpawned) {
-          subtitleEl.innerHTML = `<span style="color:#00ff88; font-weight:800;">✨ Cosmic PGT Anomaly Intercepted!</span> Click token to harvest (${minYield} – ${maxYield} PGT) x 2 (45% chance)`;
+          subtitleEl.innerHTML = `<span style="color:#00ff88; font-weight:800;">✨ Cosmic PGT Anomaly Intercepted!</span> Click token to harvest (${minYield} – ${maxYield} PGT)`;
         } else {
-          subtitleEl.innerText = `Cosmic PGT tokens drift across tactical radar • Click token to harvest (${minYield} – ${maxYield} PGT) x 2 (45% chance)`;
+          subtitleEl.innerText = `Cosmic PGT tokens drift across tactical radar • Click token to harvest (${minYield} – ${maxYield} PGT)`;
           subtitleEl.style.color = 'var(--text-muted)';
         }
       }
