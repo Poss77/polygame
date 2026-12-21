@@ -538,7 +538,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.106">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.107">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -2363,11 +2363,11 @@ twq('config','ri5fg');
             <!-- Panel D: Lucky Neon Spinner -->
             <div id="panel-game-spinner" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
 
-              <div class="card" style="background: rgba(4, 6, 12, 0.6); border-color: var(--border-cyan); text-align: center; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 280px; position: relative;">
+              <div class="card spinner-wheel-stage" style="background: rgba(4, 6, 12, 0.6); border-color: var(--border-cyan); text-align: center; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 280px; position: relative;">
 
-                <div style="position: relative; width: 220px; height: 220px;">
+                <div class="spinner-wheel-wrapper">
                   <!-- Pointer needle -->
-                  <div style="position: absolute; top: -12px; left: calc(50% - 10px); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--color-danger); z-index: 10;"></div>
+                  <div class="spinner-pointer"></div>
 
                   <!-- SVG neon wheel -->
                   <svg id="wheel-svg" viewBox="0 0 100 100" style="width: 100%; height: 100%; transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1); transform: rotate(0deg); filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.25));">
@@ -2408,7 +2408,7 @@ twq('config','ri5fg');
               </div>
 
               <!-- Bet Controller -->
-              <div class="card" style="padding: 1.25rem;">
+              <div class="card spinner-controls-card" style="padding: 1.25rem;">
                 <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                   <span>Set Your Wager</span>
                   <span>Available: <strong id="spinner-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
@@ -4999,7 +4999,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.106</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.107</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5712,7 +5712,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.106"></script>
+  <script type="module" src="src/js/app.js?v=1.6.107"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

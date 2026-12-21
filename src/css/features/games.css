@@ -575,6 +575,113 @@ body.game-fullscreen-open .games-dashboard {
   display: none !important;
 }
 
+/* Lucky Neon Spinner Wheel & Pointer (base non-fullscreen sizing) */
+.spinner-wheel-wrapper {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.spinner-pointer {
+  position: absolute;
+  top: -12px;
+  left: calc(50% - 10px);
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 18px solid var(--color-danger);
+  z-index: 10;
+}
+
+/* Centered Fullscreen Layout for Bet / Casino Game Panels */
+.game-window-container.fullscreen-active #panel-game-spinner:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-spinner:not([style*="display: none"]):not([style*="display:none"]),
+.game-window-container.fullscreen-active #panel-game-roshambo:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-roshambo:not([style*="display: none"]):not([style*="display:none"]),
+.game-window-container.fullscreen-active #panel-game-crash:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-crash:not([style*="display: none"]):not([style*="display:none"]),
+.game-window-container.fullscreen-active #panel-game-plinko:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-plinko:not([style*="display: none"]):not([style*="display:none"]),
+.game-window-container.fullscreen-active #panel-game-mines:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-mines:not([style*="display: none"]):not([style*="display:none"]) {
+  width: min(calc(100vw - 32px), 740px) !important;
+  max-width: 740px !important;
+  max-height: 100vh !important;
+  margin: auto !important;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) 0 calc(20px + env(safe-area-inset-bottom, 0px)) 0 !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  touch-action: pan-y !important;
+}
+
+/* Lucky Spinner Fullscreen Scaling & Centerpiece Polish */
+.game-window-container.fullscreen-active #panel-game-spinner:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-spinner:not([style*="display: none"]):not([style*="display:none"]) {
+  width: min(calc(100vw - 32px), 680px) !important;
+  max-width: 680px !important;
+  gap: 1.15rem !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-spinner .spinner-wheel-stage,
+.mobile-fullscreen-active #panel-game-spinner .spinner-wheel-stage {
+  background: radial-gradient(circle at center, rgba(0, 240, 255, 0.08) 0%, rgba(4, 6, 12, 0.85) 72%) !important;
+  padding: 2rem 1.5rem 1.25rem !important;
+  min-height: 0 !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-spinner .spinner-wheel-wrapper,
+.mobile-fullscreen-active #panel-game-spinner .spinner-wheel-wrapper {
+  width: clamp(250px, 46vmin, 410px) !important;
+  height: clamp(250px, 46vmin, 410px) !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-spinner .spinner-pointer,
+.mobile-fullscreen-active #panel-game-spinner .spinner-pointer {
+  top: -15px !important;
+  left: calc(50% - 13px) !important;
+  border-left-width: 13px !important;
+  border-right-width: 13px !important;
+  border-top-width: 23px !important;
+  filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.7));
+}
+
+.game-window-container.fullscreen-active #panel-game-spinner #spinner-announcement,
+.mobile-fullscreen-active #panel-game-spinner #spinner-announcement {
+  font-size: clamp(1rem, 2vmin, 1.3rem) !important;
+  margin-top: 1.25rem !important;
+}
+
+@media (max-height: 700px), (max-width: 600px) {
+  .game-window-container.fullscreen-active #panel-game-spinner .spinner-wheel-stage,
+  .mobile-fullscreen-active #panel-game-spinner .spinner-wheel-stage {
+    padding: 1.25rem 1rem 0.9rem !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-spinner .spinner-wheel-wrapper,
+  .mobile-fullscreen-active #panel-game-spinner .spinner-wheel-wrapper {
+    width: clamp(180px, 36vmin, 260px) !important;
+    height: clamp(180px, 36vmin, 260px) !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-spinner .spinner-pointer,
+  .mobile-fullscreen-active #panel-game-spinner .spinner-pointer {
+    top: -12px !important;
+    left: calc(50% - 10px) !important;
+    border-left-width: 10px !important;
+    border-right-width: 10px !important;
+    border-top-width: 18px !important;
+  }
+
+  .game-window-container.fullscreen-active #panel-game-spinner .spinner-controls-card,
+  .mobile-fullscreen-active #panel-game-spinner .spinner-controls-card {
+    padding: 1rem !important;
+  }
+}
+
 /* Standard 16:9 responsive bounds for Arcade Game Wrappers in Fullscreen Mode (Astro-Dodge, Cyber Invaders, Cyber Skeet, Cyber Defense) */
 .game-window-container.fullscreen-active .game-canvas-wrapper,
 .mobile-fullscreen-active .game-canvas-wrapper {
