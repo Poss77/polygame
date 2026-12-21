@@ -136,6 +136,11 @@ export class CyberDefenseEngine {
   constructor() {
     this.canvas = document.getElementById('defense-canvas');
     this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+    // Logical gameplay dimensions (locked to 800x450 so paths/ranges stay identical everywhere)
+    this.width = 800;
+    this.height = 450;
+    this.renderScaleX = 1;
+    this.renderScaleY = 1;
 
     this.state = 'IDLE'; // IDLE, PLAYING, GAMEOVER, VICTORY
     this.sessionId = null;
@@ -202,8 +207,8 @@ export class CyberDefenseEngine {
     const handleAction = (clientX, clientY) => {
       if (this.state !== 'PLAYING') return;
       const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.canvas.width / rect.width;
-      const scaleY = this.canvas.height / rect.height;
+      const scaleX = this.width / rect.width;
+      const scaleY = this.height / rect.height;
       const x = (clientX - rect.left) * scaleX;
       const y = (clientY - rect.top) * scaleY;
       this.handleClick(x, y);
@@ -264,6 +269,24 @@ export class CyberDefenseEngine {
     if (wrapper) {
       this.canvas.style.width = '100%';
       this.canvas.style.height = '100%';
+    }
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    const isFullscreen = document.body.classList.contains('game-fullscreen-open') ||
+      Boolean(document.getElementById('game-window-container')?.classList.contains('fullscreen-active'));
+    const cssW = (rect && rect.width > 0) ? rect.width : this.width;
+    const minScale = (isFullscreen || cssW >= this.width) ? 2 : 1;
+    const targetW = Math.min(1920, Math.max(Math.round(this.width * minScale), Math.round(cssW * dpr)));
+    const targetH = Math.round(targetW * (this.height / this.width));
+    const changed = (this.canvas.width !== targetW || this.canvas.height !== targetH);
+    if (changed) {
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+    }
+    this.renderScaleX = this.canvas.width / this.width;
+    this.renderScaleY = this.canvas.height / this.height;
+    if (changed && this.state === 'IDLE' && this.ctx) {
+      this.draw();
     }
   }
 
@@ -523,6 +546,7 @@ export class CyberDefenseEngine {
   async start() {
     if (this.isStarting) return;
     this.isStarting = true;
+    this.resizeCanvas();
 
     // Reset Game State
     this.isPaused = false;
@@ -1386,8 +1410,9 @@ export class CyberDefenseEngine {
   draw() {
     if (!this.ctx) return;
     const ctx = this.ctx;
-    const width = this.canvas.width;
-    const height = this.canvas.height;
+    const width = this.width;
+    const height = this.height;
+    ctx.setTransform(this.renderScaleX || 1, 0, 0, this.renderScaleY || 1, 0, 0);
 
     // Apply Screen Shake (Only during active combat, strictly disabled between levels)
     ctx.save();

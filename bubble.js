@@ -18,8 +18,12 @@ class BubbleTroubleGame {
     this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.overlay = document.getElementById(overlayId);
 
-    this.width = this.canvas.width;   // 640
-    this.height = this.canvas.height; // 400
+    // Logical gameplay dimensions (locked to 640x400 so physics/arcs stay identical everywhere)
+    this.width = 640;
+    this.height = 400;
+    this.renderScaleX = 1;
+    this.renderScaleY = 1;
+    this.resize();
     this.floorY = this.height - 28;
     this.ceilingY = 18;
 
@@ -139,11 +143,13 @@ class BubbleTroubleGame {
 
   _buildStaticBackdrop() {
     if (typeof document === 'undefined') return;
+    const scale = 2;
     const off = document.createElement('canvas');
-    off.width = this.width;
-    off.height = this.height;
+    off.width = this.width * scale;
+    off.height = this.height * scale;
     const ctx = off.getContext('2d', { alpha: false });
     if (!ctx) return;
+    ctx.scale(scale, scale);
 
     // Deep cyber-sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, this.floorY);
@@ -231,11 +237,13 @@ class BubbleTroubleGame {
       const spec = this.ballSpecs[sz];
       const pad = 10;
       const dim = (spec.r + pad) * 2;
+      const scale = 2;
       const off = document.createElement('canvas');
-      off.width = dim;
-      off.height = dim;
+      off.width = dim * scale;
+      off.height = dim * scale;
       const ctx = off.getContext('2d');
       if (!ctx) continue;
+      ctx.scale(scale, scale);
 
       const cx = dim / 2;
       const cy = dim / 2;
@@ -279,7 +287,7 @@ class BubbleTroubleGame {
       ctx.fill();
       ctx.restore();
 
-      this._ballSprites[sz] = { canvas: off, half: dim / 2 };
+      this._ballSprites[sz] = { canvas: off, half: dim / 2, dim };
     }
   }
 
@@ -336,7 +344,7 @@ class BubbleTroubleGame {
         y: ((clientY - rect.top) / rect.height) * this.height
       };
     };
-    window.addEventListener('resize', () => { cachedRect = null; });
+    window.addEventListener('resize', () => { cachedRect = null; this.resize(); });
     window.addEventListener('scroll', () => { cachedRect = null; }, { passive: true });
 
     const TAP_SLOP_PX = 7;
@@ -467,9 +475,28 @@ class BubbleTroubleGame {
     this.playTone(340, 760, 0.10, 'triangle', 0.09);
   }
 
+  resize() {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    const isFullscreen = document.body.classList.contains('game-fullscreen-open') ||
+      Boolean(document.getElementById('game-window-container')?.classList.contains('fullscreen-active'));
+    const cssW = (rect && rect.width > 0) ? rect.width : this.width;
+    const minScale = (isFullscreen || cssW >= this.width) ? 2 : 1;
+    const targetW = Math.min(1920, Math.max(Math.round(this.width * minScale), Math.round(cssW * dpr)));
+    const targetH = Math.round(targetW * (this.height / this.width));
+    if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+    }
+    this.renderScaleX = this.canvas.width / this.width;
+    this.renderScaleY = this.canvas.height / this.height;
+  }
+
   async startGame() {
     if (this._isStarting) return;
     this._isStarting = true;
+    this.resize();
 
     let sessId = null;
     try {
@@ -1372,6 +1399,7 @@ class BubbleTroubleGame {
   // --- Rendering (Offscreen cached backdrop & sprites, zero runtime shadowBlur) ---
   draw() {
     const ctx = this.ctx;
+    ctx.setTransform(this.renderScaleX || 1, 0, 0, this.renderScaleY || 1, 0, 0);
     ctx.save();
     ctx.shadowBlur = 0;
     if (this.screenShake > 0.2) {
@@ -1398,7 +1426,7 @@ class BubbleTroubleGame {
 
   drawBackground(ctx) {
     if (this._bgCanvas) {
-      ctx.drawImage(this._bgCanvas, 0, 0);
+      ctx.drawImage(this._bgCanvas, 0, 0, this.width, this.height);
     } else {
       ctx.fillStyle = '#070618';
       ctx.fillRect(0, 0, this.width, this.height);
@@ -1552,7 +1580,7 @@ class BubbleTroubleGame {
       // Blit pre-rendered 3D shaded neon sphere sprite
       const sprite = this._ballSprites[ball.size];
       if (sprite) {
-        ctx.drawImage(sprite.canvas, ball.x - sprite.half, ball.y - sprite.half);
+        ctx.drawImage(sprite.canvas, ball.x - sprite.half, ball.y - sprite.half, sprite.dim, sprite.dim);
       }
 
       // Rotating internal plasma ring

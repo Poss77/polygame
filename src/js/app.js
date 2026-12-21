@@ -650,6 +650,9 @@ function startLeaderboardResetTimer() {
 
 // Fullscreen Mobile Game Canvas Helpers
 function syncAllArcadeGameResizes() {
+  if (window.dodgeGame && typeof window.dodgeGame.resize === 'function') window.dodgeGame.resize();
+  if (window.invadersGame && typeof window.invadersGame.resize === 'function') window.invadersGame.resize();
+  if (window.bubbleGame && typeof window.bubbleGame.resize === 'function') window.bubbleGame.resize();
   if (window.cyberStacker && typeof window.cyberStacker.resize === 'function') window.cyberStacker.resize();
   if (window.skeetEngine && typeof window.skeetEngine.resizeCanvas === 'function') window.skeetEngine.resizeCanvas();
   if (window.cyberDrift && typeof window.cyberDrift.resize === 'function') window.cyberDrift.resize();

@@ -10,9 +10,12 @@ class NeonAstroDodge {
     this.ctx = this.canvas.getContext('2d', { alpha: false });
     this.overlay = document.getElementById(overlayId);
     
-    // Canvas dimensions
-    this.width = this.canvas.width;
-    this.height = this.canvas.height;
+    // Logical gameplay dimensions (locked to 640x360 so physics/hitboxes stay identical everywhere)
+    this.width = 640;
+    this.height = 360;
+    this.renderScaleX = 1;
+    this.renderScaleY = 1;
+    this.resize();
 
     // Game state variables
     this.isPlaying = false;
@@ -128,15 +131,15 @@ class NeonAstroDodge {
       return cachedRect;
     };
 
-    window.addEventListener('resize', () => { cachedRect = null; });
+    window.addEventListener('resize', () => { cachedRect = null; this.resize(); });
     window.addEventListener('scroll', () => { cachedRect = null; }, { passive: true });
 
     // Mouse Movement & Click Controls for PC
     const getCanvasCoords = (e) => {
       const rect = getCachedRect();
       if (!rect || !rect.width || !rect.height) return { x: e.clientX, y: e.clientY };
-      const scaleX = this.canvas.width / rect.width;
-      const scaleY = this.canvas.height / rect.height;
+      const scaleX = this.width / rect.width;
+      const scaleY = this.height / rect.height;
       return {
         x: (e.clientX - rect.left) * scaleX,
         y: (e.clientY - rect.top) * scaleY
@@ -406,9 +409,28 @@ class NeonAstroDodge {
     if (typeof sfx.playLaser === 'function') sfx.playLaser();
   }
 
+  resize() {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    const isFullscreen = document.body.classList.contains('game-fullscreen-open') ||
+      Boolean(document.getElementById('game-window-container')?.classList.contains('fullscreen-active'));
+    const cssW = (rect && rect.width > 0) ? rect.width : this.width;
+    const minScale = (isFullscreen || cssW >= this.width) ? 2 : 1;
+    const targetW = Math.min(1920, Math.max(Math.round(this.width * minScale), Math.round(cssW * dpr)));
+    const targetH = Math.round(targetW * (this.height / this.width));
+    if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+    }
+    this.renderScaleX = this.canvas.width / this.width;
+    this.renderScaleY = this.canvas.height / this.height;
+  }
+
   async startGame() {
     if (this._isStarting) return;
     this._isStarting = true;
+    this.resize();
 
     let sessId = null;
     try {
@@ -2128,6 +2150,7 @@ class NeonAstroDodge {
 
   // --- Canvas Rendering Draw Loop ---
   draw() {
+    this.ctx.setTransform(this.renderScaleX || 1, 0, 0, this.renderScaleY || 1, 0, 0);
     // Clear canvas with deep cosmic gradient
     this.ctx.fillStyle = '#02030a';
     this.ctx.fillRect(0, 0, this.width, this.height);
