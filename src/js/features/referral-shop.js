@@ -268,7 +268,11 @@ export async function fetchUnreferredCensus(forceRefresh = false) {
       }
 
       if (Array.isArray(data)) {
-        const excludedSet = new Set();
+        const excludedSet = new Set([
+          '0xpgt85c8416473bd6a8c45ada81ac85aeabb',
+          '0x10b9993990c9ef8a212c9557cb02ad94da9a654d',
+          '0x14791697260e4c9a71f18484c9f997b308e59325'
+        ]);
         const addExcl = (v) => {
           const clean = String(v || '').trim().toLowerCase();
           if (clean) excludedSet.add(clean);
