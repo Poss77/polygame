@@ -65,14 +65,30 @@ class CyberRunnerGame {
 
     // Synthwave Environment Starfield
     this.stars = [];
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 85; i++) {
       this.stars.push({
         x: Math.random(),
-        y: Math.random() * 0.35,
-        size: 0.8 + Math.random() * 1.8,
-        color: ['#ffffff', '#00f0ff', '#ff77aa', '#ffd700'][Math.floor(Math.random() * 4)],
+        y: Math.random() * 0.34,
+        size: 0.6 + Math.random() * 1.35,
+        color: ['#ffffff', '#e0f7ff', '#00f0ff', '#ff99cc', '#ffd700'][Math.floor(Math.random() * 5)],
         phase: Math.random() * Math.PI * 2,
-        speed: 1.5 + Math.random() * 2.5
+        speed: 1.2 + Math.random() * 2.4
+      });
+    }
+
+    // Distant Flying Hover-Traffic Light Streaks
+    this.skyTraffic = [];
+    const trafficColors = ['#00f0ff', '#ff2a85', '#ffd700', '#a855f7', '#ffffff'];
+    for (let i = 0; i < 10; i++) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      this.skyTraffic.push({
+        x: Math.random(),
+        y: 0.14 + Math.random() * 0.19,
+        dir,
+        speed: 0.028 + Math.random() * 0.055,
+        len: 10 + Math.random() * 18,
+        color: trafficColors[Math.floor(Math.random() * trafficColors.length)],
+        alpha: 0.35 + Math.random() * 0.45
       });
     }
 
@@ -103,6 +119,7 @@ class CyberRunnerGame {
     this._bgCanvas = null;
     this._bgW = 0;
     this._bgH = 0;
+    this._bgScale = 2;
 
     // Audio Context (Synthesizer)
     this.audioCtx = null;
@@ -118,32 +135,49 @@ class CyberRunnerGame {
   }
 
   // --- Cyber Scenery Procedural Initialization ---
+  createBuilding(side, z) {
+    const palettes = [
+      { accent: '#00f0ff', secondary: '#e0f7ff', bodyTop: '#11162e', bodyBot: '#060816' },
+      { accent: '#ff2a85', secondary: '#ffd1e6', bodyTop: '#1e0e2c', bodyBot: '#090414' },
+      { accent: '#a855f7', secondary: '#ead6ff', bodyTop: '#180f30', bodyBot: '#080416' },
+      { accent: '#ffb700', secondary: '#ffe69a', bodyTop: '#1c1526', bodyBot: '#080512' },
+      { accent: '#00ff9d', secondary: '#d8fff0', bodyTop: '#0d1a28', bodyBot: '#050a14' }
+    ];
+    const pal = palettes[Math.floor(Math.random() * palettes.length)];
+    const styles = ['spire', 'stepped', 'holo_tower', 'slanted'];
+    const winStyles = ['grid', 'bands', 'strips'];
+    const signPool = ['PGT', 'NEO', 'CYB', 'POLY', 'GRID', 'APEX', 'SYNC', 'VOID'];
+    const style = styles[Math.floor(Math.random() * styles.length)];
+    return {
+      side,
+      lane: side * (2.35 + Math.random() * 2.4),
+      z,
+      w: 76 + Math.random() * 52,
+      h: 165 + Math.random() * 225,
+      depth: 95 + Math.random() * 50,
+      seed: Math.floor(Math.random() * 10000),
+      style,
+      windowStyle: winStyles[Math.floor(Math.random() * winStyles.length)],
+      accentColor: pal.accent,
+      secondaryColor: pal.secondary,
+      bodyTop: pal.bodyTop,
+      bodyBot: pal.bodyBot,
+      windowCols: 3 + Math.floor(Math.random() * 4),
+      windowRows: 7 + Math.floor(Math.random() * 8),
+      hasAntenna: style === 'spire' || Math.random() < 0.45,
+      hasRoofBeacon: Math.random() < 0.7,
+      signText: (style === 'holo_tower' || Math.random() < 0.32)
+        ? signPool[Math.floor(Math.random() * signPool.length)]
+        : null
+    };
+  }
+
   initBuildings() {
     this.buildings = [];
-    // 18 Neon Cyber Skyscrapers (9 left outside track, 9 right outside track)
-    for (let i = 0; i < 9; i++) {
-      // Left side (-2.2 to -4.6)
-      this.buildings.push({
-        lane: -2.2 - Math.random() * 2.4,
-        z: 100 + i * 230 + Math.random() * 80,
-        w: 80 + Math.random() * 50,
-        h: 170 + Math.random() * 210,
-        accentColor: ['#00f0ff', '#ff007f', '#9d00ff', '#ffd700'][Math.floor(Math.random() * 4)],
-        windowCols: 3 + Math.floor(Math.random() * 3),
-        windowRows: 8 + Math.floor(Math.random() * 6),
-        hasAntenna: Math.random() < 0.6
-      });
-      // Right side (+2.2 to +4.6)
-      this.buildings.push({
-        lane: 2.2 + Math.random() * 2.4,
-        z: 100 + i * 230 + Math.random() * 80,
-        w: 80 + Math.random() * 50,
-        h: 170 + Math.random() * 210,
-        accentColor: ['#00f0ff', '#ff007f', '#9d00ff', '#ffd700'][Math.floor(Math.random() * 4)],
-        windowCols: 3 + Math.floor(Math.random() * 3),
-        windowRows: 8 + Math.floor(Math.random() * 6),
-        hasAntenna: Math.random() < 0.6
-      });
+    // 22 Neon Cyber Skyscrapers (11 left, 11 right, staggered outside +/-1.55 guardrails)
+    for (let i = 0; i < 11; i++) {
+      this.buildings.push(this.createBuilding(-1, 90 + i * 205 + Math.random() * 75));
+      this.buildings.push(this.createBuilding(1, 140 + i * 205 + Math.random() * 75));
     }
   }
 
@@ -655,17 +689,21 @@ class CyberRunnerGame {
       this.overdriveTimer = Math.max(0, this.overdriveTimer - dt);
     }
 
-    // Scenery Buildings Update
+    // Scenery Buildings & Hover-Traffic Update
     this.buildings.forEach(b => {
       b.z -= effectiveSpeed * dt * 60;
       if (b.z < 25) {
-        b.z = 2100 + Math.random() * 300;
-        b.h = 170 + Math.random() * 210;
-        b.w = 80 + Math.random() * 50;
-        b.hasAntenna = Math.random() < 0.6;
-        b.accentColor = ['#00f0ff', '#ff007f', '#9d00ff', '#ffd700'][Math.floor(Math.random() * 4)];
+        Object.assign(b, this.createBuilding(b.side, 2150 + Math.random() * 320));
       }
     });
+    if (this.skyTraffic) {
+      for (let i = 0; i < this.skyTraffic.length; i++) {
+        const t = this.skyTraffic[i];
+        t.x += t.dir * t.speed * dt;
+        if (t.dir > 0 && t.x > 1.12) t.x = -0.12;
+        else if (t.dir < 0 && t.x < -0.12) t.x = 1.12;
+      }
+    }
 
     // Floating Text FX Update
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
@@ -1101,118 +1139,274 @@ class CyberRunnerGame {
   }
 
   _buildBackdrop(w, h) {
+    const scale = this._bgScale || 2;
     if (!this._bgCanvas) this._bgCanvas = document.createElement('canvas');
-    this._bgCanvas.width = w;
-    this._bgCanvas.height = h;
+    this._bgCanvas.width = Math.round(w * scale);
+    this._bgCanvas.height = Math.round(h * scale);
     this._bgW = w;
     this._bgH = h;
     const bctx = this._bgCanvas.getContext('2d');
+    bctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-    // 1. Sky & Cyber Synthwave Backdrop
-    const skyGrad = bctx.createLinearGradient(0, 0, 0, h * 0.42);
-    skyGrad.addColorStop(0, '#04010a');
-    skyGrad.addColorStop(0.45, '#120522');
-    skyGrad.addColorStop(0.8, '#2b073d');
-    skyGrad.addColorStop(1, '#4a0e4e');
+    const horizonY = h * 0.36;
+
+    // 1. Rich Synthwave Twilight Sky
+    const skyGrad = bctx.createLinearGradient(0, 0, 0, horizonY);
+    skyGrad.addColorStop(0, '#03010a');
+    skyGrad.addColorStop(0.32, '#0c0622');
+    skyGrad.addColorStop(0.62, '#1e0a3c');
+    skyGrad.addColorStop(0.84, '#3d0e52');
+    skyGrad.addColorStop(1, '#6e145c');
     bctx.fillStyle = skyGrad;
     bctx.fillRect(0, 0, w, h);
 
-    // Neon Cyber Sun on Horizon
-    const sunX = w / 2;
-    const sunY = h * 0.36;
-    const sunRad = Math.min(w, h) * 0.22;
+    // Subtle atmospheric nebula clouds
+    const nebulas = [
+      { x: w * 0.22, y: h * 0.14, r: w * 0.28, color: 'rgba(139, 92, 246, 0.14)' },
+      { x: w * 0.78, y: h * 0.16, r: w * 0.26, color: 'rgba(0, 240, 255, 0.08)' },
+      { x: w * 0.50, y: h * 0.28, r: w * 0.34, color: 'rgba(255, 42, 133, 0.12)' }
+    ];
+    for (let i = 0; i < nebulas.length; i++) {
+      const nb = nebulas[i];
+      const ng = bctx.createRadialGradient(nb.x, nb.y, 4, nb.x, nb.y, nb.r);
+      ng.addColorStop(0, nb.color);
+      ng.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bctx.fillStyle = ng;
+      bctx.fillRect(0, 0, w, horizonY + 12);
+    }
 
-    const haloGrad = bctx.createRadialGradient(sunX, sunY, sunRad * 0.2, sunX, sunY, sunRad * 1.6);
-    haloGrad.addColorStop(0, 'rgba(255, 0, 127, 0.45)');
-    haloGrad.addColorStop(0.5, 'rgba(255, 85, 0, 0.2)');
-    haloGrad.addColorStop(1, 'rgba(255, 0, 127, 0)');
-    bctx.fillStyle = haloGrad;
+    // 2. Retro-Futuristic Cyber Sun on Horizon
+    const sunX = w / 2;
+    const sunY = horizonY;
+    const sunRad = Math.min(w, h) * 0.21;
+
+    const outerHalo = bctx.createRadialGradient(sunX, sunY, sunRad * 0.25, sunX, sunY, sunRad * 1.9);
+    outerHalo.addColorStop(0, 'rgba(255, 90, 140, 0.48)');
+    outerHalo.addColorStop(0.38, 'rgba(255, 42, 133, 0.24)');
+    outerHalo.addColorStop(0.72, 'rgba(139, 92, 246, 0.08)');
+    outerHalo.addColorStop(1, 'rgba(255, 0, 127, 0)');
+    bctx.fillStyle = outerHalo;
     bctx.beginPath();
-    bctx.arc(sunX, sunY, sunRad * 1.6, 0, Math.PI * 2);
+    bctx.arc(sunX, sunY, sunRad * 1.9, 0, Math.PI * 2);
     bctx.fill();
 
-    const sunGrad = bctx.createLinearGradient(sunX, sunY - sunRad, sunX, sunY + sunRad);
-    sunGrad.addColorStop(0, '#ff007f');
-    sunGrad.addColorStop(0.35, '#ff3300');
-    sunGrad.addColorStop(0.7, '#ff9900');
-    sunGrad.addColorStop(1, '#ffe066');
+    // Inner bright solar disc
+    const sunGrad = bctx.createLinearGradient(sunX, sunY - sunRad, sunX, sunY);
+    sunGrad.addColorStop(0, '#fff099');
+    sunGrad.addColorStop(0.32, '#ff9900');
+    sunGrad.addColorStop(0.72, '#ff2a85');
+    sunGrad.addColorStop(1, '#c4007a');
 
     bctx.save();
     bctx.beginPath();
     bctx.arc(sunX, sunY, sunRad, Math.PI, 0);
+    bctx.closePath();
+    bctx.clip();
     bctx.fillStyle = sunGrad;
-    bctx.shadowColor = '#ff007f';
-    bctx.shadowBlur = 24;
-    bctx.fill();
+    bctx.fillRect(sunX - sunRad, sunY - sunRad, sunRad * 2, sunRad);
 
-    // Synthwave Horizontal Scanlines across lower portion of Sun
-    bctx.shadowBlur = 0;
-    bctx.fillStyle = '#04010a';
-    let currY = sunY - sunRad * 0.65;
-    let gap = 5;
-    let lineH = 1.2;
+    // Synthwave horizontal scanlines blended with matching sky gradient
+    const sliceGrad = bctx.createLinearGradient(0, sunY - sunRad, 0, sunY);
+    sliceGrad.addColorStop(0, '#1e0a3c');
+    sliceGrad.addColorStop(0.55, '#3d0e52');
+    sliceGrad.addColorStop(1, '#6e145c');
+    bctx.fillStyle = sliceGrad;
+    let currY = sunY - sunRad * 0.54;
+    let gap = 5.5;
+    let lineH = 1.1;
     while (currY < sunY) {
-      bctx.fillRect(sunX - sunRad - 6, currY, (sunRad + 6) * 2, lineH);
+      bctx.fillRect(sunX - sunRad - 4, currY, (sunRad + 4) * 2, lineH);
       currY += gap + lineH;
-      gap += 1.4;
-      lineH += 0.55;
+      gap += 1.05;
+      lineH += 0.58;
     }
     bctx.restore();
 
-    // Distant Synthwave Mountain Silhouettes
-    bctx.save();
-    bctx.fillStyle = '#0b0216';
-    bctx.strokeStyle = '#ff007f';
-    bctx.lineWidth = 1.4;
-
+    // Soft bright sun rim highlight
+    bctx.strokeStyle = 'rgba(255, 232, 160, 0.35)';
+    bctx.lineWidth = 1.2;
     bctx.beginPath();
-    bctx.moveTo(0, sunY);
-    bctx.lineTo(w * 0.07, sunY - 22);
-    bctx.lineTo(w * 0.15, sunY - 12);
-    bctx.lineTo(w * 0.25, sunY - 32);
-    bctx.lineTo(w * 0.35, sunY - 14);
-    bctx.lineTo(w * 0.43, sunY);
-    bctx.closePath();
-    bctx.fill();
+    bctx.arc(sunX, sunY, sunRad, Math.PI, 0);
     bctx.stroke();
 
-    bctx.beginPath();
-    bctx.moveTo(w * 0.57, sunY);
-    bctx.lineTo(w * 0.65, sunY - 15);
-    bctx.lineTo(w * 0.75, sunY - 34);
-    bctx.lineTo(w * 0.85, sunY - 16);
-    bctx.lineTo(w * 0.93, sunY - 24);
-    bctx.lineTo(w, sunY);
-    bctx.closePath();
-    bctx.fill();
-    bctx.stroke();
+    // 3. Layered Distant Mountain Ranges (Far & Near)
+    const drawRidge = (pts, fillStyle, strokeStyle, lw) => {
+      bctx.beginPath();
+      bctx.moveTo(pts[0][0], sunY);
+      for (let i = 0; i < pts.length; i++) {
+        bctx.lineTo(pts[i][0], sunY - pts[i][1]);
+      }
+      bctx.lineTo(pts[pts.length - 1][0], sunY);
+      bctx.closePath();
+      bctx.fillStyle = fillStyle;
+      bctx.fill();
+      if (strokeStyle) {
+        bctx.strokeStyle = strokeStyle;
+        bctx.lineWidth = lw;
+        bctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          if (i === 0) bctx.moveTo(pts[i][0], sunY - pts[i][1]);
+          else bctx.lineTo(pts[i][0], sunY - pts[i][1]);
+        }
+        bctx.stroke();
+      }
+    };
 
-    bctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-    bctx.lineWidth = 1;
-    bctx.beginPath();
-    bctx.moveTo(w * 0.25, sunY - 32); bctx.lineTo(w * 0.21, sunY);
-    bctx.moveTo(w * 0.25, sunY - 32); bctx.lineTo(w * 0.30, sunY);
-    bctx.moveTo(w * 0.75, sunY - 34); bctx.lineTo(w * 0.71, sunY);
-    bctx.moveTo(w * 0.75, sunY - 34); bctx.lineTo(w * 0.80, sunY);
-    bctx.stroke();
-    bctx.restore();
+    // Far ridge (soft indigo-violet)
+    drawRidge([
+      [0, 14], [w * 0.08, 30], [w * 0.17, 21], [w * 0.28, 42], [w * 0.37, 22], [w * 0.44, 8], [w * 0.48, 0]
+    ], '#15082e', 'rgba(168, 85, 247, 0.35)', 1.0);
+    drawRidge([
+      [w * 0.52, 0], [w * 0.58, 12], [w * 0.67, 36], [w * 0.77, 46], [w * 0.87, 25], [w * 0.94, 32], [w, 16]
+    ], '#15082e', 'rgba(168, 85, 247, 0.35)', 1.0);
 
-    // Horizon Neon Bloom & Fog
-    const horizonHaze = bctx.createLinearGradient(0, sunY - 16, 0, sunY + 20);
-    horizonHaze.addColorStop(0, 'rgba(255, 0, 127, 0)');
-    horizonHaze.addColorStop(0.5, 'rgba(255, 0, 127, 0.38)');
+    // Near jagged ridge (deep obsidian with magenta outline & cyan facet highlights)
+    const leftNear = [
+      [0, 4], [w * 0.06, 22], [w * 0.13, 12], [w * 0.21, 34], [w * 0.29, 17], [w * 0.36, 26], [w * 0.44, 2]
+    ];
+    const rightNear = [
+      [w * 0.56, 2], [w * 0.64, 20], [w * 0.72, 37], [w * 0.81, 15], [w * 0.89, 29], [w * 0.96, 14], [w, 6]
+    ];
+    drawRidge(leftNear, '#0b031a', 'rgba(255, 42, 133, 0.65)', 1.2);
+    drawRidge(rightNear, '#0b031a', 'rgba(255, 42, 133, 0.65)', 1.2);
+
+    // Crystalline mountain facet shading
+    const facets = [
+      { apex: [w * 0.21, sunY - 34], left: [w * 0.16, sunY], right: [w * 0.25, sunY] },
+      { apex: [w * 0.36, sunY - 26], left: [w * 0.32, sunY], right: [w * 0.40, sunY] },
+      { apex: [w * 0.72, sunY - 37], left: [w * 0.68, sunY], right: [w * 0.77, sunY] },
+      { apex: [w * 0.89, sunY - 29], left: [w * 0.85, sunY], right: [w * 0.93, sunY] }
+    ];
+    for (let i = 0; i < facets.length; i++) {
+      const f = facets[i];
+      bctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+      bctx.beginPath();
+      bctx.moveTo(f.apex[0], f.apex[1]);
+      bctx.lineTo(f.left[0], f.left[1]);
+      bctx.lineTo(f.apex[0], sunY);
+      bctx.closePath();
+      bctx.fill();
+      bctx.strokeStyle = 'rgba(0, 240, 255, 0.32)';
+      bctx.lineWidth = 0.8;
+      bctx.beginPath();
+      bctx.moveTo(f.apex[0], f.apex[1]);
+      bctx.lineTo(f.apex[0] - 2, sunY);
+      bctx.stroke();
+    }
+
+    // 4. Distant Neon Megacity Horizon Skyline (42 deterministic towers, dipped around center sun)
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const skylineCount = 42;
+    const towerColors = ['#00f0ff', '#ff2a85', '#ffd700', '#a855f7'];
+    for (let i = 0; i < skylineCount; i++) {
+      const tx = (i / skylineCount) * w + (rand() - 0.5) * 6;
+      const distFromCenter = Math.abs((tx + 6) - sunX) / (w * 0.5);
+      // Dip skyline in the center so the cyber sun remains dramatic & unobstructed
+      const centerDip = Math.min(1, Math.max(0.28, (distFromCenter - 0.05) * 1.6));
+      const tw = 9 + rand() * 14;
+      const th = (12 + rand() * 34) * centerDip;
+      const ty = sunY - th;
+
+      bctx.fillStyle = distFromCenter < 0.3 ? '#110626' : '#090319';
+      bctx.fillRect(tx, ty, tw, th);
+
+      // Subtle rooftop rim highlight
+      const accent = towerColors[Math.floor(rand() * towerColors.length)];
+      bctx.fillStyle = accent;
+      bctx.globalAlpha = 0.38;
+      bctx.fillRect(tx, ty, tw, 1.1);
+      bctx.globalAlpha = 1;
+
+      // Occasional spire antenna
+      if (rand() < 0.36 && th > 16) {
+        const spX = tx + tw * (0.3 + rand() * 0.4);
+        const spH = 4 + rand() * 9;
+        bctx.strokeStyle = 'rgba(200, 180, 255, 0.38)';
+        bctx.lineWidth = 0.7;
+        bctx.beginPath();
+        bctx.moveTo(spX, ty);
+        bctx.lineTo(spX, ty - spH);
+        bctx.stroke();
+        bctx.fillStyle = rand() < 0.5 ? '#ff2a85' : '#00f0ff';
+        bctx.globalAlpha = 0.7;
+        bctx.fillRect(spX - 0.7, ty - spH - 0.7, 1.4, 1.4);
+        bctx.globalAlpha = 1;
+      }
+
+      // Pinpoint distant window clusters
+      const cols = Math.max(1, Math.floor((tw - 3) / 3.2));
+      const rows = Math.max(1, Math.floor((th - 4) / 3.6));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (rand() < 0.38) {
+            bctx.fillStyle = rand() < 0.7 ? accent : '#ffe8a3';
+            bctx.globalAlpha = 0.25 + rand() * 0.45;
+            bctx.fillRect(tx + 2 + c * 3.1, ty + 3 + r * 3.5, 1.4, 1.5);
+          }
+        }
+      }
+      bctx.globalAlpha = 1;
+    }
+
+    // Horizon Neon City Light-Pollution Haze
+    const horizonHaze = bctx.createLinearGradient(0, sunY - 20, 0, sunY + 26);
+    horizonHaze.addColorStop(0, 'rgba(255, 42, 133, 0)');
+    horizonHaze.addColorStop(0.42, 'rgba(255, 42, 133, 0.34)');
+    horizonHaze.addColorStop(0.56, 'rgba(0, 240, 255, 0.16)');
     horizonHaze.addColorStop(1, 'rgba(0, 240, 255, 0)');
     bctx.fillStyle = horizonHaze;
-    bctx.fillRect(0, sunY - 16, w, 36);
+    bctx.fillRect(0, sunY - 20, w, 46);
 
-    // 3D Perspective Ground Plane
-    const groundY = h * 0.36;
+    // 5. Enhanced 3D Perspective Ground Plane
+    const groundY = horizonY;
     const floorGrad = bctx.createLinearGradient(0, groundY, 0, h);
-    floorGrad.addColorStop(0, '#090214');
-    floorGrad.addColorStop(0.3, '#110421');
-    floorGrad.addColorStop(1, '#05010a');
+    floorGrad.addColorStop(0, '#14062b');
+    floorGrad.addColorStop(0.22, '#0d0420');
+    floorGrad.addColorStop(0.65, '#070214');
+    floorGrad.addColorStop(1, '#04010a');
     bctx.fillStyle = floorGrad;
     bctx.fillRect(0, groundY, w, h - groundY);
+
+    // Center highway horizon reflection sheen
+    const reflGrad = bctx.createLinearGradient(0, groundY, 0, h * 0.72);
+    reflGrad.addColorStop(0, 'rgba(255, 42, 133, 0.22)');
+    reflGrad.addColorStop(0.35, 'rgba(139, 92, 246, 0.08)');
+    reflGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    bctx.fillStyle = reflGrad;
+    bctx.beginPath();
+    bctx.moveTo(w * 0.44, groundY);
+    bctx.lineTo(w * 0.56, groundY);
+    bctx.lineTo(w * 0.78, h * 0.72);
+    bctx.lineTo(w * 0.22, h * 0.72);
+    bctx.closePath();
+    bctx.fill();
+
+    // Faint receding city-sector radial gridlines flanking the highway
+    bctx.strokeStyle = 'rgba(168, 85, 247, 0.12)';
+    bctx.lineWidth = 0.8;
+    bctx.beginPath();
+    const outerLanes = [-2.2, -3.2, -4.4, -6.0, 2.2, 3.2, 4.4, 6.0];
+    for (let i = 0; i < outerLanes.length; i++) {
+      const topP = this.getScreenPos(outerLanes[i], 3000, 0);
+      const botP = this.getScreenPos(outerLanes[i], 25, 0);
+      bctx.moveTo(topP.x, topP.y);
+      bctx.lineTo(botP.x, botP.y);
+    }
+    bctx.stroke();
+
+    // Crisp horizon seam glow line
+    const seamGrad = bctx.createLinearGradient(0, 0, w, 0);
+    seamGrad.addColorStop(0, 'rgba(0, 240, 255, 0.12)');
+    seamGrad.addColorStop(0.28, 'rgba(255, 42, 133, 0.55)');
+    seamGrad.addColorStop(0.5, 'rgba(255, 215, 0, 0.65)');
+    seamGrad.addColorStop(0.72, 'rgba(255, 42, 133, 0.55)');
+    seamGrad.addColorStop(1, 'rgba(0, 240, 255, 0.12)');
+    bctx.fillStyle = seamGrad;
+    bctx.fillRect(0, groundY - 0.5, w, 1.4);
   }
 
   // --- Rendering Engine ---
@@ -1236,19 +1430,72 @@ class CyberRunnerGame {
       ctx.translate(sx, sy);
     }
 
-    // 1. Blit Cached Sky, Sun, Mountains & Floor
-    ctx.drawImage(this._bgCanvas, 0, 0);
+    // 1. Blit 2x HiDPI Cached Sky, Sun, Mountains, Distant Skyline & Floor
+    ctx.drawImage(this._bgCanvas, 0, 0, w, h);
 
-    // Twinkling Starfield (Zero shadowBlur, single alpha pass)
+    // Sweeping City Searchlights (translucent cones rising from behind skyline, zero shadowBlur)
+    const horizonY = h * 0.36;
+    const beams = [
+      { x: w * 0.16, sway: 0.24, speed: 0.42, phase: 0.3, color: '0, 240, 255', alpha: 0.055 },
+      { x: w * 0.83, sway: 0.22, speed: 0.37, phase: 2.1, color: '255, 42, 133', alpha: 0.05 },
+      { x: w * 0.34, sway: 0.16, speed: 0.29, phase: 4.0, color: '168, 85, 247', alpha: 0.04 }
+    ];
+    for (let i = 0; i < beams.length; i++) {
+      const bm = beams[i];
+      const ang = -Math.PI / 2 + Math.sin(this.gameTime * bm.speed + bm.phase) * bm.sway;
+      const len = h * 0.44;
+      const topX = bm.x + Math.cos(ang) * len;
+      const topY = horizonY + Math.sin(ang) * len;
+      const spread = 24;
+      const bg = ctx.createLinearGradient(bm.x, horizonY, topX, topY);
+      bg.addColorStop(0, `rgba(${bm.color}, ${bm.alpha})`);
+      bg.addColorStop(1, `rgba(${bm.color}, 0)`);
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(bm.x - 2, horizonY);
+      ctx.lineTo(topX - spread, topY);
+      ctx.lineTo(topX + spread, topY);
+      ctx.lineTo(bm.x + 2, horizonY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Twinkling Starfield (Zero shadowBlur, subtle + glint on largest stars)
     if (this.stars && this.stars.length) {
       for (let i = 0; i < this.stars.length; i++) {
         const s = this.stars[i];
-        const twinkle = 0.35 + 0.65 * Math.sin(this.gameTime * s.speed + s.phase);
-        ctx.globalAlpha = Math.max(0.1, twinkle);
+        const twinkle = 0.32 + 0.68 * Math.sin(this.gameTime * s.speed + s.phase);
+        const sx = s.x * w;
+        const sy = s.y * h;
+        ctx.globalAlpha = Math.max(0.08, twinkle);
         ctx.fillStyle = s.color;
         ctx.beginPath();
-        ctx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
+        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
         ctx.fill();
+        if (s.size > 1.55 && twinkle > 0.72) {
+          const gl = s.size * 2.4;
+          ctx.fillRect(sx - gl, sy - 0.35, gl * 2, 0.7);
+          ctx.fillRect(sx - 0.35, sy - gl, 0.7, gl * 2);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Distant Flying Hover-Traffic Light Streaks
+    if (this.skyTraffic && this.skyTraffic.length) {
+      for (let i = 0; i < this.skyTraffic.length; i++) {
+        const t = this.skyTraffic[i];
+        const tx = t.x * w;
+        const ty = t.y * h;
+        const tailX = tx - t.dir * t.len;
+        const tg = ctx.createLinearGradient(tx, ty, tailX, ty);
+        tg.addColorStop(0, t.color);
+        tg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.globalAlpha = t.alpha;
+        ctx.fillStyle = tg;
+        ctx.fillRect(Math.min(tx, tailX), ty - 0.6, t.len, 1.3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(tx - 0.8, ty - 0.8, 1.6, 1.6);
       }
       ctx.globalAlpha = 1;
     }
@@ -2299,71 +2546,305 @@ class CyberRunnerGame {
 
   renderBuildings(ctx) {
     if (!this.buildings || this.buildings.length === 0) return;
+    const w = this.renderWidth;
     this.buildings.sort((a, b) => b.z - a.z);
-    this.buildings.forEach(b => {
-      const p = this.getScreenPos(b.lane, b.z, 0);
-      const factor = p.factor;
-      if (factor < 0.035) return;
+
+    for (let idx = 0; idx < this.buildings.length; idx++) {
+      const b = this.buildings[idx];
+      const pFront = this.getScreenPos(b.lane, b.z, 0);
+      const factor = pFront.factor;
+      if (factor < 0.032) continue;
 
       const bw = b.w * factor;
       const bh = b.h * factor;
+      if (pFront.x + bw < -40 || pFront.x - bw > w + 40) continue;
+
+      // Smooth atmospheric distance fade-in (no horizon popping)
+      const distAlpha = Math.min(1, Math.max(0, (factor - 0.032) / 0.09));
+      const pBack = this.getScreenPos(b.lane, b.z + (b.depth || 110), 0);
+      const backFactor = pBack.factor;
+      const bwBack = b.w * backFactor;
+      const bhBack = b.h * backFactor;
+
+      const side = b.side || (b.lane < 0 ? -1 : 1);
+      const fLeft = pFront.x - bw / 2;
+      const fRight = pFront.x + bw / 2;
+      const fTop = pFront.y - bh;
+      const fBot = pFront.y;
+
+      // Inner track-facing 3D side wall corner
+      const innerFrontX = side < 0 ? fRight : fLeft;
+      const innerBackX = side < 0 ? (pBack.x + bwBack / 2) : (pBack.x - bwBack / 2);
+      const bTop = pBack.y - bhBack;
+      const bBot = pBack.y;
 
       ctx.save();
-      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = distAlpha;
 
-      // Dark cyber building facade (Zero shadowBlur for 60 FPS)
-      ctx.fillStyle = '#080314';
-      ctx.fillRect(-bw / 2, -bh, bw, bh);
+      // Soft neon ground light puddle beneath close buildings
+      if (factor > 0.22) {
+        const glowX = innerFrontX;
+        const gRad = Math.min(80, bw * 0.65);
+        const puddle = ctx.createRadialGradient(glowX, fBot, 2, glowX, fBot, gRad);
+        puddle.addColorStop(0, b.accentColor);
+        puddle.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.save();
+        ctx.globalAlpha = distAlpha * Math.min(0.16, (factor - 0.22) * 0.22);
+        ctx.fillStyle = puddle;
+        ctx.beginPath();
+        ctx.ellipse(glowX, fBot, gRad, Math.max(4, gRad * 0.2), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
-      // Building Wireframe Border
-      ctx.strokeStyle = b.accentColor;
-      ctx.lineWidth = Math.max(0.8, 1.5 * factor);
-      ctx.strokeRect(-bw / 2, -bh, bw, bh);
+      // 1. 3D Extruded Inner Side Wall
+      ctx.fillStyle = '#060412';
+      ctx.beginPath();
+      ctx.moveTo(innerFrontX, fTop);
+      ctx.lineTo(innerBackX, bTop);
+      ctx.lineTo(innerBackX, bBot);
+      ctx.lineTo(innerFrontX, fBot);
+      ctx.closePath();
+      ctx.fill();
 
-      // Illuminated Windows (Zero shadowBlur)
-      if (factor > 0.07) {
-        const winW = 3.5 * factor;
-        const winH = 5 * factor;
-        const colGap = (bw - (b.windowCols * winW)) / (b.windowCols + 1);
-        const rowGap = (bh * 0.8 - (b.windowRows * winH)) / (b.windowRows + 1);
+      // Perspective floor accent strips along the 3D side wall
+      if (factor > 0.12) {
+        const sideLines = Math.min(7, Math.max(4, Math.floor(b.windowRows / 2)));
+        ctx.strokeStyle = b.accentColor;
+        ctx.lineWidth = Math.max(0.7, 1.1 * factor);
+        ctx.globalAlpha = distAlpha * 0.24;
+        ctx.beginPath();
+        for (let r = 1; r <= sideLines; r++) {
+          const frac = r / (sideLines + 1);
+          const lyF = fTop + bh * frac;
+          const lyB = bTop + bhBack * frac;
+          ctx.moveTo(innerFrontX, lyF);
+          ctx.lineTo(innerBackX, lyB);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = distAlpha;
+      }
 
-        ctx.fillStyle = b.accentColor;
-        for (let r = 0; r < b.windowRows; r++) {
-          for (let c = 0; c < b.windowCols; c++) {
-            if ((r * 7 + c * 13 + Math.floor(b.z * 0.05)) % 5 !== 0) {
-              const wx = -bw / 2 + colGap + c * (winW + colGap);
-              const wy = -bh + bh * 0.15 + rowGap + r * (winH + rowGap);
-              ctx.fillRect(wx, wy, winW, winH);
+      // Subtle vertical rim glow on the far corner of the side wall
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.lineWidth = Math.max(0.6, 0.9 * factor);
+      ctx.beginPath();
+      ctx.moveTo(innerBackX, bTop);
+      ctx.lineTo(innerBackX, bBot);
+      ctx.stroke();
+
+      // 2. Front Facade (Gradient Body + Architectural Styles)
+      const faceGrad = ctx.createLinearGradient(0, fTop, 0, fBot);
+      faceGrad.addColorStop(0, b.bodyTop || '#11162e');
+      faceGrad.addColorStop(1, b.bodyBot || '#060816');
+      ctx.fillStyle = faceGrad;
+
+      if (b.style === 'slanted') {
+        const slant = Math.min(bh * 0.22, bw * 0.28);
+        const topLeftY = side < 0 ? fTop + slant : fTop;
+        const topRightY = side < 0 ? fTop : fTop + slant;
+        ctx.beginPath();
+        ctx.moveTo(fLeft, topLeftY);
+        ctx.lineTo(fRight, topRightY);
+        ctx.lineTo(fRight, fBot);
+        ctx.lineTo(fLeft, fBot);
+        ctx.closePath();
+        ctx.fill();
+
+        // Neon slanted roof trim
+        ctx.strokeStyle = b.accentColor;
+        ctx.lineWidth = Math.max(1, 2.0 * factor);
+        ctx.beginPath();
+        ctx.moveTo(fLeft, topLeftY);
+        ctx.lineTo(fRight, topRightY);
+        ctx.stroke();
+      } else {
+        ctx.fillRect(fLeft, fTop, bw, bh);
+
+        // Stepped upper crown tier
+        if (b.style === 'stepped') {
+          const tierW = bw * 0.62;
+          const tierH = bh * 0.17;
+          const tierX = pFront.x - tierW / 2;
+          const tierY = fTop - tierH;
+          ctx.fillStyle = b.bodyTop || '#161433';
+          ctx.fillRect(tierX, tierY, tierW, tierH);
+          // Side step edge
+          ctx.fillStyle = b.accentColor;
+          ctx.fillRect(tierX, tierY, tierW, Math.max(1.2, 2.2 * factor));
+          ctx.fillStyle = b.accentColor;
+          ctx.globalAlpha = distAlpha * 0.6;
+          ctx.fillRect(fLeft, fTop, bw, Math.max(1, 1.8 * factor));
+          ctx.globalAlpha = distAlpha;
+        } else {
+          // Flat crown neon bar
+          ctx.fillStyle = b.accentColor;
+          ctx.fillRect(fLeft, fTop, bw, Math.max(1.2, 2.2 * factor));
+        }
+      }
+
+      // Vertical neon edge strip along the track-facing corner (sleek, not boxy!)
+      ctx.fillStyle = b.accentColor;
+      const edgeW = Math.max(1, 2.2 * factor);
+      ctx.fillRect(side < 0 ? (fRight - edgeW) : fLeft, fTop, edgeW, bh);
+
+      // Subtle architectural floor dividers on front facade
+      if (factor > 0.16) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        const divCount = Math.min(8, b.windowRows);
+        for (let r = 1; r < divCount; r++) {
+          ctx.fillRect(fLeft + 1, fTop + (bh * r) / divCount, bw - 2, Math.max(0.6, 1 * factor));
+        }
+      }
+
+      // 3. Deterministic Non-Flickering Illuminated Windows (seeded ONLY by b.seed!)
+      if (factor > 0.065) {
+        const seed = b.seed || 1;
+        const hash = (r, c) => ((r * 37 + c * 17 + seed) * 2654435761 >>> 0) % 100;
+        const padX = bw * 0.12;
+        const padTop = b.style === 'slanted' ? bh * 0.24 : bh * 0.11;
+        const areaW = bw - padX * 2;
+        const areaH = bh - padTop - bh * 0.08;
+
+        if (b.windowStyle === 'bands') {
+          const rows = Math.max(5, Math.min(12, b.windowRows));
+          const rowStep = areaH / rows;
+          const stripH = Math.max(1.1, rowStep * 0.38);
+          for (let r = 0; r < rows; r++) {
+            const hVal = hash(r, 1);
+            if (hVal < 66) {
+              ctx.fillStyle = (hVal % 5 === 0) ? (b.secondaryColor || '#fff') : b.accentColor;
+              ctx.globalAlpha = distAlpha * (hVal < 22 ? 0.85 : 0.42);
+              const wy = fTop + padTop + r * rowStep;
+              ctx.fillRect(fLeft + padX, wy, areaW, stripH);
+              if (factor > 0.16) {
+                ctx.fillStyle = 'rgba(6, 4, 18, 0.55)';
+                const mullions = Math.max(2, b.windowCols - 1);
+                for (let m = 1; m <= mullions; m++) {
+                  ctx.fillRect(fLeft + padX + (areaW * m) / (mullions + 1), wy, Math.max(0.8, 1.2 * factor), stripH);
+                }
+              }
+            }
+          }
+        } else if (b.windowStyle === 'strips') {
+          const cols = Math.max(3, b.windowCols);
+          const colStep = areaW / cols;
+          const stripW = Math.max(1.2, colStep * 0.34);
+          for (let c = 0; c < cols; c++) {
+            const hVal = hash(3, c);
+            if (hVal < 78) {
+              ctx.fillStyle = (hVal % 3 === 0) ? (b.secondaryColor || '#fff') : b.accentColor;
+              ctx.globalAlpha = distAlpha * (hVal < 30 ? 0.78 : 0.38);
+              ctx.fillRect(fLeft + padX + c * colStep + (colStep - stripW) * 0.5, fTop + padTop, stripW, areaH);
+            }
+          }
+        } else {
+          // Classic multi-tone office grid
+          const cols = b.windowCols;
+          const rows = b.windowRows;
+          const cellW = areaW / cols;
+          const cellH = areaH / rows;
+          const winW = Math.max(1.1, cellW * 0.62);
+          const winH = Math.max(1.4, cellH * 0.52);
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const hVal = hash(r, c);
+              if (hVal < 58) {
+                if (hVal < 12) {
+                  ctx.fillStyle = b.secondaryColor || '#ffe8a3';
+                  ctx.globalAlpha = distAlpha * 0.9;
+                } else if (hVal < 34) {
+                  ctx.fillStyle = b.accentColor;
+                  ctx.globalAlpha = distAlpha * 0.72;
+                } else {
+                  ctx.fillStyle = b.accentColor;
+                  ctx.globalAlpha = distAlpha * 0.30;
+                }
+                const wx = fLeft + padX + c * cellW + (cellW - winW) * 0.5;
+                const wy = fTop + padTop + r * cellH + (cellH - winH) * 0.5;
+                ctx.fillRect(wx, wy, winW, winH);
+              } else if (factor > 0.16) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+                ctx.globalAlpha = distAlpha;
+                const wx = fLeft + padX + c * cellW + (cellW - winW) * 0.5;
+                const wy = fTop + padTop + r * cellH + (cellH - winH) * 0.5;
+                ctx.fillRect(wx, wy, winW, winH);
+              }
             }
           }
         }
+        ctx.globalAlpha = distAlpha;
       }
 
-      // Antenna & Warning Light
+      // 4. Rooftop Spires, Dual Fins, Aviation Beacons & Holo-Signs
+      const roofTopY = b.style === 'stepped' ? (fTop - bh * 0.17) : fTop;
+      if (b.style === 'spire') {
+        const finW = Math.max(1.5, 4 * factor);
+        const finH = 12 * factor;
+        ctx.fillStyle = b.bodyTop || '#11162e';
+        ctx.fillRect(pFront.x - bw * 0.22 - finW / 2, roofTopY - finH, finW, finH);
+        ctx.fillRect(pFront.x + bw * 0.22 - finW / 2, roofTopY - finH, finW, finH);
+      }
+
       if (b.hasAntenna) {
-        const antH = 26 * factor;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1 * factor;
+        const antH = (b.style === 'spire' ? 42 : 26) * factor;
+        ctx.strokeStyle = 'rgba(230, 240, 255, 0.78)';
+        ctx.lineWidth = Math.max(0.8, 1.3 * factor);
         ctx.beginPath();
-        ctx.moveTo(0, -bh);
-        ctx.lineTo(0, -bh - antH);
+        ctx.moveTo(pFront.x, roofTopY);
+        ctx.lineTo(pFront.x, roofTopY - antH);
         ctx.stroke();
 
-        const blink = Math.sin(this.gameTime * 6 + b.lane) > 0;
+        const blink = Math.sin(this.gameTime * 5 + (b.seed % 10)) > 0;
         if (blink) {
-          ctx.fillStyle = 'rgba(255, 0, 85, 0.32)';
+          ctx.fillStyle = 'rgba(255, 42, 133, 0.35)';
           ctx.beginPath();
-          ctx.arc(0, -bh - antH, 5 * factor, 0, Math.PI * 2);
+          ctx.arc(pFront.x, roofTopY - antH, Math.max(2, 5.5 * factor), 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#ff0055';
+          ctx.fillStyle = '#ff2a85';
           ctx.beginPath();
-          ctx.arc(0, -bh - antH, 2.5 * factor, 0, Math.PI * 2);
+          ctx.arc(pFront.x, roofTopY - antH, Math.max(1, 2.3 * factor), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (b.hasRoofBeacon && factor > 0.1) {
+        const blink = Math.sin(this.gameTime * 3.8 + (b.seed % 7)) > 0.2;
+        if (blink) {
+          ctx.fillStyle = b.accentColor;
+          ctx.beginPath();
+          ctx.arc(innerFrontX, roofTopY - 1.5 * factor, Math.max(1.2, 2.4 * factor), 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
+      // Holographic Vertical Neon Sign Panel
+      if (b.signText && factor > 0.11) {
+        const signW = Math.max(12, 28 * factor);
+        const signH = Math.max(10, 22 * factor);
+        const signX = side < 0 ? (fRight + 2 * factor) : (fLeft - signW - 2 * factor);
+        const signY = fTop + bh * 0.18;
+        ctx.fillStyle = 'rgba(6, 4, 20, 0.78)';
+        ctx.fillRect(signX, signY, signW, signH);
+        ctx.strokeStyle = b.accentColor;
+        ctx.lineWidth = Math.max(0.8, 1.3 * factor);
+        ctx.strokeRect(signX, signY, signW, signH);
+        if (factor > 0.18) {
+          ctx.fillStyle = b.secondaryColor || '#fff';
+          ctx.font = `900 ${Math.max(6, Math.round(9.5 * factor))}px "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.signText, signX + signW / 2, signY + signH / 2);
+        }
+      }
+
+      // 5. Distant Atmospheric Horizon Mist Tint
+      if (factor < 0.16) {
+        const hazeAlpha = Math.min(0.55, (0.16 - factor) * 4.2);
+        ctx.fillStyle = `rgba(74, 14, 78, ${hazeAlpha})`;
+        ctx.fillRect(fLeft, fTop, bw, bh);
+      }
+
       ctx.restore();
-    });
+    }
   }
 
   renderFloatingTexts(ctx) {
