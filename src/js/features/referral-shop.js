@@ -232,10 +232,16 @@ export async function fetchUnreferredCensus(forceRefresh = false) {
 
     const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0, recruit: 0 };
     let fetchedViaRpc = false;
+    const buyerId = (appState?.state?.playerId || appState?.state?.walletAddress || '').trim().toLowerCase() || null;
 
-    // 1. Fast server-side aggregation RPC
+    // 1. Fast server-side aggregation RPC (excludes buyer & full upline chain when p_buyer_id is supported)
     try {
-      const { data: rpcCounts, error: rpcErr } = await client.rpc('get_unreferred_census');
+      let rpcRes = await client.rpc('get_unreferred_census', buyerId ? { p_buyer_id: buyerId } : {});
+      if (rpcRes.error && buyerId) {
+        // Graceful fallback if DB migration hasn't been applied yet
+        rpcRes = await client.rpc('get_unreferred_census');
+      }
+      const { data: rpcCounts, error: rpcErr } = rpcRes;
       if (!rpcErr && rpcCounts && typeof rpcCounts === 'object') {
         counts[0] = parseInt(rpcCounts['0'] || 0, 10);
         counts[1] = parseInt(rpcCounts['1'] || 0, 10);
@@ -254,7 +260,7 @@ export async function fetchUnreferredCensus(forceRefresh = false) {
     if (!fetchedViaRpc) {
       const { data, error } = await client
         .from('users')
-        .select('player_id, weekly_active_tier, last_weekly_active_tier, is_banned, is_simulated, created_at')
+        .select('player_id, linked_wallet_address, weekly_active_tier, last_weekly_active_tier, is_banned, is_simulated, created_at')
         .or('referred_by_l1.is.null,referred_by_l1.eq.');
 
       if (error) {
@@ -262,10 +268,24 @@ export async function fetchUnreferredCensus(forceRefresh = false) {
       }
 
       if (Array.isArray(data)) {
+        const excludedSet = new Set();
+        const addExcl = (v) => {
+          const clean = String(v || '').trim().toLowerCase();
+          if (clean) excludedSet.add(clean);
+        };
+        addExcl(buyerId);
+        addExcl(appState?.state?.linkedWalletAddress);
+        addExcl(appState?.state?.referredByL1);
+        addExcl(appState?.state?.referredByL2);
+        addExcl(appState?.state?.referredByL3);
+        addExcl(appState?.state?.referredByL4);
+
         const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
         data.forEach(row => {
           if (row.is_banned || row.is_simulated) return;
           if (row.player_id && row.player_id.toLowerCase().startsWith('test_')) return;
+          if (row.player_id && excludedSet.has(row.player_id.trim().toLowerCase())) return;
+          if (row.linked_wallet_address && excludedSet.has(row.linked_wallet_address.trim().toLowerCase())) return;
 
           // Fresh signup within the last 7 days -> Recruit
           if (row.created_at) {
@@ -290,6 +310,14 @@ export async function fetchUnreferredCensus(forceRefresh = false) {
     }
 
     availableCensus = counts;
+    // Clamp any selected cart quantities to live eligible stock
+    Object.keys(cartQuantities).forEach(lvlKey => {
+      const k = lvlKey === 'recruit' ? 'recruit' : parseInt(lvlKey, 10);
+      const maxAvail = counts[k] || 0;
+      if ((cartQuantities[lvlKey] || 0) > maxAvail) {
+        cartQuantities[lvlKey] = maxAvail;
+      }
+    });
     renderReferralShopTiers();
     updateOrderSummary();
     updateShopHeroStats();
@@ -737,6 +765,59 @@ export async function executeReferralAdoption() {
       return;
     }
 
+    const client = getActiveSupabase();
+
+    // Pre-payment live stock verification (excludes buyer & upline chain) BEFORE spending POL
+    if (client) {
+      try {
+        let checkRes = await client.rpc('get_unreferred_census', { p_buyer_id: buyerId });
+        if (checkRes.error) {
+          checkRes = await client.rpc('get_unreferred_census');
+        }
+        if (!checkRes.error && checkRes.data && typeof checkRes.data === 'object') {
+          const freshCounts = {
+            0: parseInt(checkRes.data['0'] || 0, 10),
+            1: parseInt(checkRes.data['1'] || 0, 10),
+            2: parseInt(checkRes.data['2'] || 0, 10),
+            3: parseInt(checkRes.data['3'] || 0, 10),
+            4: parseInt(checkRes.data['4'] || 0, 10),
+            5: parseInt(checkRes.data['5'] || 0, 10),
+            recruit: parseInt(checkRes.data['recruit'] || 0, 10)
+          };
+          let shortTierLabel = null;
+          let shortAvail = 0;
+          for (const tier of REFERRAL_TIERS) {
+            const qty = cartQuantities[tier.level] || 0;
+            if (qty > 0 && (freshCounts[tier.level] || 0) < qty) {
+              shortTierLabel = tier.badge;
+              shortAvail = freshCounts[tier.level] || 0;
+              break;
+            }
+          }
+          if (shortTierLabel !== null) {
+            availableCensus = freshCounts;
+            REFERRAL_TIERS.forEach(tier => {
+              const maxAvail = freshCounts[tier.level] || 0;
+              if ((cartQuantities[tier.level] || 0) > maxAvail) {
+                cartQuantities[tier.level] = maxAvail;
+              }
+            });
+            renderReferralShopTiers();
+            updateOrderSummary();
+            updateShopHeroStats();
+            closeModal('buy-referrals-checkout');
+            triggerToast(
+              `Stock changed before payment: only ${shortAvail} eligible player(s) available for ${shortTierLabel} (excluding your own upline/account). Cart updated — no POL was spent.`,
+              "error"
+            );
+            return;
+          }
+        }
+      } catch (stockErr) {
+        console.warn("[ReferralShop] Pre-payment stock check warning:", stockErr);
+      }
+    }
+
     const receiver = ADMIN_WALLET_ADDRESS || "0x10B9993990c9EF8a212c9557cB02aD94da9a654d";
     const tx = await signer.sendTransaction({
       to: receiver,
@@ -747,7 +828,6 @@ export async function executeReferralAdoption() {
     await tx.wait();
     confirmedTxHash = tx.hash;
 
-    const client = getActiveSupabase();
     const prevTotal = appState.state.referralsCount || 0;
     let adoptedCount = totalCount;
     let updatedL1 = (appState.state.referralsL1 || 0) + adoptedCount;
@@ -775,7 +855,7 @@ export async function executeReferralAdoption() {
       });
 
       if (data && data.success) {
-        adoptedCount = data.adopted_count || totalCount;
+        adoptedCount = (typeof data.adopted_count === 'number') ? data.adopted_count : totalCount;
         if (data.referrals_l1 !== undefined) updatedL1 = data.referrals_l1;
         if (data.referrals_l2 !== undefined) updatedL2 = data.referrals_l2;
         if (data.referrals_l3 !== undefined) updatedL3 = data.referrals_l3;
@@ -824,7 +904,14 @@ export async function executeReferralAdoption() {
 
     const inheritedSubRefs = Math.max(0, (updatedTotal - prevTotal) - adoptedCount);
     const subRefMsg = inheritedSubRefs > 0 ? ` (+${inheritedSubRefs} inherited sub-referrals!)` : '';
-    triggerToast(`🎉 POL Payment Confirmed! ${adoptedCount} active player${adoptedCount > 1 ? 's' : ''}${subRefMsg} added to your downline network!`, "success");
+    if (adoptedCount < totalCount) {
+      triggerToast(
+        `⚠️ Partial fulfillment: ${adoptedCount} of ${totalCount} player(s) were eligible and added (tx: ${confirmedTxHash}). Please share this tx hash on Discord to receive a refund or replacement for the remaining ${totalCount - adoptedCount} slot(s).`,
+        "warning"
+      );
+    } else {
+      triggerToast(`🎉 POL Payment Confirmed! ${adoptedCount} active player${adoptedCount > 1 ? 's' : ''}${subRefMsg} added to your downline network!`, "success");
+    }
     
     if (typeof window.loadMyDownlineNetwork === 'function') {
       window.loadMyDownlineNetwork();
