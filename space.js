@@ -1026,8 +1026,12 @@ class PolySpaceEngine {
           
           window.appState.update({ spaceState: { ...this.state } });
           window.appState._spaceStateLoaded = true;
+          try {
+            localStorage.setItem('polyspace_state', JSON.stringify(this.state));
+          } catch (_) {}
           this.calculateFleetPower();
           this.updateUI();
+          if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
           if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
             if (typeof window.PolySpaceGalaxy.instance.updateUpgrades === 'function') {
               window.PolySpaceGalaxy.instance.updateUpgrades();
@@ -1035,8 +1039,17 @@ class PolySpaceEngine {
             if (typeof window.PolySpaceGalaxy.instance.renderHangarStationModal === 'function') {
               window.PolySpaceGalaxy.instance.renderHangarStationModal();
             }
+            const fm = document.getElementById('fleet-command-modal');
+            if (fm && fm.style.display === 'flex' && typeof window.PolySpaceGalaxy.instance.renderFleetCommandModal === 'function') {
+              window.PolySpaceGalaxy.instance.renderFleetCommandModal();
+            }
           }
           return true;
+        } else {
+          try {
+            localStorage.setItem('polyspace_state', JSON.stringify(this.state));
+          } catch (_) {}
+          if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
         }
       }
     } catch (err) {
@@ -1109,16 +1122,30 @@ class PolySpaceEngine {
 
       try {
         let error = null;
-        // 1. Try dedicated secure RPC
-        const rpcRes = await sbClient.rpc('save_polyspace_state', {
+        // 1. Try dedicated secure RPC (with automatic JWT refresh & transient retry)
+        const rpcRes = await this.executeRpc('save_polyspace_state', {
           p_player_id: canonicalId,
           p_space_state: spaceData
         });
         if (rpcRes.error || (rpcRes.data && !rpcRes.data.success)) {
           error = rpcRes.error || new Error((rpcRes.data && rpcRes.data.error) || 'Failed to save space state');
         } else if (rpcRes.data && rpcRes.data.success && rpcRes.data.space_state) {
-          // Sync server-validated state
-          this.state = rpcRes.data.space_state;
+          // Sync server-validated state everywhere (prevents stale phantom local expeditions)
+          this.state = { ...this.state, ...rpcRes.data.space_state };
+          if (!Array.isArray(this.state.expeditions)) this.state.expeditions = [];
+          if (!Array.isArray(this.state.missionLogs)) this.state.missionLogs = [];
+          if (window.appState && window.appState.state) {
+            window.appState.state.spaceState = { ...this.state };
+            if (typeof window.appState.save === 'function') {
+              window.appState.save();
+            }
+          }
+          try {
+            localStorage.setItem('polyspace_state', JSON.stringify(this.state));
+          } catch (_) {}
+          this.calculateFleetPower();
+          this.updateUI();
+          if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
         }
 
         if (error) {
@@ -2482,6 +2509,7 @@ class PolySpaceEngine {
 
             this._selectedExpeditionBatch = 1;
             this.updateUI();
+            if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
 
             const actualCount = data.launched_count || launchCount;
             const destName = data.destination || destinationType;
@@ -2496,14 +2524,35 @@ class PolySpaceEngine {
           } else if (error || (data && !data.success)) {
             const errMsg = (data && data.error) || (error && error.message) || "Failed to launch expedition";
             console.warn("[PolySpace start_polyspace_expedition error]", errMsg);
-            if (errMsg.includes("requires Warp") || errMsg.includes("Fleet Slots are currently in use")) {
-              if (window.triggerToast) window.triggerToast(errMsg, "error");
-              return;
+            const lowerErr = String(errMsg).toLowerCase();
+            const isAuthErr = lowerErr.includes('authentication_required') || lowerErr.includes('jwt') || lowerErr.includes('token') || lowerErr.includes('401') || lowerErr.includes('permission denied');
+            if (window.triggerToast) {
+              if (errMsg.includes("requires Warp") || errMsg.includes("Fleet Slots are currently in use")) {
+                window.triggerToast(errMsg, "error");
+              } else if (isAuthErr) {
+                window.triggerToast("⚠️ Session expired — please reconnect your wallet/account and retry launching.", "error");
+              } else {
+                window.triggerToast(`⚠️ Expedition launch failed: ${errMsg}`, "error");
+              }
             }
+            await this.syncCloudSpaceState(true);
+            return;
           }
         } catch (rpcErr) {
-          console.warn("[PolySpace start_polyspace_expedition Exception, falling back to local]", rpcErr);
+          console.warn("[PolySpace start_polyspace_expedition Exception]", rpcErr);
+          if (window.triggerToast) {
+            window.triggerToast("⚠️ Network error launching expedition — please retry.", "error");
+          }
+          await this.syncCloudSpaceState(true);
+          return;
         }
+      }
+
+      // Never allow silent local-only phantom expeditions for connected players
+      if (isPlayerConnected) {
+        if (window.triggerToast) window.triggerToast("⚠️ Unable to reach server to launch expedition. Please refresh and try again.", "error");
+        await this.syncCloudSpaceState(true);
+        return;
       }
 
       // Offline / Guest Local Fallback:
@@ -2633,40 +2682,46 @@ class PolySpaceEngine {
   }
 
   async claimExpeditionLoot(expId, isBatch = false) {
-    const sbClient = this.getSupabaseClient();
-    const isPlayerConnected = window.appState && typeof window.appState.isPlayerConnected === 'function' ? window.appState.isPlayerConnected() : false;
-    const canonicalId = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
+    if (!isBatch) {
+      if (this._isClaimingExpedition) return null;
+      this._isClaimingExpedition = true;
+    }
+    try {
+      const sbClient = this.getSupabaseClient();
+      const isPlayerConnected = window.appState && typeof window.appState.isPlayerConnected === 'function' ? window.appState.isPlayerConnected() : false;
+      const canonicalId = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
 
-    // 1. ATOMIC SERVER-SIDE CLAIM (Anti-Cheat & Multi-Window Mutex)
-    if (sbClient && isPlayerConnected && canonicalId) {
-      try {
-        const { data, error } = await this.executePolySpaceClaimRpc(canonicalId, expId || 'ALL');
+      // 1. ATOMIC SERVER-SIDE CLAIM (Anti-Cheat & Multi-Window Mutex)
+      if (sbClient && isPlayerConnected && canonicalId) {
+        try {
+          const { data, error } = await this.executePolySpaceClaimRpc(canonicalId, expId || 'ALL');
 
-        if (!error && data && data.success) {
-          const { earned_iron, earned_tit, earned_quant, earned_pgt_ore, earned_pgt, is_critical, discovered_relic, exp_name, new_balance, new_space_state } = data;
+          if (!error && data && data.success) {
+            const { earned_iron, earned_tit, earned_quant, earned_pgt_ore, earned_pgt, is_critical, discovered_relic, exp_name, new_balance, new_space_state } = data;
 
-          // Sync local state directly with authoritative server space_state
-          this._lastLocalSaveTimestamp = Date.now();
-          if (window.appState) {
-            if (window.appState._dbSaveTimer) {
-              clearTimeout(window.appState._dbSaveTimer);
-              window.appState._dbSaveTimer = null;
-            }
-            window.appState._spaceStateDirty = false;
-          }
-
-          if (new_space_state && typeof new_space_state === 'object') {
-            this.state = { ...this.state, ...new_space_state };
+            // Sync local state directly with authoritative server space_state
+            this._lastLocalSaveTimestamp = Date.now();
             if (window.appState) {
-              window.appState.state.spaceState = { ...this.state };
-              if (typeof window.appState.save === 'function') {
-                window.appState.save();
+              if (window.appState._dbSaveTimer) {
+                clearTimeout(window.appState._dbSaveTimer);
+                window.appState._dbSaveTimer = null;
               }
+              window.appState._spaceStateDirty = false;
             }
-            try {
-              localStorage.setItem('polyspace_state', JSON.stringify(this.state));
-            } catch (e) {}
-          }
+
+            if (new_space_state && typeof new_space_state === 'object') {
+              this.state = { ...this.state, ...new_space_state };
+              if (window.appState) {
+                window.appState.state.spaceState = { ...this.state };
+                if (typeof window.appState.save === 'function') {
+                  window.appState.save();
+                }
+              }
+              try {
+                localStorage.setItem('polyspace_state', JSON.stringify(this.state));
+              } catch (e) {}
+            }
+            if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
 
           // Authoritative PGT balance update
           if (new_balance !== undefined && new_balance !== null && window.appState) {
@@ -2734,11 +2789,21 @@ class PolySpaceEngine {
         } else if (error) {
           console.warn("[PolySpace claim_polyspace_expedition RPC Error]", error);
           if (!isBatch && window.triggerToast) {
-            window.triggerToast(`Claim failed: ${error.message || 'Server error — please retry.'}`, "error");
+            const lowerErr = String(error.message || '').toLowerCase();
+            const isAuthErr = lowerErr.includes('authentication_required') || lowerErr.includes('jwt') || lowerErr.includes('token') || lowerErr.includes('401') || lowerErr.includes('permission denied');
+            window.triggerToast(
+              isAuthErr
+                ? "⚠️ Session expired — please reconnect your wallet/account and retry claiming."
+                : `Claim failed: ${error.message || 'Server error — please retry.'}`,
+              "error"
+            );
           }
         }
       } catch (rpcErr) {
         console.warn("[PolySpace claim_polyspace_expedition RPC Exception]", rpcErr);
+        if (!isBatch && window.triggerToast) {
+          window.triggerToast("⚠️ Claim failed due to a network error — please retry.", "error");
+        }
       }
     }
 
@@ -2923,128 +2988,153 @@ class PolySpaceEngine {
       discoveredRelic: null,
       expName: exp.name
     };
+    } finally {
+      if (!isBatch) this._isClaimingExpedition = false;
+    }
   }
 
   async claimAllExpeditions() {
-    const sbClient = this.getSupabaseClient();
-    const isPlayerConnected = window.appState && typeof window.appState.isPlayerConnected === 'function' ? window.appState.isPlayerConnected() : false;
-    const canonicalId = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
+    if (this._isClaimingExpedition) return;
+    this._isClaimingExpedition = true;
+    try {
+      const sbClient = this.getSupabaseClient();
+      const isPlayerConnected = window.appState && typeof window.appState.isPlayerConnected === 'function' ? window.appState.isPlayerConnected() : false;
+      const canonicalId = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
 
-    // 1. Atomic Server-Side Batch Claim
-    if (sbClient && isPlayerConnected && canonicalId) {
-      try {
-        const { data, error } = await this.executePolySpaceClaimRpc(canonicalId, 'ALL');
+      // 1. Atomic Server-Side Batch Claim
+      if (sbClient && isPlayerConnected && canonicalId) {
+        try {
+          const { data, error } = await this.executePolySpaceClaimRpc(canonicalId, 'ALL');
 
-        if (!error && data && data.success) {
-          const { claimed_count, earned_iron, earned_tit, earned_quant, earned_pgt_ore, earned_pgt, new_balance, new_space_state, discovered_relic } = data;
+          if (!error && data && data.success) {
+            const { claimed_count, earned_iron, earned_tit, earned_quant, earned_pgt_ore, earned_pgt, new_balance, new_space_state, discovered_relic } = data;
 
-          this._lastLocalSaveTimestamp = Date.now();
-          if (window.appState) {
-            if (window.appState._dbSaveTimer) {
-              clearTimeout(window.appState._dbSaveTimer);
-              window.appState._dbSaveTimer = null;
-            }
-            window.appState._spaceStateDirty = false;
-          }
-
-          if (new_space_state && typeof new_space_state === 'object') {
-            this.state = { ...this.state, ...new_space_state };
+            this._lastLocalSaveTimestamp = Date.now();
             if (window.appState) {
-              window.appState.state.spaceState = { ...this.state };
-              if (typeof window.appState.save === 'function') {
-                window.appState.save();
+              if (window.appState._dbSaveTimer) {
+                clearTimeout(window.appState._dbSaveTimer);
+                window.appState._dbSaveTimer = null;
+              }
+              window.appState._spaceStateDirty = false;
+            }
+
+            if (new_space_state && typeof new_space_state === 'object') {
+              this.state = { ...this.state, ...new_space_state };
+              if (window.appState) {
+                window.appState.state.spaceState = { ...this.state };
+                if (typeof window.appState.save === 'function') {
+                  window.appState.save();
+                }
+              }
+              try {
+                localStorage.setItem('polyspace_state', JSON.stringify(this.state));
+              } catch (e) {}
+            }
+
+            if (new_balance !== undefined && new_balance !== null && window.appState) {
+              window.appState.update({ balancePgt: parseFloat(parseFloat(new_balance).toFixed(2)) });
+            }
+
+            // In-game relic celebration if rolled in Claim All
+            if (discovered_relic && discovered_relic.id) {
+              const rMeta = (typeof window.getRelicMeta === 'function') ? window.getRelicMeta(discovered_relic.id) : null;
+              if (typeof window.triggerRelicCelebration === 'function') {
+                window.triggerRelicCelebration({
+                  id: discovered_relic.id,
+                  name: rMeta ? rMeta.name : discovered_relic.id.replace(/_/g, ' ').toUpperCase(),
+                  rarity: rMeta ? rMeta.rarity : 'rare',
+                  gameName: 'PolySpace',
+                  image: `metadata/images/relics/${discovered_relic.id}.jpg`,
+                  skipRpc: true // already granted server-side in claim_polyspace_expedition
+                });
               }
             }
-            try {
-              localStorage.setItem('polyspace_state', JSON.stringify(this.state));
-            } catch (e) {}
-          }
 
-          if (new_balance !== undefined && new_balance !== null && window.appState) {
-            window.appState.update({ balancePgt: parseFloat(parseFloat(new_balance).toFixed(2)) });
-          }
+            if (window.trackQuestProgress) window.trackQuestProgress('mining', claimed_count || 1);
 
-          // In-game relic celebration if rolled in Claim All
-          if (discovered_relic && discovered_relic.id) {
-            const rMeta = (typeof window.getRelicMeta === 'function') ? window.getRelicMeta(discovered_relic.id) : null;
-            if (typeof window.triggerRelicCelebration === 'function') {
-              window.triggerRelicCelebration({
-                id: discovered_relic.id,
-                name: rMeta ? rMeta.name : discovered_relic.id.replace(/_/g, ' ').toUpperCase(),
-                rarity: rMeta ? rMeta.rarity : 'rare',
-                gameName: 'PolySpace',
-                image: `metadata/images/relics/${discovered_relic.id}.jpg`,
-                skipRpc: true // already granted server-side in claim_polyspace_expedition
-              });
+            this.updateUI();
+            if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
+            if (window.sfx && window.sfx.playSuccess) window.sfx.playSuccess();
+            const oreStr = earned_pgt_ore > 0 ? `, +${earned_pgt_ore} Rare PGT Ore` : '';
+            const quantStr = earned_quant > 0 ? `, +${earned_quant} Quant` : '';
+            const relicToastStr = discovered_relic?.id ? ' 🏺 QUANTUM RELIC DISCOVERED!' : '';
+            if (window.triggerToast) {
+              window.triggerToast(`🎁 All ${claimed_count} Expeditions Claimed! +${earned_iron} Iron, +${earned_tit} Tit${quantStr}${oreStr}${relicToastStr} & +${earned_pgt.toFixed(2)} PGT!`, "success");
+            }
+            return;
+          } else if (data && !data.success) {
+            if (window.triggerToast) window.triggerToast(data.error || "No completed expeditions ready to claim!", "info");
+            await this.syncCloudSpaceState(true);
+            return;
+          } else if (error) {
+            console.warn("[PolySpace claimAllExpeditions RPC Error]", error);
+            if (window.triggerToast) {
+              const lowerErr = String(error.message || '').toLowerCase();
+              const isAuthErr = lowerErr.includes('authentication_required') || lowerErr.includes('jwt') || lowerErr.includes('token') || lowerErr.includes('401') || lowerErr.includes('permission denied');
+              window.triggerToast(
+                isAuthErr
+                  ? "⚠️ Session expired — please reconnect your wallet/account and retry claiming."
+                  : `Claim failed: ${error.message || 'Server error — please retry.'}`,
+                "error"
+              );
             }
           }
-
-          if (window.trackQuestProgress) window.trackQuestProgress('mining', claimed_count || 1);
-
-          this.updateUI();
-          if (window.sfx && window.sfx.playSuccess) window.sfx.playSuccess();
-          const oreStr = earned_pgt_ore > 0 ? `, +${earned_pgt_ore} Rare PGT Ore` : '';
-          const quantStr = earned_quant > 0 ? `, +${earned_quant} Quant` : '';
-          const relicToastStr = discovered_relic?.id ? ' 🏺 QUANTUM RELIC DISCOVERED!' : '';
+        } catch (e) {
+          console.warn("[PolySpace claimAllExpeditions RPC Exception]", e);
           if (window.triggerToast) {
-            window.triggerToast(`🎁 All ${claimed_count} Expeditions Claimed! +${earned_iron} Iron, +${earned_tit} Tit${quantStr}${oreStr}${relicToastStr} & +${earned_pgt.toFixed(2)} PGT!`, "success");
+            window.triggerToast("⚠️ Claim failed due to a network error — please retry.", "error");
           }
-          return;
-        } else if (data && !data.success) {
-          if (window.triggerToast) window.triggerToast(data.error || "No completed expeditions ready to claim!", "info");
-          await this.syncCloudSpaceState(true);
-          return;
         }
-      } catch (e) {
-        console.warn("[PolySpace claimAllExpeditions RPC Exception]", e);
       }
-    }
 
-    // For connected players, claiming MUST be authoritative via Supabase RPC.
-    if (isPlayerConnected) {
+      // For connected players, claiming MUST be authoritative via Supabase RPC.
+      if (isPlayerConnected) {
+        await this.syncCloudSpaceState(true);
+        return;
+      }
+
+      // 2. Client-Side Offline Batch Fallback (Only for local guests without an account)
       await this.syncCloudSpaceState(true);
-      return;
-    }
-
-    // 2. Client-Side Offline Batch Fallback (Only for local guests without an account)
-    await this.syncCloudSpaceState(true);
-    if (!this.state.expeditions || this.state.expeditions.length === 0) return;
-    const now = Date.now();
-    const readyExpeditions = this.state.expeditions.filter(e => now >= e.endTime);
-    if (readyExpeditions.length === 0) {
-      if (window.triggerToast) window.triggerToast("No completed expeditions ready to claim!", "info");
-      return;
-    }
-
-    let totalIron = 0;
-    let totalTit = 0;
-    let totalQuant = 0;
-    let totalPgtOre = 0;
-    let totalPgt = 0;
-    let claimedCount = 0;
-
-    const readyIds = readyExpeditions.map(e => e.id);
-    for (const id of readyIds) {
-      const res = await this.claimExpeditionLoot(id, true);
-      if (res) {
-        claimedCount++;
-        totalIron += res.earnedIron || 0;
-        totalTit += res.earnedTit || 0;
-        totalQuant += res.earnedQuant || 0;
-        totalPgtOre += res.earnedPgtOre || 0;
-        totalPgt += res.earnedPgt || 0;
+      if (!this.state.expeditions || this.state.expeditions.length === 0) return;
+      const now = Date.now();
+      const readyExpeditions = this.state.expeditions.filter(e => now >= e.endTime);
+      if (readyExpeditions.length === 0) {
+        if (window.triggerToast) window.triggerToast("No completed expeditions ready to claim!", "info");
+        return;
       }
-    }
 
-    if (claimedCount > 0) {
-      await this.saveSpaceState();
-      this.updateUI();
-      if (window.sfx && window.sfx.playSuccess) window.sfx.playSuccess();
-      const oreStr = totalPgtOre > 0 ? `, +${totalPgtOre} Rare PGT Ore` : '';
-      const quantStr = totalQuant > 0 ? `, +${totalQuant} Quant` : '';
-      if (window.triggerToast) {
-        window.triggerToast(`🎁 All ${claimedCount} Expeditions Claimed! +${totalIron} Iron, +${totalTit} Tit${quantStr}${oreStr} & +${totalPgt.toFixed(2)} PGT!`, "success");
+      let totalIron = 0;
+      let totalTit = 0;
+      let totalQuant = 0;
+      let totalPgtOre = 0;
+      let totalPgt = 0;
+      let claimedCount = 0;
+
+      const readyIds = readyExpeditions.map(e => e.id);
+      for (const id of readyIds) {
+        const res = await this.claimExpeditionLoot(id, true);
+        if (res) {
+          claimedCount++;
+          totalIron += res.earnedIron || 0;
+          totalTit += res.earnedTit || 0;
+          totalQuant += res.earnedQuant || 0;
+          totalPgtOre += res.earnedPgtOre || 0;
+          totalPgt += res.earnedPgt || 0;
+        }
       }
+
+      if (claimedCount > 0) {
+        await this.saveSpaceState();
+        this.updateUI();
+        if (window.sfx && window.sfx.playSuccess) window.sfx.playSuccess();
+        const oreStr = totalPgtOre > 0 ? `, +${totalPgtOre} Rare PGT Ore` : '';
+        const quantStr = totalQuant > 0 ? `, +${totalQuant} Quant` : '';
+        if (window.triggerToast) {
+          window.triggerToast(`🎁 All ${claimedCount} Expeditions Claimed! +${totalIron} Iron, +${totalTit} Tit${quantStr}${oreStr} & +${totalPgt.toFixed(2)} PGT!`, "success");
+        }
+      }
+    } finally {
+      this._isClaimingExpedition = false;
     }
   }
 
@@ -3077,6 +3167,7 @@ class PolySpaceEngine {
       const canonicalId = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
 
       let serverSuccess = false;
+      let serverErrMsg = '';
       if (sbClient && isPlayerConnected && canonicalId) {
         try {
           const { data, error } = await this.executeRpc('cancel_polyspace_expeditions', {
@@ -3096,10 +3187,21 @@ class PolySpaceEngine {
             } else {
               this.state.expeditions = [];
             }
+          } else {
+            serverErrMsg = (data && data.error) || (error && error.message) || '';
           }
         } catch (rpcErr) {
-          console.warn("[PolySpace cancel_polyspace_expeditions RPC Exception, falling back]", rpcErr);
+          serverErrMsg = (rpcErr && rpcErr.message) || '';
+          console.warn("[PolySpace cancel_polyspace_expeditions RPC Exception]", rpcErr);
         }
+      }
+
+      if (isPlayerConnected && !serverSuccess) {
+        if (window.triggerToast) {
+          window.triggerToast(`⚠️ Could not recall starships on server: ${serverErrMsg || 'please retry.'}`, "error");
+        }
+        await this.syncCloudSpaceState(true);
+        return;
       }
 
       if (!serverSuccess) {
@@ -3113,6 +3215,7 @@ class PolySpaceEngine {
 
       this._selectedExpeditionBatch = 1;
       this.updateUI();
+      if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
       if (window.triggerToast) {
         window.triggerToast(`🛑 Recalled all ${count} starships! All expedition slots are now open.`, "warning");
       }
@@ -3139,6 +3242,7 @@ class PolySpaceEngine {
       const canonicalId = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
 
       let serverSuccess = false;
+      let serverErrMsg = '';
       if (sbClient && isPlayerConnected && canonicalId) {
         try {
           const { data, error } = await this.executeRpc('cancel_polyspace_expeditions', {
@@ -3158,10 +3262,21 @@ class PolySpaceEngine {
             } else {
               this.state.expeditions = (this.state.expeditions || []).filter(e => e.id !== expId);
             }
+          } else {
+            serverErrMsg = (data && data.error) || (error && error.message) || '';
           }
         } catch (rpcErr) {
-          console.warn("[PolySpace cancel_polyspace_expeditions RPC Exception, falling back]", rpcErr);
+          serverErrMsg = (rpcErr && rpcErr.message) || '';
+          console.warn("[PolySpace cancel_polyspace_expeditions RPC Exception]", rpcErr);
         }
+      }
+
+      if (isPlayerConnected && !serverSuccess) {
+        if (window.triggerToast) {
+          window.triggerToast(`⚠️ Could not recall starship on server: ${serverErrMsg || 'please retry.'}`, "error");
+        }
+        await this.syncCloudSpaceState(true);
+        return;
       }
 
       if (!serverSuccess) {
@@ -3174,6 +3289,7 @@ class PolySpaceEngine {
       } catch (e) {}
 
       this.updateUI();
+      if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
       if (window.triggerToast) {
         window.triggerToast(`🛑 Starship recalled from ${target.name}! Slot is now open.`, "warning");
       }
@@ -5533,6 +5649,7 @@ class PolySpaceEngine {
     }
 
     let serverApplied = false;
+    let boostErrMsg = '';
     let boostPct = 25;
     if (sbClient && isPlayerConnected && canonicalId && this._hyperdriveSeed) {
       try {
@@ -5553,15 +5670,27 @@ class PolySpaceEngine {
             exp.boostPct = boostPct;
           }
         } else {
-          console.warn("[complete_hyperdrive_boost failed]", (data && data.error) || error);
+          boostErrMsg = (data && data.error) || (error && error.message) || '';
+          console.warn("[complete_hyperdrive_boost failed]", boostErrMsg || error);
         }
       } catch (rpcErr) {
+        boostErrMsg = (rpcErr && rpcErr.message) || '';
         console.warn("[complete_hyperdrive_boost exception]", rpcErr);
       }
     }
 
-    // Client fallback if offline / guest or server RPC didn't apply
-    if (!serverApplied && exp) {
+    if (isPlayerConnected && !serverApplied) {
+      if (window.triggerToast) {
+        window.triggerToast(`⚠️ Hyperdrive boost failed to save on server: ${boostErrMsg || 'please retry.'}`, "error");
+      }
+      if (window.closeModal) window.closeModal('hyperdrive-boost');
+      this.stopHyperdriveLoop();
+      await this.syncCloudSpaceState(true);
+      return;
+    }
+
+    // Client fallback strictly for offline / unconnected local guests
+    if (!isPlayerConnected && !serverApplied && exp) {
       boostPct = 10 + Math.floor(Math.random() * 26);
       const now = Date.now();
       const totalDur = Math.max(1000, ((exp.endTime || now) - (exp.startTime || (now - 60000))));

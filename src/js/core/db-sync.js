@@ -600,6 +600,9 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
           activeAppState.state.spaceState = { ...defaultSpace };
         }
         activeAppState._spaceStateLoaded = true;
+        try {
+          localStorage.setItem('polyspace_state', JSON.stringify(activeAppState.state.spaceState));
+        } catch (_) {}
 
         // Restore Equipped Starship from dedicated equipped_starship column (with space_state fallback)
         const shipObj = data.equipped_starship || (data.space_state && data.space_state.equippedStarship);
@@ -1462,6 +1465,9 @@ export async function pokeAlliedOutpost() {
         if (data.space_state && typeof data.space_state === 'object') {
           appState.update({ spaceState: data.space_state });
           appState._spaceStateLoaded = true;
+          try {
+            localStorage.setItem('polyspace_state', JSON.stringify(data.space_state));
+          } catch (_) {}
         }
       }
       return data;
@@ -1498,6 +1504,9 @@ export async function launchOutpostRaid(target = 0) {
         if (data.space_state && typeof data.space_state === 'object') {
           appState.update({ spaceState: data.space_state });
           appState._spaceStateLoaded = true;
+          try {
+            localStorage.setItem('polyspace_state', JSON.stringify(data.space_state));
+          } catch (_) {}
         }
       }
       return data;
@@ -3280,6 +3289,9 @@ async function syncAuthenticatedUser(user, force = false) {
       if (userRow.space_state && typeof userRow.space_state === 'object' && Object.keys(userRow.space_state).length > 0) {
         activeAppState.state.spaceState = { ...userRow.space_state };
         activeAppState._spaceStateLoaded = true;
+        try {
+          localStorage.setItem('polyspace_state', JSON.stringify(activeAppState.state.spaceState));
+        } catch (_) {}
       }
 
       // Restore Equipped Starship from dedicated equipped_starship column (with space_state fallback)
