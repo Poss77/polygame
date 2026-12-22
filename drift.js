@@ -8,6 +8,7 @@ class CyberDriftGame {
     this.ctx = null;
     this.animationId = null;
     this.isRunning = false;
+    this.isPaused = false;
 
     this.score = 0;
     this.distance = 0;
@@ -275,6 +276,7 @@ class CyberDriftGame {
 
   resetGame() {
     this.score = 0;
+    this.isPaused = false;
     this.isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
     this.distance = 0;
     this.orbsCollected = 0;
@@ -374,8 +376,8 @@ class CyberDriftGame {
     const now = timestamp || performance.now();
     const rawDt = this.lastFrameTime ? (now - this.lastFrameTime) / 16.666 : 1.0;
     this.lastFrameTime = now;
-    // Bound dt between 0.5 and 2.0 to prevent jumpy physics spikes
-    const dt = Math.min(2.0, Math.max(0.5, rawDt));
+    // Bound dt between 0.1 and 2.0 to prevent jumpy physics spikes and keep high-Hz monitors at 60Hz speed
+    const dt = Math.min(2.0, Math.max(0.1, rawDt));
 
     this.update(dt);
     this.render();
@@ -384,7 +386,8 @@ class CyberDriftGame {
   }
 
   update(dt = 1.0) {
-    this.gameTime = (Date.now() - this.startTime) / 1000;
+    // Accumulate active play time only (prevents background/pause speed exploit while keeping speed uncapped)
+    this.gameTime += dt / 60;
 
     // Handle Steering (1.7x faster on mobile)
     if (this.keys.left) this.playerTargetX -= this.steeringSpeed * dt;
@@ -552,10 +555,11 @@ class CyberDriftGame {
     // Update Obstacles
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       let obs = this.obstacles[i];
+      const prevZ = obs.z;
       obs.z -= (this.speed * 0.0012 * dt);
 
-      // Check Collision with player
-      if (obs.z <= hitZMax && obs.z >= hitZMin) {
+      // Swept-segment Z collision prevents high-speed/low-FPS tunneling
+      if (prevZ >= hitZMin && obs.z <= hitZMax) {
         const dx = Math.abs(obs.x - this.playerX);
         const hitLimit = this.isMobile ? 0.175 : 0.165;
         if (dx < hitLimit) {
@@ -593,10 +597,11 @@ class CyberDriftGame {
     // Update Highway Pickups
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       let orb = this.orbs[i];
+      const prevZ = orb.z;
       orb.z -= (this.speed * 0.0012 * dt);
 
-      // Collect Pickup
-      if (orb.z <= hitZMax && orb.z >= hitZMin) {
+      // Swept-segment Z pickup prevents high-speed/low-FPS tunneling
+      if (prevZ >= hitZMin && orb.z <= hitZMax) {
         const dx = Math.abs(orb.x - this.playerX);
         const collectLimit = this.isMobile ? 0.28 : 0.25;
         if (dx < collectLimit) {
@@ -1327,6 +1332,7 @@ class CyberDriftGame {
 
   stop() {
     this.isRunning = false;
+    this.isPaused = false;
     if (this.animationId) {
       cancelAnimationFrame(this.animationId);
       this.animationId = null;
