@@ -55,6 +55,7 @@ class CyberTetrisGame {
     this.maxLockResets = 15;
     this.lastTime = 0;
     this.startTime = 0;
+    this.activeElapsedMs = 0;
     this.elapsedSeconds = 0;
     this.animationId = null;
 
@@ -478,6 +479,7 @@ class CyberTetrisGame {
     this.score = 0;
     this.lines = 0;
     this.level = 1;
+    this.activeElapsedMs = 0;
     this.elapsedSeconds = 0;
     this.isGameOver = false;
     this.isPaused = false;
@@ -537,6 +539,8 @@ class CyberTetrisGame {
 
     this.sessionId = sessId;
     this.startTime = Date.now();
+    this.activeElapsedMs = 0;
+    this.elapsedSeconds = 0;
     this.lastTime = performance.now();
     this.isPlaying = true;
 
@@ -618,7 +622,7 @@ class CyberTetrisGame {
 
   // --- Dynamic Gravity Acceleration Curve ---
   updateGravity() {
-    this.elapsedSeconds = Math.floor((Date.now() - this.startTime) / 1000);
+    this.elapsedSeconds = Math.floor((this.activeElapsedMs || 0) / 1000);
 
     // Level scales with BOTH lines cleared AND elapsed time (calibrated twice slower for longer sessions)
     // Progresses every 20 lines (was 10) and every 15 seconds (was 7)
@@ -1039,10 +1043,11 @@ class CyberTetrisGame {
       return;
     }
     this.lastTime = time;
+    const clampedDelta = Math.min(Math.max(0, delta), 100);
 
     if (!this.isPaused && this.clearingLines.length === 0) {
       // Gravity step
-      this.dropCounter += delta;
+      this.dropCounter += clampedDelta;
 
       if (this.dropInterval === 0) {
         // 20G Instant Drop: piece stays at ghost position
@@ -1060,14 +1065,15 @@ class CyberTetrisGame {
 
       // Lock Delay Handler
       if (this.isLocking) {
-        this.lockTimer += delta;
+        this.lockTimer += clampedDelta;
         if (this.lockTimer >= this.lockDelay) {
           this.lockPiece();
         }
       }
 
-      // Only recalculate elapsed time & gravity once per second instead of every frame
-      const nowSec = Math.floor((Date.now() - this.startTime) / 1000);
+      // Accumulate active unpaused play time only (prevents pause-level multiplier exploit)
+      this.activeElapsedMs = (this.activeElapsedMs || 0) + clampedDelta;
+      const nowSec = Math.floor(this.activeElapsedMs / 1000);
       if (nowSec !== this.elapsedSeconds) {
         this.updateGravity();
       }

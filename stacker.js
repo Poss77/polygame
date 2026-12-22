@@ -478,8 +478,10 @@ class CyberStackerGame {
   update() {
     this.gameTime++;
 
-    // 1. Update Crane Oscillation
-    const speedMultiplier = 1.0 + Math.min(2.2, this.floors * 0.04);
+    // 1. Update Crane Oscillation (identical through Floor 55, uncapped ramp past Floor 55)
+    const speedMultiplier = this.floors <= 55
+      ? (1.0 + this.floors * 0.04)
+      : (3.2 + (this.floors - 55) * 0.035);
     this.crane.speed = this.crane.baseSpeed * speedMultiplier;
     this.crane.x += this.crane.speed * this.crane.direction;
 
