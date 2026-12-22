@@ -359,13 +359,27 @@ window.sendDiscordJackpotWin = sendDiscordJackpotWin;
  * Exempt from multi-account IP collision warnings and spam sentinel alerts.
  */
 export const WHITELISTED_ADMIN_IPS = new Set([
-  '64.228.179.167', // Master Admin IP
   '127.0.0.1',
   'localhost',
   '::1'
 ]);
 if (typeof window !== 'undefined') {
   window.WHITELISTED_ADMIN_IPS = WHITELISTED_ADMIN_IPS;
+}
+
+/**
+ * Whitelisted Admin Test Accounts
+ * Exempt from multi-account IP collision warnings and default IP cluster audits
+ * regardless of dynamic public IP changes.
+ */
+export const WHITELISTED_ADMIN_TEST_ACCOUNTS = new Set([
+  '0xpgt85c8416473bd6a8c45ada81ac85aeabb', // Origin
+  '0xpgt8312e02d37185b5983e6922d1dae1cce', // Poss
+  '0xg0761cd80ab9048fb97cc1b43a80e9f7b0000000', // Fill
+  '0xpgt4f647c90' // FOD
+]);
+if (typeof window !== 'undefined') {
+  window.WHITELISTED_ADMIN_TEST_ACCOUNTS = WHITELISTED_ADMIN_TEST_ACCOUNTS;
 }
 
 /**
@@ -422,15 +436,16 @@ export async function checkMultiAccountIP(playerIdOrAddress, linkedAddress = nul
       return;
     }
 
-    // 5. If > 2 accounts share this IP address, send Admin Alert to Discord!
-    if (uniquePlayers.length > 2) {
+    // 5. Exclude whitelisted admin test accounts, then alert if > 2 remaining accounts share this IP
+    const flaggedPlayers = uniquePlayers.filter(p => !WHITELISTED_ADMIN_TEST_ACCOUNTS.has(p));
+    if (flaggedPlayers.length > 2) {
       // If whitelisted, suppress Discord alert
       if (isWhitelisted) {
-        if (window.POLY_DEBUG) console.log(`[checkMultiAccountIP] IP ${ip} is whitelisted (${uniquePlayers.length} accounts). Alert suppressed.`);
+        if (window.POLY_DEBUG) console.log(`[checkMultiAccountIP] IP ${ip} is whitelisted (${flaggedPlayers.length} accounts). Alert suppressed.`);
         return;
       }
 
-      const sessionKey = `alert_multi_ip_${ip}_${uniquePlayers.length}`;
+      const sessionKey = `alert_multi_ip_${ip}_${flaggedPlayers.length}`;
       if (sessionStorage.getItem(sessionKey)) return;
       sessionStorage.setItem(sessionKey, 'sent');
 
@@ -442,8 +457,8 @@ export async function checkMultiAccountIP(playerIdOrAddress, linkedAddress = nul
           color: 0xFF0033,
           fields: [
             { name: "🌐 Shared IP Address", value: `\`${ip}\``, inline: true },
-            { name: "👥 Total Accounts", value: `**${uniquePlayers.length} Accounts**`, inline: true },
-            { name: "📜 Linked Player IDs", value: uniquePlayers.map(w => `• \`${w.length > 14 ? w.substring(0, 8) + '...' + w.substring(w.length - 4) : w}\``).join('\n'), inline: false }
+            { name: "👥 Total Accounts", value: `**${flaggedPlayers.length} Accounts**`, inline: true },
+            { name: "📜 Linked Player IDs", value: flaggedPlayers.map(w => `• \`${w.length > 14 ? w.substring(0, 8) + '...' + w.substring(w.length - 4) : w}\``).join('\n'), inline: false }
           ]
         });
       }
@@ -481,6 +496,7 @@ export async function auditSharedIPs({ minAccounts = 2, user = null, ip = null, 
       const rawIp = r.ip_address;
       const pid = (r.player_id || '').toLowerCase();
       if (!rawIp || !pid) continue;
+      if (ignoreWhitelisted && !user && WHITELISTED_ADMIN_TEST_ACCOUNTS.has(pid)) continue;
       if (!ipMap.has(rawIp)) ipMap.set(rawIp, new Map());
       ipMap.get(rawIp).set(pid, r);
     }
