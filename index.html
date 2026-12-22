@@ -538,7 +538,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.119">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.120">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -3399,9 +3399,9 @@ twq('config','ri5fg');
           <!-- Main link details -->
           <div class="card ref-link-card">
             <h3 class="card-title">Affiliate & Referral Network</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Invite friends to PolygonGaming and earn 4-tier commissions (<strong>10% Tier 1</strong>, <strong>5% Tier 2</strong>, <strong>2% Tier 3</strong>, <strong>1% Tier 4</strong> — <em>doubled with 👑 VIP!</em>) across all downline gameplay, plus <strong>💎 10% POL Commission on direct referral Utility NFT purchases</strong>! Commissions accumulate in your Unclaimed Pools to harvest or request on-chain payouts anytime.</p>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Invite friends to PolygonGaming and earn 4-tier commissions (<strong>10% Tier 1</strong>, <strong>5% Tier 2</strong>, <strong>2% Tier 3</strong>, <strong>1% Tier 4</strong> — <em>doubled with 👑 VIP!</em>) across all downline gameplay, plus <strong>💎 10% POL Commission on direct referral Utility NFT & Referral Shop purchases</strong>! Commissions accumulate in your Unclaimed Pools to harvest or request on-chain payouts anytime.</p>
             <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted);">
-              💎 <strong style="color: var(--text);">10% POL Utility NFT Referral Commission:</strong> Earn 10% instant POL commission whenever a direct referral (Tier 1) purchases a Utility NFT in the marketplace! Accumulate your POL earnings and request direct POL payouts anytime.
+              💎 <strong style="color: var(--text);">10% POL Store Referral Commission:</strong> Earn 10% instant POL commission whenever a direct referral (Tier 1) purchases a Utility NFT or adopts referrals in the Referral Shop! Accumulate your POL earnings and request direct POL payouts anytime.
             </div>
             <div id="referral-vip-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 0.5rem;">👑 VIP 2x Commission Multiplier Active!</div>
             <div id="referral-ambassador-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 0.5rem;">🎖️ Ambassador 1.5x PGT Referral Multiplier Active!</div>
@@ -3432,7 +3432,7 @@ twq('config','ri5fg');
                 <button class="btn btn-primary" id="btn-harvest-ref-rewards" style="width: 100%; margin-top: 0.35rem; font-size: 0.75rem; padding: 0.4rem;">Harvest PGT Rewards</button>
               </div>
               <div class="stat-item" style="background: rgba(0, 255, 102, 0.05); border: 1px solid var(--color-primary); padding: 0.75rem; border-radius: var(--border-radius-md); text-align: center;">
-                <div class="stat-label" style="color: var(--color-primary); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">💎 Unclaimed POL Pool (10% Utility NFT)</div>
+                <div class="stat-label" style="color: var(--color-primary); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">💎 Unclaimed POL Pool (10% Store Sales)</div>
                 <div class="stat-val highlight" id="ref-stat-unclaimed-pol" style="font-size: 1.3rem; color: var(--color-primary); margin: 0.25rem 0;">0.0000 POL</div>
                 <div style="font-size: 0.7rem; color: var(--text-dim); margin-bottom: 0.25rem;">Total: <span id="ref-stat-total-pol">0.0000 POL</span></div>
                 <button class="btn btn-secondary" id="btn-request-pol-payout" onclick="requestPolReferralPayout()" style="width: 100%; margin-top: 0.25rem; font-size: 0.75rem; padding: 0.4rem; background: var(--color-primary); color: #000; font-weight: 800;">💸 Request POL Payout</button>
@@ -3653,7 +3653,7 @@ twq('config','ri5fg');
             🛒 Referral Adoption Marketplace
           </h2>
           <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 820px; line-height: 1.45; margin-bottom: 0.75rem;">
-            Adopt unassigned players into your <strong>Tier 1 Affiliate Downline</strong> based on verified weekly on-chain & arcade activity. Once adopted, you permanently earn <strong>10% lifetime commissions</strong> (doubled to <strong>20% with VIP</strong>) on all their daily faucet claims, arcade earnings, and <strong>10% POL on Utility NFT purchases</strong>.
+            Adopt unassigned players into your <strong>Tier 1 Affiliate Downline</strong> based on verified weekly on-chain & arcade activity. Once adopted, you permanently earn <strong>10% lifetime commissions</strong> (doubled to <strong>20% with VIP</strong>) on all their daily faucet claims, arcade earnings, and <strong>10% POL on Utility NFT & Referral Shop purchases</strong>.
           </p>
           <div style="background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 0.65rem 0.9rem; font-size: 0.78rem; color: #94a3b8; display: flex; flex-direction: column; gap: 0.35rem;">
             <div style="display: flex; align-items: center; gap: 0.45rem;">
@@ -5072,7 +5072,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.119</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.120</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5785,7 +5785,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.119"></script>
+  <script type="module" src="src/js/app.js?v=1.6.120"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

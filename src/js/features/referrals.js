@@ -689,7 +689,7 @@ export function renderReferralLedger() {
           </div>
           <div style="text-align:right; white-space:nowrap;">
             <div style="font-size:0.9rem; font-weight:900; color:${commColor};">+${commVal.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${currencyLabel}</div>
-            <div style="font-size:0.66rem; color:var(--text-dim);">${isPol ? 'NFT Commission' : 'Commission'}</div>
+            <div style="font-size:0.66rem; color:var(--text-dim);">${isPol ? 'POL Store Commission' : 'Commission'}</div>
           </div>
         </div>
       `;
