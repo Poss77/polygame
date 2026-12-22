@@ -771,6 +771,29 @@ export async function executeReferralAdoption() {
 
     const client = getActiveSupabase();
 
+    // Verify active Supabase login session BEFORE sending any POL on-chain
+    let accessToken = null;
+    if (client && client.auth) {
+      try {
+        let { data: sessData } = await client.auth.getSession();
+        if (!sessData?.session?.access_token) {
+          const refRes = await client.auth.refreshSession();
+          sessData = refRes?.data;
+        }
+        accessToken = sessData?.session?.access_token || null;
+      } catch (sessErr) {
+        console.warn("[ReferralShop] Session check warning:", sessErr);
+      }
+      if (!accessToken) {
+        triggerToast("Your login session has expired. Please sign in again before sending POL.", "error");
+        if (btnConfirm) {
+          btnConfirm.disabled = false;
+          selectPaymentMethod('pol');
+        }
+        return;
+      }
+    }
+
     // Pre-payment live stock verification (excludes buyer & upline chain) BEFORE spending POL
     if (client) {
       try {
@@ -842,7 +865,7 @@ export async function executeReferralAdoption() {
 
     if (client && client.functions) {
       triggerToast("Verifying on-chain POL transaction...", "info");
-      const { data, error } = await client.functions.invoke('adopt-referrals', {
+      const invokeOptions = {
         body: {
           txHash: tx.hash,
           playerId: buyerId,
@@ -856,7 +879,11 @@ export async function executeReferralAdoption() {
             recruit: cartQuantities['recruit'] || 0
           }
         }
-      });
+      };
+      if (accessToken) {
+        invokeOptions.headers = { Authorization: `Bearer ${accessToken}` };
+      }
+      const { data, error } = await client.functions.invoke('adopt-referrals', invokeOptions);
 
       if (data && data.success) {
         adoptedCount = (typeof data.adopted_count === 'number') ? data.adopted_count : totalCount;
