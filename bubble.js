@@ -653,13 +653,19 @@ class BubbleTroubleGame {
     ];
   }
 
+  getWaveSpeedMult(waveNum = this.wave) {
+    const w = Math.max(1, waveNum || 1);
+    if (w <= 10) return 1 + (w - 1) * 0.06;
+    return 1.54 + (w - 10) * 0.07; // Uncapped continuous speed escalation past Wave 10
+  }
+
   spawnWave(waveNum) {
     this.waveBannerTimer = 2.0;
     this.wavePortalsSpawned = 0;
-    this.maxWavePortals = waveNum >= 4 ? 2 : 1;
-    this.portalSpawnTimer = Math.max(10, 20 - Math.floor((waveNum - 1) * 1.5));
+    this.maxWavePortals = waveNum < 4 ? 1 : (2 + Math.floor((waveNum - 4) / 3));
+    this.portalSpawnTimer = Math.max(4.5, 20 - Math.floor((waveNum - 1) * 1.5));
     this.platforms = this.buildWavePlatforms(waveNum);
-    const speedMult = 1 + Math.min(0.65, (waveNum - 1) * 0.06);
+    const speedMult = this.getWaveSpeedMult(waveNum);
 
     const configs = {
       1: [{ size: 5, x: 180, dir: 1 }],
@@ -672,8 +678,8 @@ class BubbleTroubleGame {
     if (list) {
       list.forEach((cfg) => this.createBall(cfg.size, cfg.x, this.ceilingY + 55, cfg.dir * speedMult));
     } else {
-      const giantCount = Math.min(4, 2 + Math.floor((waveNum - 3) / 2));
-      const extraMed = Math.min(3, waveNum - 3);
+      const giantCount = Math.min(7, 2 + Math.floor((waveNum - 3) / 2));
+      const extraMed = Math.min(6, waveNum - 3);
       for (let i = 0; i < giantCount; i++) {
         const bx = 95 + ((this.width - 190) * (i / Math.max(1, giantCount - 1)));
         this.createBall(5, bx, this.ceilingY + 55, (i % 2 === 0 ? 1 : -1) * speedMult);
@@ -826,11 +832,11 @@ class BubbleTroubleGame {
     }
     this.dashGhosts.length = ghostWrite;
 
-    // 2. Escalating Ceiling Portal Drops (capped at 1 extra bubble on Waves 1-3, max 2 on Wave 4+)
+    // 2. Escalating Ceiling Portal Drops (scales continuously on later waves)
     if (this.elapsedSec > 40 && this.wavePortalsSpawned < this.maxWavePortals) {
       this.portalSpawnTimer -= dt;
       if (this.portalSpawnTimer <= 0) {
-        const interval = Math.max(9.0, 20 - Math.floor(this.elapsedSec / 12));
+        const interval = Math.max(4.0, 20 - Math.floor(this.elapsedSec / 10));
         this.portalSpawnTimer = interval;
         this.wavePortalsSpawned += 1;
         const dropSize = this.elapsedSec > 115 ? 5 : (this.elapsedSec > 75 ? 4 : 3);
@@ -844,7 +850,7 @@ class BubbleTroubleGame {
       pt.timer -= dt;
       if (!pt.spawned && pt.timer <= 0.45) {
         pt.spawned = true;
-        const dirMult = (Math.random() > 0.5 ? 1 : -1) * (1 + Math.min(0.65, (this.wave - 1) * 0.06));
+        const dirMult = (Math.random() > 0.5 ? 1 : -1) * this.getWaveSpeedMult(this.wave);
         this.createBall(pt.size, pt.x, pt.y + 34, dirMult, 40);
         this.playTone(260, 480, 0.14, 'sine', 0.07);
       }
@@ -890,80 +896,88 @@ class BubbleTroubleGame {
     }
 
     // 4. Balls Physics, Platform Bounces & Player Collision
-    // Start 30% slower on Wave 1 (0.70x pace) and ramp smoothly to full 1.0x pace by Wave 5 or 60s elapsed
+    // Start 30% slower on Wave 1 (0.70x pace), reach 1.0x by Wave 5, then accelerate continuously past Wave 7
     const waveProgressPace = 0.70 + Math.max(0, this.wave - 1) * 0.075;
     const timeProgressPace = 0.70 + (this.elapsedSec / 60) * 0.30;
-    const wavePace = Math.min(1.0, Math.max(waveProgressPace, timeProgressPace));
+    const basePace = Math.min(1.0, Math.max(waveProgressPace, timeProgressPace));
+    const lateOverdrive = this.wave > 7 ? (this.wave - 7) * 0.035 : 0;
+    const wavePace = basePace + lateOverdrive;
     const timeScale = this.freezeTimer > 0 ? 0.35 : wavePace;
-    for (let i = 0; i < this.balls.length; i++) {
-      const ball = this.balls[i];
-      const spec = this.ballSpecs[ball.size];
-      const prevY = ball.y;
-      ball.vy += this.gravity * timeScale * dt;
-      ball.x += ball.vx * timeScale * dt;
-      ball.y += ball.vy * timeScale * dt;
-      ball.rot += ball.rotSpeed * timeScale * dt;
-      ball.pulse += dt * 4;
+    const subSteps = timeScale > 2.2 ? 3 : (timeScale > 1.25 ? 2 : 1);
+    const subDt = dt / subSteps;
+    let hitPlayer = false;
+    for (let s = 0; s < subSteps && !hitPlayer; s++) {
+      for (let i = 0; i < this.balls.length; i++) {
+        const ball = this.balls[i];
+        const spec = this.ballSpecs[ball.size];
+        const prevY = ball.y;
+        ball.vy += this.gravity * timeScale * subDt;
+        ball.x += ball.vx * timeScale * subDt;
+        ball.y += ball.vy * timeScale * subDt;
+        ball.rot += ball.rotSpeed * timeScale * subDt;
+        if (s === 0) ball.pulse += dt * 4;
 
-      // Wall bounce
-      if (ball.x - ball.r < 10) {
-        ball.x = 10 + ball.r;
-        ball.vx = Math.abs(ball.vx);
-      } else if (ball.x + ball.r > this.width - 10) {
-        ball.x = this.width - 10 - ball.r;
-        ball.vx = -Math.abs(ball.vx);
-      }
+        // Wall bounce
+        if (ball.x - ball.r < 10) {
+          ball.x = 10 + ball.r;
+          ball.vx = Math.abs(ball.vx);
+        } else if (ball.x + ball.r > this.width - 10) {
+          ball.x = this.width - 10 - ball.r;
+          ball.vx = -Math.abs(ball.vx);
+        }
 
-      // Ceiling clamp
-      if (ball.y - ball.r < this.ceilingY) {
-        ball.y = this.ceilingY + ball.r;
-        ball.vy = Math.abs(ball.vy) * 0.6;
-      }
+        // Ceiling clamp
+        if (ball.y - ball.r < this.ceilingY) {
+          ball.y = this.ceilingY + ball.r;
+          ball.vy = Math.abs(ball.vy) * 0.6;
+        }
 
-      // Floor bounce (consistent fair bounce height per size)
-      if (ball.y + ball.r >= this.floorY) {
-        ball.y = this.floorY - ball.r;
-        ball.vy = -spec.bounceVy;
-      }
+        // Floor bounce (consistent fair bounce height per size)
+        if (ball.y + ball.r >= this.floorY) {
+          ball.y = this.floorY - ball.r;
+          ball.vy = -spec.bounceVy;
+        }
 
-      // Arena energy platform bounces (balls rebound cleanly off top/bottom/sides)
-      for (let pIdx = 0; pIdx < this.platforms.length; pIdx++) {
-        const pf = this.platforms[pIdx];
-        const nearX = Math.max(pf.x, Math.min(pf.x + pf.w, ball.x));
-        const nearY = Math.max(pf.y, Math.min(pf.y + pf.h, ball.y));
-        const dx = ball.x - nearX;
-        const dy = ball.y - nearY;
-        if (dx * dx + dy * dy < ball.r * ball.r) {
-          if (prevY <= pf.y && ball.vy > 0) {
-            ball.y = pf.y - ball.r;
-            ball.vy = -Math.max(240, spec.bounceVy * 0.78);
-          } else if (prevY >= pf.y + pf.h && ball.vy < 0) {
-            ball.y = pf.y + pf.h + ball.r;
-            ball.vy = Math.abs(ball.vy) * 0.75;
-          } else if (ball.x < pf.x) {
-            ball.x = pf.x - ball.r;
-            ball.vx = -Math.abs(ball.vx);
-          } else {
-            ball.x = pf.x + pf.w + ball.r;
-            ball.vx = Math.abs(ball.vx);
+        // Arena energy platform bounces (balls rebound cleanly off top/bottom/sides)
+        for (let pIdx = 0; pIdx < this.platforms.length; pIdx++) {
+          const pf = this.platforms[pIdx];
+          const nearX = Math.max(pf.x, Math.min(pf.x + pf.w, ball.x));
+          const nearY = Math.max(pf.y, Math.min(pf.y + pf.h, ball.y));
+          const dx = ball.x - nearX;
+          const dy = ball.y - nearY;
+          if (dx * dx + dy * dy < ball.r * ball.r) {
+            if (prevY <= pf.y && ball.vy > 0) {
+              ball.y = pf.y - ball.r;
+              ball.vy = -Math.max(240, spec.bounceVy * 0.78);
+            } else if (prevY >= pf.y + pf.h && ball.vy < 0) {
+              ball.y = pf.y + pf.h + ball.r;
+              ball.vy = Math.abs(ball.vy) * 0.75;
+            } else if (ball.x < pf.x) {
+              ball.x = pf.x - ball.r;
+              ball.vx = -Math.abs(ball.vx);
+            } else {
+              ball.x = pf.x + pf.w + ball.r;
+              ball.vx = Math.abs(ball.vx);
+            }
           }
         }
-      }
 
-      // Player collision (forgiving core torso hitbox so visual grazes don't count as hits)
-      if (this.invincibleTimer <= 0) {
-        const px1 = this.player.x - 6;
-        const px2 = this.player.x + 6;
-        const py1 = this.player.y - 29;
-        const py2 = this.player.y - 5;
-        const cx = Math.max(px1, Math.min(px2, ball.x));
-        const cy = Math.max(py1, Math.min(py2, ball.y));
-        const dx = ball.x - cx;
-        const dy = ball.y - cy;
-        const hitR = Math.max(4, ball.r * 0.84 - 2);
-        if (dx * dx + dy * dy <= hitR * hitR) {
-          this.handlePlayerHit();
-          break;
+        // Player collision (forgiving core torso hitbox so visual grazes don't count as hits)
+        if (this.invincibleTimer <= 0) {
+          const px1 = this.player.x - 6;
+          const px2 = this.player.x + 6;
+          const py1 = this.player.y - 29;
+          const py2 = this.player.y - 5;
+          const cx = Math.max(px1, Math.min(px2, ball.x));
+          const cy = Math.max(py1, Math.min(py2, ball.y));
+          const dx = ball.x - cx;
+          const dy = ball.y - cy;
+          const hitR = Math.max(4, ball.r * 0.84 - 2);
+          if (dx * dx + dy * dy <= hitR * hitR) {
+            this.handlePlayerHit();
+            hitPlayer = true;
+            break;
+          }
         }
       }
     }
@@ -1092,7 +1106,7 @@ class BubbleTroubleGame {
     if (ball.size > 1) {
       const nextSize = ball.size - 1;
       const nextSpec = this.ballSpecs[nextSize];
-      const speedMult = 1 + Math.min(0.65, (this.wave - 1) * 0.06);
+      const speedMult = this.getWaveSpeedMult(this.wave);
       const splitVy = -Math.min(340, nextSpec.bounceVy * 0.68);
       this.balls.push({
         size: nextSize,
@@ -1118,11 +1132,12 @@ class BubbleTroubleGame {
       });
     }
 
-    // Power-up drop roll (~14% chance, skip during EMP mass-split to prevent spam)
-    if (!fromEmp && Math.random() < 0.14) {
+    // Power-up drop roll (~14% through Wave 10, tapers down to 7.5% on late waves; no extra lives past Wave 15)
+    const dropChance = this.wave <= 10 ? 0.14 : Math.max(0.075, 0.14 - (this.wave - 10) * 0.006);
+    if (!fromEmp && Math.random() < dropChance) {
       const roll = Math.random();
       let type = 'double';
-      if (this.lives < 3 && this.wave >= 3 && roll < 0.08) {
+      if (this.lives < 3 && this.wave >= 3 && this.wave <= 15 && roll < 0.08) {
         type = 'life';
       } else if (roll < 0.28) {
         type = 'double';
