@@ -1,6 +1,6 @@
 import { syncProfileWithDb } from './db-sync.js';
 import { authenticateWeb3Wallet, hasValidWeb3Session } from './auth-web3.js';
-import { TOKEN_CONTRACT_ADDRESS, NFT_CONTRACT_ADDRESS, TOKEN_1FLR_CONTRACT_ADDRESS, WALLETCONNECT_PROJECT_ID, web3Provider, realSigner, setWeb3Provider, setRealSigner } from './config.js';
+import { TOKEN_CONTRACT_ADDRESS, NFT_CONTRACT_ADDRESS, TOKEN_1FLR_CONTRACT_ADDRESS, WALLETCONNECT_PROJECT_ID, POLYGON_PUBLIC_RPCS, fetchPolygonJsonRpc, web3Provider, realSigner, setWeb3Provider, setRealSigner } from './config.js';
 // WalletConnect is loaded dynamically inside connectWeb3() to prevent
 // the esm.sh CDN fetch from crashing the entire module chain on mobile.
 import { sfx } from './audio.js';
@@ -590,34 +590,11 @@ export async function getDirectPolygonPOLBalance(address) {
     } catch (e) {}
   }
 
-  const rpcs = [
-    "https://polygon-bor-rpc.publicnode.com",
-    "https://1rpc.io/matic",
-    "https://rpc.ankr.com/polygon",
-    "https://polygon.drpc.org",
-    "https://polygon-mainnet.public.blastapi.io"
-  ];
-  for (const rpcUrl of rpcs) {
+  const result = await fetchPolygonJsonRpc('eth_getBalance', [address.toLowerCase(), 'latest'], 4000);
+  if (result) {
     try {
-      const resp = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'eth_getBalance',
-          params: [address.toLowerCase(), 'latest'],
-          id: 1
-        })
-      });
-      if (!resp.ok) continue;
-      const data = await resp.json();
-      if (data && data.result) {
-        const wei = BigInt(data.result);
-        return parseFloat(ethers.formatEther(wei));
-      }
-    } catch (rpcErr) {
-      console.warn(`Direct JSON-RPC ${rpcUrl} POL fetch failed:`, rpcErr);
-    }
+      return parseFloat(ethers.formatEther(BigInt(result)));
+    } catch (_) {}
   }
   return 0.0;
 }
@@ -628,7 +605,7 @@ export async function getDirectPolygonPGTBalance(address) {
   const pgtAddress = TOKEN_CONTRACT_ADDRESS || "0x701100D19b1a93672cfe7291EA455b4220631209";
   const cleanAddr = address.toLowerCase().replace('0x', '').padStart(64, '0');
   const dataHex = '0x70a08231' + cleanAddr; // balanceOf(address)
-  
+
   // 1. Try injected provider (MetaMask) fast-path if available
   if (typeof window !== 'undefined' && window.ethereum) {
     try {
@@ -642,34 +619,11 @@ export async function getDirectPolygonPGTBalance(address) {
     } catch (e) {}
   }
 
-  const rpcs = [
-    "https://polygon-bor-rpc.publicnode.com",
-    "https://1rpc.io/matic",
-    "https://rpc.ankr.com/polygon",
-    "https://polygon.drpc.org",
-    "https://polygon-mainnet.public.blastapi.io"
-  ];
-  for (const rpcUrl of rpcs) {
+  const result = await fetchPolygonJsonRpc('eth_call', [{ to: pgtAddress, data: dataHex }, 'latest'], 4000);
+  if (result) {
     try {
-      const resp = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'eth_call',
-          params: [{ to: pgtAddress, data: dataHex }, 'latest'],
-          id: 1
-        })
-      });
-      if (!resp.ok) continue;
-      const resData = await resp.json();
-      if (resData && resData.result && resData.result !== '0x') {
-        const wei = BigInt(resData.result);
-        return parseFloat(ethers.formatUnits(wei, 18));
-      }
-    } catch (rpcErr) {
-      console.warn(`Direct JSON-RPC ${rpcUrl} PGT fetch failed:`, rpcErr);
-    }
+      return parseFloat(ethers.formatUnits(BigInt(result), 18));
+    } catch (_) {}
   }
   return 0.0;
 }
@@ -681,34 +635,12 @@ export async function getDirectPolygon1FLRBalance(address) {
   if (!flrAddress || flrAddress.length !== 42) return 0.0;
   const cleanAddr = address.toLowerCase().replace('0x', '').padStart(64, '0');
   const dataHex = '0x70a08231' + cleanAddr; // balanceOf(address)
-  
-  const rpcs = [
-    "https://polygon-bor-rpc.publicnode.com",
-    "https://rpc.ankr.com/polygon",
-    "https://polygon.drpc.org",
-    "https://polygon-mainnet.public.blastapi.io"
-  ];
-  for (const rpcUrl of rpcs) {
+
+  const result = await fetchPolygonJsonRpc('eth_call', [{ to: flrAddress, data: dataHex }, 'latest'], 4000);
+  if (result) {
     try {
-      const resp = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          method: 'eth_call',
-          params: [{ to: flrAddress, data: dataHex }, 'latest'],
-          id: 1
-        })
-      });
-      if (!resp.ok) continue;
-      const resData = await resp.json();
-      if (resData && resData.result && resData.result !== '0x') {
-        const wei = BigInt(resData.result);
-        return parseFloat(ethers.formatUnits(wei, 18));
-      }
-    } catch (rpcErr) {
-      console.warn(`Direct JSON-RPC ${rpcUrl} 1FLR fetch failed:`, rpcErr);
-    }
+      return parseFloat(ethers.formatUnits(BigInt(result), 18));
+    } catch (_) {}
   }
   return 0.0;
 }
@@ -990,7 +922,7 @@ export async function connectWeb3(isAutoConnect = false, forceWalletConnect = fa
                       chainId: '0x89',
                       chainName: 'Polygon Mainnet',
                       nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
-                      rpcUrls: ['https://polygon-bor-rpc.publicnode.com', 'https://1rpc.io/matic'],
+                      rpcUrls: POLYGON_PUBLIC_RPCS.slice(0, 2),
                       blockExplorerUrls: ['https://polygonscan.com/']
                     }]
                   });
@@ -1187,3 +1119,146 @@ export function getGuestBannerCtaHtml(potentialPgt = 0) {
   return `<button type="button" onclick="if(window.exitGameFullscreen)window.exitGameFullscreen(); if(window.openModal)window.openModal('wallet');" style="width:100%; margin:0.45rem 0 0.5rem 0; background:linear-gradient(135deg, #00f0ff 0%, #8b5cf6 100%); color:#050814; border:none; border-radius:8px; padding:0.55rem 0.85rem; font-size:0.82rem; font-weight:900; cursor:pointer; box-shadow:0 0 16px rgba(0,240,255,0.35); line-height:1.25;">${label}</button>`;
 }
 window.getGuestBannerCtaHtml = getGuestBannerCtaHtml;
+
+// --- Reusable Themed Confirmation Dialog ---
+let _activeConfirmResolve = null;
+
+function _closeConfirmDialog(result) {
+  const modal = document.getElementById('modal-confirm-dialog');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.style.display = 'none';
+    modal.style.pointerEvents = 'none';
+    if (modal.parentElement !== document.body) {
+      document.body.appendChild(modal);
+    }
+  }
+  const resolver = _activeConfirmResolve;
+  _activeConfirmResolve = null;
+  if (typeof resolver === 'function') {
+    resolver(Boolean(result));
+  }
+}
+
+export function confirmDialog({
+  title = 'Confirm Action',
+  message = '',
+  details = [],
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
+  tone = 'primary'
+} = {}) {
+  if (typeof document === 'undefined') return Promise.resolve(false);
+
+  // Cancel any superseded pending dialog cleanly
+  if (_activeConfirmResolve) {
+    _closeConfirmDialog(false);
+  }
+
+  const safeTone = (tone === 'warning' || tone === 'danger') ? tone : 'primary';
+
+  let modal = document.getElementById('modal-confirm-dialog');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'modal-confirm-dialog';
+    modal.className = 'modal-overlay';
+    modal.style.display = 'none';
+    modal.style.pointerEvents = 'none';
+    modal.addEventListener('click', (ev) => {
+      if (ev.target === modal) _closeConfirmDialog(false);
+    });
+    document.body.appendChild(modal);
+  }
+
+  const detailsHtml = Array.isArray(details) && details.length > 0
+    ? `<div class="confirm-dialog-details">
+        ${details.map(item => {
+          if (item && typeof item === 'object' && 'label' in item) {
+            return `<div class="confirm-dialog-detail-row">
+              <span class="confirm-dialog-detail-label">${escapeHtml(item.label)}</span>
+              <span class="confirm-dialog-detail-value">${escapeHtml(item.value)}</span>
+            </div>`;
+          }
+          return `<div class="confirm-dialog-detail-row"><span class="confirm-dialog-detail-value" style="text-align:left; font-weight:600; color:#cbd5e1;">${escapeHtml(String(item || ''))}</span></div>`;
+        }).join('')}
+      </div>`
+    : '';
+
+  modal.innerHTML = `
+    <div class="confirm-dialog-card tone-${safeTone}" role="dialog" aria-modal="true">
+      <button type="button" id="confirm-dialog-close-btn" class="btn-modal-close" style="position:absolute; top:0.85rem; right:0.85rem; background:none; border:none; color:var(--text-dim); font-size:1.5rem; cursor:pointer; line-height:1;" title="Cancel">&times;</button>
+      <h3 class="confirm-dialog-title">${escapeHtml(title)}</h3>
+      ${message ? `<p class="confirm-dialog-message">${escapeHtml(message)}</p>` : ''}
+      ${detailsHtml}
+      <div class="confirm-dialog-actions">
+        <button type="button" id="confirm-dialog-cancel-btn" class="confirm-dialog-btn confirm-dialog-btn-cancel">${escapeHtml(cancelText)}</button>
+        <button type="button" id="confirm-dialog-ok-btn" class="confirm-dialog-btn confirm-dialog-btn-confirm tone-${safeTone}">${escapeHtml(confirmText)}</button>
+      </div>
+    </div>
+  `;
+
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+  const targetParent = fsEl || document.body;
+  if (modal.parentElement !== targetParent) {
+    targetParent.appendChild(modal);
+  }
+
+  modal.classList.add('active');
+  modal.style.display = 'flex';
+  modal.style.pointerEvents = 'auto';
+
+  return new Promise((resolve) => {
+    _activeConfirmResolve = resolve;
+    const closeBtn = modal.querySelector('#confirm-dialog-close-btn');
+    const cancelBtn = modal.querySelector('#confirm-dialog-cancel-btn');
+    const okBtn = modal.querySelector('#confirm-dialog-ok-btn');
+    if (closeBtn) closeBtn.addEventListener('click', () => _closeConfirmDialog(false), { once: true });
+    if (cancelBtn) cancelBtn.addEventListener('click', () => _closeConfirmDialog(false), { once: true });
+    if (okBtn) {
+      okBtn.addEventListener('click', () => _closeConfirmDialog(true), { once: true });
+      setTimeout(() => { try { okBtn.focus(); } catch (_) {} }, 20);
+    }
+  });
+}
+if (typeof window !== 'undefined') {
+  window.confirmDialog = confirmDialog;
+}
+
+// --- Global Escape Key Handler for Active Modals ---
+if (typeof document !== 'undefined' && !window._polyGlobalEscBound) {
+  window._polyGlobalEscBound = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+
+    // Priority 1: Confirm dialog
+    const confirmModal = document.getElementById('modal-confirm-dialog');
+    if (confirmModal && confirmModal.classList.contains('active')) {
+      e.preventDefault();
+      _closeConfirmDialog(false);
+      return;
+    }
+
+    // Priority 2: Starship Hangar modal
+    const hangarModal = document.getElementById('modal-astro-hangar');
+    if (hangarModal && hangarModal.classList.contains('active')) {
+      e.preventDefault();
+      if (window.PolyHangar && typeof window.PolyHangar.closeHangarModal === 'function') {
+        window.PolyHangar.closeHangarModal();
+      } else {
+        closeModal('astro-hangar');
+      }
+      return;
+    }
+
+    // Priority 3: Topmost active generic modal overlay
+    const activeModals = Array.from(document.querySelectorAll('.modal-overlay.active')).filter(
+      el => el.id && el.id.startsWith('modal-') && el.id !== 'modal-confirm-dialog' && el.id !== 'modal-astro-hangar'
+    );
+    if (activeModals.length > 0) {
+      const topModal = activeModals[activeModals.length - 1];
+      const modalId = topModal.id.replace(/^modal-/, '');
+      e.preventDefault();
+      closeModal(modalId);
+    }
+  });
+}

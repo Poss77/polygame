@@ -1,7 +1,7 @@
-import { realSigner, setRealSigner, setWeb3Provider, NFT_CONTRACT_ADDRESS, supabase } from '../core/config.js';
+import { realSigner, setRealSigner, setWeb3Provider, NFT_CONTRACT_ADDRESS, POLYGON_PUBLIC_RPCS, supabase } from '../core/config.js';
 import { sfx } from '../core/audio.js';
 import { appState } from '../core/state.js';
-import { triggerToast, openModal, closeModal } from '../core/ui.js';
+import { triggerToast, openModal, closeModal, confirmDialog } from '../core/ui.js';
 import { executeAuthenticatedRpc, ensureValidSupabaseSession } from '../core/auth-web3.js';
 
 async function extractEdgeFunctionError(data, err, fallbackMsg) {
@@ -702,12 +702,18 @@ export async function requestFreeNftMint(nftId, nftName) {
 
   const pid = typeof appState.getPlayerId === 'function' ? appState.getPlayerId() : appState.state.playerId;
   const shortWallet = `${wallet.slice(0, 6)}...${wallet.slice(-4)}`;
-  const confirmed = window.confirm(
-    `Request a FREE on-chain Polygon mint for "${nftName || nftId}"?\n\n` +
-    `Recipient Wallet: ${shortWallet}\n` +
-    `Cost: 0 POL (Admin covers gas)\n\n` +
-    `Note: The in-game copy will be escrowed (removed from in-game inventory) immediately while Admin approves and mints it to your Polygon wallet.`
-  );
+  const confirmed = await confirmDialog({
+    title: '🚀 Free On-Chain Polygon Mint',
+    message: `Request a free on-chain Polygon mint for "${nftName || nftId}"?`,
+    details: [
+      { label: 'Recipient Wallet', value: shortWallet },
+      { label: 'Cost', value: '0 POL (Admin covers gas)' },
+      'The in-game copy will be escrowed (removed from in-game inventory) immediately while Admin approves and mints it to your Polygon wallet.'
+    ],
+    confirmText: 'Submit Mint Request',
+    cancelText: 'Cancel',
+    tone: 'primary'
+  });
   if (!confirmed) return;
 
   _isSubmittingMintRequest = true;
@@ -2067,7 +2073,17 @@ export async function buyOnsiteNft(nftId) {
     return;
   }
 
-  const confirmed = confirm(`Purchase ${nft.name} for ${(cost).toLocaleString()} PGT?\n\nEffect: Permanently doubles (2x) the spawn probability of Quantum Relics across all arcade games and PolySpace missions!`);
+  const confirmed = await confirmDialog({
+    title: `🛒 Purchase ${nft.name}`,
+    message: `Confirm purchasing ${nft.name} using your PGT balance.`,
+    details: [
+      { label: 'Cost', value: `${cost.toLocaleString()} PGT` },
+      { label: 'Effect', value: 'Permanently doubles (2x) Quantum Relic spawn odds across arcade games and PolySpace missions' }
+    ],
+    confirmText: `Buy for ${cost.toLocaleString()} PGT`,
+    cancelText: 'Cancel',
+    tone: 'primary'
+  });
   if (!confirmed) return;
 
   const client = supabase || window.supabaseClient;
@@ -2162,11 +2178,7 @@ export async function getOwnedTokensDetailedFromChain(address) {
   let balance = 0n;
   let provider = null;
 
-  const rpcList = [
-    "https://polygon-bor-rpc.publicnode.com",
-    "https://polygon.drpc.org",
-    "https://1rpc.io/matic"
-  ];
+  const rpcList = POLYGON_PUBLIC_RPCS;
 
   if (window.ethers) {
     // Priority 0: Direct browser provider via MetaMask (avoids public RPC rate-limits and CORS)

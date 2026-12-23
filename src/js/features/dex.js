@@ -5,15 +5,10 @@
  * Uses lightweight JSON-RPC with multi-endpoint failover & DexScreener/Chainlink pricing (0 gas, 0 MetaMask popups).
  */
 
-import { TOKEN_CONTRACT_ADDRESS } from '../core/config.js';
+import { TOKEN_CONTRACT_ADDRESS, POLYGON_PUBLIC_RPCS, fetchPolygonJsonRpc } from '../core/config.js';
 
-// Fallback Polygon JSON-RPC Endpoints (High-reliability CORS public endpoints)
-export const POLYGON_RPC_ENDPOINTS = [
-  'https://polygon-bor-rpc.publicnode.com',
-  'https://1rpc.io/matic',
-  'https://polygon.llamarpc.com',
-  'https://rpc.ankr.com/polygon'
-];
+// Fallback Polygon JSON-RPC Endpoints (Centralized in config.js)
+export const POLYGON_RPC_ENDPOINTS = POLYGON_PUBLIC_RPCS;
 
 // DEX Contract Registries on Polygon (Chain ID 137)
 export const DEX_CONFIG = {
@@ -69,33 +64,7 @@ const POOL_USD_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
  * Execute raw JSON-RPC eth_call with automatic multi-endpoint failover
  */
 async function rpcCall(toAddress, dataHex) {
-  for (const rpcUrl of POLYGON_RPC_ENDPOINTS) {
-    try {
-      const payload = {
-        jsonrpc: '2.0',
-        id: Math.floor(Math.random() * 100000),
-        method: 'eth_call',
-        params: [{ to: toAddress, data: dataHex }, 'latest']
-      };
-
-      const resp = await fetch(rpcUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-
-      if (!resp.ok) continue;
-      const json = await resp.json();
-      if (json && json.result && json.result !== '0x') {
-        return json.result;
-      }
-    } catch (err) {
-      // Try next RPC endpoint on network failure
-    }
-  }
-  return null;
+  return fetchPolygonJsonRpc('eth_call', [{ to: toAddress, data: dataHex }, 'latest'], 4000);
 }
 
 let cachedPolPrice = { usd: 0.058, timestamp: 0 };

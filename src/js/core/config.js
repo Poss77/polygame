@@ -10,7 +10,44 @@ export const WALLETCONNECT_PROJECT_ID = "00950c9a536e980dd84dbc015411baa7";
 export const ADMIN_WALLET_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // Master Admin Wallet
 export const VAULT_RECEIVER_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // 50% Treasury Pool (Master Admin)
 export const BURN_RECEIVER_ADDRESS = "0x000000000000000000000000000000000000dEaD"; // 50% Deflationary Burn
-export const APP_VERSION = "1.6.122"; // Add Starship NFT post-mint preview reveal showcase
+export const APP_VERSION = "1.6.123"; // UX confirm modal, Esc close, unified Polygon RPCs with timeouts, and security/RPC hygiene
+
+// Unified High-Reliability Polygon Public JSON-RPC Endpoints (CORS-friendly, zero API key required)
+export const POLYGON_PUBLIC_RPCS = [
+  "https://polygon-bor-rpc.publicnode.com",
+  "https://polygon.drpc.org",
+  "https://1rpc.io/matic",
+  "https://polygon.llamarpc.com"
+];
+
+/**
+ * Executes a Polygon JSON-RPC POST request with automatic endpoint failover and AbortController timeout.
+ * Returns `data.result` on success, or `null` if all endpoints fail/timeout.
+ */
+export async function fetchPolygonJsonRpc(method, params = [], timeoutMs = 4000) {
+  for (const rpcUrl of POLYGON_PUBLIC_RPCS) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const resp = await fetch(rpcUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        ...(controller ? { signal: controller.signal } : {})
+      });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      if (data && !data.error && data.result !== undefined && data.result !== null && data.result !== '0x') {
+        return data.result;
+      }
+    } catch (_) {
+      // Fail over to next RPC endpoint on timeout or network error
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  return null;
+}
 
 // Development / Debug Flag
 export const POLY_DEBUG = (typeof window !== 'undefined' && (Boolean(window.POLY_DEBUG) || window.location?.search?.includes('debug=true')));

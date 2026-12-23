@@ -126,7 +126,7 @@ export async function syncWithdrawModalUI() {
           ], realSigner);
           const isUsed = await checkContract.usedNonces(lastWithdrawal.nonce);
           if (!isUsed) {
-            console.log(`[Withdraw] Found unconsumed withdrawal for nonce ${lastWithdrawal.nonce} (${lastWithdrawal.amount} PGT). Auto-refunding...`);
+            if (window.POLY_DEBUG) console.log(`[Withdraw] Found unconsumed withdrawal for nonce ${lastWithdrawal.nonce} (${lastWithdrawal.amount} PGT). Auto-refunding...`);
             const { data: refData } = await supabase.functions.invoke('withdraw-pgt', {
               body: {
                 action: 'refund',

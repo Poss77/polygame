@@ -5,7 +5,7 @@
 // ==============================================================================
 
 import { triggerToast, openModal, closeModal, escapeHtml } from '../core/ui.js';
-import { STARSHIP_CONTRACT_ADDRESS, TOKEN_CONTRACT_ADDRESS, ADMIN_WALLET_ADDRESS, setRealSigner, setWeb3Provider } from '../core/config.js';
+import { STARSHIP_CONTRACT_ADDRESS, TOKEN_CONTRACT_ADDRESS, ADMIN_WALLET_ADDRESS, POLYGON_PUBLIC_RPCS, setRealSigner, setWeb3Provider } from '../core/config.js';
 
 // --- ALPHA AUTHORIZED IDENTIFIERS ---
 export const POSS_WALLET_ADDRESS = "0x92206284cae2b1be18c8bcc9042ee5cd3cfcd7a5".toLowerCase();
@@ -729,12 +729,7 @@ export async function syncFleetFromChain(userAddress = null, showToast = false) 
       "function getStarshipStats(uint256 tokenId) external view returns (tuple(uint256 dna, uint8 rapidFireLevel, uint8 plasmaDamageLevel, uint8 overdriveLevel, uint8 missilePodLevel, uint8 shipTier, uint256 mintedAt, string name))"
     ];
 
-    const fallbackRpcs = [
-      "https://polygon-bor-rpc.publicnode.com",
-      "https://polygon.drpc.org",
-      "https://polygon-rpc.com",
-      "https://1rpc.io/matic"
-    ];
+    const fallbackRpcs = POLYGON_PUBLIC_RPCS;
 
     let contract = null;
     let tokenIds = null;

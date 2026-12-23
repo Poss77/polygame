@@ -1,6 +1,6 @@
 import { sfx } from '../core/audio.js';
 import { appState } from '../core/state.js';
-import { openModal, closeModal, triggerToast } from '../core/ui.js';
+import { openModal, closeModal, triggerToast, confirmDialog } from '../core/ui.js';
 import { supabase, SUPABASE_URL, SUPABASE_KEY, TURNSTILE_SITE_KEY } from '../core/config.js';
 import { fetchUserTotalPgtLiquidity } from './dex.js';
 import { ensureValidSupabaseSession, executeAuthenticatedRpc } from '../core/auth-web3.js';
@@ -1257,7 +1257,18 @@ export async function requestVipFaucetPayout() {
     return;
   }
 
-  const confirmed = window.confirm(`Request ${requestedAmount.toFixed(4)} POL on-chain payout to wallet ${destWallet}?\n\nMaster Admin will review and execute the transfer directly to your wallet on Polygon (Admin pays gas fee).`);
+  const confirmed = await confirmDialog({
+    title: '💎 Request POL On-Chain Payout',
+    message: 'Master Admin will review and execute this transfer directly to your linked Polygon wallet.',
+    details: [
+      { label: 'Amount', value: `${requestedAmount.toFixed(4)} POL` },
+      { label: 'Recipient Wallet', value: `${destWallet.slice(0, 8)}...${destWallet.slice(-6)}` },
+      { label: 'Gas Fee', value: 'Covered by Admin' }
+    ],
+    confirmText: 'Request Payout',
+    cancelText: 'Cancel',
+    tone: 'warning'
+  });
   if (!confirmed) return;
 
   isVipPayoutInProgress = true;

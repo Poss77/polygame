@@ -4,7 +4,7 @@
 // ==============================================================================
 
 import { appState } from '../core/state.js';
-import { supabase } from '../core/config.js';
+import { supabase, POLYGON_PUBLIC_RPCS } from '../core/config.js';
 import { triggerToast } from '../core/ui.js';
 import { executeAuthenticatedRpc } from '../core/auth-web3.js';
 
@@ -1096,12 +1096,7 @@ export async function getOwnedRelicsFromChain(address) {
     return {};
   }
 
-  const rpcList = [
-    "https://polygon-bor-rpc.publicnode.com",
-    "https://polygon.drpc.org",
-    "https://polygon-rpc.com",
-    "https://1rpc.io/matic"
-  ];
+  const rpcList = POLYGON_PUBLIC_RPCS;
 
   const contractAbi = [
     "function balanceOf(address account) view returns (uint256)",
