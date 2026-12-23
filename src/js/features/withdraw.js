@@ -459,6 +459,17 @@ export async function executeWithdrawPGT() {
     await tx.wait();
     activeNonce = null; // On-chain mint confirmed; prevent any rollback
 
+    // Best-effort save of on-chain tx hash for the public PolygonScan withdrawal history ledger
+    try {
+      const confirmedTxHash = tx && tx.hash ? String(tx.hash) : null;
+      if (confirmedTxHash && nonce) {
+        executeAuthenticatedRpc('record_withdrawal_tx_hash', {
+          p_nonce: Number(nonce),
+          p_tx_hash: confirmedTxHash
+        }).catch(() => {});
+      }
+    } catch (_) {}
+
     // Deduct off-chain balance locally (Edge function already updated DB atomically)
     appState.update({
       balancePgt: typeof result.newBalance === 'number' ? result.newBalance : (offChainBalance - amount)

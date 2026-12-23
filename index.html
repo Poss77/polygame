@@ -538,7 +538,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.123">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.124">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -744,7 +744,14 @@ twq('config','ri5fg');
         <!-- Split Editorial Hero -->
         <div class="obsidian-hero">
           <div>
-            <span class="hero-eyebrow">Free-to-play on Polygon</span>
+            <div class="hero-top-row">
+              <span class="hero-eyebrow" style="margin-bottom: 0;">Free-to-play on Polygon</span>
+              <button type="button" id="btn-homepage-tx-history" class="hero-tx-history-link" onclick="window.openPayoutHistoryModal && window.openPayoutHistoryModal()" title="View verified on-chain POL &amp; PGT withdrawal history on PolygonScan">
+                <span class="live-dot"></span>
+                <span>🧾 Transaction History</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
             <h1>Arcade games that pay real PGT. Zero deposit.</h1>
             <p class="obsidian-hero-sub">
               Jump into 10 skill-based retro games, claim the 24h faucet, collect Quantum Relics, and withdraw straight to Polygon.
@@ -5072,7 +5079,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.123</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.124</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5785,7 +5792,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.123"></script>
+  <script type="module" src="src/js/app.js?v=1.6.124"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">
@@ -6170,6 +6177,31 @@ twq('config','ri5fg');
           Confirm Purchase
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Public Privacy-Safe POL & PGT Withdrawal Transaction History -->
+  <div class="modal-overlay" id="modal-payout-history" onclick="if(event.target === this) closeModal('payout-history');" style="display: none; pointer-events: none;">
+    <div class="modal-content payout-history-modal-card">
+      <div class="modal-header payout-history-header">
+        <div>
+          <h3 class="modal-title" style="margin: 0; font-size: 1.2rem; color: #fff; display: flex; align-items: center; gap: 0.45rem;">
+            🧾 Verified Withdrawal History
+          </h3>
+          <p class="payout-history-subtitle">
+            Anonymized POL &amp; PGT payouts — zero usernames or wallet addresses shown. Verify directly on PolygonScan.
+          </p>
+        </div>
+        <button class="btn-modal-close" onclick="closeModal('payout-history')" style="background: none; border: none; font-size: 1.6rem; color: var(--text-muted); cursor: pointer; line-height: 1;" title="Close">&times;</button>
+      </div>
+      <div class="modal-body payout-history-body">
+        <div id="payout-history-summary" class="payout-history-summary-grid"></div>
+        <div id="payout-history-filters" class="payout-history-filters"></div>
+        <div id="payout-history-table-wrap" class="payout-history-table-wrap">
+          <div class="payout-history-state">Loading verified withdrawal history...</div>
+        </div>
+      </div>
+      <div id="payout-history-pagination" class="payout-history-pagination"></div>
     </div>
   </div>
 

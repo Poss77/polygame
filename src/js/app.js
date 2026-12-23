@@ -33,6 +33,7 @@ import './utils/confetti.js';
 import './core/anti-bot.js';
 import './features/arcade-security.js';
 import './features/messages.js';
+import './features/payout-history.js';
 import './features/daily-hub.js';
 import './features/wordle.js';
 import './features/sudoku.js';
