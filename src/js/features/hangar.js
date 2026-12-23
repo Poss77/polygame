@@ -972,6 +972,7 @@ let activeFleet = [];
 let selectedFleetIndex = 0;
 let demoShip = null;
 let isMintingStarship = false;
+let mintRevealState = null; // null | { phase: 'forging', txHash } | { phase: 'revealed', ship, txHash }
 
 // Dedicated Fleet Filtering, Search, & Sorting State
 let fleetFilterRarity = 'all'; // 'all' | 'Mythic' | 'Legendary' | 'Epic' | 'Rare' | 'equipped' | 't3'
@@ -1146,6 +1147,7 @@ export function openHangarModal() {
 }
 
 export function closeHangarModal() {
+  mintRevealState = null;
   if (hangarAnimFrame) {
     cancelAnimationFrame(hangarAnimFrame);
     hangarAnimFrame = null;
@@ -1160,6 +1162,169 @@ export function closeHangarModal() {
       document.body.appendChild(modal);
     }
   }
+}
+
+function ensureHangarModalVisible() {
+  const modal = document.getElementById('modal-astro-hangar');
+  if (!modal) return;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+  const targetParent = fsEl || document.body;
+  if (modal.parentElement !== targetParent) {
+    targetParent.appendChild(modal);
+  }
+  modal.classList.add('active');
+  modal.style.display = 'flex';
+  modal.style.pointerEvents = 'auto';
+}
+
+function getTraitRarityFlags(dna) {
+  const num = parseInt(dna, 10) || 482915;
+  const chassisPts  = [10, 10, 14, 14, 18];
+  const wingsPts    = [10, 10, 14, 14, 18];
+  const palPts      = [10, 14, 18, 14, 10];
+  const canopyPts   = [14, 10, 10, 18];
+  const thrusterPts = [10, 10, 14, 18];
+  const decalPts    = [10, 18, 14, 10];
+
+  return {
+    chassis:  chassisPts[num % 5] === 18,
+    wings:    wingsPts[Math.floor(num / 10) % 5] === 18,
+    palette:  palPts[Math.floor(num / 100) % 5] === 18,
+    canopy:   canopyPts[Math.floor(num / 1000) % 4] === 18,
+    thruster: thrusterPts[Math.floor(num / 10000) % 4] === 18,
+    decal:    decalPts[Math.floor(num / 100000) % 4] === 18
+  };
+}
+
+async function extractMintedShipFromReceipt(receipt, contract) {
+  if (!receipt || !Array.isArray(receipt.logs) || !contract || !contract.interface) return null;
+  const targetContract = String(STARSHIP_CONTRACT_ADDRESS || '').toLowerCase();
+  const zeroAddr = (window.ethers && window.ethers.ZeroAddress
+    ? window.ethers.ZeroAddress
+    : '0x0000000000000000000000000000000000000000').toLowerCase();
+
+  let fallbackTokenId = null;
+
+  for (const log of receipt.logs) {
+    if (!log || String(log.address || '').toLowerCase() !== targetContract) continue;
+    let parsed = null;
+    try {
+      parsed = contract.interface.parseLog(log);
+    } catch (_) {
+      parsed = null;
+    }
+    if (!parsed) continue;
+
+    if (parsed.name === 'StarshipMinted') {
+      const tokenId = Number(parsed.args?.tokenId || 0);
+      const shipDna = Number(parsed.args?.dna || 0);
+      if (tokenId > 0 && shipDna > 0) {
+        const shipRarity = getStarshipRarity(shipDna);
+        return {
+          tokenId,
+          dna: shipDna,
+          name: formatCanonicalShipName(parsed.args?.name, tokenId),
+          rapidFireLevel: 1,
+          plasmaDamageLevel: 1,
+          overdriveLevel: 1,
+          missilePodLevel: 1,
+          shipTier: Number(parsed.args?.tier || 1),
+          rarity: shipRarity.tier,
+          baseEarnMultiplier: shipRarity.baseEarnMultiplier
+        };
+      }
+    }
+
+    if (parsed.name === 'Transfer' && fallbackTokenId === null) {
+      const fromAddr = String(parsed.args?.from || '').toLowerCase();
+      if (fromAddr === zeroAddr) {
+        const candidateId = Number(parsed.args?.tokenId || 0);
+        if (candidateId > 0) fallbackTokenId = candidateId;
+      }
+    }
+  }
+
+  if (fallbackTokenId && typeof contract.getStarshipStats === 'function') {
+    try {
+      const stats = await contract.getStarshipStats(fallbackTokenId);
+      const shipDna = Number(stats.dna || 0);
+      if (shipDna > 0) {
+        const shipRarity = getStarshipRarity(shipDna);
+        return {
+          tokenId: fallbackTokenId,
+          dna: shipDna,
+          name: formatCanonicalShipName(stats.name, fallbackTokenId),
+          rapidFireLevel: Number(stats.rapidFireLevel || 1),
+          plasmaDamageLevel: Number(stats.plasmaDamageLevel || 1),
+          overdriveLevel: Number(stats.overdriveLevel || 1),
+          missilePodLevel: Number(stats.missilePodLevel || 1),
+          shipTier: Number(stats.shipTier || 1),
+          rarity: shipRarity.tier,
+          baseEarnMultiplier: shipRarity.baseEarnMultiplier
+        };
+      }
+    } catch (err) {
+      console.warn('[Hangar] Fallback getStarshipStats after mint failed:', err);
+    }
+  }
+
+  return null;
+}
+
+function showMintForging(txHash = null) {
+  mintRevealState = { phase: 'forging', txHash };
+  ensureHangarModalVisible();
+  renderHangarModalUI();
+}
+
+export function showMintReveal(ship, txHash = null) {
+  if (!ship || !ship.dna) {
+    mintRevealState = null;
+    renderHangarModalUI();
+    return;
+  }
+  mintRevealState = { phase: 'revealed', ship, txHash };
+  selectedShipTokenId = ship.tokenId || ship.dna;
+
+  try {
+    const rarity = getStarshipRarity(ship.dna);
+    if (rarity.tier === 'Mythic' || rarity.tier === 'Legendary') {
+      if (window.sfx && typeof window.sfx.playRelicFanfare === 'function') {
+        window.sfx.playRelicFanfare();
+      }
+    } else if (window.sfx && typeof window.sfx.playSuccess === 'function') {
+      window.sfx.playSuccess();
+    }
+  } catch (_) {}
+
+  ensureHangarModalVisible();
+  renderHangarModalUI();
+}
+
+export function dismissMintReveal(equipShip = false) {
+  const revealedShip = mintRevealState?.ship || null;
+  mintRevealState = null;
+
+  if (revealedShip) {
+    selectedShipTokenId = revealedShip.tokenId || revealedShip.dna;
+    const filtered = getFilteredAndSortedFleet();
+    const isVisibleInFilter = filtered.some(
+      s => Number(s.tokenId) === Number(revealedShip.tokenId) || (s.dna && s.dna === revealedShip.dna)
+    );
+    if (!isVisibleInFilter) {
+      fleetFilterRarity = 'all';
+      fleetSearchQuery = '';
+    }
+
+    if (equipShip && !revealedShip.isDemo && revealedShip.tokenId > 0) {
+      setEquippedStarship(revealedShip);
+      const rarity = getStarshipRarity(revealedShip.dna);
+      const mult = getShipEffectiveMultiplier(revealedShip);
+      triggerToast(`🚀 Starship "${revealedShip.name}" [${rarity.badge}] is now equipped! ⚡ ${mult.toFixed(2)}x PGT Boost Active.`, 'success');
+    }
+  }
+
+  renderHangarModalUI();
 }
 
 // Sync modal position if user toggles or exits HTML5 native fullscreen (e.g. presses ESC)
@@ -1218,7 +1383,8 @@ function startHangarCanvasLoop() {
   }
 
   const animate = () => {
-    const canvas = document.getElementById('hangar-ship-canvas');
+    const isRevealMode = !!(mintRevealState && mintRevealState.phase === 'revealed' && mintRevealState.ship);
+    const canvas = document.getElementById(isRevealMode ? 'hangar-reveal-canvas' : 'hangar-ship-canvas');
     if (!canvas) {
       hangarAnimFrame = null;
       return;
@@ -1231,6 +1397,60 @@ function startHangarCanvasLoop() {
 
     hangarAnimTime++;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (isRevealMode) {
+      const ship = mintRevealState.ship;
+      const rarity = getStarshipRarity(ship.dna);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      // Deep space backdrop + radial rarity aura glow
+      ctx.fillStyle = '#030712';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const pulse = 0.85 + Math.sin(hangarAnimTime * 0.06) * 0.15;
+      const auraRadius = Math.max(canvas.width, canvas.height) * 0.48 * pulse;
+      const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, auraRadius);
+      aura.addColorStop(0, `${rarity.color}44`);
+      aura.addColorStop(0.45, `${rarity.color}18`);
+      aura.addColorStop(1, 'rgba(3, 7, 18, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle cyber grid
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.07)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // Rarity-colored corner reticles
+      ctx.strokeStyle = rarity.color;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 2;
+      const rLen = 14;
+      ctx.beginPath(); ctx.moveTo(10, 10 + rLen); ctx.lineTo(10, 10); ctx.lineTo(10 + rLen, 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10, canvas.height - 10 - rLen); ctx.lineTo(10, canvas.height - 10); ctx.lineTo(10 + rLen, canvas.height - 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(canvas.width - 10 - rLen, canvas.height - 10); ctx.lineTo(canvas.width - 10, canvas.height - 10); ctx.lineTo(canvas.width - 10, canvas.height - 10 - rLen); ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      renderProceduralShip(
+        ctx,
+        cx,
+        cy,
+        ship.dna,
+        1.85,
+        0,
+        hangarAnimTime,
+        false
+      );
+
+      hangarAnimFrame = requestAnimationFrame(animate);
+      return;
+    }
 
     // Starfield grid
     ctx.fillStyle = '#030712';
@@ -1277,8 +1497,155 @@ function startHangarCanvasLoop() {
 
 function renderHangarModalUI() {
   const container = document.getElementById('hangar-modal-content');
+  if (!container) return;
+
+  // Post-mint Forging & Reveal Showcase (takes priority so background sync never clobbers it)
+  if (mintRevealState) {
+    if (mintRevealState.phase === 'forging') {
+      if (hangarAnimFrame) {
+        cancelAnimationFrame(hangarAnimFrame);
+        hangarAnimFrame = null;
+      }
+      const txHash = mintRevealState.txHash ? String(mintRevealState.txHash) : '';
+      const safeTxUrl = /^0x[a-fA-F0-9]{64}$/.test(txHash) ? `https://polygonscan.com/tx/${txHash}` : '';
+      container.innerHTML = `
+        <button onclick="window.PolyHangar.closeHangarModal()" class="btn-modal-close" style="position: absolute; top: 0.85rem; right: 0.85rem; background: none; border: none; color: var(--text-dim); font-size: 1.6rem; cursor: pointer; line-height: 1; z-index: 10; padding: 0.2rem 0.5rem;" title="Close Hangar">&times;</button>
+        <div class="hangar-reveal-shell" style="padding: 2.25rem 1rem 1.75rem; text-align: center;">
+          <div class="hangar-forge-pulse" style="font-size: 4rem; filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.55));">🛸</div>
+          <div style="font-size: 0.72rem; font-weight: 900; letter-spacing: 1.5px; color: #00f0ff; text-transform: uppercase;">On-Chain Shipyard Active</div>
+          <h2 style="margin: 0; font-size: 1.45rem; color: #fff; text-shadow: 0 0 14px rgba(0, 240, 255, 0.35);">Forging Your Starship On-Chain...</h2>
+          <p style="margin: 0; max-width: 440px; font-size: 0.85rem; color: #94a3b8; line-height: 1.5;">
+            Polygon is generating your unique 6-layer procedural DNA and permanently minting your Starship NFT. Your reveal preview will appear automatically as soon as the block confirms.
+          </p>
+          ${safeTxUrl ? `
+            <a href="${safeTxUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; padding: 0.42rem 0.85rem; border-radius: 8px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.35); color: #00f0ff; font-size: 0.78rem; font-weight: 700; text-decoration: none;">
+              <span>🔗 View Transaction on PolygonScan ↗</span>
+            </a>
+          ` : ''}
+        </div>
+      `;
+      return;
+    }
+
+    if (mintRevealState.phase === 'revealed' && mintRevealState.ship) {
+      const ship = mintRevealState.ship;
+      const t = decodeDNA(ship.dna);
+      const p = t.palette;
+      const rarity = getStarshipRarity(ship.dna);
+      const flags = getTraitRarityFlags(ship.dna);
+      const equippedShip = getEquippedStarship();
+      const isCurrentlyEquipped = equippedShip && Number(equippedShip.tokenId) === Number(ship.tokenId);
+      const baseEarnMultiplier = rarity.baseEarnMultiplier || 1.1;
+      const t3PotentialMultiplier = parseFloat((baseEarnMultiplier * 1.5).toFixed(2));
+      const bonusPct = Math.round((baseEarnMultiplier - 1) * 100);
+      const txHash = mintRevealState.txHash ? String(mintRevealState.txHash) : '';
+      const safeTxUrl = /^0x[a-fA-F0-9]{64}$/.test(txHash) ? `https://polygonscan.com/tx/${txHash}` : '';
+      const openSeaUrl = (STARSHIP_CONTRACT_ADDRESS && ship.tokenId)
+        ? `https://opensea.io/assets/matic/${STARSHIP_CONTRACT_ADDRESS}/${ship.tokenId}`
+        : '';
+
+      const traitItems = [
+        { label: 'Chassis', value: t.chassis.name, rare: flags.chassis, color: '#fff' },
+        { label: 'Wings', value: t.wings.name, rare: flags.wings, color: '#fff' },
+        { label: 'Palette', value: p.name, rare: flags.palette, color: p.primary },
+        { label: 'Canopy', value: t.canopy.name, rare: flags.canopy, color: '#fff' },
+        { label: 'Thrusters', value: t.thruster.name, rare: flags.thruster, color: '#fff' },
+        { label: 'Decals', value: t.decal.name, rare: flags.decal, color: '#fff' }
+      ];
+
+      container.innerHTML = `
+        <button onclick="window.PolyHangar.dismissMintReveal(false)" class="btn-modal-close" style="position: absolute; top: 0.85rem; right: 0.85rem; background: none; border: none; color: var(--text-dim); font-size: 1.6rem; cursor: pointer; line-height: 1; z-index: 10; padding: 0.2rem 0.5rem;" title="Return to Hangar">&times;</button>
+
+        <div class="hangar-reveal-shell" style="padding-top: 0.25rem;">
+          <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0 2rem;">
+            <div style="font-size: 0.72rem; font-weight: 900; letter-spacing: 1.4px; color: ${rarity.color}; text-transform: uppercase; padding: 0.22rem 0.75rem; border-radius: 999px; background: ${rarity.bg}; border: 1px solid ${rarity.border};">
+              ✨ New Starship Minted On Polygon ✨
+            </div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.15rem;">
+              <h2 style="margin: 0; font-size: 1.5rem; color: #fff; text-shadow: 0 0 14px ${rarity.color}55;">${escapeHtml(ship.name || `Starship #${ship.tokenId}`)}</h2>
+              <span style="font-size: 0.72rem; font-weight: 900; padding: 0.2rem 0.6rem; border-radius: 5px; background: ${rarity.bg}; color: ${rarity.color}; border: 1px solid ${rarity.border}; letter-spacing: 0.6px;">
+                ${rarity.badge}
+              </span>
+            </div>
+            <div style="font-size: 0.78rem; color: #cbd5e1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; align-items: center;">
+              <span>Score: <strong style="color: ${rarity.color};">${rarity.score}/100</strong></span>
+              <span style="opacity: 0.45;">&bull;</span>
+              <span>⚡ <strong style="color: #ffd700;">${baseEarnMultiplier.toFixed(2)}x PGT Boost (+${bonusPct}%)</strong> <span style="color: #94a3b8;">&bull; Up to ${t3PotentialMultiplier.toFixed(2)}x at Tier 3+</span></span>
+            </div>
+          </div>
+
+          <div style="position: relative; width: 100%; max-width: 360px; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; border: 1.5px solid ${rarity.border}; background: #030712; box-shadow: 0 0 28px ${rarity.color}33;">
+            <canvas id="hangar-reveal-canvas" width="360" height="270" style="width: 100%; height: 100%; display: block;"></canvas>
+            <div style="position: absolute; top: 10px; right: 10px; z-index: 5; pointer-events: none; display: flex; align-items: center; gap: 5px; background: rgba(3, 7, 18, 0.88); border: 1px solid ${rarity.border}; box-shadow: 0 0 12px ${rarity.color}44; padding: 3px 8px; border-radius: 6px; backdrop-filter: blur(8px);">
+              <span style="font-size: 0.85rem; line-height: 1;">⚡</span>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1;">
+                <span style="font-size: 0.82rem; font-weight: 900; color: #ffd700; font-family: monospace;">${baseEarnMultiplier.toFixed(2)}x <span style="font-size: 0.62rem; color: #00ff88;">(+${bonusPct}%)</span></span>
+                <span style="font-size: 0.5rem; font-weight: 800; color: rgba(255,255,255,0.72); letter-spacing: 0.4px; text-transform: uppercase;">${rarity.tier} Boost</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.75rem; font-family: monospace; color: #94a3b8;">
+            <span>Token <strong style="color: #fff;">#${escapeHtml(String(ship.tokenId || '--'))}</strong></span>
+            <span style="opacity: 0.4;">&bull;</span>
+            <span>DNA <strong style="color: var(--color-accent);">#${escapeHtml(String(ship.dna))}</strong></span>
+            <span style="opacity: 0.4;">&bull;</span>
+            <span>Tier <strong style="color: #ffd700;">${Number(ship.shipTier || 1)}</strong></span>
+            <span style="opacity: 0.4;">&bull;</span>
+            <span>🔥 <strong style="color: ${rarity.color};">${escapeHtml(rarity.flameName)}</strong></span>
+            ${openSeaUrl ? `
+              <a href="${openSeaUrl}" target="_blank" rel="noopener noreferrer" style="font-family: inherit; font-weight: 700; padding: 0.18rem 0.5rem; border-radius: 5px; background: rgba(32, 129, 226, 0.16); border: 1px solid rgba(32, 129, 226, 0.42); color: #38bdf8; text-decoration: none;">⛵ OpenSea ↗</a>
+            ` : ''}
+            ${safeTxUrl ? `
+              <a href="${safeTxUrl}" target="_blank" rel="noopener noreferrer" style="font-family: inherit; font-weight: 700; padding: 0.18rem 0.5rem; border-radius: 5px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); color: #00f0ff; text-decoration: none;">🔗 PolygonScan ↗</a>
+            ` : ''}
+          </div>
+
+          <div style="width: 100%; background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 0.75rem;">
+            <div style="font-size: 0.7rem; font-weight: 800; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+              <span>🧬 6-Layer On-Chain Traits</span>
+              <span style="font-size: 0.64rem; color: #ffd700; font-weight: 700;">★ = Top-Tier Roll</span>
+            </div>
+            <div class="hangar-reveal-traits-grid">
+              ${traitItems.map(item => `
+                <div style="background: ${item.rare ? 'rgba(255, 215, 0, 0.08)' : 'rgba(255, 255, 255, 0.03)'}; border: 1px solid ${item.rare ? 'rgba(255, 215, 0, 0.42)' : 'rgba(255, 255, 255, 0.08)'}; border-radius: 7px; padding: 0.42rem 0.55rem; text-align: left;">
+                  <div style="font-size: 0.62rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>${item.label}</span>
+                    ${item.rare ? `<span style="color: #ffd700; font-weight: 900;" title="Top-tier trait roll">★</span>` : ''}
+                  </div>
+                  <div style="font-size: 0.76rem; font-weight: 800; color: ${item.color}; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.value)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="hangar-reveal-actions">
+            ${isCurrentlyEquipped ? `
+              <button onclick="window.PolyHangar.dismissMintReveal(false)" style="flex: 1.5; min-width: 190px; padding: 0.7rem 0.9rem; font-size: 0.85rem; font-weight: 800; border-radius: 8px; border: 1px solid #00ff88; background: rgba(0, 255, 136, 0.18); color: #00ff88; cursor: pointer; box-shadow: 0 0 14px rgba(0, 255, 136, 0.25);">
+                ✅ Equipped — Open Hangar &amp; Upgrades
+              </button>
+            ` : `
+              <button onclick="window.PolyHangar.dismissMintReveal(true)" style="flex: 1.4; min-width: 170px; padding: 0.7rem 0.9rem; font-size: 0.85rem; font-weight: 800; border-radius: 8px; border: none; background: linear-gradient(135deg, #00f0ff, #00ff88); color: #000; cursor: pointer; box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);">
+                🚀 Equip Starship Now
+              </button>
+              <button onclick="window.PolyHangar.dismissMintReveal(false)" style="flex: 1; min-width: 135px; padding: 0.7rem 0.8rem; font-size: 0.82rem; font-weight: 800; border-radius: 8px; border: 1px solid rgba(0, 240, 255, 0.4); background: rgba(0, 240, 255, 0.1); color: #00f0ff; cursor: pointer;">
+                🛸 View in Hangar
+              </button>
+            `}
+            <button onclick="window.PolyHangar.mintNewStarship()" style="flex: 1; min-width: 165px; padding: 0.7rem 0.8rem; font-size: 0.82rem; font-weight: 800; border-radius: 8px; border: 1px dashed #00ff88; background: rgba(0, 255, 136, 0.1); color: #00ff88; cursor: pointer;">
+              ➕ Mint Another (2.0 POL)
+            </button>
+          </div>
+        </div>
+      `;
+
+      startHangarCanvasLoop();
+      return;
+    }
+  }
+
   const ship = getActivePreviewShip();
-  if (!container || !ship) return;
+  if (!ship) return;
 
   // Preserve search input focus & cursor if user is actively typing
   const searchInputActive = document.activeElement && document.activeElement.id === 'hangar-fleet-search-input';
@@ -1919,6 +2286,7 @@ export async function mintNewStarship() {
       return;
     }
     isMintingStarship = true;
+    const preMintTokenIds = new Set(activeFleet.map(s => Number(s.tokenId)).filter(Boolean));
     try {
       const walletCtx = await ensureHangarWeb3Signer('mint a Starship');
       if (!walletCtx) return;
@@ -1927,7 +2295,10 @@ export async function mintNewStarship() {
       const abi = [
         "function mintStarship(string memory customName) external payable returns (uint256)",
         "function mintFee() external view returns (uint256)",
-        "function totalSupply() external view returns (uint256)"
+        "function totalSupply() external view returns (uint256)",
+        "function getStarshipStats(uint256 tokenId) external view returns (tuple(uint256 dna, uint8 rapidFireLevel, uint8 plasmaDamageLevel, uint8 overdriveLevel, uint8 missilePodLevel, uint8 shipTier, uint256 mintedAt, string name))",
+        "event StarshipMinted(address indexed owner, uint256 indexed tokenId, uint256 dna, uint256 tier, string name)",
+        "event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"
       ];
       const contract = new window.ethers.Contract(STARSHIP_CONTRACT_ADDRESS, abi, signer);
 
@@ -1936,13 +2307,56 @@ export async function mintNewStarship() {
       // Pass "" so the contract does not store a stale speculative serial number from a cached RPC read
       const tx = await contract.mintStarship("", { value: feeWei });
 
+      showMintForging(tx.hash);
       triggerToast("Transaction broadcast! Waiting for Polygon block confirmation...", "info");
-      await tx.wait();
+      const receipt = await tx.wait();
 
-      triggerToast("🎉 Starship minted successfully on Polygon!", "success");
-      await syncFleetFromChain(userAddr, true);
+      let mintedShip = await extractMintedShipFromReceipt(receipt, contract);
+      await syncFleetFromChain(userAddr, false);
+
+      if (mintedShip) {
+        const syncedMatch = activeFleet.find(s => Number(s.tokenId) === Number(mintedShip.tokenId));
+        if (syncedMatch) {
+          mintedShip = syncedMatch;
+        } else {
+          // Public RPC may lag behind wallet receipt; keep newly minted ship visible immediately
+          activeFleet.push(mintedShip);
+          saveUserFleet(activeFleet);
+          if (window.appState && window.appState.state) {
+            if (!window.appState.state.spaceState) window.appState.state.spaceState = {};
+            window.appState.state.spaceState.starshipFleet = activeFleet;
+            if (typeof window.appState.save === 'function') window.appState.save();
+          }
+          if (!getEquippedStarship()) {
+            setEquippedStarship(mintedShip);
+          }
+        }
+      } else if (activeFleet.length > 0) {
+        const newCandidates = activeFleet
+          .filter(s => s.tokenId && !preMintTokenIds.has(Number(s.tokenId)))
+          .sort((a, b) => Number(b.tokenId || 0) - Number(a.tokenId || 0));
+        if (newCandidates.length > 0) {
+          mintedShip = newCandidates[0];
+        } else {
+          mintedShip = activeFleet.slice().sort((a, b) => Number(b.tokenId || 0) - Number(a.tokenId || 0))[0];
+        }
+      }
+
+      if (mintedShip) {
+        const rarity = getStarshipRarity(mintedShip.dna);
+        triggerToast(`🎉 Minted ${mintedShip.name} [${rarity.badge}] on Polygon!`, "success");
+        showMintReveal(mintedShip, tx.hash);
+      } else {
+        mintRevealState = null;
+        renderHangarModalUI();
+        triggerToast("🎉 Starship minted successfully on Polygon!", "success");
+      }
       return;
     } catch (err) {
+      if (mintRevealState && mintRevealState.phase === 'forging') {
+        mintRevealState = null;
+        renderHangarModalUI();
+      }
       console.error("On-chain starship mint error:", err);
       triggerToast(err.reason || err.message || "Minting failed or rejected", "error");
       return;
@@ -1954,6 +2368,7 @@ export async function mintNewStarship() {
   // Alpha Test Fallback Mint (offline / Poss Admin testing only)
   if (isPossOrAdmin()) {
     const newDna = Math.floor(100000 + Math.random() * 900000);
+    const shipRarity = getStarshipRarity(newDna);
     const newShip = {
       tokenId: activeFleet.length + 1,
       dna: newDna,
@@ -1962,14 +2377,19 @@ export async function mintNewStarship() {
       plasmaDamageLevel: 1,
       overdriveLevel: 1,
       missilePodLevel: 1,
-      shipTier: 1
+      shipTier: 1,
+      rarity: shipRarity.tier,
+      baseEarnMultiplier: shipRarity.baseEarnMultiplier
     };
     activeFleet.push(newShip);
     saveUserFleet(activeFleet);
     selectedFleetIndex = activeFleet.length - 1;
-    setEquippedStarship(newShip);
-    renderHangarModalUI();
-    triggerToast(`🎉 Starship #${activeFleet.length} (DNA #${newDna}) minted and added to your fleet!`, 'success');
+    selectedShipTokenId = newShip.tokenId;
+    if (!getEquippedStarship()) {
+      setEquippedStarship(newShip);
+    }
+    triggerToast(`🎉 ${newShip.name} [${shipRarity.badge}] (DNA #${newDna}) minted and added to your fleet!`, 'success');
+    showMintReveal(newShip, null);
   }
 }
 
@@ -2115,6 +2535,8 @@ window.PolyHangar = {
   rollDemoDNA,
   equipSelectedShip,
   mintNewStarship,
+  showMintReveal,
+  dismissMintReveal,
   clearFleet: clearHangarFleet,
   formatCanonicalShipName,
   upgradeSkill,
