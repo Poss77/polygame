@@ -41,6 +41,8 @@ class NeonAstroDodge {
     this.collectibles = [];
     this.particles = [];
     this.powerups = [];
+    this.floatTexts = [];
+    this.notifications = [];
     this.bullets = [];
     this.missiles = [];
     this.lastMissileLaunchTime = 0;
@@ -171,7 +173,7 @@ class NeonAstroDodge {
       if (e.button === 0) { // Left click to fire & activate mouse aim
         const coords = getCanvasCoords(e);
         // Check if clicked the on-screen Dash Button in the bottom-right HUD
-        if (coords.x >= this.width - 110 && coords.x <= this.width - 10 && coords.y >= this.height - 48 && coords.y <= this.height - 10) {
+        if (coords.x >= this.width - 130 && coords.x <= this.width - 8 && coords.y >= this.height - 50 && coords.y <= this.height - 8) {
           this.performDash();
           return;
         }
@@ -219,7 +221,7 @@ class NeonAstroDodge {
 
       // Check on-screen Dash Button touch
       const touchCoords = getCanvasCoords({ clientX: touchStartX, clientY: touchStartY });
-      if (touchCoords.x >= this.width - 110 && touchCoords.x <= this.width - 10 && touchCoords.y >= this.height - 48 && touchCoords.y <= this.height - 10) {
+      if (touchCoords.x >= this.width - 130 && touchCoords.x <= this.width - 8 && touchCoords.y >= this.height - 50 && touchCoords.y <= this.height - 8) {
         this.performDash();
         return;
       }
@@ -329,6 +331,113 @@ class NeonAstroDodge {
     if (typeof sfx.playLaser === 'function') sfx.playLaser();
   }
 
+  drawRoundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  addNotification(text, color = '#ffffff', key = null) {
+    if (!this.notifications) this.notifications = [];
+    if (key === 'combo') {
+      const existingCombo = this.notifications.find(n => n.key === 'combo');
+      if (existingCombo) {
+        existingCombo.text = text;
+        existingCombo.baseText = text;
+        existingCombo.color = color;
+        existingCombo.life = existingCombo.maxLife;
+        existingCombo.count = 1;
+        return;
+      }
+    } else if (key) {
+      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.text = `${existing.baseText} ×${existing.count}`;
+        existing.life = existing.maxLife;
+        return;
+      }
+    }
+
+    this.notifications.push({
+      baseText: text,
+      text,
+      color,
+      key,
+      count: 1,
+      life: 105,
+      maxLife: 105,
+      y: null
+    });
+
+    if (this.notifications.length > 3) {
+      this.notifications.shift();
+    }
+  }
+
+  addFloatText(text, x, y, color = '#ffffff', scale = 1.0) {
+    if (!this.floatTexts) this.floatTexts = [];
+    const safeColor = (typeof color === 'string' && color.startsWith('var('))
+      ? (color.includes('danger') ? '#ff0055' : (color.includes('accent') ? '#00ff88' : '#ffd700'))
+      : color;
+
+    const fontSize = Math.round(17 * scale);
+    let textWidth = text.length * fontSize * 0.6;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = `800 ${fontSize}px "Outfit", "Space Grotesk", sans-serif`;
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+
+    const halfW = textWidth / 2 + 10;
+    const clampedX = Math.max(halfW, Math.min(this.width - halfW, x));
+    let clampedY = Math.max(48, Math.min(this.height - 24, y));
+
+    for (let iter = 0; iter < 8; iter++) {
+      let collided = null;
+      for (let i = 0; i < this.floatTexts.length; i++) {
+        const ft = this.floatTexts[i];
+        const minDX = ((ft.width || 50) + textWidth) * 0.5 + 8;
+        const minDY = Math.max(ft.fontSize || 17, fontSize) + 6;
+        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < minDY) {
+          collided = ft;
+          break;
+        }
+      }
+      if (!collided) break;
+      const step = Math.max(collided.fontSize || 17, fontSize) + 7;
+      if (clampedY - step >= 48) {
+        clampedY -= step;
+      } else {
+        clampedY += step;
+      }
+      clampedY = Math.max(42, Math.min(this.height - 20, clampedY));
+    }
+
+    this.floatTexts.push({
+      text,
+      x: clampedX,
+      y: clampedY,
+      color: safeColor,
+      alpha: 1.0,
+      vy: -0.65,
+      fontSize,
+      width: textWidth,
+      life: 66,
+      maxLife: 66
+    });
+  }
+
   performDash() {
     if (!this.player || !this.isPlaying) return;
     if (this.player.isDashing || (this.player.dashCooldown || 0) > 0) return;
@@ -357,14 +466,7 @@ class NeonAstroDodge {
     }
 
     if (typeof sfx.playPowerUp === 'function') sfx.playPowerUp();
-    this.floatTexts.push({
-      text: "🌀 BARREL ROLL!",
-      x: this.player.x,
-      y: this.player.y - 22,
-      color: "#00f0ff",
-      alpha: 1.0,
-      vy: -1.0
-    });
+    this.addNotification('🌀 BARREL ROLL!', '#00f0ff', 'dash');
   }
 
   registerComboHit(reason = "") {
@@ -372,14 +474,8 @@ class NeonAstroDodge {
     if (this.combo < (this.maxCombo || 8)) {
       this.combo++;
       if (this.combo >= 2) {
-        this.floatTexts.push({
-          text: `🔥 x${this.combo} COMBO!`,
-          x: this.player ? this.player.x + 24 : this.width / 2,
-          y: this.player ? this.player.y - 32 : 60,
-          color: this.combo >= 6 ? '#ff0055' : (this.combo >= 4 ? '#ffd700' : '#00f0ff'),
-          alpha: 1.0,
-          vy: -0.9
-        });
+        const comboColor = this.combo >= 6 ? '#ff0055' : (this.combo >= 4 ? '#ffd700' : '#00f0ff');
+        this.addNotification(`🔥 x${this.combo} COMBO!`, comboColor, 'combo');
       }
     }
   }
@@ -468,6 +564,7 @@ class NeonAstroDodge {
     this.particles = [];
     this.powerups = [];
     this.floatTexts = [];
+    this.notifications = [];
     this.bullets = [];
     this.missiles = [];
     this.lastMissileLaunchTime = 0;
@@ -1033,14 +1130,8 @@ class NeonAstroDodge {
     this.createExplosionSparks(b.x + b.w / 2, b.y + b.h / 2, '#ffffff', 25);
     if (typeof sfx.playExplosion === 'function') sfx.playExplosion();
 
-    this.floatTexts.push({
-      text: `🏆 ${b.name} DEFEATED! +${bonusTokens * 5} PGT (+${bonusScore} PTS)`,
-      x: Math.max(20, b.x - 60),
-      y: b.y - 25,
-      color: b.color,
-      alpha: 1.0,
-      vy: -1.2
-    });
+    this.addNotification(`🏆 ${b.name} DEFEATED! +${bonusTokens * 5} PGT`, b.color, 'boss_defeat');
+    this.addFloatText(`+${bonusScore}`, b.x + b.w / 2, b.y + b.h / 2, '#ffd700', 1.25);
 
     const liveScoreEl = document.getElementById('game-live-score');
     this.updateScoreUI();
@@ -1387,14 +1478,7 @@ class NeonAstroDodge {
           b.isEnraged = true;
           b.vy *= 1.25;
           b.shootInterval = Math.round(b.shootInterval * 0.75);
-          this.floatTexts.push({
-            text: `🔥 ${b.name} ENRAGED!`,
-            x: Math.max(20, b.x - 30),
-            y: b.y - 15,
-            color: '#ff0055',
-            alpha: 1.0,
-            vy: -1.0
-          });
+          this.addNotification(`🔥 ${b.name} ENRAGED!`, '#ff0055', 'boss_enrage');
           // in-game toast removed
         }
 
@@ -1574,16 +1658,12 @@ class NeonAstroDodge {
               
               this.score += points;
               this.registerComboHit("enemy_kill");
-              this.floatTexts.push({
-                text: e.type === 'shooter' 
-                  ? (currentCombo > 1 ? `💥 FIGHTER +${points} (🔥x${currentCombo})` : "💥 FIGHTER DOWN +200") 
-                  : (currentCombo > 1 ? `💥 ASTEROID +${points} (🔥x${currentCombo})` : "💥 ASTEROID CRUSHED +100"),
-                x: e.x,
-                y: e.y - 12,
-                color: e.type === 'shooter' ? "#ff0055" : "#38bdf8",
-                alpha: 1.0,
-                vy: -0.7
-              });
+              this.addFloatText(
+                e.type === 'shooter' ? `💥 +${points}` : `+${points}`,
+                e.x,
+                e.y - 16,
+                e.type === 'shooter' ? '#ff3377' : '#38bdf8'
+              );
               this.updateScoreUI();
               this.enemies.splice(j, 1);
             }
@@ -1685,14 +1765,7 @@ class NeonAstroDodge {
             if (e.hp <= 0) {
               const points = e.type === 'shooter' ? 200 : 100;
               this.score += points;
-              this.floatTexts.push({
-                text: e.type === 'shooter' ? "🚀 MISSILE KILL +200" : "🚀 ASTEROID SHATTERED +100",
-                x: e.x,
-                y: e.y - 12,
-                color: "#ffaa00",
-                alpha: 1.0,
-                vy: -0.7
-              });
+              this.addFloatText(`🚀 +${points}`, e.x, e.y - 16, '#ffaa00');
               this.updateScoreUI();
               this.enemies.splice(j, 1);
             }
@@ -1772,14 +1845,7 @@ class NeonAstroDodge {
           this.registerComboHit("dash_kill");
           this.createExplosionSparks(e.x, e.y, '#00f0ff', 25);
           if (typeof sfx.playExplosion === 'function') sfx.playExplosion();
-          this.floatTexts.push({
-            text: currentCombo > 1 ? `💥 DASH SHATTER! +${pts} (🔥x${currentCombo})` : `💥 DASH SHATTER! +${pts}`,
-            x: e.x,
-            y: e.y - 14,
-            color: "#00f0ff",
-            alpha: 1.0,
-            vy: -0.8
-          });
+          this.addFloatText(`💥 DASH +${pts}`, e.x, e.y - 18, '#00f0ff');
           this.updateScoreUI();
           continue;
         } else if (this.player.shield) {
@@ -1886,14 +1952,7 @@ class NeonAstroDodge {
           const nearPts = 50;
           this.score += nearPts;
           this.registerComboHit("near_miss");
-          this.floatTexts.push({
-            text: currentCombo > 1 ? `⚡ NEAR MISS! +50 (🔥x${currentCombo})` : "⚡ NEAR MISS! +50",
-            x: this.player.x,
-            y: this.player.y - 18,
-            color: "var(--color-warning)",
-            alpha: 1.0,
-            vy: -0.8
-          });
+          this.addFloatText('⚡ NEAR MISS +50', this.player.x, this.player.y - 24, '#ffd700');
           sfx.playCoin();
           this.updateScoreUI();
         }
@@ -1909,14 +1968,7 @@ class NeonAstroDodge {
             this.score += evadePts;
             this.registerComboHit("dash_dodge");
             this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 6);
-            this.floatTexts.push({
-              text: currentCombo > 1 ? `🌀 SLIPSTREAM DODGE! +100 (🔥x${currentCombo})` : "🌀 SLIPSTREAM DODGE! +100",
-              x: this.player.x,
-              y: this.player.y - 18,
-              color: "#00f0ff",
-              alpha: 1.0,
-              vy: -0.9
-            });
+            this.addFloatText('🌀 SLIPSTREAM +100', this.player.x, this.player.y - 24, '#00f0ff');
             this.updateScoreUI();
           }
           continue;
@@ -1989,14 +2041,7 @@ class NeonAstroDodge {
             }
           }
           
-          this.floatTexts.push({
-            text: `🏺 QUANTUM RELIC!`,
-            x: col.x,
-            y: col.y - 20,
-            color: "#00f0ff",
-            alpha: 1.0,
-            vy: -0.8
-          });
+          this.addNotification('🏺 QUANTUM RELIC!', '#00f0ff', 'relic');
           this.createExplosionSparks(col.x, col.y, col.relicColor || '#ffd700', 35);
         } else if (col.type === 'rare_crystal') {
           if (typeof sfx.playPowerUp === 'function') sfx.playPowerUp();
@@ -2007,14 +2052,7 @@ class NeonAstroDodge {
           this.bonusTokensCollected = (this.bonusTokensCollected || 0) + 2;
           // in-game toast removed
           
-          this.floatTexts.push({
-            text: "💎 RARE CRYSTAL! +10 PGT",
-            x: col.x,
-            y: col.y - 15,
-            color: "#ffd700",
-            alpha: 1.0,
-            vy: -0.8
-          });
+          this.addNotification('💎 RARE CRYSTAL! +10 PGT', '#ffd700', 'crystal');
           this.createExplosionSparks(col.x, col.y, '#ffd700', 25);
         } else {
           sfx.playCoin();
@@ -2047,7 +2085,7 @@ class NeonAstroDodge {
         if (pup.type === 'slow') {
           this.slowMo = true;
           this.slowMoTime = Math.round(600 * overdriveMult); // Base 10s scaled by Overdrive Matrix
-          // in-game toast removed
+          this.addNotification('⌛ CHRONOS WARP!', '#c084fc', 'slow');
           this.createExplosionSparks(pup.x, pup.y, 'var(--color-accent)', 18);
         } else if (pup.type === 'triple') {
           const durationFrames = Math.round(1200 * overdriveMult);
@@ -2055,21 +2093,21 @@ class NeonAstroDodge {
             // Already have weapon boost -> Upgrade to Level 2 (Quad-Lasers + Homing Missiles)!
             this.player.weaponLevel = 2;
             this.player.tripleTime = durationFrames;
-            // in-game toast removed
+            this.addNotification('🚀 LVL 2 HOMING MISSILES!', '#ffaa00', 'weapon');
             this.createExplosionSparks(pup.x, pup.y, '#ffaa00', 30);
           } else {
             // Level 1: 4-Bullet Quad Spread
             this.player.tripleGun = true;
             this.player.weaponLevel = 1;
             this.player.tripleTime = durationFrames;
-            // in-game toast removed
+            this.addNotification('⚡ QUAD-LASER ACTIVE!', '#00f0ff', 'weapon');
             this.createExplosionSparks(pup.x, pup.y, '#ff00ff', 20);
           }
         } else {
           this.player.shield = true;
           const shieldFrames = Math.round(1200 * overdriveMult);
           this.player.shieldTime = shieldFrames;
-          // in-game toast removed
+          this.addNotification('🛡️ ENERGY SHIELD!', '#ffd700', 'shield');
           this.createExplosionSparks(pup.x, pup.y, 'var(--color-warning)', 15);
         }
         
@@ -2100,12 +2138,42 @@ class NeonAstroDodge {
     for (let i = 0; i < this.floatTexts.length; i++) {
       const ft = this.floatTexts[i];
       ft.y += ft.vy;
-      ft.alpha -= 0.02;
-      if (ft.alpha > 0) {
-        this.floatTexts[ftWrite++] = ft;
+      if (ft.life !== undefined) {
+        ft.life -= 1;
+        ft.alpha = Math.max(0, Math.min(1, ft.life / ((ft.maxLife || 66) * 0.4)));
+        if (ft.life > 0) {
+          this.floatTexts[ftWrite++] = ft;
+        }
+      } else {
+        ft.alpha -= 0.02;
+        if (ft.alpha > 0) {
+          this.floatTexts[ftWrite++] = ft;
+        }
       }
     }
     this.floatTexts.length = ftWrite;
+
+    // 10. Update Stacked Top Notification Banners (non-overlapping vertical slots)
+    if (!this.notifications) this.notifications = [];
+    let nWrite = 0;
+    for (let i = 0; i < this.notifications.length; i++) {
+      const n = this.notifications[i];
+      n.life -= 1;
+      if (n.life > 0) {
+        this.notifications[nWrite++] = n;
+      }
+    }
+    this.notifications.length = nWrite;
+    const hasActiveBadges = Boolean((this.player && (this.player.shield || this.player.tripleGun)) || this.slowMo);
+    const bossIncomingActive = Boolean(!this.boss && (this.gameTime - this.lastBossSpawnFrame >= 3000));
+    const startY = bossIncomingActive ? (hasActiveBadges ? 84 : 56) : (hasActiveBadges ? 54 : 26);
+    const slotStep = 30;
+    for (let idx = 0; idx < this.notifications.length; idx++) {
+      const n = this.notifications[idx];
+      const targetY = startY + idx * slotStep;
+      if (n.y === null) n.y = targetY - 8;
+      n.y += (targetY - n.y) * 0.25;
+    }
   }
 
   // --- Collision Detection Helpers ---
@@ -2604,33 +2672,38 @@ class NeonAstroDodge {
       this.ctx.shadowBlur = 0;
       
       // Boss Name & Tier Header
-      this.ctx.fillStyle = 'rgba(5, 8, 20, 0.85)';
+      const bossLabel = `[T${b.tier}] ${b.name}${b.isEnraged ? ' 🔥' : ''}`;
+      this.ctx.font = 'bold 11px monospace';
+      const bossTextW = this.ctx.measureText(bossLabel).width;
+      const barW = Math.max(b.w + 14, bossTextW + 14);
+      const barX = Math.max(6, Math.min(this.width - barW - 6, (b.x + b.w / 2) - barW / 2));
+
+      this.ctx.fillStyle = 'rgba(5, 8, 20, 0.88)';
       this.ctx.strokeStyle = b.color;
-      this.ctx.lineWidth = 1;
-      this.ctx.fillRect(b.x - 5, b.y - 32, b.w + 10, 14);
-      this.ctx.strokeRect(b.x - 5, b.y - 32, b.w + 10, 14);
+      this.ctx.lineWidth = 1.2;
+      this.ctx.fillRect(barX, b.y - 38, barW, 16);
+      this.ctx.strokeRect(barX, b.y - 38, barW, 16);
 
       this.ctx.fillStyle = b.color;
-      this.ctx.font = 'bold 9px monospace';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(`[T${b.tier}] ${b.name}${b.isEnraged ? ' 🔥' : ''}`, b.x + b.w / 2, b.y - 25);
+      this.ctx.fillText(bossLabel, barX + barW / 2, b.y - 30);
 
       // Boss Health Bar
-      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
-      this.ctx.fillRect(b.x - 5, b.y - 16, b.w + 10, 9);
+      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+      this.ctx.fillRect(barX, b.y - 19, barW, 13);
       this.ctx.strokeStyle = b.color;
       this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(b.x - 5, b.y - 16, b.w + 10, 9);
+      this.ctx.strokeRect(barX, b.y - 19, barW, 13);
 
       const hpPct = Math.max(0, b.hp / b.maxHp);
       this.ctx.fillStyle = hpPct > 0.5 ? (b.secondaryColor || '#00f0ff') : (hpPct > 0.25 ? '#ffaa00' : '#ff0055');
-      this.ctx.fillRect(b.x - 4, b.y - 15, (b.w + 8) * hpPct, 7);
+      this.ctx.fillRect(barX + 1, b.y - 18, (barW - 2) * hpPct, 11);
 
       // HP text overlay
       this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 8px monospace';
-      this.ctx.fillText(`${Math.ceil(b.hp)}/${b.maxHp}`, b.x + b.w / 2, b.y - 11.5);
+      this.ctx.font = 'bold 10px monospace';
+      this.ctx.fillText(`${Math.ceil(b.hp)}/${b.maxHp}`, barX + barW / 2, b.y - 12.5);
 
       this.ctx.restore();
     }
@@ -2878,7 +2951,7 @@ class NeonAstroDodge {
         this.ctx.fill();
         
         this.ctx.fillStyle = '#050714';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('⏱️', pupTextX, pupTextY);
@@ -2890,7 +2963,7 @@ class NeonAstroDodge {
         this.ctx.fill();
         
         this.ctx.fillStyle = '#ffffff';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('🔱', pupTextX, pupTextY);
@@ -2902,7 +2975,7 @@ class NeonAstroDodge {
         this.ctx.fill();
         
         this.ctx.fillStyle = '#000';
-        this.ctx.font = 'bold 10px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('🛡️', pupTextX, pupTextY);
@@ -3279,7 +3352,8 @@ class NeonAstroDodge {
       this.ctx.restore();
     }
 
-    // 8.8 Boss Incoming Countdown Banner
+    // 8.8 Boss Incoming Countdown Banner (clears power-up badges cleanly)
+    const hasActiveBadges = Boolean((this.player && (this.player.shield || this.player.tripleGun)) || this.slowMo);
     if (!this.boss && (this.gameTime - this.lastBossSpawnFrame >= 3000)) {
       const remainingSecs = Math.max(1, Math.ceil((3600 - (this.gameTime - this.lastBossSpawnFrame)) / 60));
       const nextTier = (this.bossEncounterCount || 0) + 1;
@@ -3288,25 +3362,33 @@ class NeonAstroDodge {
         this._cachedNextBossArchetype = this.getBossArchetype(nextTier);
       }
       const nextArchetype = this._cachedNextBossArchetype;
+      const bannerText = `⚠️ [TIER ${nextArchetype.tier}] ${nextArchetype.name} IN ${remainingSecs}s!`;
       this.ctx.save();
+      this.ctx.font = '800 13px "Outfit", sans-serif';
+      const tw = this.ctx.measureText(bannerText).width;
+      const bw = Math.min(this.width - 24, tw + 28);
+      const bh = 28;
+      const bx = (this.width - bw) / 2;
+      const by = hasActiveBadges ? 40 : 10;
+
+      this.drawRoundedRect(this.ctx, bx, by, bw, bh, 8);
       this.ctx.fillStyle = nextArchetype.glowColor || 'rgba(255, 0, 85, 0.25)';
+      this.ctx.fill();
       this.ctx.strokeStyle = nextArchetype.color || '#ff0055';
       this.ctx.lineWidth = 1.5;
-      this.ctx.fillRect(this.width / 2 - 160, 10, 320, 26);
-      this.ctx.strokeRect(this.width / 2 - 160, 10, 320, 26);
+      this.ctx.stroke();
 
       this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 11px sans-serif';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(`⚠️ [TIER ${nextArchetype.tier}] ${nextArchetype.name} IN ${remainingSecs}s!`, this.width / 2, 23);
+      this.ctx.fillText(bannerText, this.width / 2, by + bh / 2);
       this.ctx.restore();
     }
 
     // 8.9 Live Power-Up Active Timer Badges (HUD - Zero shadowBlur, cached text widths)
     let badgeX = 12;
-    const badgeY = 12;
-    const badgeHeight = 20;
+    const badgeY = 10;
+    const badgeHeight = 24;
     if (!this._hudWidthCache || this._hudWidthCacheCount > 64) {
       this._hudWidthCache = {};
       this._hudWidthCacheCount = 0;
@@ -3321,24 +3403,22 @@ class NeonAstroDodge {
       this.ctx.lineWidth = 1.5;
       
       const label = `🛡️ SHIELD ${shieldSecs}s`;
-      this.ctx.font = 'bold 10px "Outfit", system-ui, sans-serif';
+      this.ctx.font = 'bold 12px "Outfit", system-ui, sans-serif';
       let textWidth = this._hudWidthCache[label];
       if (textWidth === undefined) {
         textWidth = this.ctx.measureText(label).width;
         this._hudWidthCache[label] = textWidth;
         this._hudWidthCacheCount++;
       }
-      const pillWidth = textWidth + 14;
+      const pillWidth = textWidth + 16;
 
-      this.ctx.beginPath();
-      if (this.ctx.roundRect) this.ctx.roundRect(badgeX, badgeY, pillWidth, badgeHeight, 5);
-      else this.ctx.rect(badgeX, badgeY, pillWidth, badgeHeight);
+      this.drawRoundedRect(this.ctx, badgeX, badgeY, pillWidth, badgeHeight, 6);
       this.ctx.fill();
       this.ctx.stroke();
 
       this.ctx.fillStyle = '#ffd700';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(label, badgeX + 7, badgeY + badgeHeight / 2);
+      this.ctx.fillText(label, badgeX + 8, badgeY + badgeHeight / 2);
       this.ctx.restore();
 
       badgeX += pillWidth + 8;
@@ -3357,24 +3437,22 @@ class NeonAstroDodge {
       this.ctx.strokeStyle = glowColor;
       this.ctx.lineWidth = 1.5;
 
-      this.ctx.font = 'bold 10px "Outfit", system-ui, sans-serif';
+      this.ctx.font = 'bold 12px "Outfit", system-ui, sans-serif';
       let textWidth = this._hudWidthCache[label];
       if (textWidth === undefined) {
         textWidth = this.ctx.measureText(label).width;
         this._hudWidthCache[label] = textWidth;
         this._hudWidthCacheCount++;
       }
-      const pillWidth = textWidth + 14;
+      const pillWidth = textWidth + 16;
 
-      this.ctx.beginPath();
-      if (this.ctx.roundRect) this.ctx.roundRect(badgeX, badgeY, pillWidth, badgeHeight, 5);
-      else this.ctx.rect(badgeX, badgeY, pillWidth, badgeHeight);
+      this.drawRoundedRect(this.ctx, badgeX, badgeY, pillWidth, badgeHeight, 6);
       this.ctx.fill();
       this.ctx.stroke();
 
       this.ctx.fillStyle = glowColor;
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(label, badgeX + 7, badgeY + badgeHeight / 2);
+      this.ctx.fillText(label, badgeX + 8, badgeY + badgeHeight / 2);
       this.ctx.restore();
 
       badgeX += pillWidth + 8;
@@ -3389,34 +3467,32 @@ class NeonAstroDodge {
       this.ctx.lineWidth = 1.5;
 
       const label = `⌛ WARP ${slowSecs}s`;
-      this.ctx.font = 'bold 10px "Outfit", system-ui, sans-serif';
+      this.ctx.font = 'bold 12px "Outfit", system-ui, sans-serif';
       let textWidth = this._hudWidthCache[label];
       if (textWidth === undefined) {
         textWidth = this.ctx.measureText(label).width;
         this._hudWidthCache[label] = textWidth;
         this._hudWidthCacheCount++;
       }
-      const pillWidth = textWidth + 14;
+      const pillWidth = textWidth + 16;
 
-      this.ctx.beginPath();
-      if (this.ctx.roundRect) this.ctx.roundRect(badgeX, badgeY, pillWidth, badgeHeight, 5);
-      else this.ctx.rect(badgeX, badgeY, pillWidth, badgeHeight);
+      this.drawRoundedRect(this.ctx, badgeX, badgeY, pillWidth, badgeHeight, 6);
       this.ctx.fill();
       this.ctx.stroke();
 
       this.ctx.fillStyle = '#e879f9';
       this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(label, badgeX + 7, badgeY + badgeHeight / 2);
+      this.ctx.fillText(label, badgeX + 8, badgeY + badgeHeight / 2);
       this.ctx.restore();
     }
 
     // 8.95 Arcade Combo Multiplier HUD Display (Top Right)
     if (this.combo >= 2 && this.comboTimer > 0) {
       this.ctx.save();
-      const comboW = 110;
-      const comboH = 26;
+      const comboW = 126;
+      const comboH = 28;
       const comboX = this.width - comboW - 12;
-      const comboY = 12;
+      const comboY = 10;
       const comboPct = Math.max(0, this.comboTimer / 180);
 
       const comboColor = this.combo >= 6 ? '#ff0055' : (this.combo >= 4 ? '#ffd700' : '#00f0ff');
@@ -3425,9 +3501,7 @@ class NeonAstroDodge {
       this.ctx.strokeStyle = comboColor;
       this.ctx.lineWidth = 1.5;
 
-      this.ctx.beginPath();
-      if (this.ctx.roundRect) this.ctx.roundRect(comboX, comboY, comboW, comboH, 6);
-      else this.ctx.rect(comboX, comboY, comboW, comboH);
+      this.drawRoundedRect(this.ctx, comboX, comboY, comboW, comboH, 6);
       this.ctx.fill();
       this.ctx.stroke();
 
@@ -3437,7 +3511,7 @@ class NeonAstroDodge {
 
       // Combo Streak Text
       this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 11px "Outfit", system-ui, sans-serif';
+      this.ctx.font = 'bold 13px "Outfit", system-ui, sans-serif';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
       this.ctx.fillText(`🔥 ${this.combo}x STREAK`, comboX + comboW / 2, comboY + comboH / 2 - 1);
@@ -3447,8 +3521,8 @@ class NeonAstroDodge {
     // 8.96 Tactical Dash Gauge & Touch Button (Bottom Right)
     if (this.player) {
       this.ctx.save();
-      const btnW = 96;
-      const btnH = 32;
+      const btnW = 114;
+      const btnH = 34;
       const btnX = this.width - btnW - 12;
       const btnY = this.height - btnH - 12;
 
@@ -3460,9 +3534,7 @@ class NeonAstroDodge {
       this.ctx.strokeStyle = isReady ? '#00f0ff' : 'rgba(255, 255, 255, 0.25)';
       this.ctx.lineWidth = isReady ? 2 : 1;
 
-      this.ctx.beginPath();
-      if (this.ctx.roundRect) this.ctx.roundRect(btnX, btnY, btnW, btnH, 6);
-      else this.ctx.rect(btnX, btnY, btnW, btnH);
+      this.drawRoundedRect(this.ctx, btnX, btnY, btnW, btnH, 6);
       this.ctx.fill();
       this.ctx.stroke();
 
@@ -3473,7 +3545,7 @@ class NeonAstroDodge {
       }
 
       this.ctx.fillStyle = isReady ? '#ffffff' : 'rgba(255, 255, 255, 0.6)';
-      this.ctx.font = 'bold 10px "Outfit", system-ui, sans-serif';
+      this.ctx.font = 'bold 12px "Outfit", system-ui, sans-serif';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
       const secsLeft = Math.ceil((this.player.dashCooldown || 0) / 60);
@@ -3481,16 +3553,57 @@ class NeonAstroDodge {
       this.ctx.restore();
     }
 
-    // 9. Floating Text Animations (Rendered purely in draw(), updated/compacted in update())
+    // 9. Floating Text Animations (high-contrast outlined popups, collision-avoided in addFloatText)
     if (this.floatTexts && this.floatTexts.length > 0) {
       this.ctx.save();
-      this.ctx.font = 'bold 12px sans-serif';
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+      this.ctx.lineJoin = 'round';
       for (let i = 0; i < this.floatTexts.length; i++) {
         const ft = this.floatTexts[i];
         if (ft.alpha <= 0) continue;
         this.ctx.globalAlpha = ft.alpha;
+        this.ctx.font = `800 ${ft.fontSize || 17}px "Outfit", "Space Grotesk", sans-serif`;
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+        this.ctx.strokeText(ft.text, Math.round(ft.x), Math.round(ft.y));
         this.ctx.fillStyle = ft.color;
         this.ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+      }
+      this.ctx.restore();
+    }
+
+    // 10. Stacked Top Notification Banners (non-overlapping rounded pills)
+    if (this.notifications && this.notifications.length > 0) {
+      this.ctx.save();
+      this.ctx.font = '800 15px "Outfit", "Space Grotesk", sans-serif';
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+      for (let i = 0; i < this.notifications.length; i++) {
+        const n = this.notifications[i];
+        const elapsed = n.maxLife - n.life;
+        const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
+        if (alpha <= 0) continue;
+
+        const tw = this.ctx.measureText(n.text).width;
+        const pillW = Math.min(this.width - 24, tw + 26);
+        const pillH = 26;
+        const px = (this.width - pillW) / 2;
+        const cy = n.y !== null ? n.y : (26 + i * 30);
+        const py = cy - pillH / 2;
+
+        this.ctx.save();
+        this.ctx.globalAlpha = alpha;
+        this.drawRoundedRect(this.ctx, px, py, pillW, pillH, pillH / 2);
+        this.ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
+        this.ctx.fill();
+        this.ctx.lineWidth = 1.5;
+        this.ctx.strokeStyle = n.color;
+        this.ctx.stroke();
+
+        this.ctx.fillStyle = n.color;
+        this.ctx.fillText(n.text, this.width / 2, cy + 0.5);
+        this.ctx.restore();
       }
       this.ctx.restore();
     }

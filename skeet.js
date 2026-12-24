@@ -69,6 +69,9 @@ export class CyberSkeetEngine {
     this.floatingTexts = [];
     this.notifications = [];
     this.muzzleFlashes = [];
+    this.shotTracers = [];
+    this.hitmarkers = [];
+    this.crosshairRecoil = 0;
     
     // Spawning Mechanics
     this.spawnTimer = 0;
@@ -460,6 +463,9 @@ export class CyberSkeetEngine {
     this.floatingTexts = [];
     this.notifications = [];
     this.muzzleFlashes = [];
+    this.shotTracers = [];
+    this.hitmarkers = [];
+    this.crosshairRecoil = 0;
     this.spawnTimer = 0.5;
     this.spawnInterval = 2.0;
     this.screenShake = 0;
@@ -501,7 +507,6 @@ export class CyberSkeetEngine {
     }
 
     this.state = 'PLAYING';
-    this.isStarting = false;
     this.isStarting = false;
     this.lastTime = performance.now();
 
@@ -581,6 +586,9 @@ export class CyberSkeetEngine {
 
     for (let i = this.clays.length - 1; i >= 0; i--) {
       const c = this.clays[i];
+      if (!c.trail) c.trail = [];
+      c.trail.push({ x: c.x, y: c.y });
+      if (c.trail.length > 7) c.trail.shift();
       c.vy += gravity * effectiveDt;
       c.x += c.vx * speedMult * effectiveDt;
       c.y += c.vy * speedMult * effectiveDt;
@@ -641,7 +649,18 @@ export class CyberSkeetEngine {
       if (this.muzzleFlashes[i].life <= 0) this.muzzleFlashes.splice(i, 1);
     }
 
-    // Update Screen Shake & Damage Flash
+    // Update Shot Tracers & Hitmarkers
+    for (let i = this.shotTracers.length - 1; i >= 0; i--) {
+      this.shotTracers[i].life -= dt;
+      if (this.shotTracers[i].life <= 0) this.shotTracers.splice(i, 1);
+    }
+    for (let i = this.hitmarkers.length - 1; i >= 0; i--) {
+      this.hitmarkers[i].life -= dt;
+      if (this.hitmarkers[i].life <= 0) this.hitmarkers.splice(i, 1);
+    }
+
+    // Decay Crosshair Recoil, Screen Shake & Damage Flash
+    this.crosshairRecoil = Math.max(0, (this.crosshairRecoil || 0) - 42 * dt);
     if (this.screenShake > 0) this.screenShake = Math.max(0, this.screenShake - 25 * dt);
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - 3 * dt);
 
@@ -785,7 +804,8 @@ export class CyberSkeetEngine {
         isTarget: item.isTarget,
         rotation: 0,
         rotSpeed: (Math.random() - 0.5) * 8.0,
-        age: 0
+        age: 0,
+        trail: []
       });
     });
   }
@@ -812,12 +832,38 @@ export class CyberSkeetEngine {
     this.shotsFired++;
     sfx.playToyBlasterShot();
 
+    // Crosshair Recoil & Neon Laser Tracer(s)
+    this.crosshairRecoil = this.scatterTimer > 0 ? 10 : 7;
+    const tracerColor = this.scatterTimer > 0 ? '#ffaa00' : '#00f0ff';
+    const originX = this.canvas.width / 2;
+    const originY = this.canvas.height + 6;
+    this.shotTracers.push({
+      x1: originX, y1: originY,
+      x2: this.crosshairX, y2: this.crosshairY,
+      color: tracerColor,
+      width: this.scatterTimer > 0 ? 4.2 : 2.8,
+      life: 0.11,
+      maxLife: 0.11
+    });
+    if (this.scatterTimer > 0) {
+      for (const offset of [-20, 20]) {
+        this.shotTracers.push({
+          x1: originX, y1: originY,
+          x2: this.crosshairX + offset, y2: this.crosshairY - 6,
+          color: '#ffaa00',
+          width: 2.2,
+          life: 0.1,
+          maxLife: 0.1
+        });
+      }
+    }
+
     // Muzzle Flash Effect
     this.muzzleFlashes.push({
       x: this.crosshairX,
       y: this.crosshairY,
       radius: this.scatterTimer > 0 ? 32 : 22,
-      color: this.scatterTimer > 0 ? '#ffaa00' : '#00f0ff',
+      color: tracerColor,
       life: 0.08
     });
 
@@ -837,6 +883,21 @@ export class CyberSkeetEngine {
 
     if (hits.length > 0) {
       hitAny = true;
+      let hmColor = '#00f0ff';
+      if (hits.every(h => h.isHazard)) hmColor = '#ff0055';
+      else if (hits.some(h => h.type === 'GOLDEN')) hmColor = '#ffd700';
+      else if (hits.some(h => h.type === 'HEALTH')) hmColor = '#00ff66';
+      else if (hits.some(h => h.type === 'EMP')) hmColor = '#c084fc';
+      else if (hits.some(h => h.type === 'SCATTER')) hmColor = '#ffaa00';
+      else if (hits.some(h => h.type === 'SLOWMO')) hmColor = '#38bdf8';
+      this.hitmarkers.push({
+        x: this.crosshairX,
+        y: this.crosshairY,
+        color: hmColor,
+        life: 0.18,
+        maxLife: 0.18
+      });
+
       // Shatter all intersecting clays (allows clean simultaneous kills on crossing doubles!)
       for (const clay of hits) {
         const currentIndex = this.clays.indexOf(clay);
@@ -1206,6 +1267,7 @@ export class CyberSkeetEngine {
       if (finalPgtEl) finalPgtEl.innerHTML = `<span style="color:var(--color-danger);">+0.00 PGT (Limit Exceeded)</span>`;
       if (multBreakdownEl) multBreakdownEl.innerHTML = `<span style="color:var(--color-danger); font-weight:700;">⚠️ Maximum Score Limit (500,000) Exceeded</span>`;
       if (highscoreText) highscoreText.style.display = 'none';
+      window.lastArcadeResult = { game: 'Cyber Skeet', title: 'Cyber Skeet', score: cleanScore, pgt: 0 };
       if (gameOverOverlay) {
         gameOverOverlay.classList.remove('hidden');
         gameOverOverlay.style.display = 'flex';
@@ -1272,6 +1334,13 @@ export class CyberSkeetEngine {
     if (window.trackQuestProgress) {
       window.trackQuestProgress('arcade', 1);
     }
+
+    window.lastArcadeResult = {
+      game: 'Cyber Skeet',
+      title: 'Cyber Skeet',
+      score: cleanScore,
+      pgt: isPlayerConnected ? verifiedPgt : 0
+    };
 
     // Render Game Over Overlay
     const startOverlay = document.getElementById('skeet-overlay-start');
@@ -1441,10 +1510,35 @@ export class CyberSkeetEngine {
     // 1. Draw 3 Dynamic Stage Backgrounds
     this.renderStageBackground(ctx, w, h);
 
-    // 2. Draw Clays
-    this.clays.forEach(clay => this.renderClay(ctx, clay));
+    // 2. Draw Clays (with tapered motion trails behind them)
+    this.clays.forEach(clay => {
+      this.renderClayTrail(ctx, clay);
+      this.renderClay(ctx, clay);
+    });
 
-    // 3. Draw Muzzle Flashes
+    // 3. Draw Neon Shot Tracers
+    this.shotTracers.forEach(tr => {
+      const alpha = Math.max(0, tr.life / tr.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tr.x1, tr.y1);
+      ctx.lineTo(tr.x2, tr.y2);
+      ctx.strokeStyle = tr.color;
+      ctx.shadowColor = tr.color;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = tr.width;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = tr.width * 0.42;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 4. Draw Muzzle Flashes
     this.muzzleFlashes.forEach(mf => {
       ctx.save();
       ctx.beginPath();
@@ -1457,7 +1551,7 @@ export class CyberSkeetEngine {
       ctx.restore();
     });
 
-    // 4. Draw Particles
+    // 5. Draw Particles
     this.particles.forEach(p => {
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -1470,8 +1564,30 @@ export class CyberSkeetEngine {
       ctx.restore();
     });
 
-    // 5. Draw Crosshair
+    // 6. Draw Crosshair
     this.renderCrosshair(ctx);
+
+    // 6b. Draw Hitmarker Flashes
+    this.hitmarkers.forEach(hm => {
+      const progress = 1 - (hm.life / hm.maxLife);
+      const alpha = Math.max(0, hm.life / hm.maxLife);
+      const inner = 6 + progress * 4;
+      const outer = 15 + progress * 7;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = hm.color;
+      ctx.shadowColor = hm.color;
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hm.x - outer, hm.y - outer); ctx.lineTo(hm.x - inner, hm.y - inner);
+      ctx.moveTo(hm.x + outer, hm.y - outer); ctx.lineTo(hm.x + inner, hm.y - inner);
+      ctx.moveTo(hm.x - outer, hm.y + outer); ctx.lineTo(hm.x - inner, hm.y + inner);
+      ctx.moveTo(hm.x + outer, hm.y + outer); ctx.lineTo(hm.x + inner, hm.y + inner);
+      ctx.stroke();
+      ctx.restore();
+    });
 
     // 6. Draw Floating Text (high-contrast outlined score popups)
     this.floatingTexts.forEach(ft => {
@@ -1583,6 +1699,28 @@ export class CyberSkeetEngine {
     ctx.restore();
   }
 
+  // --- Clay Motion Trail Renderer ---
+  renderClayTrail(ctx, c) {
+    if (!c.trail || c.trail.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = c.color;
+    const len = c.trail.length;
+    const baseWidth = c.type === 'GOLDEN' ? 8 : 6;
+    for (let i = 0; i < len; i++) {
+      const p1 = c.trail[i];
+      const p2 = (i === len - 1) ? { x: c.x, y: c.y } : c.trail[i + 1];
+      const t = (i + 1) / len;
+      ctx.globalAlpha = t * 0.42;
+      ctx.lineWidth = Math.max(1.5, t * baseWidth);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // --- Target Clay Renderer (Flat Side-View Aerodynamic Saucer) ---
   renderClay(ctx, c) {
     // 1. If it's a Hazard Drone, render distinct spiked danger mine
@@ -1635,34 +1773,59 @@ export class CyberSkeetEngine {
     ctx.fillStyle = '#ffffff';
     ctx.fill();
 
-    // 5. Icon / Label for Special Clays
-    if (c.type === 'HEALTH') {
-      ctx.fillStyle = '#fff';
+    ctx.restore();
+
+    // 5. Upright Floating Badges for Special Clays & Sparkle Glint for Golden Clays
+    const specialIcons = {
+      HEALTH: '❤️',
+      SLOWMO: '⏱️',
+      SCATTER: '💥',
+      EMP: '⚡'
+    };
+    const icon = specialIcons[c.type];
+    if (icon) {
+      const bx = c.x;
+      const by = c.y - c.radius * 0.68;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx, by, 12, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.86)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = c.color;
+      ctx.shadowColor = c.color;
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
       ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('❤️', 0, -1);
-    } else if (c.type === 'SLOWMO') {
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('⏱️', 0, -1);
-    } else if (c.type === 'SCATTER') {
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('💥', 0, -1);
-    } else if (c.type === 'EMP') {
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('⚡', 0, -1);
+      ctx.fillText(icon, bx, by + 0.5);
+      ctx.restore();
+    } else if (c.type === 'GOLDEN') {
+      const sx = c.x + Math.cos(c.age * 5.5) * (c.radius * 0.45);
+      const sy = c.y - c.radius * 0.5;
+      const arm = 6 + Math.sin(c.age * 11) * 2.5;
+      const waist = arm * 0.28;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.fillStyle = '#fff9d6';
+      ctx.shadowColor = '#ffd700';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, -arm);
+      ctx.lineTo(waist, -waist);
+      ctx.lineTo(arm, 0);
+      ctx.lineTo(waist, waist);
+      ctx.lineTo(0, arm);
+      ctx.lineTo(-waist, waist);
+      ctx.lineTo(-arm, 0);
+      ctx.lineTo(-waist, -waist);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
-
-    ctx.restore();
   }
 
   // --- Distinct Spiked Hazard Glitch Drone (Do NOT Shoot!) ---
@@ -1752,7 +1915,7 @@ export class CyberSkeetEngine {
   renderCrosshair(ctx) {
     const x = this.crosshairX;
     const y = this.crosshairY;
-    const r = (this.scatterTimer > 0) ? 28 : this.crosshairRadius;
+    const r = ((this.scatterTimer > 0) ? 28 : this.crosshairRadius) + (this.crosshairRecoil || 0);
     const color = (this.scatterTimer > 0) ? '#ffaa00' : (this.slowmoTimer > 0 ? '#38bdf8' : this.crosshairColor);
 
     ctx.save();
