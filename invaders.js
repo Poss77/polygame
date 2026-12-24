@@ -49,6 +49,10 @@ class CyberInvaders {
     this.ufos = [];
     this.boss = null;
     this.bunkers = [];
+    this.stars = [];
+    this.waveBanner = null;
+    this.muzzleFlashTimer = 0;
+    this._gameOverAt = 0;
 
     // Weapon & Overdrive System
     this.weaponLevel = 1;      // Lv1: Single, Lv2: Dual, Lv3: Triple Spread, Lv4: Quad + Homing
@@ -69,6 +73,7 @@ class CyberInvaders {
     this.freezeTimer = 0;
     this.invincibleTimer = 0;
 
+    this.initStarfield();
     this.initEvents();
   }
 
@@ -82,6 +87,17 @@ class CyberInvaders {
       const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
       const isEditableFocused = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || Boolean(document.activeElement && document.activeElement.isContentEditable);
 
+      if (isSpaceKey && !this.isPlaying && !this.isDying && !isEditableFocused) {
+        const panel = document.getElementById('panel-game-invaders');
+        const restartBtn = document.getElementById('btn-restart-invaders');
+        const isPanelVisible = Boolean(panel && panel.style.display !== 'none');
+        const isOverlayVisible = Boolean(this.overlay && this.overlay.style.display !== 'none');
+        if (isPanelVisible && isOverlayVisible && restartBtn && (Date.now() - (this._gameOverAt || 0) > 650)) {
+          e.preventDefault();
+          this.startGame();
+          return;
+        }
+      }
       if (isSpaceKey && this.isPlaying && !isEditableFocused) {
         e.preventDefault();
       }
@@ -235,6 +251,8 @@ class CyberInvaders {
     this.screenShake = 0;
     this.combo = 0;
     this.comboTimer = 0;
+    this.waveBanner = null;
+    this.muzzleFlashTimer = 0;
 
     // Build 4 Quantum Energy Bunkers
     this.initBunkers();
@@ -325,6 +343,43 @@ class CyberInvaders {
         h: bunkerHeight,
         segments: segments
       });
+    }
+  }
+
+  initStarfield() {
+    this.stars = [];
+    const tints = ['#ffffff', '#a5f3fc', '#c4b5fd'];
+    const layers = [
+      { count: 25, size: 1, speed: 0.25, alpha: 0.35 },
+      { count: 20, size: 1.5, speed: 0.6, alpha: 0.6 },
+      { count: 10, size: 2, speed: 1.25, alpha: 0.85 }
+    ];
+    for (const layer of layers) {
+      for (let i = 0; i < layer.count; i++) {
+        this.stars.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          size: layer.size,
+          speed: layer.speed,
+          alpha: layer.alpha,
+          color: tints[Math.floor(Math.random() * tints.length)]
+        });
+      }
+    }
+  }
+
+  repairBunkers(amount = 2) {
+    let repaired = false;
+    for (const b of this.bunkers) {
+      for (const seg of b.segments) {
+        if (seg.hp < seg.maxHp) {
+          seg.hp = Math.min(seg.maxHp, seg.hp + amount);
+          repaired = true;
+        }
+      }
+    }
+    if (repaired) {
+      this.addNotification('🛡️ BUNKERS REPAIRED!', '#00ffaa', 'bunker_repair');
     }
   }
 
@@ -555,7 +610,16 @@ class CyberInvaders {
         maxHp: (wingHp * 2) + coreHp,
         isEnraged: false,
         lastSpecialShot: 0,
+        hitFlash: 0,
         color: '#ff0055'
+      };
+
+      this.waveBanner = {
+        title: `⚠️ BOSS SECTOR ${this.level}`,
+        subtitle: bossName.toUpperCase(),
+        color: '#ff0055',
+        life: 115,
+        maxLife: 115
       };
 
       // in-game toast removed
@@ -641,11 +705,21 @@ class CyberInvaders {
             diving: false,
             diveAngle: 0,
             sniperCharge: 0,
+            sniperAimAngle: Math.PI / 2,
             stealthAlpha: 1.0,
-            hasShield: false
+            hasShield: false,
+            hitFlash: 0
           });
         }
       }
+
+      this.waveBanner = {
+        title: `SECTOR ${this.level}`,
+        subtitle: 'INTERCEPT INCOMING SWARM',
+        color: '#00f0ff',
+        life: 95,
+        maxLife: 95
+      };
     }
   }
 
@@ -738,6 +812,24 @@ class CyberInvaders {
       if (this.comboTimer <= 0) this.combo = 0;
     }
 
+    // Update Parallax Starfield
+    const starSpeedMult = this.freezeTimer > 0 ? 0.3 : ((this.overdriveTimer > 0 || this.beamTimer > 0) ? 2.2 : 1.0);
+    for (let i = 0; i < this.stars.length; i++) {
+      const s = this.stars[i];
+      s.y += s.speed * starSpeedMult;
+      if (s.y > this.height + 2) {
+        s.y = -2;
+        s.x = Math.random() * this.width;
+      }
+    }
+
+    // Update Wave Banner & Muzzle Flash
+    if (this.muzzleFlashTimer > 0) this.muzzleFlashTimer--;
+    if (this.waveBanner) {
+      this.waveBanner.life--;
+      if (this.waveBanner.life <= 0) this.waveBanner = null;
+    }
+
     // Update Floating Popups & Stacked Notifications (runs during death anim too)
     this.updateTextEffects();
 
@@ -810,6 +902,7 @@ class CyberInvaders {
         }
       }
 
+      this.muzzleFlashTimer = 4;
       this.lastShotTime = this.gameTime;
       if (window.sfx && window.sfx.playRoshamboDrum) window.sfx.playRoshamboDrum();
     }
@@ -870,6 +963,7 @@ class CyberInvaders {
     const bulletSpeedMult = this.freezeTimer > 0 ? 0.25 : 1.0;
     for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
       const b = this.enemyBullets[i];
+      b.x += (b.vx || 0) * bulletSpeedMult;
       b.y += (b.vy * bulletSpeedMult);
 
       // Bunker absorption check
@@ -905,7 +999,7 @@ class CyberInvaders {
         this.enemyBullets.splice(i, 1);
         this.loseLife();
         if (this.isDying) return;
-      } else if (b.y > this.height) {
+      } else if (b.y > this.height + 20 || b.y < -20 || b.x < -20 || b.x > this.width + 20) {
         this.enemyBullets.splice(i, 1);
       }
     }
@@ -1020,6 +1114,7 @@ class CyberInvaders {
 
     // 7. Update Boss Flagship & Multi-Phase Combat
     if (this.boss) {
+      if (this.boss.hitFlash > 0) this.boss.hitFlash--;
       this.boss.x += this.boss.vx;
       if (this.boss.x < 10 || this.boss.x > this.width - this.boss.w - 10) {
         this.boss.vx *= -1;
@@ -1100,6 +1195,7 @@ class CyberInvaders {
 
       for (let i = this.invaders.length - 1; i >= 0; i--) {
         const inv = this.invaders[i];
+        if (inv.hitFlash > 0) inv.hitFlash--;
 
         if (!this.waveEntering) {
           if (!inv.diving) {
@@ -1120,14 +1216,21 @@ class CyberInvaders {
         // Alien Special Behaviors
         if (inv.type === 'sniper' && !this.waveEntering) {
           inv.sniperCharge++;
-          if (inv.sniperCharge >= 180) { // Fires sniper dart every 3s
+          if (inv.sniperCharge === 120 && this.player) {
+            inv.sniperAimAngle = Math.atan2(
+              (this.player.y + this.player.h / 2) - (inv.y + inv.h),
+              (this.player.x + this.player.w / 2) - (inv.x + inv.w / 2)
+            );
+          }
+          if (inv.sniperCharge >= 180) { // Fires locked sniper dart every 3s
             inv.sniperCharge = 0;
-            const angle = Math.atan2(this.player.y - inv.y, this.player.x - inv.x);
+            const angle = inv.sniperAimAngle !== undefined ? inv.sniperAimAngle : Math.PI / 2;
             this.enemyBullets.push({
               x: inv.x + inv.w / 2, y: inv.y + inv.h,
-              w: 6, h: 16,
-              vx: Math.cos(angle) * 5.0,
-              vy: Math.sin(angle) * 5.0
+              w: 6, h: 14,
+              vx: Math.cos(angle) * 4.4,
+              vy: Math.sin(angle) * 4.4,
+              isSniper: true
             });
           }
         } else if (inv.type === 'stealth') {
@@ -1190,6 +1293,7 @@ class CyberInvaders {
       this.screenShake = 22;
       this.updateLiveScore();
       this.addNotification(`🏆 ${this.boss.name.toUpperCase()} DEFEATED! +350`, '#ffd700', 'boss_defeat');
+      this.repairBunkers(2);
 
       this.dropPowerup(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, true, false);
 
@@ -1203,143 +1307,129 @@ class CyberInvaders {
   }
 
   handleProjectileCollisions() {
-    const allProjectiles = [
-      ...this.bullets.map((b, idx) => ({ p: b, type: 'bullet', idx, isBeam: b.isBeam })),
-      ...this.missiles.map((m, idx) => ({ p: m, type: 'missile', idx, isBeam: false }))
-    ];
-
-    for (const proj of allProjectiles) {
-      const b = proj.p;
-      let hitTarget = false;
-
-      // 1. Boss Sub-System Hit Detection
-      if (this.boss) {
-        const bx = this.boss.x;
-        const by = this.boss.y;
-        const bw = this.boss.w;
-        const bh = this.boss.h;
-
-        if (b.x < bx + bw && b.x + (b.w || 6) > bx && b.y < by + bh && b.y + (b.h || 6) > by) {
-          // Check Left Wing Turret
-          if (this.boss.leftWingHp > 0 && b.x < bx + 35) {
-            this.boss.leftWingHp--;
-            if (this.boss.leftWingHp <= 0) {
-              this.spawnExplosionParticles(bx + 18, by + 30, '#ffaa00', 6);
-              this.addNotification('💥 LEFT TURRET DESTROYED!', '#ffd700', 'boss_left');
-            }
-          }
-          // Check Right Wing Turret
-          else if (this.boss.rightWingHp > 0 && b.x > bx + bw - 35) {
-            this.boss.rightWingHp--;
-            if (this.boss.rightWingHp <= 0) {
-              this.spawnExplosionParticles(bx + bw - 18, by + 30, '#ffaa00', 6);
-              this.addNotification('💥 RIGHT TURRET DESTROYED!', '#ffd700', 'boss_right');
-            }
-          }
-          // Exposed Core Hit
-          else {
-            this.boss.coreHp--;
-          }
-
-          this.boss.hp = Math.max(0, this.boss.leftWingHp + this.boss.rightWingHp + this.boss.coreHp);
-          this.spawnExplosionParticles(b.x, b.y, '#ffffff', 2);
-          this.overdrive = Math.min(100, this.overdrive + 3);
-
-          if (!b.isBeam) {
-            if (proj.type === 'bullet') this.bullets.splice(proj.idx, 1);
-            else if (proj.type === 'missile') this.missiles.splice(proj.idx, 1);
-          }
-          continue;
-        }
-      }
-
-      // 2. UFO Hit Detection
-      for (let uIdx = this.ufos.length - 1; uIdx >= 0; uIdx--) {
-        const u = this.ufos[uIdx];
-        if (b.x < u.x + u.w && b.x + (b.w || 6) > u.x && b.y < u.y + u.h && b.y + (b.h || 6) > u.y) {
-          this.spawnExplosionParticles(u.x + u.w / 2, u.y + u.h / 2, u.color, 5);
-          this.score += u.isGolden ? 250 : 75;
-          this.overdrive = Math.min(100, this.overdrive + 12);
-          this.updateLiveScore();
-          this.addFloatText(u.isGolden ? '🛸 +250' : '🛸 +75', u.x + u.w / 2, u.y + u.h / 2, u.isGolden ? '#ffd700' : '#ff4477', 1.1);
-
-          this.dropPowerup(u.x + u.w / 2, u.y + u.h / 2, true, u.isGolden);
-          this.ufos.splice(uIdx, 1);
-
-          if (!b.isBeam) {
-            if (proj.type === 'bullet') this.bullets.splice(proj.idx, 1);
-            else if (proj.type === 'missile') this.missiles.splice(proj.idx, 1);
-          }
-          hitTarget = true;
-          break;
-        }
-      }
-      if (hitTarget) continue;
-
-      // 3. Invader Swarm Hit Detection
-      for (let invIdx = this.invaders.length - 1; invIdx >= 0; invIdx--) {
-        const inv = this.invaders[invIdx];
-
-        if (b.x < inv.x + inv.w && b.x + (b.w || 6) > inv.x && b.y < inv.y + inv.h && b.y + (b.h || 6) > inv.y) {
-          // Shield Drone Protection check
-          if (inv.hasShield) {
-            this.spawnExplosionParticles(b.x, b.y, '#00f0ff', 2);
-            if (!b.isBeam) {
-              if (proj.type === 'bullet') this.bullets.splice(proj.idx, 1);
-              else if (proj.type === 'missile') this.missiles.splice(proj.idx, 1);
-            }
-            hitTarget = true;
-            break;
-          }
-
-          inv.hp--;
-          this.spawnExplosionParticles(b.x, b.y, inv.color, 2);
-
-          if (inv.hp <= 0) {
-            this.spawnExplosionParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, inv.color, 4);
-
-            // Score + Combo Multiplier
-            this.combo++;
-            this.comboTimer = 100;
-            const comboBonus = Math.min(5, this.combo);
-            let pts = (inv.type === 'tank' ? 30 : (inv.type === 'splitter' ? 25 : 15)) * comboBonus;
-
-            // Intercept mid-flight bonus
-            if (this.waveEntering) {
-              pts += 100;
-              this.addFloatText('🎯 INTERCEPT! +100', inv.x + inv.w / 2, inv.y - 6, '#ffd700', 1.05);
-            }
-
-            this.score += pts;
-            this.aliensKilled = (this.aliensKilled || 0) + 1;
-            this.overdrive = Math.min(100, this.overdrive + (inv.type === 'tank' ? 4.5 : 2.8));
-            this.updateLiveScore();
-
-            // Splitter Alien Spawns 2 Mini-Drones
-            if (inv.type === 'splitter') {
-              this.invaders.push({
-                x: inv.x - 6, y: inv.y, targetX: inv.x - 10, targetY: inv.y + 15,
-                w: 16, h: 10, vx: -1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true
-              });
-              this.invaders.push({
-                x: inv.x + 12, y: inv.y, targetX: inv.x + 16, targetY: inv.y + 15,
-                w: 16, h: 10, vx: 1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true
-              });
-            }
-
-            this.dropPowerup(inv.x + inv.w / 2, inv.y + inv.h / 2, false, false);
-            this.invaders.splice(invIdx, 1);
-          }
-
-          if (!b.isBeam) {
-            if (proj.type === 'bullet') this.bullets.splice(proj.idx, 1);
-            else if (proj.type === 'missile') this.missiles.splice(proj.idx, 1);
-          }
-          hitTarget = true;
-          break;
-        }
+    for (let i = this.bullets.length - 1; i >= 0; i--) {
+      const b = this.bullets[i];
+      if (this.resolveProjectileHit(b, Boolean(b.isBeam)) && !b.isBeam) {
+        this.bullets.splice(i, 1);
       }
     }
+    for (let i = this.missiles.length - 1; i >= 0; i--) {
+      if (this.resolveProjectileHit(this.missiles[i], false)) {
+        this.missiles.splice(i, 1);
+      }
+    }
+  }
+
+  resolveProjectileHit(b, isBeam) {
+    // 1. Boss Sub-System Hit Detection
+    if (this.boss) {
+      const bx = this.boss.x;
+      const by = this.boss.y;
+      const bw = this.boss.w;
+      const bh = this.boss.h;
+
+      if (b.x < bx + bw && b.x + (b.w || 6) > bx && b.y < by + bh && b.y + (b.h || 6) > by) {
+        // Check Left Wing Turret
+        if (this.boss.leftWingHp > 0 && b.x < bx + 35) {
+          this.boss.leftWingHp--;
+          if (this.boss.leftWingHp <= 0) {
+            this.spawnExplosionParticles(bx + 18, by + 30, '#ffaa00', 6);
+            this.addNotification('💥 LEFT TURRET DESTROYED!', '#ffd700', 'boss_left');
+          }
+        }
+        // Check Right Wing Turret
+        else if (this.boss.rightWingHp > 0 && b.x > bx + bw - 35) {
+          this.boss.rightWingHp--;
+          if (this.boss.rightWingHp <= 0) {
+            this.spawnExplosionParticles(bx + bw - 18, by + 30, '#ffaa00', 6);
+            this.addNotification('💥 RIGHT TURRET DESTROYED!', '#ffd700', 'boss_right');
+          }
+        }
+        // Exposed Core Hit
+        else {
+          this.boss.coreHp--;
+        }
+
+        this.boss.hp = Math.max(0, this.boss.leftWingHp + this.boss.rightWingHp + this.boss.coreHp);
+        this.boss.hitFlash = 5;
+        this.spawnExplosionParticles(b.x, b.y, '#ffffff', 2);
+        this.overdrive = Math.min(100, this.overdrive + 3);
+        return true;
+      }
+    }
+
+    // 2. UFO Hit Detection
+    for (let uIdx = this.ufos.length - 1; uIdx >= 0; uIdx--) {
+      const u = this.ufos[uIdx];
+      if (b.x < u.x + u.w && b.x + (b.w || 6) > u.x && b.y < u.y + u.h && b.y + (b.h || 6) > u.y) {
+        this.spawnExplosionParticles(u.x + u.w / 2, u.y + u.h / 2, u.color, 5);
+        this.score += u.isGolden ? 250 : 75;
+        this.overdrive = Math.min(100, this.overdrive + 12);
+        this.updateLiveScore();
+        this.addFloatText(u.isGolden ? '🛸 +250' : '🛸 +75', u.x + u.w / 2, u.y + u.h / 2, u.isGolden ? '#ffd700' : '#ff4477', 1.1);
+
+        this.dropPowerup(u.x + u.w / 2, u.y + u.h / 2, true, u.isGolden);
+        this.ufos.splice(uIdx, 1);
+        return true;
+      }
+    }
+
+    // 3. Invader Swarm Hit Detection
+    for (let invIdx = this.invaders.length - 1; invIdx >= 0; invIdx--) {
+      const inv = this.invaders[invIdx];
+
+      if (b.x < inv.x + inv.w && b.x + (b.w || 6) > inv.x && b.y < inv.y + inv.h && b.y + (b.h || 6) > inv.y) {
+        // Shield Drone Protection check
+        if (inv.hasShield) {
+          this.spawnExplosionParticles(b.x, b.y, '#00f0ff', 2);
+          return true;
+        }
+
+        inv.hp--;
+        inv.hitFlash = 5;
+        this.spawnExplosionParticles(b.x, b.y, inv.color, 2);
+
+        if (inv.hp <= 0) {
+          this.spawnExplosionParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, inv.color, 4);
+
+          // Score + Combo Multiplier
+          this.combo++;
+          this.comboTimer = 100;
+          const comboBonus = Math.min(5, this.combo);
+          let pts = (inv.type === 'tank' ? 30 : (inv.type === 'splitter' ? 25 : 15)) * comboBonus;
+
+          // Intercept mid-flight bonus
+          if (this.waveEntering) {
+            pts += 100;
+            this.addFloatText('🎯 INTERCEPT! +100', inv.x + inv.w / 2, inv.y - 6, '#ffd700', 1.05);
+          }
+
+          this.score += pts;
+          this.aliensKilled = (this.aliensKilled || 0) + 1;
+          this.overdrive = Math.min(100, this.overdrive + (inv.type === 'tank' ? 4.5 : 2.8));
+          this.updateLiveScore();
+
+          // Splitter Alien Spawns 2 Mini-Drones
+          if (inv.type === 'splitter') {
+            this.invaders.push({
+              x: inv.x - 6, y: inv.y, targetX: inv.x - 10, targetY: inv.y + 15,
+              w: 16, h: 10, vx: -1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true, hitFlash: 0
+            });
+            this.invaders.push({
+              x: inv.x + 12, y: inv.y, targetX: inv.x + 16, targetY: inv.y + 15,
+              w: 16, h: 10, vx: 1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true, hitFlash: 0
+            });
+          }
+
+          this.dropPowerup(inv.x + inv.w / 2, inv.y + inv.h / 2, false, false);
+          this.invaders.splice(invIdx, 1);
+        }
+
+        return true;
+      }
+    }
+
+    return false;
   }
 
   dropPowerup(x, y, isBossOrUfo = false, isGoldenUfo = false) {
@@ -1448,11 +1538,11 @@ class CyberInvaders {
         if (inv.type === 'splitter') {
           this.invaders.push({
             x: inv.x - 6, y: inv.y, targetX: inv.x - 10, targetY: inv.y + 15,
-            w: 16, h: 10, vx: -1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true
+            w: 16, h: 10, vx: -1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true, hitFlash: 0
           });
           this.invaders.push({
             x: inv.x + 12, y: inv.y, targetX: inv.x + 16, targetY: inv.y + 15,
-            w: 16, h: 10, vx: 1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true
+            w: 16, h: 10, vx: 1.8, hp: 1, maxHp: 1, color: '#f97316', diving: true, hitFlash: 0
           });
         }
         this.dropPowerup(inv.x + inv.w / 2, inv.y + inv.h / 2, false, false);
@@ -1470,17 +1560,43 @@ class CyberInvaders {
       this.dropPowerup(u.x + u.w / 2, u.y + u.h / 2, true, u.isGolden);
       this.ufos.splice(i, 1);
     }
-    // 3. Boss takes heavy EMP damage
+    // 3. Boss takes heavy EMP damage distributed across real sub-system HP pools
     if (this.boss && this.boss.hp > 0) {
       const bossDamage = 50;
-      this.boss.hp -= bossDamage;
+      let remaining = bossDamage;
+      if (this.boss.leftWingHp > 0) {
+        const d = Math.min(this.boss.leftWingHp, 15);
+        this.boss.leftWingHp -= d;
+        remaining -= d;
+        if (this.boss.leftWingHp <= 0) {
+          this.spawnExplosionParticles(this.boss.x + 18, this.boss.y + 30, '#ffaa00', 6);
+          this.addNotification('💥 LEFT TURRET DESTROYED!', '#ffd700', 'boss_left');
+        }
+      }
+      if (this.boss.rightWingHp > 0) {
+        const d = Math.min(this.boss.rightWingHp, 15);
+        this.boss.rightWingHp -= d;
+        remaining -= d;
+        if (this.boss.rightWingHp <= 0) {
+          this.spawnExplosionParticles(this.boss.x + this.boss.w - 18, this.boss.y + 30, '#ffaa00', 6);
+          this.addNotification('💥 RIGHT TURRET DESTROYED!', '#ffd700', 'boss_right');
+        }
+      }
+      this.boss.coreHp = Math.max(0, this.boss.coreHp - remaining);
+      this.boss.hp = Math.max(0, this.boss.leftWingHp + this.boss.rightWingHp + this.boss.coreHp);
+      this.boss.hitFlash = 8;
       this.spawnExplosionParticles(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, '#ff5500', 8);
       this.addFloatText(`💥 -${bossDamage} HP`, this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, '#ff5500', 1.15);
-      if (this.boss.hp <= 0) {
+      if (this.boss.coreHp <= 0) {
         this.score += 350;
         totalPoints += 350;
+        this.spawnExplosionParticles(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, '#ff0055', 16);
+        this.addNotification(`🏆 ${this.boss.name.toUpperCase()} DEFEATED! +350`, '#ffd700', 'boss_defeat');
+        this.repairBunkers(2);
         this.dropPowerup(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, true, false);
         this.boss = null;
+        this.level++;
+        this.spawnWave();
       }
     }
     if (totalPoints > 0) {
@@ -1499,7 +1615,7 @@ class CyberInvaders {
     const vipLevel = (window.appState && typeof window.appState.getVipLevel === 'function') ? window.appState.getVipLevel() : (isVip ? 2 : 0);
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
-    const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
+    const relicMult = (multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? 1.5 : 1.0;
     const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('invaders') : 1.0;
     const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
 
@@ -1538,6 +1654,8 @@ class CyberInvaders {
     this.powerups = [];
     this.ufos = [];
     this.boss = null;
+    this.waveBanner = null;
+    this.muzzleFlashTimer = 0;
   }
 
   spawnExplosionParticles(x, y, color, count = 4) {
@@ -1559,6 +1677,7 @@ class CyberInvaders {
     if (!this.isPlaying) return;
     if (window.trackQuestProgress) window.trackQuestProgress('games', 1);
     this.isPlaying = false;
+    this._gameOverAt = Date.now();
     this.isDying = false;
     if (this.animFrameId) {
       cancelAnimationFrame(this.animFrameId);
@@ -1572,7 +1691,8 @@ class CyberInvaders {
     const vipLevel = (window.appState && typeof window.appState.getVipLevel === 'function') ? window.appState.getVipLevel() : (isVip ? 2 : 0);
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
-    const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
+    const hasApexRelic = Boolean(multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked));
+    const relicMult = hasApexRelic ? 1.5 : 1.0;
     const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('invaders') : 1.0;
     const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
 
@@ -1600,7 +1720,7 @@ class CyberInvaders {
         overlay.classList.remove('hidden');
         overlay.style.display = 'flex';
         const restartBtn = document.getElementById('btn-restart-invaders');
-        if (restartBtn) restartBtn.addEventListener('click', () => this.restartGame());
+        if (restartBtn) restartBtn.addEventListener('click', () => this.startGame());
       }
       return;
     }
@@ -1618,6 +1738,9 @@ class CyberInvaders {
 
     if (isNewHigh && window.appState) {
       window.appState.update({ invadersHighScore: cleanScore });
+      if (cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+        window.triggerConfetti();
+      }
     }
 
     if (window.submitHighScoreToDB && cleanScore > 0) {
@@ -1673,7 +1796,7 @@ class CyberInvaders {
       : '';
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.75rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.75rem;">(Silver VIP 1.5x)</span>') : '') + 
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.75rem;">(Ambassador 2.0x)</span>' : '') +
-      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.75rem;">(Relics 1.5x)</span>' : '') +
+      (hasApexRelic ? ' 🏺 <span style="color:#ffd700; font-size:0.75rem;">(Relics 1.5x)</span>' : '') +
       (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.75rem;">(Featured +10%)</span>' : '') +
       shipSkinBadge;
 
@@ -1750,17 +1873,37 @@ class CyberInvaders {
       this.ctx.translate(sx, sy);
     }
 
-    this.ctx.fillStyle = '#06080c';
+    this.ctx.fillStyle = '#05070e';
     this.ctx.fillRect(0, 0, this.width, this.height);
 
-    // Dynamic Cyber Grid Background
-    this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.025)';
+    // Subtle Faint Cyber Grid Backdrop
+    this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.014)';
     this.ctx.lineWidth = 1;
     for (let x = 0; x < this.width; x += 40) {
       this.ctx.beginPath(); this.ctx.moveTo(x, 0); this.ctx.lineTo(x, this.height); this.ctx.stroke();
     }
     for (let y = 0; y < this.height; y += 40) {
       this.ctx.beginPath(); this.ctx.moveTo(0, y); this.ctx.lineTo(this.width, y); this.ctx.stroke();
+    }
+
+    // Parallax Scrolling Starfield (Zero shadowBlur)
+    for (let i = 0; i < this.stars.length; i++) {
+      const s = this.stars[i];
+      this.ctx.globalAlpha = s.alpha;
+      this.ctx.fillStyle = s.color;
+      this.ctx.fillRect(s.x, s.y, s.size, s.size);
+    }
+    this.ctx.globalAlpha = 1.0;
+
+    // Chrono Freeze Ice-Blue Edge Tint
+    if (this.freezeTimer > 0) {
+      this.ctx.save();
+      this.ctx.fillStyle = 'rgba(56, 189, 248, 0.07)';
+      this.ctx.fillRect(0, 0, this.width, this.height);
+      this.ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      this.ctx.lineWidth = 4;
+      this.ctx.strokeRect(2, 2, this.width - 4, this.height - 4);
+      this.ctx.restore();
     }
 
     // Draw Quantum Energy Bunkers
@@ -1843,6 +1986,33 @@ class CyberInvaders {
         this.ctx.fillRect(this.player.x + this.player.w - 12, this.player.y + this.player.h, 4, 6);
       }
       this.ctx.globalAlpha = 1.0;
+
+      // Crisp Muzzle Flash on Fire
+      if (this.muzzleFlashTimer > 0) {
+        const flashR = 3 + this.muzzleFlashTimer;
+        this.ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
+        if (this.weaponLevel >= 2 && this.overdriveTimer <= 0 && this.beamTimer <= 0) {
+          this.ctx.beginPath();
+          this.ctx.arc(this.player.x + 8, this.player.y - 4, flashR, 0, Math.PI * 2);
+          this.ctx.arc(this.player.x + this.player.w - 8, this.player.y - 4, flashR, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#ffffff';
+          this.ctx.beginPath();
+          this.ctx.arc(this.player.x + 8, this.player.y - 4, flashR * 0.45, 0, Math.PI * 2);
+          this.ctx.arc(this.player.x + this.player.w - 8, this.player.y - 4, flashR * 0.45, 0, Math.PI * 2);
+          this.ctx.fill();
+        } else {
+          const mx = this.player.x + this.player.w / 2;
+          const my = this.player.y - 10;
+          this.ctx.beginPath();
+          this.ctx.arc(mx, my, flashR, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#ffffff';
+          this.ctx.beginPath();
+          this.ctx.arc(mx, my, flashR * 0.45, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+      }
     }
 
     // Draw Hyper-Beam Overdrive Laser Blast (Sleek, Translucent Energy Lance - Non-Obtrusive)
@@ -1933,10 +2103,10 @@ class CyberInvaders {
       const bx = b.x - (bw / 2);
       const by = b.y;
 
-      // 1. Radiant Amber Outer Glow Halo & Body (Zero shadowBlur for 60 FPS)
-      this.ctx.fillStyle = 'rgba(255, 106, 0, 0.35)';
+      // 1. Radiant Outer Glow Halo & Body (Crimson for Sniper Darts, Amber for Standard Plasma)
+      this.ctx.fillStyle = b.isSniper ? 'rgba(255, 0, 85, 0.40)' : 'rgba(255, 106, 0, 0.35)';
       this.ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
-      this.ctx.fillStyle = '#ffaa00';
+      this.ctx.fillStyle = b.isSniper ? '#ff0055' : '#ffaa00';
       this.ctx.beginPath();
       if (this.ctx.roundRect) {
         this.ctx.roundRect(bx, by, bw, bh, 3);
@@ -2070,43 +2240,46 @@ class CyberInvaders {
       this.ctx.restore();
     }
 
-    // Draw Invaders Swarm (Zero per-invader save/restore)
-    for (let idx = 0; idx < this.invaders.length; idx++) {
-      const inv = this.invaders[idx];
-      const isStealth = inv.type === 'stealth';
-      if (isStealth) this.ctx.globalAlpha = inv.stealthAlpha || 0.8;
+    // Draw Sniper Charging Telegraph Beams (before invaders)
+    if (!this.waveEntering) {
+      for (let idx = 0; idx < this.invaders.length; idx++) {
+        const inv = this.invaders[idx];
+        if (inv.type === 'sniper' && inv.sniperCharge >= 120) {
+          const prog = Math.min(1, (inv.sniperCharge - 120) / 60);
+          const angle = inv.sniperAimAngle !== undefined ? inv.sniperAimAngle : Math.PI / 2;
+          const sx = inv.x + inv.w / 2;
+          const sy = inv.y + inv.h;
+          const ex = sx + Math.cos(angle) * 420;
+          const ey = sy + Math.sin(angle) * 420;
+          const pulse = prog > 0.65 ? (Math.floor(this.gameTime / 2) % 2 === 0 ? 1 : 0.45) : 1;
 
-      this.ctx.fillStyle = inv.color;
-      this.ctx.fillRect(inv.x, inv.y, inv.w, inv.h);
+          this.ctx.save();
+          this.ctx.strokeStyle = `rgba(255, 0, 85, ${(0.25 + prog * 0.55) * pulse})`;
+          this.ctx.lineWidth = 1 + prog * 1.5;
+          this.ctx.setLineDash([6, 6]);
+          this.ctx.lineDashOffset = -this.gameTime * 2;
+          this.ctx.beginPath();
+          this.ctx.moveTo(sx, sy);
+          this.ctx.lineTo(ex, ey);
+          this.ctx.stroke();
+          this.ctx.setLineDash([]);
 
-      // Alien Type Visual Decals
-      this.ctx.fillStyle = '#fff';
-      if (inv.type === 'tank') {
-        const w = (inv.w - 8) / 3;
-        for (let i = 0; i < inv.hp; i++) {
-          this.ctx.fillRect(inv.x + 4 + (i * w), inv.y + 4, w - 1, inv.h - 8);
+          this.ctx.fillStyle = '#ff0055';
+          this.ctx.beginPath();
+          this.ctx.arc(sx, sy, 2.5 + prog * 3, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#ffffff';
+          this.ctx.beginPath();
+          this.ctx.arc(sx, sy, 1 + prog * 1.4, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
         }
-      } else if (inv.type === 'splitter') {
-        this.ctx.fillRect(inv.x + 6, inv.y + 4, inv.w - 12, inv.h - 8);
-      } else if (inv.type === 'shield_drone') {
-        this.ctx.strokeStyle = '#00ffff';
-        this.ctx.lineWidth = 1.5;
-        this.ctx.strokeRect(inv.x - 2, inv.y - 2, inv.w + 4, inv.h + 4);
-      } else if (inv.type === 'sniper') {
-        this.ctx.fillStyle = '#ff0055';
-        this.ctx.fillRect(inv.x + inv.w / 2 - 2, inv.y + inv.h - 4, 4, 6);
       }
+    }
 
-      // Shield Aura Bubble
-      if (inv.hasShield) {
-        this.ctx.strokeStyle = '#00ffff';
-        this.ctx.lineWidth = 1.5;
-        this.ctx.beginPath();
-        this.ctx.arc(inv.x + inv.w / 2, inv.y + inv.h / 2, 20, 0, Math.PI * 2);
-        this.ctx.stroke();
-      }
-
-      if (isStealth) this.ctx.globalAlpha = 1.0;
+    // Draw Invaders Swarm (Crisp Retro-Cyber Silhouettes + Hit-Flash)
+    for (let idx = 0; idx < this.invaders.length; idx++) {
+      this.drawInvader(this.invaders[idx]);
     }
 
     // Draw UFOs (Zero shadowBlur)
@@ -2135,12 +2308,13 @@ class CyberInvaders {
       }
 
       // Main Boss Hull
-      this.ctx.fillStyle = this.boss.isEnraged ? '#ff1144' : '#bd00ff';
+      const bossFlash = this.boss.hitFlash > 0;
+      this.ctx.fillStyle = bossFlash ? '#ffffff' : (this.boss.isEnraged ? '#ff1144' : '#bd00ff');
       this.ctx.fillRect(bx + 30, by + 10, bw - 60, bh - 15);
 
       // Left Wing Cannon (Destructible)
       if (this.boss.leftWingHp > 0) {
-        this.ctx.fillStyle = '#ffaa00';
+        this.ctx.fillStyle = bossFlash ? '#ffffff' : '#ffaa00';
         this.ctx.fillRect(bx, by + 20, 30, bh - 25);
         this.ctx.fillStyle = '#ff0055';
         this.ctx.fillRect(bx + 12, by + bh - 8, 6, 12);
@@ -2148,7 +2322,7 @@ class CyberInvaders {
 
       // Right Wing Cannon (Destructible)
       if (this.boss.rightWingHp > 0) {
-        this.ctx.fillStyle = '#ffaa00';
+        this.ctx.fillStyle = bossFlash ? '#ffffff' : '#ffaa00';
         this.ctx.fillRect(bx + bw - 30, by + 20, 30, bh - 25);
         this.ctx.fillStyle = '#ff0055';
         this.ctx.fillRect(bx + bw - 18, by + bh - 8, 6, 12);
@@ -2209,13 +2383,288 @@ class CyberInvaders {
     this.ctx.globalAlpha = 1.0;
     this.ctx.shadowBlur = 0;
 
-    // Draw Overdrive Meter HUD (Bottom Screen)
+    // Draw Bottom-Left Active Weapon / Combo / Buff Pills
+    this.drawActiveHud();
+
+    // Draw Overdrive Meter HUD (Bottom Right)
     this.drawOverdriveHud();
+
+    // Draw Wave Transition Ribbon Banner
+    this.drawWaveBanner();
 
     // Draw Floating Score Popups & Stacked Top Notification Banners
     this.drawTextEffects();
 
     this.ctx.restore();
+  }
+
+  drawInvader(inv) {
+    const ctx = this.ctx;
+    const isStealth = inv.type === 'stealth';
+    if (isStealth) ctx.globalAlpha = inv.stealthAlpha || 0.8;
+
+    const x = inv.x;
+    const y = inv.y;
+    const w = inv.w;
+    const h = inv.h;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const fill = inv.hitFlash > 0 ? '#ffffff' : inv.color;
+    const fin = Math.floor(this.gameTime / 18) % 2 === 0 ? 0 : 2;
+
+    if (w <= 18) {
+      // Mini Splitter Drone (compact twin-prong dart)
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(cx, y + h);
+      ctx.lineTo(x, y + 2);
+      ctx.lineTo(x + 4, y);
+      ctx.lineTo(cx, y + 4);
+      ctx.lineTo(x + w - 4, y);
+      ctx.lineTo(x + w, y + 2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (inv.type === 'tank') {
+      // Beveled heavy armor block + HP pips
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(x + 4, y);
+      ctx.lineTo(x + w - 4, y);
+      ctx.lineTo(x + w, y + 4);
+      ctx.lineTo(x + w, y + h - 3);
+      ctx.lineTo(x + w - 4, y + h);
+      ctx.lineTo(x + 4, y + h);
+      ctx.lineTo(x, y + h - 3);
+      ctx.lineTo(x, y + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(4, 8, 18, 0.72)';
+      ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+      const maxHp = Math.max(1, inv.maxHp || 3);
+      const pipW = (w - 10) / maxHp;
+      ctx.fillStyle = inv.hitFlash > 0 ? '#ffffff' : '#fef08a';
+      for (let i = 0; i < inv.hp; i++) {
+        ctx.fillRect(x + 5 + i * pipW, y + 5, pipW - 2, h - 10);
+      }
+    } else if (inv.type === 'shield_drone') {
+      // Diamond emitter + corner brackets
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(cx, y);
+      ctx.lineTo(x + w - 2, cy);
+      ctx.lineTo(cx, y + h);
+      ctx.lineTo(x + 2, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#0a1628';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#00ffff';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#00ffff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 1, y - 1, w + 2, h + 2);
+    } else if (inv.type === 'splitter') {
+      // Twin-pod split core with bright center seam
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y + 2, w / 2 - 2, h - 4);
+      ctx.fillRect(cx + 2, y + 2, w / 2 - 2, h - 4);
+      ctx.fillRect(x + 3, y, w - 6, 3);
+      ctx.fillStyle = '#fff7ed';
+      ctx.fillRect(cx - 1, y + 1, 2, h - 2);
+      ctx.fillStyle = '#0a0f1e';
+      ctx.fillRect(x + 4, cy - 1, 3, 3);
+      ctx.fillRect(x + w - 7, cy - 1, 3, 3);
+    } else if (inv.type === 'sniper') {
+      // Swept dart wings + glowing crimson barrel
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(cx, y);
+      ctx.lineTo(x + w, y + h - 5);
+      ctx.lineTo(x + w - 6, y + h - 2);
+      ctx.lineTo(cx + 4, y + h - 6);
+      ctx.lineTo(cx + 2, y + h);
+      ctx.lineTo(cx - 2, y + h);
+      ctx.lineTo(cx - 4, y + h - 6);
+      ctx.lineTo(x + 6, y + h - 2);
+      ctx.lineTo(x, y + h - 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = inv.sniperCharge >= 120 ? '#ff0055' : '#ff4477';
+      ctx.fillRect(cx - 2, y + h - 4, 4, 6);
+    } else if (inv.type === 'stealth') {
+      // Sleek phantom chevron
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(cx, y);
+      ctx.lineTo(x + w, y + h - 2);
+      ctx.lineTo(cx + 5, y + h - 5);
+      ctx.lineTo(cx, y + h);
+      ctx.lineTo(cx - 5, y + h - 5);
+      ctx.lineTo(x, y + h - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#04120c';
+      ctx.fillRect(cx - 5, y + 6, 3, 2);
+      ctx.fillRect(cx + 2, y + 6, 3, 2);
+    } else if (inv.type === 'kamikaze') {
+      // Sharp downward spearhead (pulses red-gold when diving)
+      ctx.fillStyle = inv.hitFlash > 0 ? '#ffffff' : (inv.diving && Math.floor(this.gameTime / 3) % 2 === 0 ? '#ff0055' : inv.color);
+      ctx.beginPath();
+      ctx.moveTo(cx, y + h + 2);
+      ctx.lineTo(x + w, y + 2);
+      ctx.lineTo(cx + 4, y + 5);
+      ctx.lineTo(cx, y);
+      ctx.lineTo(cx - 4, y + 5);
+      ctx.lineTo(x, y + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1f0b05';
+      ctx.fillRect(cx - 4, y + 6, 2.5, 3);
+      ctx.fillRect(cx + 1.5, y + 6, 2.5, 3);
+    } else {
+      // Classic cyber invader with animated 2-frame wing fins + dark visor eyes
+      ctx.fillStyle = fill;
+      ctx.fillRect(x + 5, y + 1, w - 10, h - 5);
+      ctx.fillRect(x + 2, y + 4, w - 4, h - 7);
+      // Animated side fins
+      ctx.fillRect(x, y + 5 + fin, 3, 6 - fin);
+      ctx.fillRect(x + w - 3, y + 5 + fin, 3, 6 - fin);
+      // Antennae / feet
+      ctx.fillRect(x + 6, y - 1, 3, 2);
+      ctx.fillRect(x + w - 9, y - 1, 3, 2);
+      ctx.fillRect(x + 6, y + h - 3, 4, 3 - Math.min(1, fin));
+      ctx.fillRect(x + w - 10, y + h - 3, 4, 3 - Math.min(1, fin));
+      // Visor eyes
+      ctx.fillStyle = '#050814';
+      ctx.fillRect(x + 8, y + 6, 4, 3);
+      ctx.fillRect(x + w - 12, y + 6, 4, 3);
+    }
+
+    // Shield Aura Bubble
+    if (inv.hasShield) {
+      ctx.strokeStyle = '#00ffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (isStealth) ctx.globalAlpha = 1.0;
+  }
+
+  drawActiveHud() {
+    const ctx = this.ctx;
+    const pills = [];
+    const weaponColors = ['#00f0ff', '#38bdf8', '#c084fc', '#ffd700'];
+    const wLvl = Math.max(1, Math.min(4, this.weaponLevel || 1));
+    pills.push({
+      text: wLvl >= 4 ? 'LVL 4 MAX' : `LVL ${wLvl}`,
+      color: weaponColors[wLvl - 1],
+      pct: null
+    });
+
+    if (this.combo >= 2 && this.comboTimer > 0) {
+      pills.push({
+        text: `🔥 ×${Math.min(5, this.combo)}`,
+        color: '#ffaa00',
+        pct: Math.max(0, Math.min(1, this.comboTimer / 100))
+      });
+    }
+    if (this.overdriveTimer > 0) {
+      pills.push({
+        text: `⚡ OVERDRIVE ${(this.overdriveTimer / 60).toFixed(1)}s`,
+        color: '#00f0ff',
+        pct: Math.max(0, Math.min(1, this.overdriveTimer / 270))
+      });
+    }
+    if (this.beamTimer > 0) {
+      pills.push({
+        text: `⚡ BEAM ${(this.beamTimer / 60).toFixed(1)}s`,
+        color: '#ffee00',
+        pct: Math.max(0, Math.min(1, this.beamTimer / 360))
+      });
+    }
+    if (this.freezeTimer > 0) {
+      pills.push({
+        text: `❄️ FREEZE ${(this.freezeTimer / 60).toFixed(1)}s`,
+        color: '#38bdf8',
+        pct: Math.max(0, Math.min(1, this.freezeTimer / 300))
+      });
+    }
+
+    ctx.save();
+    ctx.font = '800 11px "Outfit", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    let cursorX = 12;
+    const pillY = this.height - 24;
+    const pillH = 18;
+    const maxX = this.width - 196;
+
+    for (let i = 0; i < pills.length; i++) {
+      const p = pills[i];
+      const tw = ctx.measureText(p.text).width;
+      const pillW = tw + 14;
+      if (cursorX + pillW > maxX) break;
+
+      this.drawRoundedRect(ctx, cursorX, pillY, pillW, pillH, 5);
+      ctx.fillStyle = 'rgba(6, 10, 22, 0.86)';
+      ctx.fill();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = p.color;
+      ctx.stroke();
+
+      if (p.pct !== null) {
+        const barW = Math.max(0, (pillW - 6) * p.pct);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(cursorX + 3, pillY + pillH - 3, barW, 2);
+      }
+
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, cursorX + pillW / 2, pillY + (p.pct !== null ? 8 : pillH / 2 + 0.5));
+      cursorX += pillW + 6;
+    }
+    ctx.restore();
+  }
+
+  drawWaveBanner() {
+    if (!this.waveBanner) return;
+    const wb = this.waveBanner;
+    const elapsed = wb.maxLife - wb.life;
+    const alpha = Math.max(0, Math.min(1, elapsed / 12, wb.life / 24));
+    if (alpha <= 0) return;
+
+    const ctx = this.ctx;
+    const centerY = 148;
+    const ribbonH = 52;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(6, 10, 22, 0.72)';
+    ctx.fillRect(0, centerY - ribbonH / 2, this.width, ribbonH);
+
+    ctx.fillStyle = wb.color;
+    ctx.fillRect(0, centerY - ribbonH / 2, this.width, 1.5);
+    ctx.fillRect(0, centerY + ribbonH / 2 - 1.5, this.width, 1.5);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+
+    ctx.font = '900 20px "Outfit", "Space Grotesk", sans-serif';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+    ctx.strokeText(wb.title, this.width / 2, centerY - 7);
+    ctx.fillStyle = wb.color;
+    ctx.fillText(wb.title, this.width / 2, centerY - 7);
+
+    ctx.font = '700 11px "Outfit", monospace';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(wb.subtitle, this.width / 2, centerY + 13);
+    ctx.restore();
   }
 
   drawOverdriveHud() {
