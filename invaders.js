@@ -2640,15 +2640,8 @@ class CyberInvaders {
 
     const ctx = this.ctx;
     const centerY = 148;
-    const ribbonH = 52;
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = 'rgba(6, 10, 22, 0.72)';
-    ctx.fillRect(0, centerY - ribbonH / 2, this.width, ribbonH);
-
-    ctx.fillStyle = wb.color;
-    ctx.fillRect(0, centerY - ribbonH / 2, this.width, 1.5);
-    ctx.fillRect(0, centerY + ribbonH / 2 - 1.5, this.width, 1.5);
+    ctx.globalAlpha = alpha * 0.88;
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -2656,12 +2649,15 @@ class CyberInvaders {
 
     ctx.font = '900 20px "Outfit", "Space Grotesk", sans-serif';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.90)';
     ctx.strokeText(wb.title, this.width / 2, centerY - 7);
     ctx.fillStyle = wb.color;
     ctx.fillText(wb.title, this.width / 2, centerY - 7);
 
     ctx.font = '700 11px "Outfit", monospace';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.85)';
+    ctx.strokeText(wb.subtitle, this.width / 2, centerY + 13);
     ctx.fillStyle = '#e2e8f0';
     ctx.fillText(wb.subtitle, this.width / 2, centerY + 13);
     ctx.restore();
