@@ -2166,26 +2166,6 @@ class CyberRunnerGame {
         ctx.fillStyle = bRefl;
         ctx.fillRect(-baseW * 0.48, 0, baseW * 0.96, 14 * factor);
 
-        // Upward Jump Chevron Cue ▲
-        if (factor >= 0.08) {
-          const cw = 9 * factor;
-          const ch = 6.5 * factor;
-          const cy = -bH * 0.52;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = '#ffd700';
-          ctx.lineWidth = Math.max(1.8, 3.8 * factor);
-          ctx.beginPath();
-          ctx.moveTo(-cw, cy + ch * 0.5);
-          ctx.lineTo(0, cy - ch * 0.5);
-          ctx.lineTo(cw, cy + ch * 0.5);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = Math.max(1.0, 2.0 * factor);
-          ctx.stroke();
-        }
-
       } else if (obs.type === 'highLaser') {
         // --- CALIBRATED OVERHEAD ELECTRIC LASER FENCE (SLIDE UNDER) ---
         // Twice smaller: calibrated from ground clearance (-22) up to -70
@@ -2272,26 +2252,6 @@ class CyberRunnerGame {
         groundGlow.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
         ctx.fillStyle = groundGlow;
         ctx.fillRect(pylonLeft + pylonW, gateBottom, spanW - pylonW * 2, -gateBottom);
-
-        // Downward Slide Chevron Cue ▼
-        if (factor >= 0.08) {
-          const cw = 9 * factor;
-          const ch = 6.5 * factor;
-          const cy = gateBottom - 10 * factor;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = '#00f0ff';
-          ctx.lineWidth = Math.max(1.8, 3.8 * factor);
-          ctx.beginPath();
-          ctx.moveTo(-cw, cy - ch * 0.5);
-          ctx.lineTo(0, cy + ch * 0.5);
-          ctx.lineTo(cw, cy - ch * 0.5);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = Math.max(1.0, 2.0 * factor);
-          ctx.stroke();
-        }
 
         ctx.restore();
       } else if (obs.type === 'fullWall') {
