@@ -149,9 +149,9 @@ export class CyberDefenseEngine {
     this.lastTime = 0;
 
     // Game Economy & Core Stats
-    this.coreHp = 10;
-    this.maxCoreHp = 10;
-    this.energy = 250; // Starting energy (calibrated for comfortable early-game foundation)
+    this.coreHp = 15;
+    this.maxCoreHp = 15;
+    this.energy = 300; // Starting energy (calibrated for 3 L1 turrets or early upgrades)
     this.score = 0;
     this.creepsKilled = 0;
     this.wave = 0;
@@ -180,6 +180,7 @@ export class CyberDefenseEngine {
     this.projectiles = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
 
     // Screen FX
     this.screenShake = 0;
@@ -409,30 +410,55 @@ export class CyberDefenseEngine {
     }
   }
 
-  // --- Click & Selection Dispatch with Substantially Enlarged Hitboxes ---
+  // --- Edge-Safe Inspector Layout Helper ---
+  getInspectorLayout(t) {
+    const upW = 132;
+    const upH = 34;
+    const sellW = 112;
+    const sellH = 28;
+    const badgeW = 172;
+    const badgeH = 20;
+    const cx = Math.max(badgeW / 2 + 6, Math.min(this.width - badgeW / 2 - 6, t.x));
+
+    let upY;
+    let sellY;
+    let badgeY;
+    if (t.y < 82) {
+      upY = t.y + 26;
+      sellY = upY + upH + 6;
+      badgeY = sellY + sellH + 6;
+    } else if (t.y > this.height - 70) {
+      upY = t.y - 62;
+      sellY = upY - sellH - 6;
+      badgeY = sellY - badgeH - 6;
+    } else {
+      upY = t.y - 58;
+      sellY = t.y + 28;
+      badgeY = upY - badgeH - 4;
+    }
+
+    return {
+      cx,
+      up: { x: cx - upW / 2, y: upY, w: upW, h: upH },
+      sell: { x: cx - sellW / 2, y: sellY, w: sellW, h: sellH },
+      badge: { x: cx - badgeW / 2, y: badgeY, w: badgeW, h: badgeH }
+    };
+  }
+
+  // --- Click & Selection Dispatch with Edge-Safe Enlarged Hitboxes ---
   handleClick(x, y) {
     // 1. Check if clicked on an active turret inspection UI button (Upgrade or Sell)
     if (this.selectedActiveTurret) {
       const t = this.selectedActiveTurret;
+      const layout = this.getInspectorLayout(t);
+      const pad = 4;
 
-      // Substantially Enlarged Upgrade Button Hitbox (124x34px, comfortable margin)
-      const upLeft = t.x - 65;
-      const upRight = t.x + 65;
-      const upTop = t.y - 62;
-      const upBottom = t.y - 20;
-
-      if (x >= upLeft && x <= upRight && y >= upTop && y <= upBottom) {
+      if (x >= layout.up.x - pad && x <= layout.up.x + layout.up.w + pad && y >= layout.up.y - pad && y <= layout.up.y + layout.up.h + pad) {
         this.upgradeTurret(t);
         return;
       }
 
-      // Substantially Enlarged Sell Button Hitbox (104x30px, comfortable margin)
-      const sellLeft = t.x - 55;
-      const sellRight = t.x + 55;
-      const sellTop = t.y + 24;
-      const sellBottom = t.y + 60;
-
-      if (x >= sellLeft && x <= sellRight && y >= sellTop && y <= sellBottom) {
+      if (x >= layout.sell.x - pad && x <= layout.sell.x + layout.sell.w + pad && y >= layout.sell.y - pad && y <= layout.sell.y + layout.sell.h + pad) {
         this.sellTurret(t);
         return;
       }
@@ -551,8 +577,9 @@ export class CyberDefenseEngine {
     // Reset Game State
     this.isPaused = false;
     this.state = 'PLAYING';
-    this.coreHp = 10;
-    this.energy = 250; // Starting energy (calibrated for comfortable early-game foundation)
+    this.coreHp = 15;
+    this.maxCoreHp = 15;
+    this.energy = 300; // Starting energy (calibrated for 3 L1 turrets or early upgrades)
     this.score = 0;
     this.creepsKilled = 0;
     this.wave = 0;
@@ -567,11 +594,12 @@ export class CyberDefenseEngine {
     this.projectiles = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
     this.selectedActiveTurret = null;
 
     // Setup / Refresh Sector Pads & Tactical Modifiers for this run
     this.loadSector(this.currentSectorIndex);
-    this.addFloatingText(`🗺️ ${this.currentSector.name.toUpperCase()}`, 400, 160, '#00f0ff');
+    this.addNotification(`🗺️ ${this.currentSector.name.toUpperCase()}`, '#00f0ff', 'sector');
 
     // Hide Overlays
     const startOverlay = document.getElementById('defense-overlay-start');
@@ -616,13 +644,13 @@ export class CyberDefenseEngine {
     const waveInTier = (waveNum - 1) % 5; // 0, 1, 2, 3, 4
     const isBossWave = (waveNum % 5 === 0);
 
-    // Progressive Tier Multipliers & Cadence (Accessible early on, escalating into extreme late game)
+    // Progressive Tier Multipliers & Cadence (Smoothed mid-to-late ramp while keeping late game exciting)
     const tierConfigs = {
       1: { hpBase: 0.70,  speedMult: 0.90, spawnInterval: 0.95, name: 'Sub-System Infiltration' },
-      2: { hpBase: 1.25,  speedMult: 1.05, spawnInterval: 0.75, name: 'Malware Overclock' },
-      3: { hpBase: 2.30,  speedMult: 1.20, spawnInterval: 0.58, name: 'Zero-Day Corruption' },
-      4: { hpBase: 4.40,  speedMult: 1.40, spawnInterval: 0.42, name: 'Rootkit Apocalypse' },
-      5: { hpBase: 8.20,  speedMult: 1.62, spawnInterval: 0.28, name: 'APEX SINGULARITY [NIGHTMARE]' }
+      2: { hpBase: 1.20,  speedMult: 1.02, spawnInterval: 0.78, name: 'Malware Overclock' },
+      3: { hpBase: 1.95,  speedMult: 1.14, spawnInterval: 0.62, name: 'Zero-Day Corruption' },
+      4: { hpBase: 3.40,  speedMult: 1.28, spawnInterval: 0.48, name: 'Rootkit Apocalypse' },
+      5: { hpBase: 5.80,  speedMult: 1.42, spawnInterval: 0.36, name: 'APEX SINGULARITY [NIGHTMARE]' }
     };
 
     const tierConf = tierConfigs[tier];
@@ -774,28 +802,28 @@ export class CyberDefenseEngine {
       }
 
       if (waveNum === 25) {
-        this.addFloatingText('💀 EXTINCTION WAVE 25: DUAL OMEGA LEVIATHANS!', 400, 180, '#ff0055');
+        this.addNotification('💀 EXTINCTION WAVE 25: DUAL OMEGA LEVIATHANS!', '#ff0055', 'wave');
         this.screenShake = 20;
       } else {
-        this.addFloatingText(`⚠️ LEVIATHAN DETECTED: WAVE ${waveNum}!`, 400, 180, '#ff0055');
+        this.addNotification(`⚠️ LEVIATHAN DETECTED: WAVE ${waveNum}!`, '#ff0055', 'wave');
         this.screenShake = 10;
       }
     } else {
       // Announce Tier Step-Ups
       if (waveNum === 6) {
-        this.addFloatingText('⚠️ TIER 2: MALWARE OVERCLOCK (+SPEED & HP)!', 400, 180, '#ffaa00');
+        this.addNotification('⚠️ TIER 2: MALWARE OVERCLOCK!', '#ffaa00', 'wave');
         this.screenShake = 6;
       } else if (waveNum === 11) {
-        this.addFloatingText('⚠️ TIER 3: ZERO-DAY CORRUPTION (+DENSE PACKS)!', 400, 180, '#ff7700');
+        this.addNotification('⚠️ TIER 3: ZERO-DAY CORRUPTION!', '#ff7700', 'wave');
         this.screenShake = 8;
       } else if (waveNum === 16) {
-        this.addFloatingText('⚠️ TIER 4: ROOTKIT APOCALYPSE (+HEAVY ARMOR)!', 400, 180, '#ff00aa');
+        this.addNotification('⚠️ TIER 4: ROOTKIT APOCALYPSE!', '#ff00aa', 'wave');
         this.screenShake = 10;
       } else if (waveNum === 21) {
-        this.addFloatingText('🚨 TIER 5: APEX SINGULARITY [NIGHTMARE ESCALATION]!', 400, 180, '#ff0055');
+        this.addNotification('🚨 TIER 5: APEX SINGULARITY [NIGHTMARE]!', '#ff0055', 'wave');
         this.screenShake = 15;
       } else {
-        this.addFloatingText(`⚡ WAVE ${waveNum} COMMENCING!`, 400, 180, '#00f0ff');
+        this.addNotification(`⚡ WAVE ${waveNum} COMMENCING!`, '#00f0ff', 'wave');
       }
     }
 
@@ -808,20 +836,21 @@ export class CyberDefenseEngine {
     const tier = Math.min(5, Math.floor((this.wave - 1) / 5) + 1);
     const scoreMult = 1 + (tier - 1) * 0.35;
 
-    // Lean Flat Energy Economy (No exponential tier inflation on energy!)
+    // Tier-Scaled Energy Economy (keeps mid/late upgrades affordable)
     let finalBounty = 0;
     if (spec.bounty !== undefined) {
       finalBounty = spec.bounty;
     } else {
-      let baseBounty = 1.0; // Standard Drone
+      const tierBonus = tier - 1;
+      let baseBounty = 1 + tierBonus; // Standard Drone
       if (spec.type === 'boss') {
-        baseBounty = 12 + Math.floor(this.wave * 1.5);
+        baseBounty = 20 + Math.floor(this.wave * 2.5);
       } else if (spec.type === 'trojan') {
-        baseBounty = 2.8;
+        baseBounty = 3 + tierBonus;
       } else if (spec.type === 'specter') {
-        baseBounty = 2.2;
+        baseBounty = 2 + tierBonus;
       } else if (spec.type === 'swarm') {
-        baseBounty = 0.8;
+        baseBounty = 1 + Math.floor(tierBonus * 0.5);
       }
       const bountyVariance = 0.85 + Math.random() * 0.30;
       finalBounty = Math.max(1, Math.round(baseBounty * bountyVariance));
@@ -892,6 +921,9 @@ export class CyberDefenseEngine {
       simDt -= step;
     }
 
+    // Update real-time notification banners using rawDt so they stay readable at 2x/4x speed
+    this.updateNotifications(rawDt);
+
     this.draw();
     this.animationFrameId = requestAnimationFrame((t) => this.loop(t));
   }
@@ -936,15 +968,15 @@ export class CyberDefenseEngine {
         }
       }
     } else if (this.waveActive && this.spawnQueue.length === 0 && this.creeps.length === 0) {
-      // Progressive Wave Clear Economy: Generous early stipends (36⚡ in Wave 1), tapering down to 16⚡ in late-game waves where creep volume is massive
+      // Progressive Wave Clear Economy: Scales modestly upward with wave number
       this.waveActive = false;
       this.screenShake = 0; // Stop any residual shake immediately
       this.score += this.wave * 150;
-      const baseWaveBonus = Math.max(16, 36 - Math.floor(this.wave * 0.80));
+      const baseWaveBonus = 35 + (this.wave * 2);
       const waveVariance = 0.92 + Math.random() * 0.16; // +-8% market flux
       const waveBonus = Math.round(baseWaveBonus * waveVariance);
       this.energy += waveBonus;
-      this.addFloatingText(`+${waveBonus}⚡ Wave Bonus!`, 400, 200, '#00ff66');
+      this.addNotification(`⚡ WAVE ${this.wave} CLEARED! +${waveBonus}⚡`, '#00ff66', 'wave_bonus');
       if (sfx && typeof sfx.playSuccess === 'function') sfx.playSuccess();
 
       if (this.wave >= this.maxWaves) {
@@ -969,9 +1001,9 @@ export class CyberDefenseEngine {
         if (c.pulseTimer <= 0) {
           const isLateTier = this.wave >= 20;
           const isMidTier = this.wave >= 15;
-          const jamInterval = isLateTier ? (6.5 + Math.random() * 2.0) : (isMidTier ? (8.0 + Math.random() * 2.5) : (10.0 + Math.random() * 3.0));
-          const jamRadius = isLateTier ? 155 : (isMidTier ? 125 : 95);
-          const jamDuration = isLateTier ? 2.4 : (isMidTier ? 1.8 : 1.2);
+          const jamInterval = isLateTier ? (8.0 + Math.random() * 2.0) : (isMidTier ? (9.5 + Math.random() * 2.5) : (11.5 + Math.random() * 2.5));
+          const jamRadius = isLateTier ? 130 : (isMidTier ? 110 : 85);
+          const jamDuration = isLateTier ? 1.6 : (isMidTier ? 1.3 : 1.0);
 
           c.pulseTimer = jamInterval;
           this.spawnRing(c.x, c.y, jamRadius, '#ff0055');
@@ -1134,10 +1166,14 @@ export class CyberDefenseEngine {
       p.life -= dt;
 
       if (p.type === 'plasma') {
+        if (p.targetRef && p.targetRef.hp > 0 && this.creeps.includes(p.targetRef)) {
+          p.targetX = p.targetRef.x;
+          p.targetY = p.targetRef.y;
+        }
         const dx = p.targetX - p.x;
         const dy = p.targetY - p.y;
         const dist = Math.hypot(dx, dy);
-        const speed = 420 * dt;
+        const speed = 560 * dt;
 
         if (dist <= speed || p.life <= 0) {
           // Explode!
@@ -1199,11 +1235,12 @@ export class CyberDefenseEngine {
       if (sfx && typeof sfx.playLaser === 'function') sfx.playLaser();
 
     } else if (t.type === 'plasma') {
-      // Arcing high-explosive plasma mortar
+      // Arcing high-explosive plasma mortar with gentle target tracking
       this.projectiles.push({
         type: 'plasma',
         x: t.x, y: t.y,
         targetX: target.x, targetY: target.y,
+        targetRef: target,
         damage: conf.damage,
         splash: conf.splash,
         color: conf.color,
@@ -1220,8 +1257,8 @@ export class CyberDefenseEngine {
           // Bosses possess wave-scaled cryogenic resistance and reduced slow duration
           if (c.type === 'boss') {
             const w = this.wave || 5;
-            const slowResist = Math.min(0.70, 0.25 + (w - 5) * 0.0225);
-            const durationRatio = Math.max(0.40, 0.75 - (w - 5) * 0.0175);
+            const slowResist = Math.min(0.55, 0.20 + (w - 5) * 0.0175);
+            const durationRatio = Math.max(0.55, 0.80 - (w - 5) * 0.0125);
             c.slowTimer = conf.slowDuration * durationRatio;
             c.slowEffect = conf.slow * (1 - slowResist);
           } else {
@@ -1347,12 +1384,18 @@ export class CyberDefenseEngine {
               shield: 0,
               armor: 0,
               speed: miniSpeed,
-              bounty: 0, // Fragile glitch fragments yield zero energy bounty
+              bounty: 1, // Cluster mini-swarms now award 1⚡
               x: creep.x + (s === 0 ? -8 : 8),
               y: creep.y + (s === 0 ? -6 : 6),
               waypointIndex: creep.waypointIndex
             });
           }
+        }
+
+        // Boss Kill Core Repair (+2 Core HP up to maxCoreHp)
+        if (creep.type === 'boss' && this.coreHp < this.maxCoreHp) {
+          this.coreHp = Math.min(this.maxCoreHp, this.coreHp + 2);
+          this.addNotification('💚 BOSS SLAIN • +2 CORE HP!', '#00ff88', 'boss_heal');
         }
 
         // Random Power Core Surge: Rare 3.5% chance for destroyed units to release a small energy surge (max +2⚡)
@@ -1402,8 +1445,87 @@ export class CyberDefenseEngine {
     });
   }
 
+  addNotification(text, color = '#00f0ff', key = null) {
+    if (!this.notifications) this.notifications = [];
+    if (key) {
+      const existing = this.notifications.find(n => n.key === key);
+      if (existing) {
+        if (existing.baseText === text) {
+          existing.count = (existing.count || 1) + 1;
+          existing.text = `${existing.baseText} ×${existing.count}`;
+          existing.life = existing.maxLife;
+        } else {
+          existing.baseText = text;
+          existing.text = text;
+          existing.color = color;
+          existing.count = 1;
+          existing.life = existing.maxLife;
+        }
+        return;
+      }
+    }
+    this.notifications.push({
+      baseText: text,
+      text,
+      color,
+      key,
+      count: 1,
+      life: 2.2,
+      maxLife: 2.2,
+      y: null
+    });
+    if (this.notifications.length > 3) {
+      this.notifications.shift();
+    }
+  }
+
+  updateNotifications(realDt) {
+    if (!this.notifications || this.notifications.length === 0) return;
+    for (let i = this.notifications.length - 1; i >= 0; i--) {
+      this.notifications[i].life -= realDt;
+      if (this.notifications[i].life <= 0) this.notifications.splice(i, 1);
+    }
+    const baseY = this.isPrepPhase ? 76 : 26;
+    for (let i = 0; i < this.notifications.length; i++) {
+      const n = this.notifications[i];
+      const targetY = baseY + i * 24;
+      if (n.y === null) n.y = targetY - 8;
+      else n.y += (targetY - n.y) * Math.min(1, realDt * 12);
+    }
+  }
+
   addFloatingText(text, x, y, color) {
-    this.floatingTexts.push({ text, x, y, color, life: 0.85 });
+    if (!this.floatingTexts) this.floatingTexts = [];
+    let textWidth = text.length * 8.5;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = '800 14px "Outfit", "Space Grotesk", sans-serif';
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+    const halfW = textWidth / 2;
+    const clampedX = Math.max(halfW + 8, Math.min(this.width - halfW - 8, x));
+    let clampedY = Math.max(28, Math.min(this.height - 20, y));
+
+    for (let iter = 0; iter < 6; iter++) {
+      let collided = false;
+      for (let i = 0; i < this.floatingTexts.length; i++) {
+        const ft = this.floatingTexts[i];
+        const minDX = ((ft.width || 44) + textWidth) * 0.5 + 6;
+        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < 18) {
+          collided = true;
+          break;
+        }
+      }
+      if (!collided) break;
+      clampedY = clampedY - 20 >= 28 ? clampedY - 20 : clampedY + 20;
+    }
+
+    if (this.floatingTexts.length >= 24) {
+      this.floatingTexts.shift();
+    }
+
+    this.floatingTexts.push({ text, x: clampedX, y: clampedY, color, width: textWidth, life: 0.90 });
   }
 
   // --- Rendering Pipeline ---
@@ -1588,10 +1710,16 @@ export class CyberDefenseEngine {
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 10px monospace';
+    ctx.font = 'bold 11px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('CORE', coreX, coreY + 4);
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+    ctx.strokeText('CORE', coreX, coreY);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('CORE', coreX, coreY);
+    ctx.textBaseline = 'alphabetic';
 
     // 5. Creeps (Procedural High-Tech Models with Directional Heading)
     for (const c of (this.creeps || [])) {
@@ -1647,20 +1775,49 @@ export class CyberDefenseEngine {
       }
     }
 
-    // 9. Floating Combat Texts (Zero shadowBlur)
-    ctx.font = 'bold 12px monospace';
+    // 9. Floating Combat Texts (High-contrast outlined & collision-avoided)
+    ctx.save();
+    ctx.font = '800 14px "Outfit", "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
     for (let i = 0; i < (this.floatingTexts || []).length; i++) {
       const ft = this.floatingTexts[i];
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / 0.25));
+      ctx.strokeText(ft.text, Math.round(ft.x), Math.round(ft.y));
       ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
     }
+    ctx.restore();
 
     // 10. Preparation Phase Cyber Banner
     if (this.isPrepPhase) {
       this.drawPrepBanner(ctx);
+    }
+
+    // 10b. Stacked Transparent Text-Only Notification Banners
+    if (this.notifications && this.notifications.length > 0) {
+      ctx.save();
+      ctx.font = '800 17px "Outfit", "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+      for (let i = 0; i < this.notifications.length; i++) {
+        const n = this.notifications[i];
+        const elapsed = n.maxLife - n.life;
+        const alpha = Math.max(0, Math.min(1, elapsed / 0.14, n.life / 0.35));
+        if (alpha <= 0) continue;
+        const cy = Math.round(n.y !== null ? n.y : ((this.isPrepPhase ? 76 : 26) + i * 24));
+        ctx.globalAlpha = alpha;
+        ctx.strokeText(n.text, width / 2, cy);
+        ctx.fillStyle = n.color;
+        ctx.fillText(n.text, width / 2, cy);
+      }
+      ctx.restore();
     }
 
     // 11. Active Turret Inspector Overlay (Substantially Enlarged Action Buttons)
@@ -2096,17 +2253,24 @@ export class CyberDefenseEngine {
       ctx.fill();
     }
 
-    // Boss Nameplate & Threat Badge
+    // Boss Nameplate & Threat Badge (Clamped & Outlined)
     if (c.type === 'boss') {
       const isOmega = c.name && c.name.includes('Omega');
-      const nameY = c.y - c.size - (c.maxShield > 0 && c.shield > 0 ? 22 : 16);
+      const nameY = Math.max(16, c.y - c.size - (c.maxShield > 0 && c.shield > 0 ? 24 : 18));
+      const nameX = Math.max(70, Math.min(this.width - 70, c.x));
+      const bossLabel = `☠ ${c.name || 'LEVIATHAN'} ☠`;
 
-      ctx.font = 'bold 9px monospace';
+      ctx.save();
+      ctx.font = '800 13px "Outfit", "Space Grotesk", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#000000';
-      ctx.fillText(`☠ ${c.name || 'LEVIATHAN'} ☠`, c.x + 1, nameY + 1);
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+      ctx.strokeText(bossLabel, Math.round(nameX), Math.round(nameY));
       ctx.fillStyle = isOmega ? '#ff00aa' : '#ff3366';
-      ctx.fillText(`☠ ${c.name || 'LEVIATHAN'} ☠`, c.x, nameY);
+      ctx.fillText(bossLabel, Math.round(nameX), Math.round(nameY));
+      ctx.restore();
     }
   }
 
@@ -2564,25 +2728,25 @@ export class CyberDefenseEngine {
     ctx.restore();
 
     // 4. Sleek Floating Military Rank Insignia Badge
-    const badgeY = t.y + 13;
+    const badgeY = t.y + 14;
     const modPip = mod === 'overclock' ? '⚡' : (mod === 'spotter' ? '🎯' : (mod === 'amplifier' ? '💥' : ''));
     const rankText = (t.level === 3 ? '★★★' : (t.level === 2 ? '▲▲' : '◆')) + (modPip ? ' ' + modPip : '');
-    const badgeW = (t.level === 3 ? 24 : (t.level === 2 ? 18 : 14)) + (modPip ? 10 : 0);
+    const badgeW = (t.level === 3 ? 32 : (t.level === 2 ? 24 : 18)) + (modPip ? 14 : 0);
 
     // Pill Backing
     ctx.fillStyle = 'rgba(10, 15, 29, 0.92)';
     ctx.strokeStyle = modColor || (t.level === 3 ? '#ff00aa' : (t.level === 2 ? '#f59e0b' : '#00f0ff'));
     ctx.lineWidth = 1;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(t.x - badgeW / 2, badgeY - 5, badgeW, 10, 3); else ctx.rect(t.x - badgeW / 2, badgeY - 5, badgeW, 10);
+    if (ctx.roundRect) ctx.roundRect(t.x - badgeW / 2, badgeY - 6, badgeW, 12, 3); else ctx.rect(t.x - badgeW / 2, badgeY - 6, badgeW, 12);
     ctx.fill();
     ctx.stroke();
 
     // Insignia Symbols
     ctx.fillStyle = ctx.strokeStyle;
-    ctx.font = 'bold 8px monospace';
+    ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(rankText, t.x, badgeY + 3);
+    ctx.fillText(rankText, t.x, badgeY + 3.5);
 
     // 5. Electronic Disruption Jammed Visual Overlay
     if (t.jammedTimer > 0) {
@@ -2617,10 +2781,10 @@ export class CyberDefenseEngine {
 
   // --- Preparation Phase Cyber Banner ---
   drawPrepBanner(ctx) {
-    const bannerW = 440;
-    const bannerH = 44;
+    const bannerW = 490;
+    const bannerH = 48;
     const bannerX = 400 - bannerW / 2;
-    const bannerY = 14;
+    const bannerY = 12;
 
     ctx.save();
     ctx.fillStyle = 'rgba(4, 8, 20, 0.88)';
@@ -2637,35 +2801,30 @@ export class CyberDefenseEngine {
     const sectorName = this.currentSector ? this.currentSector.name : 'DEFENSE GRID';
 
     ctx.fillStyle = (nextTier === 5) ? '#ff0055' : (nextTier >= 3 ? '#ffaa00' : '#00f0ff');
-    ctx.font = 'bold 12px monospace';
+    ctx.font = 'bold 14px monospace';
     ctx.textAlign = 'center';
 
     if (this.autoWave) {
       const remainingSecs = Math.max(0, Math.ceil(this.prepTimer));
-      ctx.fillText(`⏱️ AUTO IN ${remainingSecs}s • ${sectorName.toUpperCase()}`, 400, bannerY + 18);
+      ctx.fillText(`⏱️ AUTO IN ${remainingSecs}s • ${sectorName.toUpperCase()}`, 400, bannerY + 20);
     } else {
-      ctx.fillText(`🛡️ ${sectorName.toUpperCase()} • WAVE ${nextWave} / ${this.maxWaves}`, 400, bannerY + 18);
+      ctx.fillText(`🛡️ ${sectorName.toUpperCase()} • WAVE ${nextWave} / ${this.maxWaves}`, 400, bannerY + 20);
     }
 
     ctx.fillStyle = (nextTier === 5) ? '#ff77aa' : '#00ffaa';
-    ctx.font = '10px monospace';
+    ctx.font = '11px monospace';
     const subHint = (nextTier === 5)
       ? `⚠️ CRITICAL THREAT: Maximize turrets & cryo synergies to survive!`
       : `Build & upgrade defenses • Tap 'Start Wave' when ready!`;
-    ctx.fillText(subHint, 400, bannerY + 34);
+    ctx.fillText(subHint, 400, bannerY + 37);
     ctx.restore();
   }
 
-  // --- Draw Substantially Enlarged Upgrade / Sell Action Buttons ---
+  // --- Draw Edge-Safe Enlarged Upgrade / Sell Action Buttons ---
   drawInspectorOverlay(ctx, t) {
     const nextConf = this.getTurretConfig(t.type, t.level + 1);
     const canUpgrade = (t.level < 3 && this.energy >= nextConf.cost);
-
-    // 1. Upgrade Button (124px x 34px - Substantially Enlarged for Mobile & Touch)
-    const upW = 124;
-    const upH = 34;
-    const upX = t.x - upW / 2;
-    const upY = t.y - 58;
+    const layout = this.getInspectorLayout(t);
 
     // Tactical Special Mod Pad Active Header Badge
     const mod = t.pad ? t.pad.modifier : null;
@@ -2683,81 +2842,70 @@ export class CyberDefenseEngine {
         modColor = '#f43f5e';
       }
 
-      const badgeW = 166;
-      const badgeH = 18;
-      const badgeX = t.x - badgeW / 2;
-      const badgeY = (t.y < 75) ? (t.y + 60) : (upY - 22);
-
       ctx.fillStyle = 'rgba(2, 6, 16, 0.94)';
       ctx.strokeStyle = modColor;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 4);
-      else ctx.rect(badgeX, badgeY, badgeW, badgeH);
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(layout.badge.x, layout.badge.y, layout.badge.w, layout.badge.h, 4);
+      else ctx.rect(layout.badge.x, layout.badge.y, layout.badge.w, layout.badge.h);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = modColor;
-      ctx.font = 'bold 9px monospace';
+      ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(modText, t.x, badgeY + 12);
+      ctx.fillText(modText, layout.cx, layout.badge.y + 13.5);
     }
 
+    // 1. Upgrade Button (Edge-Safe Clamped)
     const upText = (t.level >= 3) ? '⭐ MAX LEVEL' : `⬆️ UPGRADE L${t.level + 1} (${nextConf.cost}⚡)`;
 
-    // Drop Shadow / Background Plate
     ctx.fillStyle = 'rgba(2, 6, 16, 0.92)';
     ctx.beginPath();
-    if (typeof ctx.roundRect === 'function') ctx.roundRect(upX - 2, upY - 2, upW + 4, upH + 4, 8);
-    else ctx.rect(upX - 2, upY - 2, upW + 4, upH + 4);
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(layout.up.x - 2, layout.up.y - 2, layout.up.w + 4, layout.up.h + 4, 8);
+    else ctx.rect(layout.up.x - 2, layout.up.y - 2, layout.up.w + 4, layout.up.h + 4);
     ctx.fill();
 
     ctx.fillStyle = (t.level >= 3) ? 'rgba(0, 240, 255, 0.25)' : (canUpgrade ? 'rgba(0, 255, 102, 0.95)' : 'rgba(45, 50, 65, 0.85)');
     ctx.strokeStyle = (t.level >= 3) ? '#00f0ff' : (canUpgrade ? '#00ff66' : 'rgba(255, 255, 255, 0.2)');
     ctx.lineWidth = 2;
     ctx.beginPath();
-    if (typeof ctx.roundRect === 'function') ctx.roundRect(upX, upY, upW, upH, 6);
-    else ctx.rect(upX, upY, upW, upH);
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(layout.up.x, layout.up.y, layout.up.w, layout.up.h, 6);
+    else ctx.rect(layout.up.x, layout.up.y, layout.up.w, layout.up.h);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = (t.level >= 3) ? '#00f0ff' : (canUpgrade ? '#000' : '#889');
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(upText, t.x, upY + 21);
+    ctx.fillText(upText, layout.cx, layout.up.y + 21);
 
-    // 2. Sell Button (104px x 28px - Substantially Enlarged for Mobile & Touch)
+    // 2. Sell Button (Edge-Safe Clamped)
     let totalInvested = 0;
     for (let l = 1; l <= t.level; l++) {
       totalInvested += this.getTurretConfig(t.type, l).cost;
     }
     const refund = Math.round(totalInvested * 0.70);
 
-    const sellW = 104;
-    const sellH = 28;
-    const sellX = t.x - sellW / 2;
-    const sellY = t.y + 28;
-
-    // Drop Shadow Plate
     ctx.fillStyle = 'rgba(2, 6, 16, 0.92)';
     ctx.beginPath();
-    if (typeof ctx.roundRect === 'function') ctx.roundRect(sellX - 2, sellY - 2, sellW + 4, sellH + 4, 7);
-    else ctx.rect(sellX - 2, sellY - 2, sellW + 4, sellH + 4);
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(layout.sell.x - 2, layout.sell.y - 2, layout.sell.w + 4, layout.sell.h + 4, 7);
+    else ctx.rect(layout.sell.x - 2, layout.sell.y - 2, layout.sell.w + 4, layout.sell.h + 4);
     ctx.fill();
 
     ctx.fillStyle = 'rgba(255, 0, 85, 0.9)';
     ctx.strokeStyle = '#ff0055';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    if (typeof ctx.roundRect === 'function') ctx.roundRect(sellX, sellY, sellW, sellH, 6);
-    else ctx.rect(sellX, sellY, sellW, sellH);
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(layout.sell.x, layout.sell.y, layout.sell.w, layout.sell.h, 6);
+    else ctx.rect(layout.sell.x, layout.sell.y, layout.sell.w, layout.sell.h);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`💰 SELL (+${refund}⚡)`, t.x, sellY + 18);
+    ctx.fillText(`💰 SELL (+${refund}⚡)`, layout.cx, layout.sell.y + 18);
   }
 
   drawPolygon(ctx, x, y, radius, sides) {
@@ -2911,6 +3059,12 @@ export class CyberDefenseEngine {
       if (finalPgtEl) finalPgtEl.innerHTML = `<span style="color:var(--color-danger);">+0.00 PGT (Limit Exceeded)</span>`;
       if (multBreakdownEl) multBreakdownEl.innerHTML = `<span style="color:var(--color-danger); font-weight:700;">⚠️ Maximum Score Limit (500,000) Exceeded</span>`;
       if (highscoreText) highscoreText.style.display = 'none';
+      window.lastArcadeResult = {
+        game: 'defense',
+        title: 'Cyber Defense',
+        score: cleanScore,
+        pgt: 0
+      };
       if (gameOverOverlay) {
         gameOverOverlay.classList.remove('hidden');
         gameOverOverlay.style.display = 'flex';
@@ -3069,6 +3223,13 @@ export class CyberDefenseEngine {
     }
     if (highscoreText) highscoreText.style.display = isNewHigh ? 'block' : 'none';
 
+    window.lastArcadeResult = {
+      game: 'defense',
+      title: 'Cyber Defense',
+      score: cleanScore,
+      pgt: verifiedPgt
+    };
+
     if (startOverlay) startOverlay.style.display = 'none';
     if (gameOverOverlay) gameOverOverlay.style.display = 'flex';
 
@@ -3082,6 +3243,7 @@ export class CyberDefenseEngine {
 
   stop() {
     this.state = 'IDLE';
+    this.notifications = [];
     if (this.animationFrameId) cancelAnimationFrame(this.animationFrameId);
     const turretBar = document.getElementById('defense-turret-bar');
     if (turretBar) turretBar.style.display = 'none';
