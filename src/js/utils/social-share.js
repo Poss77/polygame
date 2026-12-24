@@ -233,7 +233,7 @@ if (typeof window !== 'undefined') {
       }
     }
 
-    shareGameScore(matchesLast ? (res.game || defaultGameTitle) : defaultGameTitle, score, pgt, platform);
+    shareGameScore(matchesLast ? (res.title || defaultGameTitle || res.game) : defaultGameTitle, score, pgt, platform);
   };
 
   window.shareCurrentGameScoreTg = function(defaultGameTitle) {

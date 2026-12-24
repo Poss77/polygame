@@ -207,6 +207,12 @@ class Cyber2048Game {
   bindInputs() {
     window.addEventListener('keydown', (e) => {
       if (!this.isPlaying) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Quantum 2048', 'untrusted_keyboard_input');
+        return;
+      }
+      const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
       const code = e.code || '';
       const key = e.key || '';
       if (code === 'ArrowUp' || key === 'ArrowUp' || code === 'KeyW' || key.toLowerCase() === 'w') {
@@ -252,6 +258,10 @@ class Cyber2048Game {
 
     window.addEventListener('touchstart', (e) => {
       if (!isQ2048Active() || !e.touches || e.touches.length === 0) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Quantum 2048', 'untrusted_touch_input');
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
 
       const touch = e.touches[0];
@@ -279,6 +289,10 @@ class Cyber2048Game {
 
     window.addEventListener('touchmove', (e) => {
       if (!isQ2048Active() || !e.touches || e.touches.length === 0) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Quantum 2048', 'untrusted_touch_input');
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
 
       // Always block default scroll/navigation when touching inside the 2048 panel
@@ -317,6 +331,10 @@ class Cyber2048Game {
 
     window.addEventListener('touchend', (e) => {
       if (!isQ2048Active() || !e.changedTouches || e.changedTouches.length === 0) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Quantum 2048', 'untrusted_touch_input');
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
 
       if (isIgnoredEdgeSwipe) {
@@ -875,6 +893,31 @@ class Cyber2048Game {
     const multis = (window.appState && typeof window.appState.getMultipliers === 'function') ? window.appState.getMultipliers() : {};
     const nftPct = multis ? (multis.nftGameMultiplier || 0) : 0;
     const nftMult = Math.max(1.0, Math.min(10.0, 1 + (nftPct / 100)));
+
+    // Hard 500k pts score ceiling check
+    if (cleanScore > 500000) {
+      if (window.antiBot && typeof window.antiBot.reportSuspiciousActivity === 'function') {
+        window.antiBot.reportSuspiciousActivity('Quantum 2048', 'score_limit_500k_exceeded', { score: cleanScore });
+      }
+      if (window.endArcadeSession && this.sessionId) {
+        window.endArcadeSession(this.sessionId, cleanScore, 0, finalTokens, nftMult).catch(() => {});
+      }
+      window.lastArcadeResult = { game: 'q2048', title: 'Quantum 2048', score: cleanScore, pgt: 0 };
+      const gameoverScreen = document.getElementById('q2048-gameover-screen');
+      const finalScoreEl = document.getElementById('q2048-final-score');
+      const finalPgtEl = document.getElementById('q2048-final-pgt');
+      const multBreakdownEl = document.getElementById('q2048-mult-breakdown');
+      const highscoreText = document.getElementById('q2048-highscore-text');
+      if (finalScoreEl) finalScoreEl.innerText = cleanScore.toLocaleString();
+      if (finalPgtEl) finalPgtEl.innerHTML = `<span style="color:var(--color-danger);">+0.00 PGT (Limit Exceeded)</span>`;
+      if (multBreakdownEl) multBreakdownEl.innerHTML = `<span style="color:var(--color-danger); font-weight:700;">⚠️ Maximum Score Limit (500,000) Exceeded</span>`;
+      if (highscoreText) highscoreText.style.display = 'none';
+      if (gameoverScreen) {
+        gameoverScreen.style.removeProperty('display');
+        gameoverScreen.style.display = 'flex';
+      }
+      return;
+    }
     const isApex = !!(multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked));
     const relicMult = isApex ? 1.5 : 1.0;
     const isVip = window.appState && typeof window.appState.isVipActive === 'function' && window.appState.isVipActive();
@@ -1001,7 +1044,7 @@ class Cyber2048Game {
 
     window.lastArcadeResult = {
       game: 'q2048',
-      title: 'Cyber 2048',
+      title: 'Quantum 2048',
       score: cleanScore,
       pgt: isPlayerConnected ? verifiedPgt : 0
     };

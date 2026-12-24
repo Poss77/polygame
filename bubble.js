@@ -1310,6 +1310,31 @@ class BubbleTroubleGame {
       (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
 
     const cleanScore = Math.floor(this.score || 0);
+
+    // Hard 500k pts score ceiling check
+    if (cleanScore > 500000) {
+      if (window.antiBot && typeof window.antiBot.reportSuspiciousActivity === 'function') {
+        window.antiBot.reportSuspiciousActivity('Cyber Bubble', 'score_limit_500k_exceeded', { score: cleanScore });
+      }
+      if (window.endArcadeSession && this.sessionId) {
+        window.endArcadeSession(this.sessionId, cleanScore, this.ballsPopped || 0, Math.min(this.bonusTokensCollected || 0, 20), nftMult).catch(() => {});
+      }
+      window.lastArcadeResult = { game: 'bubble', title: 'Cyber Bubble', score: cleanScore, pgt: 0 };
+      if (this.overlay) {
+        this.overlay.innerHTML = `
+          <div style="background: rgba(8, 12, 26, 0.96); border: 2px solid var(--color-danger); border-radius: 12px; padding: 1.15rem; text-align: center; max-width: 420px; width: 92%;">
+            <div class="game-title" style="color: var(--color-danger); font-size: 1.3rem; margin-bottom: 0.4rem;">⚠️ Score Limit Exceeded</div>
+            <div style="color: #e2e8f0; font-size: 0.9rem; margin-bottom: 0.6rem;">Scores above 500,000 are blocked and flagged. No PGT awarded.</div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-danger); margin-bottom: 0.75rem;">Final Payout: +0.00 PGT</div>
+            <button class="btn-play-game" id="btn-restart-bubble" style="width:100%;">Play Again</button>
+          </div>
+        `;
+        this.overlay.style.display = 'flex';
+        const btn = document.getElementById('btn-restart-bubble');
+        if (btn) btn.onclick = () => this.startGame();
+      }
+      return;
+    }
     const globalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined)
       ? Number(window.appState.state.globalEarnMultiplier) : 1.0;
     const rawBase = Math.min(50.0, (((cleanScore / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult);

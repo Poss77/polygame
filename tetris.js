@@ -1311,6 +1311,31 @@ class CyberTetrisGame {
     const multis = (window.appState && typeof window.appState.getMultipliers === 'function') ? window.appState.getMultipliers() : {};
     const nftPct = multis ? (multis.nftGameMultiplier || 0) : 0;
     const nftMult = Math.max(1.0, Math.min(10.0, 1 + (nftPct / 100)));
+
+    // Hard 500k pts score ceiling check
+    if (cleanScore > 500000) {
+      if (window.antiBot && typeof window.antiBot.reportSuspiciousActivity === 'function') {
+        window.antiBot.reportSuspiciousActivity('Cyber Tetris', 'score_limit_500k_exceeded', { score: cleanScore });
+      }
+      if (this.sessionId && typeof window.endArcadeSession === 'function') {
+        window.endArcadeSession(this.sessionId, cleanScore, cleanLines, bonusCoins, nftMult).catch(() => {});
+      }
+      window.lastArcadeResult = { game: 'tetris', title: 'Cyber Tetris', score: cleanScore, pgt: 0 };
+      const overScreen = document.getElementById('tetris-gameover-screen');
+      const finalScoreEl = document.getElementById('tetris-final-score');
+      const finalPgtEl = document.getElementById('tetris-final-pgt');
+      const multBreakdown = document.getElementById('tetris-mult-breakdown');
+      const highscoreText = document.getElementById('tetris-highscore-text');
+      if (finalScoreEl) finalScoreEl.innerText = cleanScore.toLocaleString();
+      if (finalPgtEl) finalPgtEl.innerHTML = `<span style="color:var(--color-danger);">+0.00 PGT (Limit Exceeded)</span>`;
+      if (multBreakdown) multBreakdown.innerHTML = `<span style="color:var(--color-danger); font-weight:700;">⚠️ Maximum Score Limit (500,000) Exceeded</span>`;
+      if (highscoreText) highscoreText.style.display = 'none';
+      if (overScreen) {
+        overScreen.style.removeProperty('display');
+        overScreen.style.display = 'flex';
+      }
+      return;
+    }
     const isApex = !!(multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked));
     const relicMult = isApex ? 1.5 : 1.0;
     const isVip = window.appState && typeof window.appState.isVipActive === 'function' && window.appState.isVipActive();
@@ -1450,8 +1475,8 @@ class CyberTetrisGame {
     if (typeof window.trackQuestProgress === 'function') {
       window.trackQuestProgress('arcade', 1);
     }
-    if (typeof window.syncGameHighScore === 'function') {
-      window.syncGameHighScore('tetris', cleanScore);
+    if (typeof window.submitHighScoreToDB === 'function' && cleanScore > 0) {
+      window.submitHighScoreToDB('tetris', cleanScore);
     }
     if (typeof window.loadTetrisLeaderboard === 'function') {
       window.loadTetrisLeaderboard();

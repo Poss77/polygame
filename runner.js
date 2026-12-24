@@ -370,6 +370,12 @@ class CyberRunnerGame {
   bindInputs() {
     window.addEventListener('keydown', (e) => {
       if (!this.isRunning || this.isPaused) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Cyber Runner', 'untrusted_keyboard_input');
+        return;
+      }
+      const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
       const code = e.code || '';
       const key = e.key || '';
       if (code === 'ArrowLeft' || key === 'ArrowLeft' || code === 'KeyA' || key.toLowerCase() === 'a') {
@@ -404,6 +410,10 @@ class CyberRunnerGame {
 
     window.addEventListener('touchstart', (e) => {
       if (!isRunnerActive() || !e.touches || e.touches.length === 0) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Cyber Runner', 'untrusted_touch_input');
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
       this.touchStartX = e.touches[0].clientX;
       this.touchStartY = e.touches[0].clientY;
@@ -413,6 +423,10 @@ class CyberRunnerGame {
 
     window.addEventListener('touchmove', (e) => {
       if (!isRunnerActive() || !e.touches || e.touches.length === 0) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Cyber Runner', 'untrusted_touch_input');
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
       if (this.touchHandled) return;
 
@@ -437,6 +451,10 @@ class CyberRunnerGame {
 
     window.addEventListener('touchend', (e) => {
       if (!isRunnerActive() || !e.changedTouches || e.changedTouches.length === 0) return;
+      if (!e || e.isTrusted !== true) {
+        if (window.antiBot) window.antiBot.reportSuspiciousActivity('Cyber Runner', 'untrusted_touch_input');
+        return;
+      }
       if (isInteractiveTarget(e.target)) return;
       if (this.touchHandled) {
         this.touchHandled = false;
@@ -3354,6 +3372,31 @@ class CyberRunnerGame {
     const multis = (window.appState && typeof window.appState.getMultipliers === 'function') ? window.appState.getMultipliers() : {};
     const nftPct = multis ? (multis.nftGameMultiplier || 0) : 0;
     const nftMult = Math.max(1.0, Math.min(10.0, 1 + (nftPct / 100)));
+
+    // Hard 500k pts score ceiling check
+    if (cleanScore > 500000) {
+      if (window.antiBot && typeof window.antiBot.reportSuspiciousActivity === 'function') {
+        window.antiBot.reportSuspiciousActivity('Cyber Runner', 'score_limit_500k_exceeded', { score: cleanScore });
+      }
+      if (window.endArcadeSession && this.sessionId) {
+        window.endArcadeSession(this.sessionId, cleanScore, finalShards, finalTokens, nftMult).catch(() => {});
+      }
+      window.lastArcadeResult = { game: 'runner', title: 'Cyber Runner', score: cleanScore, pgt: 0 };
+      const gameoverScreen = document.getElementById('runner-gameover-screen');
+      const finalScoreEl = document.getElementById('runner-final-score');
+      const finalPgtEl = document.getElementById('runner-final-pgt');
+      const multBreakdownEl = document.getElementById('runner-mult-breakdown');
+      const highscoreText = document.getElementById('runner-highscore-text');
+      if (finalScoreEl) finalScoreEl.innerText = cleanScore.toLocaleString();
+      if (finalPgtEl) finalPgtEl.innerHTML = `<span style="color:var(--color-danger);">+0.00 PGT (Limit Exceeded)</span>`;
+      if (multBreakdownEl) multBreakdownEl.innerHTML = `<span style="color:var(--color-danger); font-weight:700;">⚠️ Maximum Score Limit (500,000) Exceeded</span>`;
+      if (highscoreText) highscoreText.style.display = 'none';
+      if (gameoverScreen) {
+        gameoverScreen.style.removeProperty('display');
+        gameoverScreen.style.display = 'flex';
+      }
+      return;
+    }
     const isApex = !!(multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked));
     const relicMult = isApex ? 1.5 : 1.0;
     const isVip = window.appState && typeof window.appState.isVipActive === 'function' && window.appState.isVipActive();

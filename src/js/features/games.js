@@ -86,8 +86,8 @@ export function closeGameView() {
       } catch (e) {}
     }
     try { if (typeof window.stopPlinkoLoop === 'function') window.stopPlinkoLoop(); } catch (e) {}
-    if (window.cyberSkeetEngine && typeof window.cyberSkeetEngine.stop === 'function') {
-      try { window.cyberSkeetEngine.stop(); } catch (e) {}
+    if (window.skeetEngine && typeof window.skeetEngine.stop === 'function') {
+      try { window.skeetEngine.stop(); } catch (e) {}
     }
 
     // Restore start screen UI overlays from registry
@@ -132,7 +132,7 @@ export function closeGameView() {
     // Hide all individual game panels
     const panelIds = [
       'panel-game-arcade', 'panel-game-invaders', 'panel-game-drift', 'panel-game-stacker', 'panel-game-skeet', 'panel-game-defense',
-      'panel-game-runner', 'panel-game-q2048', 'panel-game-tetris',
+      'panel-game-runner', 'panel-game-q2048', 'panel-game-tetris', 'panel-game-bubble',
       'panel-game-roshambo', 'panel-game-spinner', 'panel-game-crash', 'panel-game-plinko', 'panel-game-mines',
       'panel-game-wordle', 'panel-game-sudoku'
     ];
@@ -153,8 +153,8 @@ export function closeGameView() {
     if (skeetStart) { skeetStart.style.removeProperty('display'); skeetStart.style.display = 'none'; }
     const skeetGameover = document.getElementById('skeet-overlay-gameover');
     if (skeetGameover) { skeetGameover.style.removeProperty('display'); skeetGameover.style.display = 'none'; }
-    if (window.cyberSkeetEngine && typeof window.cyberSkeetEngine.stop === 'function') {
-      try { window.cyberSkeetEngine.stop(); } catch (e) {}
+    if (window.skeetEngine && typeof window.skeetEngine.stop === 'function') {
+      try { window.skeetEngine.stop(); } catch (e) {}
     }
 
     // Hide all game-specific leaderboard columns
@@ -422,6 +422,18 @@ export function switchGameModeView(mode) {
     }
   });
 
+  // Stop any other running arcade game loop when switching directly between games
+  for (const g of ARCADE_GAMES_LIST) {
+    if (g.key === gKey) continue;
+    try {
+      const inst = window[g.windowInstance];
+      if (inst) {
+        if (typeof inst.stop === 'function') inst.stop();
+        else if (g.playingProp in inst) inst[g.playingProp] = false;
+      }
+    } catch (e) {}
+  }
+
   // Skeet-specific element isolation
   const skeetHud = document.getElementById('skeet-hud');
   const skeetTouchpad = document.getElementById('skeet-touchpad');
@@ -433,8 +445,8 @@ export function switchGameModeView(mode) {
     if (skeetTouchpad) { skeetTouchpad.style.removeProperty('display'); skeetTouchpad.style.display = 'none'; }
     if (skeetStart) { skeetStart.style.removeProperty('display'); skeetStart.style.display = 'none'; }
     if (skeetGameover) { skeetGameover.style.removeProperty('display'); skeetGameover.style.display = 'none'; }
-    if (window.cyberSkeetEngine && typeof window.cyberSkeetEngine.stop === 'function') {
-      try { window.cyberSkeetEngine.stop(); } catch (e) {}
+    if (window.skeetEngine && typeof window.skeetEngine.stop === 'function') {
+      try { window.skeetEngine.stop(); } catch (e) {}
     }
   }
   if (mode !== 'plinko') {
