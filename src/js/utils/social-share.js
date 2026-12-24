@@ -200,11 +200,16 @@ if (typeof window !== 'undefined') {
   
   window.shareCurrentGameScore = function(defaultGameTitle, platform = 'twitter') {
     const res = window.lastArcadeResult || {};
-    let score = res.score || 0;
-    let pgt = res.pgt || 0;
-    const game = res.title || defaultGameTitle || 'Arcade Game';
+    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const targetNorm = norm(defaultGameTitle);
+    const matchesLast = !targetNorm || (
+      (res.title && norm(res.title) === targetNorm) ||
+      (res.game && norm(res.game) === targetNorm)
+    );
+    let score = matchesLast ? (res.score || 0) : 0;
+    let pgt = matchesLast ? (res.pgt || 0) : 0;
 
-    // Fallback: extract score from DOM elements if lastArcadeResult is not populated
+    // Fallback: extract score from DOM elements if lastArcadeResult is missing or from a different game
     if (!score) {
       const elMap = {
         'Cyber Drift': 'drift-final-score',
@@ -228,7 +233,7 @@ if (typeof window !== 'undefined') {
       }
     }
 
-    shareGameScore(res.game || defaultGameTitle, score, pgt, platform);
+    shareGameScore(matchesLast ? (res.game || defaultGameTitle) : defaultGameTitle, score, pgt, platform);
   };
 
   window.shareCurrentGameScoreTg = function(defaultGameTitle) {

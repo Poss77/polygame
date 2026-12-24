@@ -49,6 +49,7 @@ class CyberStackerGame {
     this.fallingDebris = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
 
     // Game Metrics
     this.score = 0;
@@ -319,6 +320,7 @@ class CyberStackerGame {
     this.fallingDebris = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
 
     // Cache HUD DOM elements & static run multipliers to eliminate per-frame DOM/GC churn
     this._scoreEl = document.getElementById('stacker-live-score');
@@ -552,12 +554,38 @@ class CyberStackerGame {
     for (let i = 0; i < this.floatingTexts.length; i++) {
       const t = this.floatingTexts[i];
       t.y += t.vy;
-      t.alpha -= 0.02;
-      if (t.alpha > 0) {
-        this.floatingTexts[textWrite++] = t;
+      if (t.life !== undefined) {
+        t.life -= 1;
+        t.alpha = Math.max(0, Math.min(1, t.life / ((t.maxLife || 66) * 0.45)));
+        if (t.life > 0) {
+          this.floatingTexts[textWrite++] = t;
+        }
+      } else {
+        t.alpha -= 0.02;
+        if (t.alpha > 0) {
+          this.floatingTexts[textWrite++] = t;
+        }
       }
     }
     this.floatingTexts.length = textWrite;
+
+    // 6b. Update Stacked Top Notification Banners (non-overlapping screen-space slots)
+    if (!this.notifications) this.notifications = [];
+    let nWrite = 0;
+    for (let i = 0; i < this.notifications.length; i++) {
+      const n = this.notifications[i];
+      n.life -= 1;
+      if (n.life > 0) {
+        this.notifications[nWrite++] = n;
+      }
+    }
+    this.notifications.length = nWrite;
+    for (let idx = 0; idx < this.notifications.length; idx++) {
+      const n = this.notifications[idx];
+      const targetY = 22 + idx * 31;
+      if (n.y === null) n.y = targetY - 8;
+      n.y += (targetY - n.y) * 0.25;
+    }
 
     // 7. Smooth Camera Interpolation (Only scroll up when tower reaches the middle of the screen)
     const topBlock = this.tower[this.tower.length - 1];
@@ -617,7 +645,8 @@ class CyberStackerGame {
       this.towerWobbleVel = 0;
 
       this.addSparks(block.x, block.y, '#00f0ff', 30);
-      this.addPopup(`✨ PERFECT! +${floorPoints} (${this.combo.toFixed(1)}x)`, '#00f0ff');
+      this.addNotification(`✨ PERFECT! (${this.combo.toFixed(1)}x)`, '#00f0ff', 'perfect');
+      this.addPopup(`+${floorPoints}`, '#00f0ff', 1.15);
       if (window.sfx && window.sfx.playPowerUp) window.sfx.playPowerUp();
     } else {
       // Standard Landing with Wobble physics
@@ -633,7 +662,7 @@ class CyberStackerGame {
       this.towerWobbleVel += wobbleImpulse;
 
       this.addSparks(block.x, block.y, block.color, 15);
-      this.addPopup(`+${floorPoints}`, '#ffffff');
+      this.addPopup(`+${floorPoints}`, '#ffffff', 1.0);
       if (window.sfx && window.sfx.playCoin) window.sfx.playCoin();
     }
 
@@ -642,7 +671,8 @@ class CyberStackerGame {
       this.goldenCoresCollected++;
       this.score += 250;
       this.addSparks(block.x, block.y, '#ffd700', 40);
-      this.addPopup("🪙 +5 PGT GOLD CORE!", "#ffd700");
+      this.addNotification('🪙 +5 PGT GOLD CORE!', '#ffd700', 'gold_core');
+      this.addPopup('+250', '#ffd700', 1.1);
     }
 
     // Quantum Relic Drop Check (2% from Golden Core, 0.10% standard placement - doubled with Relic Seeker)
@@ -670,7 +700,7 @@ class CyberStackerGame {
 
       this.score += 1000;
       this.addSparks(block.x, block.y, '#00f0ff', 50);
-      this.addPopup(`🏺 QUANTUM RELIC!`, '#00f0ff');
+      this.addNotification('🏺 QUANTUM RELIC!', '#00f0ff', 'relic');
       if (typeof window.triggerRelicCelebration === 'function') {
         window.triggerRelicCelebration({
           id: pickedRelic.id,
@@ -731,7 +761,7 @@ class CyberStackerGame {
     this.lives--;
     this.combo = 1.0;
     this.comboCount = 0;
-    this.addPopup("❌ MISSED DROP! -1 LIFE", "#ff3366");
+    this.addNotification('❌ MISSED DROP! -1 LIFE', '#ff3366', 'life_lost');
     if (window.sfx && window.sfx.playExplosion) window.sfx.playExplosion();
 
     this.updateHUD();
@@ -760,7 +790,7 @@ class CyberStackerGame {
     this.comboCount = 0;
     this.towerWobbleVel += (offset > 0 ? 0.25 : -0.25);
 
-    this.addPopup("⚠️ OVERHANG TOPPLE! -1 LIFE", "#ffaa00");
+    this.addNotification('⚠️ OVERHANG TOPPLE! -1 LIFE', '#ffaa00', 'life_lost');
     if (window.sfx && window.sfx.playExplosion) window.sfx.playExplosion();
 
     this.updateHUD();
@@ -793,7 +823,7 @@ class CyberStackerGame {
       }
       this.floors = Math.max(0, this.floors - collapseCount);
       this.towerWobble *= 0.3;
-      this.addPopup("💥 TOWER SECTION COLLAPSE!", "#ff3366");
+      this.addNotification('💥 TOWER SECTION COLLAPSE!', '#ff3366', 'collapse');
       // in-game toast removed
     }
   }
@@ -818,18 +848,138 @@ class CyberStackerGame {
     }
   }
 
-  addPopup(text, color = '#fff') {
+  drawRoundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  addNotification(text, color = '#ffffff', key = null) {
+    if (!this.notifications) this.notifications = [];
+    if (key === 'perfect') {
+      const existingPerfect = this.notifications.find(n => n.key === 'perfect');
+      if (existingPerfect) {
+        existingPerfect.text = text;
+        existingPerfect.baseText = text;
+        existingPerfect.color = color;
+        existingPerfect.life = existingPerfect.maxLife;
+        existingPerfect.count = 1;
+        return;
+      }
+    } else if (key) {
+      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.text = `${existing.baseText} ×${existing.count}`;
+        existing.life = existing.maxLife;
+        return;
+      }
+    }
+
+    this.notifications.push({
+      baseText: text,
+      text,
+      color,
+      key,
+      count: 1,
+      life: 105,
+      maxLife: 105,
+      y: null
+    });
+
+    if (this.notifications.length > 3) {
+      this.notifications.shift();
+    }
+  }
+
+  renderNotifications(ctx) {
+    if (!this.notifications || this.notifications.length === 0) return;
+    ctx.save();
+    ctx.font = '800 16px "Outfit", "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i < this.notifications.length; i++) {
+      const n = this.notifications[i];
+      const elapsed = n.maxLife - n.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
+      if (alpha <= 0) continue;
+
+      const tw = ctx.measureText(n.text).width;
+      const pillW = Math.min(this.width - 24, tw + 28);
+      const pillH = 28;
+      const px = (this.width - pillW) / 2;
+      const cy = n.y !== null ? n.y : (22 + i * 31);
+      const py = cy - pillH / 2;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      this.drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = n.color;
+      ctx.stroke();
+
+      ctx.fillStyle = n.color;
+      ctx.fillText(n.text, this.width / 2, cy + 0.5);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  addPopup(text, color = '#fff', scale = 1.0) {
     const topBlock = this.tower[this.tower.length - 1];
-    const px = topBlock ? topBlock.x : this.width / 2;
-    const py = topBlock ? topBlock.y - 30 : this.height / 2;
+    const fontSize = Math.round(20 * scale);
+    let textWidth = text.length * fontSize * 0.6;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = `800 ${fontSize}px "Outfit", "Segoe UI", sans-serif`;
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+
+    const halfW = textWidth / 2 + 12;
+    const rawX = topBlock ? topBlock.x : this.width / 2;
+    const px = Math.max(halfW, Math.min(this.width - halfW, rawX));
+    let py = topBlock ? topBlock.y - 32 : this.height / 2;
+
+    for (let iter = 0; iter < 8; iter++) {
+      let collided = null;
+      for (let i = 0; i < this.floatingTexts.length; i++) {
+        const ft = this.floatingTexts[i];
+        const minDX = ((ft.width || 50) + textWidth) * 0.5 + 8;
+        const minDY = Math.max(ft.fontSize || 20, fontSize) + 6;
+        if (Math.abs(ft.x - px) < minDX && Math.abs(ft.y - py) < minDY) {
+          collided = ft;
+          break;
+        }
+      }
+      if (!collided) break;
+      py -= Math.max(collided.fontSize || 20, fontSize) + 7;
+    }
 
     this.floatingTexts.push({
       text,
       color,
       x: px,
       y: py,
-      vy: -1.8,
-      alpha: 1.0
+      vy: -1.35,
+      alpha: 1.0,
+      fontSize,
+      width: textWidth,
+      life: 66,
+      maxLife: 66
     });
   }
 
@@ -1014,10 +1164,14 @@ class CyberStackerGame {
 
         // Floor Badge
         if (b.floorNumber > 0 && b.floorNumber % 5 === 0) {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 10px sans-serif';
+          ctx.font = '800 12px "Outfit", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(4, 8, 18, 0.9)';
+          ctx.strokeText(`${b.floorNumber}F`, 0, 0);
+          ctx.fillStyle = '#ffffff';
           ctx.fillText(`${b.floorNumber}F`, 0, 0);
         }
       }
@@ -1077,18 +1231,20 @@ class CyberStackerGame {
       ctx.restore();
     }
 
-    // 7. Render Floating Text Popups (Crisp stroke outline, zero shadowBlur)
+    // 7. Render Floating Text Popups (Larger outlined popups, zero shadowBlur)
     if (this.floatingTexts.length > 0) {
       ctx.save();
-      ctx.font = 'bold 15px sans-serif';
       ctx.textAlign = 'center';
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
-      ctx.lineWidth = 3;
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+      ctx.lineWidth = 4;
       for (let i = 0; i < this.floatingTexts.length; i++) {
         const t = this.floatingTexts[i];
         const tx = Math.round(t.x);
         const ty = Math.round(t.y);
         ctx.globalAlpha = t.alpha;
+        ctx.font = `800 ${t.fontSize || 20}px "Outfit", "Segoe UI", sans-serif`;
         ctx.fillStyle = t.color;
         ctx.strokeText(t.text, tx, ty);
         ctx.fillText(t.text, tx, ty);
@@ -1097,6 +1253,10 @@ class CyberStackerGame {
     }
 
     ctx.restore(); // Restore Camera
+
+    // 8. Render Screen-Space Stacked Top Notification Banners
+    this.renderNotifications(ctx);
+
     ctx.restore(); // Restore Canvas
   }
 
@@ -1139,6 +1299,7 @@ class CyberStackerGame {
       if (finalPgtEl) finalPgtEl.innerHTML = `<span style="color:var(--color-danger);">+0.00 PGT (Limit Exceeded)</span>`;
       if (multBreakdownEl) multBreakdownEl.innerHTML = `<span style="color:var(--color-danger); font-weight:700;">⚠️ Maximum Score Limit (500,000) Exceeded</span>`;
       if (highscoreText) highscoreText.style.display = 'none';
+      window.lastArcadeResult = { game: 'Cyber Stacker', title: 'Cyber Stacker', score: cleanScore, pgt: 0 };
       if (gameOverScreen) {
         gameOverScreen.classList.remove('hidden');
         gameOverScreen.style.display = 'flex';
@@ -1186,6 +1347,16 @@ class CyberStackerGame {
 
     if (window.trackQuestProgress) {
       window.trackQuestProgress('arcade', 1);
+    }
+
+    window.lastArcadeResult = {
+      game: 'Cyber Stacker',
+      title: 'Cyber Stacker',
+      score: cleanScore,
+      pgt: isPlayerConnected ? verifiedPgt : 0
+    };
+    if (isNewHigh && cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+      window.triggerConfetti();
     }
 
     // Render Game Over UI
