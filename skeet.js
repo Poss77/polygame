@@ -67,6 +67,7 @@ export class CyberSkeetEngine {
     this.clays = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
     this.muzzleFlashes = [];
     
     // Spawning Mechanics
@@ -457,6 +458,7 @@ export class CyberSkeetEngine {
     this.clays = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
     this.muzzleFlashes = [];
     this.spawnTimer = 0.5;
     this.spawnInterval = 2.0;
@@ -616,6 +618,21 @@ export class CyberSkeetEngine {
       ft.y += ft.vy * dt;
       ft.life -= dt;
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+
+    // Update Stacked Top Notifications (non-overlapping vertical slots)
+    for (let i = this.notifications.length - 1; i >= 0; i--) {
+      const n = this.notifications[i];
+      n.life -= dt;
+      if (n.life <= 0) this.notifications.splice(i, 1);
+    }
+    const startY = 26;
+    const slotStep = 38;
+    for (let idx = 0; idx < this.notifications.length; idx++) {
+      const n = this.notifications[idx];
+      const targetY = startY + idx * slotStep;
+      if (n.y === null) n.y = targetY - 10;
+      n.y += (targetY - n.y) * Math.min(1, 16 * dt);
     }
 
     // Update Muzzle Flashes
@@ -834,7 +851,7 @@ export class CyberSkeetEngine {
       if (this.consecutiveHits > 0) {
         this.consecutiveHits = 0;
         this.comboMultiplier = 1;
-        this.addFloatingText('STREAK LOST!', this.crosshairX, this.crosshairY - 15, '#ff4444');
+        this.addNotification('STREAK LOST!', '#ff4444', 'streak_lost');
       }
     }
   }
@@ -848,7 +865,7 @@ export class CyberSkeetEngine {
     if (clay.isHazard) {
       this.loseHeart('HAZARD HIT! 💥');
       this.score = Math.max(0, this.score + clay.points);
-      this.addFloatingText(`${clay.points} PTS`, clay.x, clay.y - 20, '#ff0055');
+      this.addFloatingText(`${clay.points} PTS`, clay.x, clay.y - 20, '#ff0055', 1.1);
       this.createClayDebris(clay, '#ff0055');
       return;
     }
@@ -861,7 +878,7 @@ export class CyberSkeetEngine {
 
     if (this.comboMultiplier > oldMult) {
       sfx.playComboChime(this.comboMultiplier);
-      this.addFloatingText(`COMBO ${this.comboMultiplier}x! 🔥`, clay.x, clay.y - 45, '#ffd700', 1.3);
+      this.addNotification(`🔥 COMBO ${this.comboMultiplier}x!`, '#ffd700', 'combo');
     }
 
     // 3. Award Points with Multiplier
@@ -874,28 +891,34 @@ export class CyberSkeetEngine {
       if (this.lives < this.maxLives) {
         this.lives++;
         sfx.playHeartGain();
-        this.addFloatingText('❤️ +1 HEART!', clay.x, clay.y - 25, '#00ff66', 1.2);
+        this.addNotification('❤️ +1 HEART!', '#00ff66', 'health');
+        this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#00ff66');
       } else {
         this.score += 300;
-        this.addFloatingText('+300 BONUS!', clay.x, clay.y - 25, '#00ff66');
+        this.addNotification('❤️ FULL HP • +300 BONUS!', '#00ff66', 'health_full');
+        this.addFloatingText(`+${earnedPoints + 300}`, clay.x, clay.y - 20, '#00ff66');
       }
     } else if (clay.type === 'SLOWMO') {
       this.slowmoTimer = 10.0;
       sfx.playPowerupSlowmo();
-      this.addFloatingText('⏱️ CHRONO FREEZE (10s)!', clay.x, clay.y - 25, '#38bdf8', 1.2);
+      this.addNotification('⏱️ CHRONO FREEZE (10s)!', '#38bdf8', 'slowmo');
+      this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#38bdf8');
     } else if (clay.type === 'SCATTER') {
       this.scatterTimer = 10.0;
       sfx.playPowerupScatter();
-      this.addFloatingText('💥 SCATTER BLASTER (10s)!', clay.x, clay.y - 25, '#ffaa00', 1.2);
+      this.addNotification('💥 SCATTER BLASTER (10s)!', '#ffaa00', 'scatter');
+      this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#ffaa00');
     } else if (clay.type === 'EMP') {
       this.triggerEmpExplosion(clay.x, clay.y);
-      this.addFloatingText(`+${earnedPoints} EMP SHOCKWAVE!`, clay.x, clay.y - 25, '#c084fc', 1.2);
+      this.addNotification('⚡ EMP SHOCKWAVE!', '#c084fc', 'emp');
+      this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#c084fc', 1.15);
     } else if (clay.type === 'GOLDEN') {
       if (Math.random() < 0.35) {
         this.bonusTokens++;
-        this.addFloatingText('+5 PGT BONUS TOKEN! 🪙', clay.x, clay.y - 40, '#ffd700', 1.2);
+        this.addNotification('🪙 +5 PGT BONUS TOKEN!', '#ffd700', 'bonus_token');
+        this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#ffd700', 1.15);
       } else {
-        this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 25, '#ffd700');
+        this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#ffd700', 1.15);
       }
     } else {
       this.addFloatingText(`+${earnedPoints}`, clay.x, clay.y - 20, '#00f0ff');
@@ -990,7 +1013,7 @@ export class CyberSkeetEngine {
     sfx.playHeartLost();
 
     if (reason) {
-      this.addFloatingText(`💔 ${reason}`, this.canvas.width / 2, this.canvas.height / 2 - 20, '#ff4444', 1.2);
+      this.addNotification(`💔 ${reason}`, '#ff4444', `heart:${reason}`);
     }
 
     if (this.lives <= 0) {
@@ -998,16 +1021,147 @@ export class CyberSkeetEngine {
     }
   }
 
+  addNotification(text, color = '#ffffff', key = null) {
+    if (key === 'combo') {
+      const existingCombo = this.notifications.find(n => n.key === 'combo');
+      if (existingCombo) {
+        existingCombo.text = text;
+        existingCombo.baseText = text;
+        existingCombo.color = color;
+        existingCombo.life = existingCombo.maxLife;
+        existingCombo.count = 1;
+        return;
+      }
+    } else if (key) {
+      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.text = `${existing.baseText} ×${existing.count}`;
+        existing.life = existing.maxLife;
+        return;
+      }
+    }
+
+    this.notifications.push({
+      baseText: text,
+      text,
+      color,
+      key,
+      count: 1,
+      life: 1.75,
+      maxLife: 1.75,
+      y: null
+    });
+
+    if (this.notifications.length > 4) {
+      this.notifications.shift();
+    }
+  }
+
+  drawRoundedRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  renderNotifications(ctx, w) {
+    if (!this.notifications || this.notifications.length === 0) return;
+
+    ctx.save();
+    ctx.font = `800 20px 'Space Grotesk', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i < this.notifications.length; i++) {
+      const n = this.notifications[i];
+      const elapsed = n.maxLife - n.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 0.12, n.life / 0.35));
+      if (alpha <= 0) continue;
+
+      const tw = ctx.measureText(n.text).width;
+      const pillW = Math.min(w - 32, tw + 34);
+      const pillH = 32;
+      const px = (w - pillW) / 2;
+      const cy = n.y !== null ? n.y : (26 + i * 38);
+      const py = cy - pillH / 2;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      this.drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
+      ctx.fill();
+      ctx.lineWidth = 1.75;
+      ctx.strokeStyle = n.color;
+      ctx.shadowColor = n.color;
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+
+      ctx.shadowBlur = 4;
+      ctx.fillStyle = n.color;
+      ctx.fillText(n.text, w / 2, cy + 0.5);
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   addFloatingText(text, x, y, color = '#fff', scale = 1.0) {
+    const fontSize = Math.round(24 * scale);
+    let textWidth = text.length * fontSize * 0.6;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = `800 ${fontSize}px 'Space Grotesk', sans-serif`;
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+
+    const halfW = textWidth / 2 + 16;
+    const clampedX = Math.max(halfW, Math.min(this.canvas.width - halfW, x));
+    let clampedY = Math.max(58, Math.min(this.canvas.height - 28, y));
+
+    for (let iter = 0; iter < 8; iter++) {
+      let collided = null;
+      for (let i = 0; i < this.floatingTexts.length; i++) {
+        const ft = this.floatingTexts[i];
+        const minDX = ((ft.width || 60) + textWidth) * 0.5 + 12;
+        const minDY = Math.max(ft.fontSize || 24, fontSize) + 8;
+        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < minDY) {
+          collided = ft;
+          break;
+        }
+      }
+      if (!collided) break;
+      const step = Math.max(collided.fontSize || 24, fontSize) + 10;
+      if (clampedY - step >= 58) {
+        clampedY -= step;
+      } else {
+        clampedY += step;
+      }
+      clampedY = Math.max(44, Math.min(this.canvas.height - 24, clampedY));
+    }
+
     this.floatingTexts.push({
       text,
-      x: Math.max(40, Math.min(this.canvas.width - 40, x)),
-      y,
-      vy: -55,
+      x: clampedX,
+      y: clampedY,
+      vy: -45,
       color,
       scale,
-      life: 0.9,
-      maxLife: 0.9
+      fontSize,
+      width: textWidth,
+      life: 1.1,
+      maxLife: 1.1
     });
   }
 
@@ -1209,6 +1363,8 @@ export class CyberSkeetEngine {
     const startOverlay = document.getElementById('skeet-overlay-start');
     const gameOverOverlay = document.getElementById('skeet-overlay-gameover');
     const panel = document.getElementById('panel-game-skeet');
+    const hudEl = document.getElementById('skeet-hud');
+    const touchpadEl = document.getElementById('skeet-touchpad');
     const isSkeetActive = panel && panel.style.display !== 'none';
     if (startOverlay) startOverlay.style.display = isSkeetActive ? 'flex' : 'none';
     if (gameOverOverlay) gameOverOverlay.style.display = 'none';
@@ -1261,7 +1417,7 @@ export class CyberSkeetEngine {
         let buffs = [];
         if (slowSec > 0) buffs.push(`⏱️ SLOW-MO ${slowSec}s`);
         if (scatSec > 0) buffs.push(`💥 SCATTER ${scatSec}s`);
-        this._buffEl.innerHTML = buffs.map(b => `<span style="background:rgba(0,240,255,0.2); border:1px solid #00f0ff; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:800; color:#00f0ff;">${b}</span>`).join(' ');
+        this._buffEl.innerHTML = buffs.map(b => `<span style="background:rgba(0,240,255,0.2); border:1px solid #00f0ff; padding:3px 10px; border-radius:10px; font-size:0.85rem; font-weight:800; color:#00f0ff;">${b}</span>`).join(' ');
       }
     }
   }
@@ -1317,20 +1473,28 @@ export class CyberSkeetEngine {
     // 5. Draw Crosshair
     this.renderCrosshair(ctx);
 
-    // 6. Draw Floating Text
+    // 6. Draw Floating Text (high-contrast outlined score popups)
     this.floatingTexts.forEach(ft => {
       ctx.save();
-      ctx.font = `bold ${Math.round(14 * ft.scale)}px 'Space Grotesk', sans-serif`;
+      ctx.font = `800 ${ft.fontSize || Math.round(24 * ft.scale)}px 'Space Grotesk', sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / (ft.maxLife * 0.45)));
+      ctx.lineWidth = 4.5;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+      ctx.strokeText(ft.text, ft.x, ft.y);
       ctx.fillStyle = ft.color;
       ctx.shadowColor = ft.color;
-      ctx.shadowBlur = 8;
-      ctx.textAlign = 'center';
-      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.shadowBlur = 6;
       ctx.fillText(ft.text, ft.x, ft.y);
       ctx.restore();
     });
 
-    // 7. Damage Flash Overlay
+    // 7. Draw Stacked Top Notification Banners
+    this.renderNotifications(ctx, w);
+
+    // 8. Damage Flash Overlay
     if (this.damageFlash > 0) {
       ctx.fillStyle = `rgba(255, 0, 85, ${Math.min(0.45, this.damageFlash)})`;
       ctx.fillRect(0, 0, w, h);
@@ -1474,25 +1638,25 @@ export class CyberSkeetEngine {
     // 5. Icon / Label for Special Clays
     if (c.type === 'HEALTH') {
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('❤️', 0, -1);
     } else if (c.type === 'SLOWMO') {
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('⏱️', 0, -1);
     } else if (c.type === 'SCATTER') {
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('💥', 0, -1);
     } else if (c.type === 'EMP') {
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('⚡', 0, -1);

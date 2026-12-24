@@ -558,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.130">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.131">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -2092,10 +2092,10 @@ twq('config','ri5fg');
               </div>
 
               <!-- HUD Status Bar -->
-              <div id="skeet-hud" class="game-stats-hud" style="display: none; justify-content: space-between; width: 100%; max-width: 800px; font-size: 0.9rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem; align-items: center;">
-                <span>Lives: <strong id="skeet-hud-hearts" style="font-size: 1.1rem; letter-spacing: 2px;">❤️❤️❤️</strong></span>
-                <span>Score: <strong id="skeet-hud-score" style="color: #fff; font-size: 1.05rem;">0</strong></span>
-                <span id="skeet-hud-combo" style="color: var(--color-accent); font-weight: 800; font-size: 1rem;">1x COMBO</span>
+              <div id="skeet-hud" class="game-stats-hud" style="display: none; justify-content: space-between; width: 100%; max-width: 800px; font-size: 0.98rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <span>Lives: <strong id="skeet-hud-hearts" style="font-size: 1.15rem; letter-spacing: 2px;">❤️❤️❤️</strong></span>
+                <span>Score: <strong id="skeet-hud-score" style="color: #fff; font-size: 1.15rem;">0</strong></span>
+                <span id="skeet-hud-combo" style="color: var(--color-accent); font-weight: 800; font-size: 1.08rem;">1x COMBO</span>
                 <div id="skeet-hud-buffs" style="display: flex; gap: 0.35rem;"></div>
                 <button class="btn-secondary" onclick="window.recenterSkeetGyro()" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; border-radius: 4px; border-color: var(--color-accent); color: var(--color-accent);">🎯 Recenter Gyro</button>
               </div>
@@ -5227,7 +5227,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.130</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.131</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5940,7 +5940,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.130"></script>
+  <script type="module" src="src/js/app.js?v=1.6.131"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">
