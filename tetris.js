@@ -1426,6 +1426,16 @@ class CyberTetrisGame {
     if (highscoreText) {
       highscoreText.style.display = isNewHigh && cleanScore > 0 ? 'block' : 'none';
     }
+    if (isNewHigh && cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+      window.triggerConfetti();
+    }
+
+    window.lastArcadeResult = {
+      game: 'tetris',
+      title: 'Cyber Tetris',
+      score: cleanScore,
+      pgt: isPlayerConnected ? verifiedPgt : 0
+    };
 
     if (limitWarning) {
       if (isDailyLimitReached) {
@@ -1464,8 +1474,12 @@ class CyberTetrisGame {
   // --- Input Bindings (Keyboard & Mobile Touch) ---
   bindInputs() {
     window.addEventListener('keydown', (e) => {
+      if (!e || e.isTrusted !== true) return;
       const panel = document.getElementById('panel-game-tetris');
       if (!panel || panel.style.display === 'none') return;
+      const activeTag = document.activeElement && document.activeElement.tagName ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (!this.isPlaying || this.isGameOver) return;
 
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();

@@ -995,6 +995,16 @@ class Cyber2048Game {
     if (highscoreText) {
       highscoreText.style.display = isNewHigh && cleanScore > 0 ? 'block' : 'none';
     }
+    if (isNewHigh && cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+      window.triggerConfetti();
+    }
+
+    window.lastArcadeResult = {
+      game: 'q2048',
+      title: 'Cyber 2048',
+      score: cleanScore,
+      pgt: isPlayerConnected ? verifiedPgt : 0
+    };
 
     if (limitWarning) {
       if (isDailyLimitReached) {

@@ -664,7 +664,7 @@ class NeonAstroDodge {
     const vipLevel = (typeof appState.getVipLevel === 'function') ? appState.getVipLevel() : (isVip ? 2 : 0);
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = appState.state.isAmbassador ? 2.0 : 1.0;
-    const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
+    const relicMult = (multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? 1.5 : 1.0;
     const starshipMult = this.nftTierEarnMultiplier || 1.0;
     const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('astrododge') : 1.0;
     const initialPlayerMult = nftMult * vipMult * ambMult * relicMult * starshipMult * featuredMult;
@@ -732,7 +732,7 @@ class NeonAstroDodge {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const isAmb = (window.appState && window.appState.state) ? window.appState.state.isAmbassador : false;
     const ambMult = isAmb ? 2.0 : 1.0;
-    const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
+    const relicMult = (multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? 1.5 : 1.0;
     const starshipMult = this.nftTierEarnMultiplier || 1.0;
     const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('astrododge') : 1.0;
     const playerMult = nftMult * vipMult * ambMult * relicMult * starshipMult * featuredMult;
@@ -778,6 +778,9 @@ class NeonAstroDodge {
     const isNewHigh = cleanScore > currentHigh;
     if (isNewHigh && window.appState) {
       window.appState.update({ gameHighScore: cleanScore });
+      if (cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+        window.triggerConfetti();
+      }
     }
     if (window.submitHighScoreToDB && cleanScore > 0) {
       window.submitHighScoreToDB('astrododge', cleanScore);
@@ -807,7 +810,7 @@ class NeonAstroDodge {
     const starshipLabelMult = parseFloat(starshipMult.toFixed(2));
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.8rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.8rem;">(Silver VIP 1.5x)</span>') : '') +
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.8rem;">(Ambassador 2.0x)</span>' : '') +
-      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
+      ((multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
       (starshipMult > 1.0 ? (this.isTier3PlusShip ? ` 🚀 <span style="color:#00f0ff; font-size:0.8rem;">(Tier 3+ Ship ${starshipLabelMult}x)</span>` : ` 🚀 <span style="color:#00f0ff; font-size:0.8rem;">(Starship ${starshipLabelMult}x)</span>`) : '') +
       (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
 

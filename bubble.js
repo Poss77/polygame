@@ -356,7 +356,7 @@ class BubbleTroubleGame {
         if (e.target === this.canvas) {
           const pos = getCanvasPos(e.clientX, e.clientY);
           // Check bottom-right canvas Dash button click
-          if (pos.x >= this.width - 102 && pos.x <= this.width - 12 && pos.y >= this.floorY - 34 && pos.y <= this.floorY - 4) {
+          if (pos.x >= this.width - 126 && pos.x <= this.width - 12 && pos.y >= this.floorY - 36 && pos.y <= this.floorY - 4) {
             this.triggerDash();
             return;
           }
@@ -374,7 +374,7 @@ class BubbleTroubleGame {
       cachedRect = null;
       const pos = getCanvasPos(e.clientX, e.clientY);
       // Check bottom-right canvas Dash button tap
-      if (pos.x >= this.width - 106 && pos.x <= this.width - 8 && pos.y >= this.floorY - 38 && pos.y <= this.floorY) {
+      if (pos.x >= this.width - 130 && pos.x <= this.width - 8 && pos.y >= this.floorY - 40 && pos.y <= this.floorY) {
         this.triggerDash();
         return;
       }
@@ -583,7 +583,7 @@ class BubbleTroubleGame {
     const vipLevel = (window.appState && typeof window.appState.getVipLevel === 'function') ? window.appState.getVipLevel() : (isVip ? 2 : 0);
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const ambMult = (window.appState && window.appState.state && window.appState.state.isAmbassador) ? 2.0 : 1.0;
-    const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
+    const relicMult = (multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked)) ? 1.5 : 1.0;
     const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('bubble') : 1.0;
     this._cachedFeaturedMult = featuredMult;
     this._cachedPlayerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
@@ -1030,7 +1030,7 @@ class BubbleTroubleGame {
       this.wave += 1;
       const waveBonus = this.wave * 100;
       this.score += waveBonus;
-      this.floatingTexts.push({ x: this.width / 2, y: this.height / 2 - 20, text: `WAVE ${this.wave}! +${waveBonus}`, color: '#00ff88', life: 1.4, maxLife: 1.4 });
+      this.addFloatingText(`WAVE ${this.wave}! +${waveBonus}`, this.width / 2, this.height / 2 - 20, '#00ff88', 1.4);
       this.playTone(440, 880, 0.22, 'triangle', 0.09);
       this.spawnWave(this.wave);
       this.updateLiveHud();
@@ -1100,7 +1100,7 @@ class BubbleTroubleGame {
     }
 
     const label = comboMult > 1 ? `+${pts} (${comboMult}x)` : `+${pts}`;
-    this.floatingTexts.push({ x: ball.x, y: ball.y - 8, text: label, color: spec.c1, life: 0.85, maxLife: 0.85 });
+    this.addFloatingText(label, ball.x, ball.y - 8, spec.c1, 0.85);
 
     // Split into 2 smaller balls if size > 1
     if (ball.size > 1) {
@@ -1183,27 +1183,27 @@ class BubbleTroubleGame {
     this.playTone(520, 960, 0.15, 'triangle', 0.1);
     if (p.type === 'double') {
       this.doubleArrowTimer = 1;
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '⚡ DOUBLE HARPOON!', color: '#00f0ff', life: 1.1, maxLife: 1.1 });
+      this.addFloatingText('⚡ DOUBLE HARPOON!', p.x, p.y - 16, '#00f0ff', 1.1);
     } else if (p.type === 'sticky') {
       this.stickyWireTimer = 1;
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '🪝 STICKY WIRE!', color: '#ffd700', life: 1.1, maxLife: 1.1 });
+      this.addFloatingText('🪝 STICKY WIRE!', p.x, p.y - 16, '#ffd700', 1.1);
     } else if (p.type === 'emp') {
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '💣 CYBER EMP BLAST!', color: '#00f0ff', life: 1.2, maxLife: 1.2 });
+      this.addFloatingText('💣 CYBER EMP BLAST!', p.x, p.y - 16, '#00f0ff', 1.2);
       this.triggerEmpBlast();
     } else if (p.type === 'life') {
       this.lives = Math.min(3, this.lives + 1);
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '❤️ +1 EXTRA LIFE!', color: '#ff4d88', life: 1.2, maxLife: 1.2 });
+      this.addFloatingText('❤️ +1 EXTRA LIFE!', p.x, p.y - 16, '#ff4d88', 1.2);
       this.updateLiveHud();
     } else if (p.type === 'shield') {
       this.hasShield = true;
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '🛡️ SHIELD UP!', color: '#00ff88', life: 1.1, maxLife: 1.1 });
+      this.addFloatingText('🛡️ SHIELD UP!', p.x, p.y - 16, '#00ff88', 1.1);
     } else if (p.type === 'freeze') {
       this.freezeTimer = 4.5;
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '❄️ TIME SLOW!', color: '#99e6ff', life: 1.1, maxLife: 1.1 });
+      this.addFloatingText('❄️ TIME SLOW!', p.x, p.y - 16, '#99e6ff', 1.1);
     } else if (p.type === 'coin') {
       this.bonusTokensCollected = Math.min(20, this.bonusTokensCollected + 1);
       this.score += 200;
-      this.floatingTexts.push({ x: p.x, y: p.y - 16, text: '🪙 +1.25 PGT COIN!', color: '#ffd700', life: 1.2, maxLife: 1.2 });
+      this.addFloatingText('🪙 +1.25 PGT COIN!', p.x, p.y - 16, '#ffd700', 1.2);
       this.updateLiveHud();
     }
   }
@@ -1217,7 +1217,7 @@ class BubbleTroubleGame {
     if (this.hasShield) {
       this.hasShield = false;
       this.invincibleTimer = 2.0;
-      this.floatingTexts.push({ x: this.player.x, y: this.player.y - 46, text: '🛡️ SHIELD SAVED!', color: '#00ff88', life: 1.1, maxLife: 1.1 });
+      this.addFloatingText('🛡️ SHIELD SAVED!', this.player.x, this.player.y - 46, '#00ff88', 1.1);
       // Knock nearby balls upward
       this.balls.forEach((b) => {
         if (Math.hypot(b.x - this.player.x, b.y - this.player.y) < 120) {
@@ -1300,12 +1300,13 @@ class BubbleTroubleGame {
     const vipMult = isVip ? (vipLevel >= 2 ? 2.0 : 1.5) : 1.0;
     const isAmb = !!(window.appState && window.appState.state && window.appState.state.isAmbassador);
     const ambMult = isAmb ? 2.0 : 1.0;
-    const relicMult = (multis && multis.isApexUnlocked) ? 1.5 : 1.0;
+    const hasApexRelic = Boolean(multis && (multis.isApexUnlocked || multis.isSeason1ApexUnlocked));
+    const relicMult = hasApexRelic ? 1.5 : 1.0;
     const featuredMult = (typeof window.getFeaturedMultiplierForGame === 'function') ? window.getFeaturedMultiplierForGame('bubble') : 1.0;
     const playerMult = nftMult * vipMult * ambMult * relicMult * featuredMult;
     const vipBadgeStr = (isVip ? (vipLevel >= 2 ? ' 🔥 <span style="color:var(--color-warning); font-size:0.8rem;">(Gold VIP 2.0x)</span>' : ' 🥈 <span style="color:#c0c0c0; font-size:0.8rem;">(Silver VIP 1.5x)</span>') : '') +
       (isAmb ? ' 🎖️ <span style="color:var(--color-warning); font-size:0.8rem;">(Ambassador 2.0x)</span>' : '') +
-      (multis && multis.isApexUnlocked ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
+      (hasApexRelic ? ' 🏺 <span style="color:#ffd700; font-size:0.8rem;">(Relics 1.5x)</span>' : '') +
       (featuredMult > 1.0 ? ' ⭐ <span style="color:#00ff88; font-size:0.8rem;">(Featured +10%)</span>' : '');
 
     const cleanScore = Math.floor(this.score || 0);
@@ -1319,6 +1320,9 @@ class BubbleTroubleGame {
     const isNewHigh = cleanScore > currentHigh;
     if (isNewHigh && window.appState) {
       window.appState.update({ bubbleHighScore: cleanScore });
+      if (cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+        window.triggerConfetti();
+      }
     }
     if (window.submitHighScoreToDB && cleanScore > 0) {
       try {
@@ -1843,14 +1847,52 @@ class BubbleTroubleGame {
     ctx.restore();
   }
 
+  addFloatingText(text, x, y, color = '#00f0ff', life = 1.0) {
+    let textWidth = text.length * 9.5;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = '800 16px "Outfit", "Space Grotesk", sans-serif';
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+    const halfW = textWidth / 2;
+    const clampedX = Math.max(halfW + 10, Math.min(this.width - halfW - 10, x));
+    let clampedY = Math.max(28, Math.min(this.floorY - 24, y));
+
+    for (let iter = 0; iter < 6; iter++) {
+      let collided = false;
+      for (let i = 0; i < this.floatingTexts.length; i++) {
+        const ft = this.floatingTexts[i];
+        const minDX = ((ft.width || 50) + textWidth) * 0.5 + 8;
+        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < 20) {
+          collided = true;
+          break;
+        }
+      }
+      if (!collided) break;
+      clampedY = clampedY - 22 >= 28 ? clampedY - 22 : clampedY + 22;
+    }
+
+    if (this.floatingTexts.length >= 16) {
+      this.floatingTexts.shift();
+    }
+
+    this.floatingTexts.push({ x: clampedX, y: clampedY, text, color, width: textWidth, life, maxLife: life });
+  }
+
   drawFloatingTexts(ctx) {
     if (this.floatingTexts.length === 0) return;
     ctx.save();
-    ctx.font = 'bold 12px monospace';
+    ctx.font = '800 16px "Outfit", "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
     for (let i = 0; i < this.floatingTexts.length; i++) {
       const ft = this.floatingTexts[i];
-      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / Math.min(0.35, ft.maxLife)));
+      ctx.strokeText(ft.text, Math.round(ft.x), Math.round(ft.y));
       ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
     }
@@ -1874,21 +1916,28 @@ class BubbleTroubleGame {
     // Active Power-Up Timers (Top Left)
     let hudY = 34;
     ctx.save();
-    ctx.font = 'bold 11px monospace';
+    ctx.font = '800 13px "Outfit", monospace';
     ctx.textAlign = 'left';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
     if (this.doubleArrowTimer > 0) {
+      ctx.strokeText('⚡ 2x HARPOON ACTIVE', 16, hudY);
       ctx.fillStyle = '#00f0ff';
       ctx.fillText('⚡ 2x HARPOON ACTIVE', 16, hudY);
-      hudY += 15;
+      hudY += 18;
     }
     if (this.stickyWireTimer > 0) {
+      ctx.strokeText('🪝 STICKY WIRE ACTIVE', 16, hudY);
       ctx.fillStyle = '#ffd700';
       ctx.fillText('🪝 STICKY WIRE ACTIVE', 16, hudY);
-      hudY += 15;
+      hudY += 18;
     }
     if (this.freezeTimer > 0) {
+      const freezeLabel = `❄️ FREEZE ${this.freezeTimer.toFixed(1)}s`;
+      ctx.strokeText(freezeLabel, 16, hudY);
       ctx.fillStyle = '#99e6ff';
-      ctx.fillText(`❄️ FREEZE ${this.freezeTimer.toFixed(1)}s`, 16, hudY);
+      ctx.fillText(freezeLabel, 16, hudY);
     }
     ctx.restore();
 
@@ -1897,8 +1946,8 @@ class BubbleTroubleGame {
       const comboMult = Math.min(4, 1 + Math.floor((this.combo - 1) / 3) * 0.5);
       const isFever = this.combo >= 8;
       const comboColor = isFever ? '#ffd700' : (this.combo >= 5 ? '#ff2a85' : '#00f0ff');
-      const boxW = 124;
-      const boxH = 26;
+      const boxW = 146;
+      const boxH = 28;
       const boxX = this.width - boxW - 14;
       const boxY = 24;
       const pct = Math.max(0, Math.min(1, this.comboTimer / 1.8));
@@ -1916,16 +1965,16 @@ class BubbleTroubleGame {
       ctx.fillRect(boxX + 3, boxY + boxH - 4, (boxW - 6) * pct, 2.5);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 10px sans-serif';
+      ctx.font = '800 12px "Outfit", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isFever ? `🔥 FEVER x${this.combo} (${comboMult}x)` : `🔥 x${this.combo} COMBO (${comboMult}x)`, boxX + boxW / 2, boxY + 11);
+      ctx.fillText(isFever ? `🔥 FEVER x${this.combo} (${comboMult}x)` : `🔥 x${this.combo} COMBO (${comboMult}x)`, boxX + boxW / 2, boxY + 12);
       ctx.restore();
     }
 
     // Bottom-Right Tactical Dash Gauge & Touch Button
-    const btnW = 90;
-    const btnH = 26;
+    const btnW = 110;
+    const btnH = 28;
     const btnX = this.width - btnW - 14;
     const btnY = this.floorY - btnH - 6;
     const isReady = this.dashCooldown <= 0;
@@ -1946,7 +1995,7 @@ class BubbleTroubleGame {
     }
 
     ctx.fillStyle = isReady ? '#ffffff' : 'rgba(255, 255, 255, 0.65)';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.font = '800 12px "Outfit", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(isReady ? '🌀 DASH [SHIFT]' : `⏳ ${this.dashCooldown.toFixed(1)}s`, btnX + btnW / 2, btnY + btnH / 2);
