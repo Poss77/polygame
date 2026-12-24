@@ -55,9 +55,92 @@ class CyberDriftGame {
     this.nitroTimer = 0;
     this.isNitro = false;
 
+    // Purely visual scenery, trails & feedback flashes
+    this.stars = [];
+    this.mountains = [];
+    this.cityBuildings = [];
+    this.driftTrails = [];
+    this.speedLines = [];
+    this.damageFlash = 0;
+    this.shieldFlash = 0;
+    this.nitroFlash = 0;
+
     this.boundResize = () => this.resize();
     window.addEventListener('resize', this.boundResize);
+    this.initScenery();
     this.bindEvents();
+  }
+
+  initScenery() {
+    // 1. Twinkling Stars
+    this.stars = [];
+    for (let i = 0; i < 45; i++) {
+      this.stars.push({
+        xNorm: Math.random(),
+        yNorm: 0.03 + Math.random() * 0.83,
+        size: Math.random() < 0.25 ? 2 : (Math.random() < 0.65 ? 1.5 : 1),
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.5 + Math.random() * 2.5
+      });
+    }
+
+    // 2. Deterministic Jagged Synthwave Mountain Ridge (dips in center to frame the sun)
+    this.mountains = [];
+    const segs = 28;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const xNorm = -0.35 + t * 1.7;
+      const distFromCenter = Math.abs(xNorm - 0.5);
+      const flankScale = Math.min(1.0, Math.pow(distFromCenter * 1.55, 1.35));
+      const jag = (Math.sin(i * 2.1) * 0.5 + 0.5) * 0.6 + (Math.cos(i * 4.7) * 0.5 + 0.5) * 0.4;
+      const hNorm = 0.03 + flankScale * (0.14 + jag * 0.24);
+      this.mountains.push({ xNorm, hNorm });
+    }
+
+    // 3. Parallax Neon City Skyline (shorter towers near center so sun shines cleanly)
+    this.cityBuildings = [];
+    const tints = ['#00f0ff', '#ff007f', '#ffaa00'];
+    let bx = -0.25;
+    let bIdx = 0;
+    while (bx < 1.25 && bIdx < 28) {
+      const seed = Math.abs(Math.sin((bIdx + 1) * 12.9898) * 43758.5453) % 1;
+      const wNorm = 0.028 + seed * 0.032;
+      const centerX = bx + wNorm / 2;
+      const dist = Math.abs(centerX - 0.5);
+      const maxH = dist < 0.14 ? 0.065 : (dist < 0.28 ? 0.14 : 0.23);
+      const hNorm = 0.035 + ((seed * 7.3) % 1) * maxH;
+      const windows = [];
+      const cols = Math.max(2, Math.floor(wNorm * 110));
+      const rows = Math.max(2, Math.floor(hNorm * 62));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const wSeed = Math.abs(Math.sin((bIdx * 31 + r * 17 + c * 13) * 1.37));
+          if (wSeed > 0.68) {
+            windows.push({
+              cx: (c + 0.5) / cols,
+              cy: (r + 0.5) / rows,
+              color: tints[(bIdx + r + c) % tints.length]
+            });
+          }
+        }
+      }
+      this.cityBuildings.push({ xNorm: bx, wNorm, hNorm, windows, accent: tints[bIdx % 2] });
+      bx += wNorm + 0.008 + (seed * 0.018);
+      bIdx++;
+    }
+
+    // 4. Radial High-Speed Warp Lines
+    this.speedLines = [];
+    for (let i = 0; i < 14; i++) {
+      const side = i % 2 === 0 ? 0 : Math.PI;
+      const spread = ((Math.floor(i / 2) / 6.0) - 0.5) * 1.55;
+      this.speedLines.push({
+        angle: side + spread,
+        phase: Math.random(),
+        speed: 1.4 + Math.random() * 1.2,
+        len: 32 + Math.random() * 44
+      });
+    }
   }
 
   init() {
@@ -270,6 +353,7 @@ class CyberDriftGame {
       this.nitroTimer = 120; // 2 seconds super boost
       this.nitroCooldown = 600; // 10 seconds cooldown (600 frames at 60fps)
       this.isNitro = true;
+      this.nitroFlash = 14;
       if (window.sfx && window.sfx.playPowerUp) window.sfx.playPowerUp();
     }
   }
@@ -294,6 +378,10 @@ class CyberDriftGame {
     this.boostPads = [];
     this.particles = [];
     this.popups = [];
+    this.driftTrails = [];
+    this.damageFlash = 0;
+    this.shieldFlash = 0;
+    this.nitroFlash = 0;
     this.nitroTimer = 0;
     this.nitroCooldown = 0;
     this.invincibleTimer = 0; // 2s post-hit invincibility frames (120 frames at 60fps)
@@ -316,11 +404,42 @@ class CyberDriftGame {
   addPopup(text, color = '#00f0ff') {
     const w = this.width || 600;
     const h = this.height || 400;
+    let textWidth = text.length * 10;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = '800 17px "Outfit", "Space Grotesk", sans-serif';
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+    const halfW = textWidth / 2;
+    const baseX = w / 2 + (Math.random() - 0.5) * 48;
+    const clampedX = Math.max(halfW + 12, Math.min(w - halfW - 12, baseX));
+    let clampedY = h - 115;
+
+    for (let iter = 0; iter < 6; iter++) {
+      let collided = false;
+      for (let i = 0; i < this.popups.length; i++) {
+        const p = this.popups[i];
+        const minDX = ((p.width || 60) + textWidth) * 0.5 + 10;
+        if (Math.abs(p.x - clampedX) < minDX && Math.abs(p.y - clampedY) < 22) {
+          collided = true;
+          break;
+        }
+      }
+      if (!collided) break;
+      clampedY -= 24;
+    }
+
+    if (this.popups.length >= 10) {
+      this.popups.shift();
+    }
+
     this.popups.push({
       text: text,
       color: color,
-      x: w / 2 + (Math.random() - 0.5) * 60,
-      y: h - 110,
+      x: clampedX,
+      y: Math.max(36, clampedY),
+      width: textWidth,
       alpha: 1.0
     });
   }
@@ -403,9 +522,12 @@ class CyberDriftGame {
     const targetTilt = Math.max(-0.16, Math.min(0.16, lateralSpeed * 0.55));
     this.carTilt = (this.carTilt || 0) + (targetTilt - (this.carTilt || 0)) * Math.min(1.0, 0.25 * dt);
 
-    // Handle Nitro Cooldown & Invincibility Timer
+    // Handle Nitro Cooldown, Invincibility Timer & Visual Flashes
     if (this.nitroCooldown > 0) this.nitroCooldown -= dt;
     if (this.invincibleTimer > 0) this.invincibleTimer -= dt;
+    if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt);
+    if (this.shieldFlash > 0) this.shieldFlash = Math.max(0, this.shieldFlash - dt);
+    if (this.nitroFlash > 0) this.nitroFlash = Math.max(0, this.nitroFlash - dt);
 
     // Progressive Speed Acceleration Over Time (+1.56 speed every 10s of survival)
     const minBase = this.isMobile ? 3.5 : 6.0;
@@ -436,6 +558,34 @@ class CyberDriftGame {
       // Shoulder friction/drag penalty when riding the far outer edges
       if (Math.abs(this.playerX) > 0.78) {
         this.speed *= 0.82;
+      }
+    }
+
+    // Visual Drift / Taillight Ribbon Trails & Hard-Bank Sparks
+    for (let i = this.driftTrails.length - 1; i >= 0; i--) {
+      const t = this.driftTrails[i];
+      t.y += this.speed * 0.36 * dt;
+      t.alpha -= 0.065 * dt;
+      if (t.alpha <= 0) this.driftTrails.splice(i, 1);
+    }
+    if (Math.abs(this.carTilt || 0) > 0.035 || this.isNitro) {
+      const pCarW = pw * (this.isMobile ? 0.170 : 0.155);
+      const maxTrails = this.isMobile ? 14 : 24;
+      if (this.driftTrails.length >= maxTrails) this.driftTrails.shift();
+      this.driftTrails.push({
+        lx: playerPx - pCarW * 0.42,
+        rx: playerPx + pCarW * 0.42,
+        y: playerPy - 2,
+        color: this.isNitro ? '#00f0ff' : '#ff007f',
+        alpha: this.isNitro ? 0.85 : 0.65
+      });
+      if (Math.abs(this.carTilt || 0) > 0.075 && Math.random() < (this.isMobile ? 0.3 : 0.5)) {
+        const sparkSide = this.carTilt > 0 ? -1 : 1;
+        this.addParticle(
+          playerPx + sparkSide * (pCarW * 0.46),
+          playerPy - 1,
+          this.isNitro ? '#00f0ff' : '#ffaa00'
+        );
       }
     }
 
@@ -481,6 +631,7 @@ class CyberDriftGame {
       let spawnX;
       let obsType;
       let obsColor;
+      let obsStyle = null;
 
       if (isPylon) {
         // Roadside Hazard Posts on outer shoulders
@@ -493,6 +644,8 @@ class CyberDriftGame {
         const palette = ['#ff0055', '#ffaa00', '#00ff66', '#bd00ff', '#ff3300', '#ffd700', '#38bdf8', '#e11d48'];
         obsColor = palette[Math.floor(Math.random() * palette.length)];
         obsType = 'racer';
+        const styles = ['coupe', 'hypercar', 'interceptor'];
+        obsStyle = styles[Math.floor(Math.random() * styles.length)];
       }
 
       this.obstacles.push({
@@ -500,7 +653,8 @@ class CyberDriftGame {
         z: 1.0,
         speed: 0.008 + Math.random() * 0.005,
         type: obsType,
-        color: obsColor
+        color: obsColor,
+        style: obsStyle
       });
     }
 
@@ -574,6 +728,7 @@ class CyberDriftGame {
             this.shield -= 25;
             this.invincibleTimer = 120;
             this.screenShake = 14;
+            this.damageFlash = 18;
             if (window.sfx && window.sfx.playError) window.sfx.playError();
             this.addParticleBurst(playerPx, playerPy, '#ff0055');
             this.addPopup("🛡️ RECOVERY SHIELD (2s)", "#00f0ff");
@@ -650,9 +805,10 @@ class CyberDriftGame {
           } else if (orb.type === 'shield_repair') {
             // 🛡️ SHIELD REPAIR CELL (+25 Shield)
             this.shield = Math.min(100, this.shield + 25);
+            this.shieldFlash = 14;
             if (window.sfx && window.sfx.playPowerUp) window.sfx.playPowerUp();
             this.addParticleBurst(orbPx, playerPy, '#00ff66');
-            // in-game toast removed
+            this.addPopup("🛡️ +25 SHIELD", "#00ff66");
 
           } else if (orb.type === 'pgt_coin') {
             // 🪙 PGT BONUS COIN (+5 PGT at game over)
@@ -775,27 +931,42 @@ class CyberDriftGame {
       this.ctx.translate(shakeX, shakeY);
     }
 
-    // 1. Render Synthwave Sky Gradient
+    // 1. Render 4-Stop Synthwave Sky Gradient
     const skyGrad = this.ctx.createLinearGradient(0, 0, 0, horizonY);
-    skyGrad.addColorStop(0, '#0a0314');
-    skyGrad.addColorStop(0.6, '#280c48');
-    skyGrad.addColorStop(1, '#691255');
+    skyGrad.addColorStop(0, '#070212');
+    skyGrad.addColorStop(0.42, '#1e0a3b');
+    skyGrad.addColorStop(0.78, '#581154');
+    skyGrad.addColorStop(1, '#9d174d');
     this.ctx.fillStyle = skyGrad;
     this.ctx.fillRect(0, 0, w, horizonY);
 
+    // 1b. Twinkling Upper Sky Stars
+    for (let i = 0; i < this.stars.length; i++) {
+      const s = this.stars[i];
+      const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.gameTime * s.speed + s.phase));
+      this.ctx.globalAlpha = twinkle;
+      this.ctx.fillStyle = (i % 4 === 0) ? '#a5f3fc' : ((i % 7 === 0) ? '#fbcfe8' : '#ffffff');
+      this.ctx.fillRect(s.xNorm * w, s.yNorm * horizonY, s.size, s.size);
+    }
+    this.ctx.globalAlpha = 1.0;
+
     // 2. Render Synthwave Sun
     const sunRadius = Math.round(Math.min(w * (this.isMobile ? 0.16 : 0.12), h * (this.isMobile ? 0.20 : 0.15)));
-    const sunX = w / 2 + this.curveOffset * 80;
-    const sunY = horizonY - 10;
+    const sunX = w / 2 + this.curveOffset * 50;
+    const sunY = horizonY - 12;
     const sunGrad = this.ctx.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
     sunGrad.addColorStop(0, '#ffea00');
-    sunGrad.addColorStop(0.5, '#ff007f');
+    sunGrad.addColorStop(0.48, '#ff007f');
     sunGrad.addColorStop(1, '#7900ff');
 
     // Outer corona glow
-    this.ctx.fillStyle = 'rgba(255, 0, 127, 0.22)';
+    this.ctx.fillStyle = 'rgba(255, 0, 127, 0.14)';
     this.ctx.beginPath();
-    this.ctx.arc(sunX, sunY, sunRadius * 1.25, 0, Math.PI * 2);
+    this.ctx.arc(sunX, sunY, sunRadius * 1.48, 0, Math.PI * 2);
+    this.ctx.fill();
+    this.ctx.fillStyle = 'rgba(255, 0, 127, 0.24)';
+    this.ctx.beginPath();
+    this.ctx.arc(sunX, sunY, sunRadius * 1.20, 0, Math.PI * 2);
     this.ctx.fill();
 
     this.ctx.beginPath();
@@ -804,20 +975,139 @@ class CyberDriftGame {
     this.ctx.fill();
 
     // Sun Horizontal Cut Lines
-    this.ctx.fillStyle = '#280c48';
-    for (let i = 0; i < 5; i++) {
-      const lineY = sunY + i * (sunRadius * 0.18);
-      this.ctx.fillRect(sunX - sunRadius - 5, lineY, sunRadius * 2 + 10, 2 + i * 0.5);
+    this.ctx.fillStyle = '#3b0c4f';
+    for (let i = 0; i < 6; i++) {
+      const lineY = sunY + i * (sunRadius * 0.155);
+      this.ctx.fillRect(sunX - sunRadius - 4, lineY, sunRadius * 2 + 8, 1.8 + i * 0.6);
     }
 
-    // 3. Render 3D Perspective Road (Height-calibrated arcade proportions across fullscreen and windowed)
+    // 2b. Parallax Wireframe Synthwave Mountains
+    if (this.mountains.length > 1) {
+      const mShift = -this.curveOffset * 55;
+      this.ctx.beginPath();
+      this.ctx.moveTo(this.mountains[0].xNorm * w + mShift, horizonY);
+      for (let i = 0; i < this.mountains.length; i++) {
+        const m = this.mountains[i];
+        this.ctx.lineTo(m.xNorm * w + mShift, horizonY - m.hNorm * horizonY * 1.15);
+      }
+      this.ctx.lineTo(this.mountains[this.mountains.length - 1].xNorm * w + mShift, horizonY);
+      this.ctx.closePath();
+      this.ctx.fillStyle = '#130628';
+      this.ctx.fill();
+
+      // Glowing magenta mountain ridge stroke
+      this.ctx.strokeStyle = 'rgba(255, 0, 170, 0.55)';
+      this.ctx.lineWidth = 1.5;
+      this.ctx.beginPath();
+      for (let i = 0; i < this.mountains.length; i++) {
+        const m = this.mountains[i];
+        const mx = m.xNorm * w + mShift;
+        const my = horizonY - m.hNorm * horizonY * 1.15;
+        if (i === 0) this.ctx.moveTo(mx, my);
+        else this.ctx.lineTo(mx, my);
+      }
+      this.ctx.stroke();
+
+      // Subtle wireframe crease lines inside peaks
+      this.ctx.strokeStyle = 'rgba(255, 0, 170, 0.16)';
+      this.ctx.lineWidth = 1;
+      this.ctx.beginPath();
+      for (let i = 1; i < this.mountains.length - 1; i += 2) {
+        const m = this.mountains[i];
+        const mx = m.xNorm * w + mShift;
+        const my = horizonY - m.hNorm * horizonY * 1.15;
+        this.ctx.moveTo(mx, my);
+        this.ctx.lineTo(mx + (i % 4 === 1 ? 14 : -14), horizonY);
+      }
+      this.ctx.stroke();
+    }
+
+    // 2c. Parallax Neon Cyber City Skyline
+    if (this.cityBuildings.length > 0) {
+      const cShift = -this.curveOffset * 75;
+      for (let i = 0; i < this.cityBuildings.length; i++) {
+        const b = this.cityBuildings[i];
+        const bx = b.xNorm * w + cShift;
+        const bw = b.wNorm * w;
+        if (bx + bw < -10 || bx > w + 10) continue;
+        const bh = b.hNorm * horizonY * 1.15;
+        const by = horizonY - bh;
+
+        this.ctx.fillStyle = '#0b041a';
+        this.ctx.fillRect(bx, by, bw, bh);
+        this.ctx.strokeStyle = b.accent === '#00f0ff' ? 'rgba(0, 240, 255, 0.25)' : 'rgba(255, 0, 127, 0.25)';
+        this.ctx.lineWidth = 1;
+        this.ctx.beginPath();
+        this.ctx.moveTo(bx, horizonY);
+        this.ctx.lineTo(bx, by);
+        this.ctx.lineTo(bx + bw, by);
+        this.ctx.lineTo(bx + bw, horizonY);
+        this.ctx.stroke();
+
+        // Deterministic lit skyline windows
+        const winSize = this.isMobile ? 1.5 : 2;
+        for (let wi = 0; wi < b.windows.length; wi++) {
+          const win = b.windows[wi];
+          this.ctx.globalAlpha = 0.65;
+          this.ctx.fillStyle = win.color;
+          this.ctx.fillRect(bx + win.cx * bw - winSize / 2, by + win.cy * bh, winSize, winSize);
+        }
+        this.ctx.globalAlpha = 1.0;
+      }
+    }
+
+    // 3. Outrun Ground Plane & Off-Road Perspective Terrain Grid
+    const groundGrad = this.ctx.createLinearGradient(0, horizonY, 0, h);
+    groundGrad.addColorStop(0, '#120526');
+    groundGrad.addColorStop(1, '#06020e');
+    this.ctx.fillStyle = groundGrad;
+    this.ctx.fillRect(0, horizonY, w, h - horizonY);
+
+    // Compute Road Perspective Geometry (Height-calibrated arcade proportions)
     const roadBottomWidth = Math.min(w * (this.isMobile ? 0.94 : 0.85), h * (this.isMobile ? 1.45 : 1.30));
     const roadTopWidth = roadBottomWidth * 0.12;
-
     const roadTopX = w / 2 + this.curveOffset * (roadBottomWidth * 0.18);
     const roadBottomX = w / 2;
 
-    this.ctx.fillStyle = '#0f0921';
+    // Off-road horizontal perspective lines
+    const numLines = 15;
+    const offsetFrac = this.roadOffset % 1;
+    this.ctx.strokeStyle = 'rgba(255, 0, 200, 0.20)';
+    this.ctx.lineWidth = 1;
+    this.ctx.beginPath();
+    for (let i = 0; i < numLines; i++) {
+      const p = (i + offsetFrac) / numLines;
+      const py = horizonY + p * p * (h - horizonY);
+      this.ctx.moveTo(0, py);
+      this.ctx.lineTo(w, py);
+    }
+    this.ctx.stroke();
+
+    // Off-road radiating longitude grid lines
+    this.ctx.strokeStyle = 'rgba(255, 0, 200, 0.22)';
+    this.ctx.lineWidth = 1;
+    this.ctx.beginPath();
+    for (let side = -1; side <= 1; side += 2) {
+      for (let g = 1; g <= 5; g++) {
+        const topEdgeX = roadTopX + side * (roadTopWidth * 0.5 + g * roadTopWidth * 0.65);
+        const botEdgeX = roadBottomX + side * (roadBottomWidth * 0.5 + g * roadBottomWidth * 0.65);
+        this.ctx.moveTo(topEdgeX, horizonY);
+        this.ctx.lineTo(botEdgeX, h);
+      }
+    }
+    this.ctx.stroke();
+
+    // Subtle Horizon Glow Line
+    this.ctx.fillStyle = 'rgba(255, 0, 140, 0.35)';
+    this.ctx.fillRect(0, horizonY - 2, w, 4);
+    this.ctx.fillStyle = 'rgba(255, 190, 230, 0.55)';
+    this.ctx.fillRect(0, horizonY - 0.5, w, 1);
+
+    // 3b. Render Highway Asphalt Surface
+    const asphaltGrad = this.ctx.createLinearGradient(0, horizonY, 0, h);
+    asphaltGrad.addColorStop(0, '#170b2f');
+    asphaltGrad.addColorStop(1, '#0b0519');
+    this.ctx.fillStyle = asphaltGrad;
     this.ctx.beginPath();
     this.ctx.moveTo(roadTopX - roadTopWidth / 2, horizonY);
     this.ctx.lineTo(roadTopX + roadTopWidth / 2, horizonY);
@@ -826,9 +1116,59 @@ class CyberDriftGame {
     this.ctx.closePath();
     this.ctx.fill();
 
+    // Shimmering Sunset Reflection down center asphalt
+    const refGrad = this.ctx.createLinearGradient(0, horizonY, 0, h);
+    refGrad.addColorStop(0, 'rgba(255, 0, 127, 0.14)');
+    refGrad.addColorStop(0.65, 'rgba(255, 0, 127, 0.04)');
+    refGrad.addColorStop(1, 'rgba(255, 0, 127, 0)');
+    this.ctx.fillStyle = refGrad;
+    this.ctx.beginPath();
+    this.ctx.moveTo(roadTopX - roadTopWidth * 0.22, horizonY);
+    this.ctx.lineTo(roadTopX + roadTopWidth * 0.22, horizonY);
+    this.ctx.lineTo(roadBottomX + roadBottomWidth * 0.18, h);
+    this.ctx.lineTo(roadBottomX - roadBottomWidth * 0.18, h);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // 3c. Alternating Neon Rumble Kerbs Along Road Shoulders
+    for (let i = 0; i < numLines; i++) {
+      const p0 = Math.max(0, (i + offsetFrac) / numLines);
+      const p1 = Math.min(1, (i + 1 + offsetFrac) / numLines);
+      if (p1 <= p0) continue;
+      const py0 = horizonY + p0 * p0 * (h - horizonY);
+      const py1 = horizonY + p1 * p1 * (h - horizonY);
+      const pw0 = roadTopWidth + p0 * (roadBottomWidth - roadTopWidth);
+      const pw1 = roadTopWidth + p1 * (roadBottomWidth - roadTopWidth);
+      const cx0 = roadTopX + p0 * (roadBottomX - roadTopX);
+      const cx1 = roadTopX + p1 * (roadBottomX - roadTopX);
+      const kerbW0 = Math.max(1.5, pw0 * 0.032);
+      const kerbW1 = Math.max(2, pw1 * 0.032);
+
+      const stripeIdx = (Math.floor(this.roadOffset) - i + 1000) % 2;
+      this.ctx.fillStyle = stripeIdx === 0 ? 'rgba(255, 0, 127, 0.78)' : '#1c0b36';
+
+      // Left kerb
+      this.ctx.beginPath();
+      this.ctx.moveTo(cx0 - pw0 / 2 - kerbW0, py0);
+      this.ctx.lineTo(cx0 - pw0 / 2, py0);
+      this.ctx.lineTo(cx1 - pw1 / 2, py1);
+      this.ctx.lineTo(cx1 - pw1 / 2 - kerbW1, py1);
+      this.ctx.closePath();
+      this.ctx.fill();
+
+      // Right kerb
+      this.ctx.beginPath();
+      this.ctx.moveTo(cx0 + pw0 / 2, py0);
+      this.ctx.lineTo(cx0 + pw0 / 2 + kerbW0, py0);
+      this.ctx.lineTo(cx1 + pw1 / 2 + kerbW1, py1);
+      this.ctx.lineTo(cx1 + pw1 / 2, py1);
+      this.ctx.closePath();
+      this.ctx.fill();
+    }
+
     // Road Glowing Neon Edges (Layered Alpha Strokes)
     this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
-    this.ctx.lineWidth = 8;
+    this.ctx.lineWidth = 7;
     this.ctx.beginPath();
     this.ctx.moveTo(roadTopX - roadTopWidth / 2, horizonY);
     this.ctx.lineTo(roadBottomX - roadBottomWidth / 2, h);
@@ -837,7 +1177,7 @@ class CyberDriftGame {
     this.ctx.stroke();
 
     this.ctx.strokeStyle = '#00f0ff';
-    this.ctx.lineWidth = 3;
+    this.ctx.lineWidth = 2.5;
     this.ctx.beginPath();
     this.ctx.moveTo(roadTopX - roadTopWidth / 2, horizonY);
     this.ctx.lineTo(roadBottomX - roadBottomWidth / 2, h);
@@ -845,179 +1185,80 @@ class CyberDriftGame {
     this.ctx.lineTo(roadBottomX + roadBottomWidth / 2, h);
     this.ctx.stroke();
 
-    // Perspective Grid Lines
-    const numLines = 15;
-    this.ctx.strokeStyle = 'rgba(255, 0, 255, 0.38)';
+    // Horizontal Asphalt Cross-Lines
+    this.ctx.strokeStyle = 'rgba(255, 0, 255, 0.28)';
     this.ctx.lineWidth = 1;
-
+    this.ctx.beginPath();
     for (let i = 0; i < numLines; i++) {
-      let p = (i + (this.roadOffset % 1)) / numLines;
-      let py = horizonY + p * p * (h - horizonY);
-      let pw = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
-      let px = roadTopX + p * (roadBottomX - roadTopX);
+      const p = (i + offsetFrac) / numLines;
+      const py = horizonY + p * p * (h - horizonY);
+      const pwLine = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
+      const cxLine = roadTopX + p * (roadBottomX - roadTopX);
+      this.ctx.moveTo(cxLine - pwLine / 2, py);
+      this.ctx.lineTo(cxLine + pwLine / 2, py);
+    }
+    this.ctx.stroke();
 
+    // 3d. Dashed Perspective Lane Dividers (3-lane highway feel)
+    for (let i = 0; i < numLines; i++) {
+      if ((Math.floor(this.roadOffset) - i + 1000) % 2 !== 0) continue;
+      const p0 = Math.max(0, (i + offsetFrac) / numLines);
+      const p1 = Math.min(1, (i + 0.58 + offsetFrac) / numLines);
+      if (p1 <= p0) continue;
+      const py0 = horizonY + p0 * p0 * (h - horizonY);
+      const py1 = horizonY + p1 * p1 * (h - horizonY);
+      const pw0 = roadTopWidth + p0 * (roadBottomWidth - roadTopWidth);
+      const pw1 = roadTopWidth + p1 * (roadBottomWidth - roadTopWidth);
+      const cx0 = roadTopX + p0 * (roadBottomX - roadTopX);
+      const cx1 = roadTopX + p1 * (roadBottomX - roadTopX);
+
+      this.ctx.strokeStyle = `rgba(0, 240, 255, ${0.18 + p0 * 0.42})`;
+      this.ctx.lineWidth = Math.max(1, p1 * 2.8);
       this.ctx.beginPath();
-      this.ctx.moveTo(px - pw / 2, py);
-      this.ctx.lineTo(px + pw / 2, py);
+      this.ctx.moveTo(cx0 - pw0 * 0.165, py0);
+      this.ctx.lineTo(cx1 - pw1 * 0.165, py1);
+      this.ctx.moveTo(cx0 + pw0 * 0.165, py0);
+      this.ctx.lineTo(cx1 + pw1 * 0.165, py1);
       this.ctx.stroke();
     }
 
-    // Scaling factors (Sleek rival traffic for open lanes, clear player presence)
+    // 3e. Passing Roadside Neon Light Poles
+    const numPoles = 8;
+    const poleFrac = (this.roadOffset * 0.5) % 1;
+    for (let i = 0; i < numPoles; i++) {
+      const p = (i + poleFrac) / numPoles;
+      if (p < 0.04 || p > 1.0) continue;
+      const py = horizonY + p * p * (h - horizonY);
+      const pwPole = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
+      const cxPole = roadTopX + p * (roadBottomX - roadTopX);
+      const poleH = p * h * 0.28;
+      const poleW = Math.max(1.5, p * 4.5);
+      const armLen = p * 18;
+      const isCyan = (Math.floor(this.roadOffset * 0.5) - i + 1000) % 2 === 0;
+      const lampColor = isCyan ? '#00f0ff' : '#ff007f';
+
+      for (let side = -1; side <= 1; side += 2) {
+        const pxBase = cxPole + side * (pwPole * 0.60);
+        this.ctx.fillStyle = '#140829';
+        this.ctx.fillRect(pxBase - poleW / 2, py - poleH, poleW, poleH);
+        this.ctx.fillRect(
+          side < 0 ? pxBase : pxBase - armLen,
+          py - poleH,
+          armLen,
+          Math.max(1.2, poleW * 0.6)
+        );
+        // Glowing lamp bar + soft halo
+        const lampX = side < 0 ? pxBase + armLen * 0.35 : pxBase - armLen * 0.95;
+        this.ctx.fillStyle = isCyan ? 'rgba(0, 240, 255, 0.22)' : 'rgba(255, 0, 127, 0.22)';
+        this.ctx.fillRect(lampX - 2, py - poleH - 2, armLen * 0.65 + 4, Math.max(3, poleW * 1.1) + 4);
+        this.ctx.fillStyle = lampColor;
+        this.ctx.fillRect(lampX, py - poleH, armLen * 0.65, Math.max(1.8, poleW * 0.7));
+      }
+    }
+
+    // Precompute Player Screen Position (used by headlights, drift trails & car draw)
     const rivalScale = this.isMobile ? 0.150 : 0.145;
     const playerScale = this.isMobile ? 0.170 : 0.155;
-
-    // 4. Render Highway Pickups (Orbs, Shield Repair Cells, PGT Coins, Nitro Canisters)
-    this.orbs.forEach(orb => {
-      const p = 1.0 - orb.z;
-      if (p < 0 || p > 1) return;
-      const py = horizonY + p * p * (h - horizonY);
-      const pw = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
-      const px = (roadTopX + p * (roadBottomX - roadTopX)) + orb.x * (pw * 0.45);
-      const size = Math.max(this.isMobile ? 12 : 7, pw * (this.isMobile ? 0.058 : 0.042));
-
-      if (orb.type === 'quantum_relic') {
-        // 🏺 MYSTERY QUANTUM RELIC ARTIFACT (Neutral cyan/gold prism until server roll)
-        const relicColor = '#00f0ff';
-        this.ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size * 1.2, size * 1.6, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = relicColor;
-        this.ctx.strokeStyle = '#ffffff';
-        this.ctx.lineWidth = 2;
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size * 1.2, size * 1.2, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.stroke();
-
-        this.ctx.fillStyle = '#000000';
-        this.ctx.font = `bold ${Math.max(this.isMobile ? 14 : 10, Math.floor(size * 1.05))}px sans-serif`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('🏺', px, py - size * 1.2);
-
-      } else if (orb.type === 'shield_repair') {
-        // 🛡️ SHIELD REPAIR CELL (Glowing Green Battery Box)
-        this.ctx.fillStyle = 'rgba(0, 255, 102, 0.22)';
-        this.ctx.fillRect(px - size * 1.0, py - size * 1.6, size * 2.0, size * 1.8);
-
-        this.ctx.fillStyle = '#00ff66';
-        this.ctx.fillRect(px - size * 0.8, py - size * 1.4, size * 1.6, size * 1.4);
-        
-        this.ctx.fillStyle = '#ffffff';
-        this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('🛡️', px, py - size * 0.7);
-
-      } else if (orb.type === 'pgt_coin') {
-        // 🪙 INSTANT PGT GOLD COIN
-        this.ctx.fillStyle = 'rgba(255, 215, 0, 0.24)';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size * 1.4, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = '#ffd700';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size * 1.05, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = '#000000';
-        this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('🪙', px, py - size);
-
-      } else if (orb.type === 'nitro_refill') {
-        // ⚡ NITRO REFILL CANISTER
-        this.ctx.fillStyle = 'rgba(255, 238, 0, 0.22)';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size * 1.35, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = '#ffee00';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = '#000000';
-        this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
-        this.ctx.textAlign = 'center';
-        this.ctx.textBaseline = 'middle';
-        this.ctx.fillText('⚡', px, py - size);
-
-      } else {
-        // Standard Score Orb (Cyan Core with Outer Halo)
-        this.ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size * 1.35, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = '#00f0ff';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        this.ctx.fillStyle = '#ffffff';
-        this.ctx.beginPath();
-        this.ctx.arc(px, py - size, size * 0.45, 0, Math.PI * 2);
-        this.ctx.fill();
-      }
-    });
-
-    // 5. Render Obstacles (Rival Cyber Supercars & Roadside Hazard Posts)
-    this.obstacles.forEach(obs => {
-      const p = 1.0 - obs.z;
-      if (p < 0 || p > 1) return;
-      const py = horizonY + p * p * (h - horizonY);
-      const pw = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
-      const px = (roadTopX + p * (roadBottomX - roadTopX)) + obs.x * (pw * 0.45);
-
-      if (obs.type === 'pylon') {
-        // High-Tech Roadside Hazard Post / Pylon
-        const fW = Math.max(this.isMobile ? 13 : 8, pw * (this.isMobile ? 0.075 : 0.055));
-        const fH = fW * 1.35;
-
-        // Ground Contact Shadow
-        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-        this.ctx.beginPath();
-        this.ctx.ellipse(px, py + 2, fW * 0.6, 4 * p, 0, 0, Math.PI * 2);
-        this.ctx.fill();
-
-        // Support Post Body
-        this.ctx.fillStyle = '#ffaa00';
-        this.ctx.fillRect(px - fW / 2, py - fH, fW, fH);
-
-        // Warning Hazard Chevrons / Stripes
-        this.ctx.fillStyle = '#0f051d';
-        this.ctx.fillRect(px - fW / 2, py - fH * 0.72, fW, fH * 0.20);
-        this.ctx.fillRect(px - fW / 2, py - fH * 0.32, fW, fH * 0.20);
-
-        // Top Pulsing Hazard Beacon
-        const strobePulse = Math.sin(Date.now() * 0.012) > 0;
-        this.ctx.fillStyle = strobePulse ? '#ffffff' : '#ff0055';
-        this.ctx.fillRect(px - fW * 0.35, py - fH - 4 * p, fW * 0.7, 4 * p);
-      } else {
-        // Rival Cyber Supercar (Proportional to Road Perspective Width)
-        const carW = pw * rivalScale;
-        const carH = carW * 0.52;
-        this.drawCyberSupercar(px, py, carW, carH, obs.color || '#ffaa00', 0, false);
-      }
-    });
-
-    // 6. Render Particles
-    this.particles.forEach(p => {
-      this.ctx.save();
-      this.ctx.globalAlpha = p.alpha;
-      this.ctx.fillStyle = p.color;
-      this.ctx.beginPath();
-      this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.restore();
-    });
-
-    // 7. Render Player Cyber Supercar (Mathematically locked at 82% depth across all viewports)
     const playerP = 0.82;
     const playerPy = horizonY + playerP * playerP * (h - horizonY);
     const pw = roadTopWidth + playerP * (roadBottomWidth - roadTopWidth);
@@ -1025,13 +1266,228 @@ class CyberDriftGame {
     const pCarW = pw * playerScale;
     const pCarH = pCarW * 0.52;
 
+    // 3f. Player Headlight Cones Projected Ahead on Asphalt
+    const steerSkew = (this.carTilt || 0) * 90;
+    const coneLen = h * 0.20;
+    const hlColor = this.isNitro ? 'rgba(0, 240, 255, 0.16)' : 'rgba(224, 242, 254, 0.11)';
+    const hlGrad = this.ctx.createLinearGradient(0, playerPy - pCarH * 0.4, 0, playerPy - coneLen);
+    hlGrad.addColorStop(0, hlColor);
+    hlGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+    this.ctx.fillStyle = hlGrad;
+    for (let side = -1; side <= 1; side += 2) {
+      const hx = playerPx + side * (pCarW * 0.28);
+      const hy = playerPy - pCarH * 0.45;
+      this.ctx.beginPath();
+      this.ctx.moveTo(hx - 3, hy);
+      this.ctx.lineTo(hx + 3, hy);
+      this.ctx.lineTo(hx + steerSkew + side * 6 + 18, hy - coneLen);
+      this.ctx.lineTo(hx + steerSkew + side * 6 - 18, hy - coneLen);
+      this.ctx.closePath();
+      this.ctx.fill();
+    }
+
+    // 4. Depth-Sorted Far-to-Near Entities (All Pickups & Obstacles)
+    const renderEntities = [];
+    for (let i = 0; i < this.orbs.length; i++) {
+      const orb = this.orbs[i];
+      if (orb.z >= 0 && orb.z <= 1) renderEntities.push({ kind: 'orb', z: orb.z, data: orb });
+    }
+    for (let i = 0; i < this.obstacles.length; i++) {
+      const obs = this.obstacles[i];
+      if (obs.z >= 0 && obs.z <= 1) renderEntities.push({ kind: 'obs', z: obs.z, data: obs });
+    }
+    renderEntities.sort((a, b) => b.z - a.z);
+
+    for (let i = 0; i < renderEntities.length; i++) {
+      const entry = renderEntities[i];
+      const item = entry.data;
+      const p = 1.0 - item.z;
+      const py = horizonY + p * p * (h - horizonY);
+      const pwEnt = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
+      const px = (roadTopX + p * (roadBottomX - roadTopX)) + item.x * (pwEnt * 0.45);
+
+      if (entry.kind === 'orb') {
+        const size = Math.max(this.isMobile ? 12 : 7, pwEnt * (this.isMobile ? 0.058 : 0.042));
+        const bob = Math.sin(this.gameTime * 6 + item.x * 5) * Math.max(1.5, size * 0.26);
+        const cy = py - size - bob;
+
+        // Ground Contact Shadow & Colored Asphalt Reflection
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+        this.ctx.beginPath();
+        this.ctx.ellipse(px, py + 1, size * 0.9, Math.max(2, size * 0.28), 0, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        let reflColor = 'rgba(0, 240, 255, 0.22)';
+        if (item.type === 'shield_repair') reflColor = 'rgba(0, 255, 102, 0.22)';
+        else if (item.type === 'pgt_coin' || item.type === 'quantum_relic') reflColor = 'rgba(255, 215, 0, 0.25)';
+        else if (item.type === 'nitro_refill') reflColor = 'rgba(255, 238, 0, 0.22)';
+        this.ctx.fillStyle = reflColor;
+        this.ctx.beginPath();
+        this.ctx.ellipse(px, py + 1, size * 1.25, Math.max(2.5, size * 0.36), 0, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        if (item.type === 'quantum_relic') {
+          this.ctx.fillStyle = 'rgba(255, 215, 0, 0.25)';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy - size * 0.2, size * 1.6, 0, Math.PI * 2);
+          this.ctx.fill();
+
+          this.ctx.fillStyle = '#00f0ff';
+          this.ctx.strokeStyle = '#ffffff';
+          this.ctx.lineWidth = 2;
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy - size * 0.2, size * 1.2, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.stroke();
+
+          this.ctx.fillStyle = '#000000';
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 14 : 10, Math.floor(size * 1.05))}px sans-serif`;
+          this.ctx.textAlign = 'center';
+          this.ctx.textBaseline = 'middle';
+          this.ctx.fillText('🏺', px, cy - size * 0.2);
+        } else if (item.type === 'shield_repair') {
+          this.ctx.fillStyle = 'rgba(0, 255, 102, 0.22)';
+          this.ctx.fillRect(px - size * 1.0, cy - size * 0.9, size * 2.0, size * 1.8);
+          this.ctx.fillStyle = '#00ff66';
+          this.ctx.fillRect(px - size * 0.8, cy - size * 0.7, size * 1.6, size * 1.4);
+          this.ctx.fillStyle = '#ffffff';
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
+          this.ctx.textAlign = 'center';
+          this.ctx.textBaseline = 'middle';
+          this.ctx.fillText('🛡️', px, cy);
+        } else if (item.type === 'pgt_coin') {
+          this.ctx.fillStyle = 'rgba(255, 215, 0, 0.24)';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size * 1.4, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#ffd700';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size * 1.05, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#000000';
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
+          this.ctx.textAlign = 'center';
+          this.ctx.textBaseline = 'middle';
+          this.ctx.fillText('🪙', px, cy);
+        } else if (item.type === 'nitro_refill') {
+          this.ctx.fillStyle = 'rgba(255, 238, 0, 0.22)';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size * 1.35, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#ffee00';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#000000';
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
+          this.ctx.textAlign = 'center';
+          this.ctx.textBaseline = 'middle';
+          this.ctx.fillText('⚡', px, cy);
+        } else {
+          this.ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size * 1.35, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#00f0ff';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#ffffff';
+          this.ctx.beginPath();
+          this.ctx.arc(px, cy, size * 0.45, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+      } else {
+        if (item.type === 'pylon') {
+          const fW = Math.max(this.isMobile ? 13 : 8, pwEnt * (this.isMobile ? 0.075 : 0.055));
+          const fH = fW * 1.35;
+
+          // Ground Contact Shadow
+          this.ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+          this.ctx.beginPath();
+          this.ctx.ellipse(px, py + 2, fW * 0.65, Math.max(2, 4 * p), 0, 0, Math.PI * 2);
+          this.ctx.fill();
+
+          // Support Post Body
+          this.ctx.fillStyle = '#ffaa00';
+          this.ctx.fillRect(px - fW / 2, py - fH, fW, fH);
+
+          // Warning Hazard Chevrons / Stripes
+          this.ctx.fillStyle = '#0f051d';
+          this.ctx.fillRect(px - fW / 2, py - fH * 0.72, fW, fH * 0.20);
+          this.ctx.fillRect(px - fW / 2, py - fH * 0.32, fW, fH * 0.20);
+
+          // Top Pulsing Hazard Beacon
+          const strobePulse = Math.sin(Date.now() * 0.012) > 0;
+          this.ctx.fillStyle = strobePulse ? '#ffffff' : '#ff0055';
+          this.ctx.fillRect(px - fW * 0.35, py - fH - 4 * p, fW * 0.7, Math.max(2, 4 * p));
+        } else {
+          const carW = pwEnt * rivalScale;
+          const carH = carW * 0.52;
+          this.drawCyberSupercar(
+            px, py, carW, carH,
+            item.color || '#ffaa00',
+            this.curveOffset * 0.05,
+            false,
+            item.style || 'hypercar'
+          );
+        }
+      }
+    }
+
+    // 5. Render Neon Taillight / Tire Drift Ribbon Trails
+    if (this.driftTrails.length > 1) {
+      this.ctx.save();
+      this.ctx.lineCap = 'round';
+      for (let i = 1; i < this.driftTrails.length; i++) {
+        const a = this.driftTrails[i - 1];
+        const b = this.driftTrails[i];
+        const alpha = Math.max(0, Math.min(a.alpha, b.alpha));
+        if (alpha <= 0) continue;
+
+        // Outer neon ribbon
+        this.ctx.globalAlpha = alpha * 0.45;
+        this.ctx.strokeStyle = b.color;
+        this.ctx.lineWidth = Math.max(2, alpha * 9);
+        this.ctx.beginPath();
+        this.ctx.moveTo(a.lx, a.y);
+        this.ctx.lineTo(b.lx, b.y);
+        this.ctx.moveTo(a.rx, a.y);
+        this.ctx.lineTo(b.rx, b.y);
+        this.ctx.stroke();
+
+        // Bright inner core
+        this.ctx.globalAlpha = alpha * 0.85;
+        this.ctx.strokeStyle = '#ffffff';
+        this.ctx.lineWidth = Math.max(1, alpha * 2.5);
+        this.ctx.beginPath();
+        this.ctx.moveTo(a.lx, a.y);
+        this.ctx.lineTo(b.lx, b.y);
+        this.ctx.moveTo(a.rx, a.y);
+        this.ctx.lineTo(b.rx, b.y);
+        this.ctx.stroke();
+      }
+      this.ctx.restore();
+    }
+
+    // 6. Render Particles
+    for (let i = 0; i < this.particles.length; i++) {
+      const p = this.particles[i];
+      this.ctx.globalAlpha = Math.max(0, p.alpha);
+      this.ctx.fillStyle = p.color;
+      this.ctx.beginPath();
+      this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      this.ctx.fill();
+    }
+    this.ctx.globalAlpha = 1.0;
+
+    // 7. Render Player Cyber Supercar
     this.ctx.save();
     if (this.invincibleTimer > 0) {
       this.ctx.globalAlpha = Math.floor(Date.now() / 60) % 2 === 0 ? 0.35 : 1.0;
     }
-
     const carThemeColor = this.isNitro ? '#00f0ff' : '#ff007f';
-    this.drawCyberSupercar(playerPx, playerPy, pCarW, pCarH, carThemeColor, this.carTilt || 0, this.isNitro);
+    this.drawCyberSupercar(playerPx, playerPy, pCarW, pCarH, carThemeColor, this.carTilt || 0, this.isNitro, 'player');
 
     // Protective Invincibility Shield Aura Ring (Layered Alpha Ring)
     if (this.invincibleTimer > 0) {
@@ -1047,150 +1503,347 @@ class CyberDriftGame {
       this.ctx.ellipse(playerPx, playerPy - pCarH * 0.5, pCarW * 0.72, pCarH * 0.85, 0, 0, Math.PI * 2);
       this.ctx.stroke();
     }
-
     this.ctx.restore(); // Player car
 
-    // 8. Render Floating Popups (+50 Near Miss, etc.)
+    // 8. Radial High-Speed Warp Lines (ramping with speed & Nitro)
+    if (this.speed > 9.5 || this.isNitro) {
+      const intensity = this.isNitro ? 1.0 : Math.min(0.75, (this.speed - 9.5) / 14.0);
+      const originX = w / 2;
+      const originY = horizonY;
+      this.ctx.save();
+      this.ctx.lineCap = 'round';
+      for (let i = 0; i < this.speedLines.length; i++) {
+        const sl = this.speedLines[i];
+        const prog = (sl.phase + this.gameTime * sl.speed * (this.isNitro ? 2.4 : 1.0)) % 1.0;
+        const r0 = w * (0.20 + prog * 0.42);
+        const r1 = r0 + sl.len * (0.6 + intensity * 0.9);
+        const alpha = Math.sin(prog * Math.PI) * intensity * (this.isNitro ? 0.58 : 0.34);
+        if (alpha <= 0.02) continue;
+
+        this.ctx.globalAlpha = alpha;
+        this.ctx.strokeStyle = this.isNitro ? '#00f0ff' : (i % 2 === 0 ? '#a5f3fc' : '#f472b6');
+        this.ctx.lineWidth = this.isNitro ? 2.2 : 1.4;
+        this.ctx.beginPath();
+        this.ctx.moveTo(originX + Math.cos(sl.angle) * r0, originY + Math.sin(sl.angle) * r0 * 0.7);
+        this.ctx.lineTo(originX + Math.cos(sl.angle) * r1, originY + Math.sin(sl.angle) * r1 * 0.7);
+        this.ctx.stroke();
+      }
+      this.ctx.restore();
+    }
+
+    // 9. Edge Vignettes (Nitro Boost, Damage Flash, Shield Repair, Low Shield Pulse)
+    if (this.nitroFlash > 0 || this.isNitro) {
+      const nAlpha = this.isNitro ? 0.22 : (this.nitroFlash / 14) * 0.28;
+      this.ctx.strokeStyle = `rgba(0, 240, 255, ${nAlpha})`;
+      this.ctx.lineWidth = 10;
+      this.ctx.strokeRect(0, 0, w, h);
+    }
+    if (this.shieldFlash > 0) {
+      const sAlpha = (this.shieldFlash / 14) * 0.45;
+      this.ctx.strokeStyle = `rgba(0, 255, 102, ${sAlpha})`;
+      this.ctx.lineWidth = 10;
+      this.ctx.strokeRect(0, 0, w, h);
+    }
+    if (this.damageFlash > 0) {
+      const dAlpha = (this.damageFlash / 18) * 0.55;
+      this.ctx.fillStyle = `rgba(255, 0, 85, ${dAlpha * 0.35})`;
+      this.ctx.fillRect(0, 0, w, h);
+      this.ctx.strokeStyle = `rgba(255, 0, 85, ${dAlpha})`;
+      this.ctx.lineWidth = 12;
+      this.ctx.strokeRect(0, 0, w, h);
+    } else if (this.isRunning && this.shield > 0 && this.shield <= 25) {
+      const pulse = 0.22 + 0.22 * (0.5 + 0.5 * Math.sin(this.gameTime * 8));
+      this.ctx.strokeStyle = `rgba(255, 0, 85, ${pulse})`;
+      this.ctx.lineWidth = 8;
+      this.ctx.strokeRect(0, 0, w, h);
+    }
+
+    // 10. Render High-Contrast Outlined Floating Popups
     for (let i = this.popups.length - 1; i >= 0; i--) {
       const p = this.popups[i];
-      p.y -= 1.2;
+      p.y -= 1.15;
       p.alpha -= 0.02;
       if (p.alpha <= 0) {
         this.popups.splice(i, 1);
         continue;
       }
       this.ctx.save();
-      this.ctx.globalAlpha = p.alpha;
-      this.ctx.font = '800 16px Outfit, sans-serif';
-      this.ctx.fillStyle = p.color;
+      this.ctx.globalAlpha = Math.max(0, p.alpha);
+      this.ctx.font = '800 17px "Outfit", "Space Grotesk", sans-serif';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(p.text, p.x, p.y);
+      this.ctx.textBaseline = 'middle';
+      this.ctx.lineJoin = 'round';
+      this.ctx.lineWidth = 4;
+      this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+      this.ctx.strokeText(p.text, Math.round(p.x), Math.round(p.y));
+      this.ctx.fillStyle = p.color;
+      this.ctx.fillText(p.text, Math.round(p.x), Math.round(p.y));
       this.ctx.restore();
     }
 
     this.ctx.restore(); // Screen shake outer save
   }
 
-  // Render High-Tech Cyber Supercar (Unified model for player & rival traffic with dynamic palette)
-  drawCyberSupercar(x, y, w, h, themeColor, tilt = 0, isNitro = false) {
-    this.ctx.save();
-    this.ctx.translate(x, y);
-    if (tilt) this.ctx.rotate(tilt);
+  // Render High-Detail Cyber Supercar (4 styles: player, hypercar, coupe, interceptor — zero shadowBlur)
+  drawCyberSupercar(x, y, w, h, themeColor, tilt = 0, isNitro = false, style = 'player') {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    if (tilt) ctx.rotate(tilt);
 
-    const underglowColor = isNitro ? 'rgba(0, 240, 255, 0.5)' : themeColor + '60';
+    const isPlayer = style === 'player';
+    const isCoupe = style === 'coupe';
+    const isInterceptor = style === 'interceptor';
+    const accent = isNitro ? '#00f0ff' : themeColor;
 
-    // A. Neon Underglow Ground Kit (Layered Alpha Ellipse)
-    this.ctx.fillStyle = underglowColor;
-    this.ctx.beginPath();
-    this.ctx.ellipse(0, 4, w * 0.65, Math.max(3, h * 0.22), 0, 0, Math.PI * 2);
-    this.ctx.fill();
+    // A. Ground Contact Shadow + Layered Neon Underglow + Rear Light Asphalt Reflection
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, w * 0.60, Math.max(3, h * 0.20), 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // B. Left & Right Wide Racing Slicks (Tires)
-    this.ctx.fillStyle = '#0a0a0f';
-    this.ctx.fillRect(-w * 0.54, -h * 0.45, w * 0.14, h * 0.5);
-    this.ctx.fillRect(w * 0.40, -h * 0.45, w * 0.14, h * 0.5);
+    ctx.fillStyle = isNitro ? 'rgba(0, 240, 255, 0.42)' : accent + '48';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, w * 0.68, Math.max(3.5, h * 0.24), 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // C. Aerodynamic Lower Rear Diffuser
-    this.ctx.fillStyle = '#120722';
-    this.ctx.beginPath();
-    this.ctx.moveTo(-w * 0.46, 0);
-    this.ctx.lineTo(-w * 0.38, -h * 0.3);
-    this.ctx.lineTo(w * 0.38, -h * 0.3);
-    this.ctx.lineTo(w * 0.46, 0);
-    this.ctx.closePath();
-    this.ctx.fill();
+    // Subtle asphalt taillight reflection behind bumper
+    ctx.fillStyle = isNitro ? 'rgba(0, 240, 255, 0.22)' : accent + '26';
+    ctx.beginPath();
+    ctx.ellipse(0, Math.max(6, h * 0.22), w * 0.46, Math.max(3, h * 0.20), 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // D. Main Aerodynamic Chassis (Aggressive Wedge Profile)
-    const chassisGrad = this.ctx.createLinearGradient(0, -h, 0, 0);
+    // B. Wide Racing Slicks with Neon Rim Accent
+    const tireW = w * 0.145;
+    const tireH = h * 0.50;
+    ctx.fillStyle = '#07070c';
+    ctx.fillRect(-w * 0.54, -tireH + h * 0.06, tireW, tireH);
+    ctx.fillRect(w * 0.54 - tireW, -tireH + h * 0.06, tireW, tireH);
+    ctx.fillStyle = accent + '88';
+    ctx.fillRect(-w * 0.54, -tireH * 0.55, Math.max(1, w * 0.018), tireH * 0.42);
+    ctx.fillRect(w * 0.54 - Math.max(1, w * 0.018), -tireH * 0.55, Math.max(1, w * 0.018), tireH * 0.42);
+
+    // C. Carbon Rear Diffuser with Vertical Aero Strakes
+    ctx.fillStyle = '#0b0516';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.46, h * 0.02);
+    ctx.lineTo(-w * 0.40, -h * 0.28);
+    ctx.lineTo(w * 0.40, -h * 0.28);
+    ctx.lineTo(w * 0.46, h * 0.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#251540';
+    const strakeW = Math.max(1, w * 0.022);
+    for (let s = -1.5; s <= 1.5; s += 1) {
+      ctx.fillRect(s * w * 0.14 - strakeW / 2, -h * 0.22, strakeW, h * 0.23);
+    }
+
+    // D. Sculpted Multi-Faceted Metallic Body
+    const chassisGrad = ctx.createLinearGradient(0, -h, 0, 0);
     if (isNitro) {
-      chassisGrad.addColorStop(0, '#00f0ff');
-      chassisGrad.addColorStop(0.5, '#0284c7');
+      chassisGrad.addColorStop(0, '#67e8f9');
+      chassisGrad.addColorStop(0.35, '#00c8ff');
+      chassisGrad.addColorStop(0.75, '#0369a1');
       chassisGrad.addColorStop(1, '#082f49');
+    } else if (isInterceptor) {
+      chassisGrad.addColorStop(0, '#334155');
+      chassisGrad.addColorStop(0.42, '#1e1b4b');
+      chassisGrad.addColorStop(1, '#09090b');
     } else {
-      chassisGrad.addColorStop(0, themeColor);
-      chassisGrad.addColorStop(0.5, '#7e22ce');
-      chassisGrad.addColorStop(1, '#1e0836');
+      chassisGrad.addColorStop(0, accent);
+      chassisGrad.addColorStop(0.48, '#581c87');
+      chassisGrad.addColorStop(1, '#140624');
     }
 
-    this.ctx.fillStyle = chassisGrad;
-    this.ctx.beginPath();
-    this.ctx.moveTo(-w * 0.48, -h * 0.08); // bottom left bumper
-    this.ctx.lineTo(-w * 0.46, -h * 0.5);  // left rear fender
-    this.ctx.lineTo(-w * 0.30, -h * 0.95); // left roofline
-    this.ctx.lineTo(w * 0.30, -h * 0.95);  // right roofline
-    this.ctx.lineTo(w * 0.46, -h * 0.5);   // right rear fender
-    this.ctx.lineTo(w * 0.48, -h * 0.08);  // bottom right bumper
-    this.ctx.closePath();
-    this.ctx.fill();
+    ctx.fillStyle = chassisGrad;
+    ctx.beginPath();
+    if (isCoupe) {
+      // Boxier Outrun Countach widebody silhouette
+      ctx.moveTo(-w * 0.50, -h * 0.06);
+      ctx.lineTo(-w * 0.49, -h * 0.52);
+      ctx.lineTo(-w * 0.34, -h * 0.88);
+      ctx.lineTo(w * 0.34, -h * 0.88);
+      ctx.lineTo(w * 0.49, -h * 0.52);
+      ctx.lineTo(w * 0.50, -h * 0.06);
+    } else {
+      // Sleek sculpted hypercar / player / interceptor wedge
+      ctx.moveTo(-w * 0.49, -h * 0.08);
+      ctx.lineTo(-w * 0.47, -h * 0.50);
+      ctx.lineTo(-w * 0.32, -h * 0.94);
+      ctx.lineTo(w * 0.32, -h * 0.94);
+      ctx.lineTo(w * 0.47, -h * 0.50);
+      ctx.lineTo(w * 0.49, -h * 0.08);
+    }
+    ctx.closePath();
+    ctx.fill();
 
-    // E. Sleek Darkened Fastback Rear Window with Cyber Louvers
-    this.ctx.fillStyle = '#05020a';
-    this.ctx.beginPath();
-    this.ctx.moveTo(-w * 0.26, -h * 0.88);
-    this.ctx.lineTo(w * 0.26, -h * 0.88);
-    this.ctx.lineTo(w * 0.34, -h * 0.52);
-    this.ctx.lineTo(-w * 0.34, -h * 0.52);
-    this.ctx.closePath();
-    this.ctx.fill();
+    // Shoulder specular highlight ridge
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = Math.max(1, w * 0.016);
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.44, -h * 0.49);
+    ctx.lineTo(-w * 0.18, -h * 0.52);
+    ctx.moveTo(w * 0.18, -h * 0.52);
+    ctx.lineTo(w * 0.44, -h * 0.49);
+    ctx.stroke();
 
-    // Cyber Window Slats / Louvers
-    this.ctx.strokeStyle = isNitro ? 'rgba(0, 240, 255, 0.45)' : 'rgba(255, 255, 255, 0.4)';
-    this.ctx.lineWidth = Math.max(1, w * 0.02);
-    for (let l = 1; l <= 3; l++) {
-      const ly = -h * (0.88 - l * 0.09);
-      const lw = w * (0.26 + l * 0.02);
-      this.ctx.beginPath();
-      this.ctx.moveTo(-lw, ly);
-      this.ctx.lineTo(lw, ly);
-      this.ctx.stroke();
+    // Side air-intake vents with faint glow
+    ctx.fillStyle = '#07030f';
+    ctx.fillRect(-w * 0.44, -h * 0.29, w * 0.11, h * 0.14);
+    ctx.fillRect(w * 0.33, -h * 0.29, w * 0.11, h * 0.14);
+    ctx.fillStyle = accent + '70';
+    ctx.fillRect(-w * 0.42, -h * 0.26, w * 0.07, Math.max(1, h * 0.035));
+    ctx.fillRect(w * 0.35, -h * 0.26, w * 0.07, Math.max(1, h * 0.035));
+
+    // E. Fastback Glass Canopy + Diagonal Reflection + Louvers
+    const winTop = isCoupe ? -h * 0.82 : -h * 0.88;
+    const winBot = -h * 0.52;
+    ctx.fillStyle = '#05020d';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.26, winTop);
+    ctx.lineTo(w * 0.26, winTop);
+    ctx.lineTo(w * 0.34, winBot);
+    ctx.lineTo(-w * 0.34, winBot);
+    ctx.closePath();
+    ctx.fill();
+
+    // Diagonal glass sheen
+    ctx.fillStyle = 'rgba(165, 243, 252, 0.16)';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.20, winTop);
+    ctx.lineTo(-w * 0.04, winTop);
+    ctx.lineTo(-w * 0.14, winBot);
+    ctx.lineTo(-w * 0.28, winBot);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cyber Window Louvers
+    const louverCount = isCoupe ? 4 : 3;
+    ctx.strokeStyle = isNitro ? 'rgba(0, 240, 255, 0.55)' : 'rgba(255, 255, 255, 0.36)';
+    ctx.lineWidth = Math.max(1, w * 0.017);
+    for (let l = 1; l <= louverCount; l++) {
+      const ly = winTop + (winBot - winTop) * (l / (louverCount + 1));
+      const lw = w * (0.25 + l * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(-lw, ly);
+      ctx.lineTo(lw, ly);
+      ctx.stroke();
     }
 
-    // F. Full-Width Cyberpunk LED Lightbar (Layered Neon Tail Glow)
-    this.ctx.fillStyle = isNitro ? 'rgba(0, 240, 255, 0.4)' : themeColor + '50';
-    this.ctx.fillRect(-w * 0.44, -h * 0.38, w * 0.88, Math.max(2.5, h * 0.16));
-    this.ctx.fillStyle = '#ffffff';
-    this.ctx.fillRect(-w * 0.40, -h * 0.35, w * 0.80, Math.max(1.8, h * 0.10));
-    this.ctx.fillStyle = isNitro ? '#38bdf8' : themeColor;
-    this.ctx.fillRect(-w * 0.38, -h * 0.34, w * 0.20, Math.max(1.2, h * 0.08));
-    this.ctx.fillRect(w * 0.18, -h * 0.34, w * 0.20, Math.max(1.2, h * 0.08));
-
-    // G. Rear GT Wing / Aero Spoiler with Neon Endplates
-    this.ctx.fillStyle = '#0f051d';
-    this.ctx.strokeStyle = themeColor;
-    this.ctx.lineWidth = Math.max(1, w * 0.022);
-    this.ctx.fillRect(-w * 0.44, -h * 1.05, w * 0.88, Math.max(1.8, h * 0.12));
-    this.ctx.strokeRect(-w * 0.44, -h * 1.05, w * 0.88, Math.max(1.8, h * 0.12));
-    this.ctx.fillStyle = '#1a0d33';
-    this.ctx.fillRect(-w * 0.22, -h * 1.02, Math.max(2, w * 0.04), h * 0.12);
-    this.ctx.fillRect(w * 0.22 - Math.max(2, w * 0.04), -h * 1.02, Math.max(2, w * 0.04), h * 0.12);
-
-    // H. Dual Exhaust Jets with Dynamic Flame Plumes
-    const flameBaseY = -h * 0.08;
-    const flameLength = isNitro ? (18 + Math.random() * 10) : (4 + Math.random() * 4) * (w / 60);
-    const flameColor = isNitro ? '#00f0ff' : '#ffaa00';
-
-    this.ctx.fillStyle = flameColor;
-    this.ctx.beginPath();
-    this.ctx.moveTo(-w * 0.26, flameBaseY);
-    this.ctx.lineTo(-w * 0.21, flameBaseY);
-    this.ctx.lineTo(-w * 0.235, flameBaseY + flameLength);
-    this.ctx.closePath();
-    this.ctx.fill();
-
-    this.ctx.beginPath();
-    this.ctx.moveTo(w * 0.21, flameBaseY);
-    this.ctx.lineTo(w * 0.26, flameBaseY);
-    this.ctx.lineTo(w * 0.235, flameBaseY + flameLength);
-    this.ctx.closePath();
-    this.ctx.fill();
-
-    if (isNitro) {
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.fillRect(-w * 0.25, flameBaseY, Math.max(1.5, w * 0.04), flameLength * 0.6);
-      this.ctx.fillRect(w * 0.22, flameBaseY, Math.max(1.5, w * 0.04), flameLength * 0.6);
+    // F. Taillight Signature (varies by style)
+    if (isCoupe) {
+      // Twin boxy Outrun square/rectangular clusters
+      ctx.fillStyle = accent + '55';
+      ctx.fillRect(-w * 0.45, -h * 0.43, w * 0.25, h * 0.16);
+      ctx.fillRect(w * 0.20, -h * 0.43, w * 0.25, h * 0.16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-w * 0.42, -h * 0.40, w * 0.08, h * 0.10);
+      ctx.fillRect(-w * 0.31, -h * 0.40, w * 0.08, h * 0.10);
+      ctx.fillRect(w * 0.23, -h * 0.40, w * 0.08, h * 0.10);
+      ctx.fillRect(w * 0.34, -h * 0.40, w * 0.08, h * 0.10);
+    } else if (isInterceptor) {
+      // Enforcer twin crimson/amber strips + pulsing roof lightbar
+      ctx.fillStyle = 'rgba(255, 0, 85, 0.55)';
+      ctx.fillRect(-w * 0.44, -h * 0.41, w * 0.88, Math.max(2.5, h * 0.13));
+      ctx.fillStyle = '#ff0055';
+      ctx.fillRect(-w * 0.40, -h * 0.38, w * 0.24, Math.max(1.8, h * 0.07));
+      ctx.fillRect(w * 0.16, -h * 0.38, w * 0.24, Math.max(1.8, h * 0.07));
+      const sirenRed = Math.floor(Date.now() / 160) % 2 === 0;
+      ctx.fillStyle = sirenRed ? '#ff0055' : '#00f0ff';
+      ctx.fillRect(-w * 0.18, -h * 0.99, w * 0.17, Math.max(2, h * 0.08));
+      ctx.fillStyle = sirenRed ? '#00f0ff' : '#ff0055';
+      ctx.fillRect(w * 0.01, -h * 0.99, w * 0.17, Math.max(2, h * 0.08));
+    } else {
+      // Player & Hypercar: full-width recessed infinity LED lightbar + corner chevrons
+      ctx.fillStyle = isNitro ? 'rgba(0, 240, 255, 0.48)' : accent + '55';
+      ctx.fillRect(-w * 0.45, -h * 0.42, w * 0.90, Math.max(3, h * 0.16));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-w * 0.41, -h * 0.37, w * 0.82, Math.max(1.8, h * 0.075));
+      ctx.fillStyle = isNitro ? '#38bdf8' : accent;
+      ctx.fillRect(-w * 0.41, -h * 0.39, w * 0.18, Math.max(1.5, h * 0.11));
+      ctx.fillRect(w * 0.23, -h * 0.39, w * 0.18, Math.max(1.5, h * 0.11));
     }
 
-    this.ctx.restore();
+    // Player Glowing Center License Plate ("PGT")
+    if (isPlayer && w >= 42) {
+      const plateW = w * 0.24;
+      const plateH = Math.max(6, h * 0.18);
+      ctx.fillStyle = '#060a14';
+      ctx.strokeStyle = isNitro ? '#00f0ff' : '#ffd700';
+      ctx.lineWidth = 1;
+      ctx.fillRect(-plateW / 2, -h * 0.24, plateW, plateH);
+      ctx.strokeRect(-plateW / 2, -h * 0.24, plateW, plateH);
+      ctx.fillStyle = isNitro ? '#00f0ff' : '#ffd700';
+      ctx.font = `900 ${Math.max(5, Math.floor(plateH * 0.72))}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PGT', 0, -h * 0.24 + plateH / 2 + 0.5);
+    }
+
+    // G. Spoiler / GT Wing (Ducktail for Coupe, Swan-neck GT Wing for Player/Hypercar/Interceptor)
+    if (isCoupe) {
+      ctx.fillStyle = accent;
+      ctx.fillRect(-w * 0.44, -h * 0.90, w * 0.88, Math.max(2, h * 0.07));
+    } else {
+      const wingY = -h * 1.06;
+      const wingH = Math.max(2, h * 0.10);
+      ctx.fillStyle = '#140a2a';
+      ctx.fillRect(-w * 0.18, -h * 1.02, Math.max(2, w * 0.04), h * 0.13);
+      ctx.fillRect(w * 0.14, -h * 1.02, Math.max(2, w * 0.04), h * 0.13);
+      ctx.fillStyle = '#0a0418';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = Math.max(1, w * 0.02);
+      ctx.fillRect(-w * 0.46, wingY, w * 0.92, wingH);
+      ctx.strokeRect(-w * 0.46, wingY, w * 0.92, wingH);
+      // Glowing vertical endplates
+      ctx.fillStyle = accent;
+      ctx.fillRect(-w * 0.48, wingY - wingH * 0.25, Math.max(1.8, w * 0.028), wingH * 1.55);
+      ctx.fillRect(w * 0.48 - Math.max(1.8, w * 0.028), wingY - wingH * 0.25, Math.max(1.8, w * 0.028), wingH * 1.55);
+    }
+
+    // H. Dual Recessed Exhaust Tips & Multi-Layer Afterburner Plumes
+    const flameBaseY = -h * 0.06;
+    const flameLength = isNitro
+      ? (18 + Math.random() * 11)
+      : ((isPlayer ? 5.5 : 3.5) + Math.random() * 4) * (w / 60);
+    const outerFlame = isNitro ? '#00f0ff' : '#ff5500';
+    const midFlame = isNitro ? '#38bdf8' : '#ffaa00';
+
+    for (let side = -1; side <= 1; side += 2) {
+      const ex = side * w * 0.24;
+      const tipW = w * 0.06;
+      // Exhaust ring
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(ex - tipW / 2, flameBaseY - h * 0.06, tipW, Math.max(2, h * 0.08));
+      // Outer flame cone
+      ctx.fillStyle = outerFlame;
+      ctx.beginPath();
+      ctx.moveTo(ex - tipW * 0.55, flameBaseY);
+      ctx.lineTo(ex + tipW * 0.55, flameBaseY);
+      ctx.lineTo(ex, flameBaseY + flameLength);
+      ctx.closePath();
+      ctx.fill();
+      // Mid flame cone
+      ctx.fillStyle = midFlame;
+      ctx.beginPath();
+      ctx.moveTo(ex - tipW * 0.35, flameBaseY);
+      ctx.lineTo(ex + tipW * 0.35, flameBaseY);
+      ctx.lineTo(ex, flameBaseY + flameLength * 0.68);
+      ctx.closePath();
+      ctx.fill();
+      // White-hot shock diamond core during Nitro
+      if (isNitro) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(ex - tipW * 0.22, flameBaseY);
+        ctx.lineTo(ex + tipW * 0.22, flameBaseY);
+        ctx.lineTo(ex, flameBaseY + flameLength * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
   }
 
   async gameOver() {
@@ -1300,6 +1953,9 @@ class CyberDriftGame {
     if (isNewHigh && window.appState) {
       window.appState.update({ driftHighScore: cleanScore });
       if (highscoreText) highscoreText.style.display = 'block';
+      if (cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+        window.triggerConfetti();
+      }
     } else {
       if (highscoreText) highscoreText.style.display = 'none';
     }
