@@ -1130,42 +1130,6 @@ class CyberDriftGame {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // 3c. Alternating Neon Rumble Kerbs Along Road Shoulders
-    for (let i = 0; i < numLines; i++) {
-      const p0 = Math.max(0, (i + offsetFrac) / numLines);
-      const p1 = Math.min(1, (i + 1 + offsetFrac) / numLines);
-      if (p1 <= p0) continue;
-      const py0 = horizonY + p0 * p0 * (h - horizonY);
-      const py1 = horizonY + p1 * p1 * (h - horizonY);
-      const pw0 = roadTopWidth + p0 * (roadBottomWidth - roadTopWidth);
-      const pw1 = roadTopWidth + p1 * (roadBottomWidth - roadTopWidth);
-      const cx0 = roadTopX + p0 * (roadBottomX - roadTopX);
-      const cx1 = roadTopX + p1 * (roadBottomX - roadTopX);
-      const kerbW0 = Math.max(1.5, pw0 * 0.032);
-      const kerbW1 = Math.max(2, pw1 * 0.032);
-
-      const stripeIdx = (Math.floor(this.roadOffset) - i + 1000) % 2;
-      this.ctx.fillStyle = stripeIdx === 0 ? 'rgba(255, 0, 127, 0.78)' : '#1c0b36';
-
-      // Left kerb
-      this.ctx.beginPath();
-      this.ctx.moveTo(cx0 - pw0 / 2 - kerbW0, py0);
-      this.ctx.lineTo(cx0 - pw0 / 2, py0);
-      this.ctx.lineTo(cx1 - pw1 / 2, py1);
-      this.ctx.lineTo(cx1 - pw1 / 2 - kerbW1, py1);
-      this.ctx.closePath();
-      this.ctx.fill();
-
-      // Right kerb
-      this.ctx.beginPath();
-      this.ctx.moveTo(cx0 + pw0 / 2, py0);
-      this.ctx.lineTo(cx0 + pw0 / 2 + kerbW0, py0);
-      this.ctx.lineTo(cx1 + pw1 / 2 + kerbW1, py1);
-      this.ctx.lineTo(cx1 + pw1 / 2, py1);
-      this.ctx.closePath();
-      this.ctx.fill();
-    }
-
     // Road Glowing Neon Edges (Layered Alpha Strokes)
     this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
     this.ctx.lineWidth = 7;
@@ -1191,9 +1155,10 @@ class CyberDriftGame {
     this.ctx.beginPath();
     for (let i = 0; i < numLines; i++) {
       const p = (i + offsetFrac) / numLines;
-      const py = horizonY + p * p * (h - horizonY);
-      const pwLine = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
-      const cxLine = roadTopX + p * (roadBottomX - roadTopX);
+      const t = p * p;
+      const py = horizonY + t * (h - horizonY);
+      const pwLine = roadTopWidth + t * (roadBottomWidth - roadTopWidth);
+      const cxLine = roadTopX + t * (roadBottomX - roadTopX);
       this.ctx.moveTo(cxLine - pwLine / 2, py);
       this.ctx.lineTo(cxLine + pwLine / 2, py);
     }
@@ -1205,12 +1170,14 @@ class CyberDriftGame {
       const p0 = Math.max(0, (i + offsetFrac) / numLines);
       const p1 = Math.min(1, (i + 0.58 + offsetFrac) / numLines);
       if (p1 <= p0) continue;
-      const py0 = horizonY + p0 * p0 * (h - horizonY);
-      const py1 = horizonY + p1 * p1 * (h - horizonY);
-      const pw0 = roadTopWidth + p0 * (roadBottomWidth - roadTopWidth);
-      const pw1 = roadTopWidth + p1 * (roadBottomWidth - roadTopWidth);
-      const cx0 = roadTopX + p0 * (roadBottomX - roadTopX);
-      const cx1 = roadTopX + p1 * (roadBottomX - roadTopX);
+      const t0 = p0 * p0;
+      const t1 = p1 * p1;
+      const py0 = horizonY + t0 * (h - horizonY);
+      const py1 = horizonY + t1 * (h - horizonY);
+      const pw0 = roadTopWidth + t0 * (roadBottomWidth - roadTopWidth);
+      const pw1 = roadTopWidth + t1 * (roadBottomWidth - roadTopWidth);
+      const cx0 = roadTopX + t0 * (roadBottomX - roadTopX);
+      const cx1 = roadTopX + t1 * (roadBottomX - roadTopX);
 
       this.ctx.strokeStyle = `rgba(0, 240, 255, ${0.18 + p0 * 0.42})`;
       this.ctx.lineWidth = Math.max(1, p1 * 2.8);
@@ -1228,9 +1195,10 @@ class CyberDriftGame {
     for (let i = 0; i < numPoles; i++) {
       const p = (i + poleFrac) / numPoles;
       if (p < 0.04 || p > 1.0) continue;
-      const py = horizonY + p * p * (h - horizonY);
-      const pwPole = roadTopWidth + p * (roadBottomWidth - roadTopWidth);
-      const cxPole = roadTopX + p * (roadBottomX - roadTopX);
+      const t = p * p;
+      const py = horizonY + t * (h - horizonY);
+      const pwPole = roadTopWidth + t * (roadBottomWidth - roadTopWidth);
+      const cxPole = roadTopX + t * (roadBottomX - roadTopX);
       const poleH = p * h * 0.28;
       const poleW = Math.max(1.5, p * 4.5);
       const armLen = p * 18;
@@ -1238,7 +1206,7 @@ class CyberDriftGame {
       const lampColor = isCyan ? '#00f0ff' : '#ff007f';
 
       for (let side = -1; side <= 1; side += 2) {
-        const pxBase = cxPole + side * (pwPole * 0.60);
+        const pxBase = cxPole + side * (pwPole * 0.58);
         this.ctx.fillStyle = '#140829';
         this.ctx.fillRect(pxBase - poleW / 2, py - poleH, poleW, poleH);
         this.ctx.fillRect(
