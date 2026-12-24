@@ -505,10 +505,10 @@ class CyberInvaders {
         if (n.life <= 0) this.notifications.splice(i, 1);
       }
 
-      const baseY = this.boss ? 124 : 22;
+      const baseY = this.boss ? 124 : 20;
       for (let i = 0; i < this.notifications.length; i++) {
         const n = this.notifications[i];
-        const targetY = baseY + i * 28;
+        const targetY = baseY + i * 22;
         if (n.y === null) {
           n.y = targetY - 8;
         } else {
@@ -539,37 +539,26 @@ class CyberInvaders {
       this.ctx.restore();
     }
 
-    // 2. Stacked Non-Overlapping Pill Notification Banners
+    // 2. Stacked Non-Overlapping Text-Only Notification Banners
     if (this.notifications && this.notifications.length > 0) {
       this.ctx.save();
-      this.ctx.font = '800 14px "Outfit", "Space Grotesk", sans-serif';
+      this.ctx.font = '800 15px "Outfit", "Space Grotesk", sans-serif';
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
+      this.ctx.lineJoin = 'round';
       for (let i = 0; i < this.notifications.length; i++) {
         const n = this.notifications[i];
         const elapsed = n.maxLife - n.life;
         const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
         if (alpha <= 0) continue;
 
-        const tw = this.ctx.measureText(n.text).width;
-        const pillW = Math.min(this.width - 24, tw + 26);
-        const pillH = 24;
-        const px = (this.width - pillW) / 2;
-        const cy = n.y !== null ? n.y : ((this.boss ? 124 : 22) + i * 28);
-        const py = cy - pillH / 2;
-
-        this.ctx.save();
+        const cy = Math.round(n.y !== null ? n.y : ((this.boss ? 124 : 20) + i * 22));
         this.ctx.globalAlpha = alpha;
-        this.drawRoundedRect(this.ctx, px, py, pillW, pillH, pillH / 2);
-        this.ctx.fillStyle = 'rgba(6, 10, 22, 0.90)';
-        this.ctx.fill();
-        this.ctx.lineWidth = 1.5;
-        this.ctx.strokeStyle = n.color;
-        this.ctx.stroke();
-
+        this.ctx.lineWidth = 3.5;
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+        this.ctx.strokeText(n.text, this.width / 2, cy);
         this.ctx.fillStyle = n.color;
-        this.ctx.fillText(n.text, this.width / 2, cy + 0.5);
-        this.ctx.restore();
+        this.ctx.fillText(n.text, this.width / 2, cy);
       }
       this.ctx.restore();
     }
