@@ -61,6 +61,7 @@ class CyberRunnerGame {
 
     this.isSliding = false;
     this.slideTimer = 0;
+    this.pendingSlide = false;
     this.slideDuration = 0.65; // Seconds
 
     // Synthwave Environment Starfield
@@ -97,6 +98,7 @@ class CyberRunnerGame {
     this.collectibles = [];
     this.particles = [];
     this.groundGridOffset = 0;
+    this.pylonOffset = 0;
     this.nextSpawnZ = 150;
     this.spawnInterval = 320;
 
@@ -108,8 +110,11 @@ class CyberRunnerGame {
     this.lastPowerupTime = 0;
     this.lastCoinSpawnTime = -20;
 
-    // Floating Text Popups & Cyber Scenery
+    // Floating Text Popups, Notifications, Afterimages & Cyber Scenery
     this.floatingTexts = [];
+    this.notifications = [];
+    this.afterimages = [];
+    this._ghostTimer = 0;
     this.buildings = [];
     this.initBuildings();
 
@@ -463,6 +468,7 @@ class CyberRunnerGame {
   moveLane(dir) {
     const next = Math.max(-1, Math.min(1, this.targetLane + dir));
     if (next !== this.targetLane) {
+      this.spawnAfterimage(this.overdriveTimer > 0 ? '#ff007f' : '#00f0ff');
       this.targetLane = next;
       this.playSfx('lane');
       this.createTrailParticles(8, '#00f0ff');
@@ -474,6 +480,8 @@ class CyberRunnerGame {
       this.jumpBufferTimer = 0.18;
       return;
     }
+    this.pendingSlide = false;
+    this.spawnAfterimage('#ff007f');
     this.isJumping = true;
     this.velocityY = this.jumpForce;
     this.isSliding = false;
@@ -483,13 +491,30 @@ class CyberRunnerGame {
 
   slide() {
     if (this.isJumping) {
-      // Fast fall
-      this.velocityY = -16;
+      // Fast fall & queue a full-duration slide on touchdown
+      this.velocityY = Math.min(this.velocityY, -16);
+      this.pendingSlide = true;
     }
     this.isSliding = true;
     this.slideTimer = this.slideDuration;
     this.playSfx('slide');
     this.createTrailParticles(10, '#ffd700');
+  }
+
+  spawnAfterimage(color = '#00f0ff') {
+    const p = this.getPlayerScreenPos();
+    if (!this.afterimages) this.afterimages = [];
+    this.afterimages.push({
+      x: p.x,
+      y: p.y,
+      factor: p.factor,
+      isSliding: this.isSliding,
+      tilt: (this.targetLane - this.laneX) * 0.18,
+      color,
+      life: 0.22,
+      maxLife: 0.22
+    });
+    if (this.afterimages.length > 6) this.afterimages.shift();
   }
 
   async start() {
@@ -549,10 +574,15 @@ class CyberRunnerGame {
     this.jumpBufferTimer = 0;
     this.isSliding = false;
     this.slideTimer = 0;
+    this.pendingSlide = false;
+    this.pylonOffset = 0;
     this.obstacles = [];
     this.collectibles = [];
     this.particles = [];
     this.floatingTexts = [];
+    this.notifications = [];
+    this.afterimages = [];
+    this._ghostTimer = 0;
     this.hasShield = false;
     this.invulnerableTimer = 0;
     this.magnetTimer = 0;
@@ -568,7 +598,7 @@ class CyberRunnerGame {
       if (allNfts.includes('nft_rare_shield')) {
         this.hasShield = true;
         setTimeout(() => {
-          this.addFloatingText('🛡️ NFT SHIELD ENGAGED!', this.renderWidth / 2, this.renderHeight * 0.65, '#00f0ff', 1.3);
+          this.addNotification('🛡️ NFT SHIELD ENGAGED!', '#00f0ff', 'shield');
         }, 400);
       }
     }
@@ -597,16 +627,79 @@ class CyberRunnerGame {
     this.loop(performance.now());
   }
 
+  addNotification(text, color = '#ffffff', key = null) {
+    if (!this.notifications) this.notifications = [];
+    if (key) {
+      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
+      if (existing) {
+        existing.count = (existing.count || 1) + 1;
+        existing.text = `${existing.baseText} ×${existing.count}`;
+        existing.life = existing.maxLife;
+        return;
+      }
+    }
+    this.notifications.push({
+      baseText: text,
+      text,
+      color,
+      key,
+      count: 1,
+      life: 1.75,
+      maxLife: 1.75,
+      y: null
+    });
+    if (this.notifications.length > 3) {
+      this.notifications.shift();
+    }
+  }
+
   addFloatingText(text, x, y, color = '#ffd700', scale = 1.0) {
+    if (!this.floatingTexts) this.floatingTexts = [];
+    const fontSize = Math.round(18 * scale);
+    let textWidth = text.length * fontSize * 0.6;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = `800 ${fontSize}px "Outfit", "Segoe UI", sans-serif`;
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+
+    const halfW = textWidth / 2 + 10;
+    const clampedX = Math.max(halfW, Math.min(this.renderWidth - halfW, x));
+    let clampedY = Math.max(48, Math.min(this.renderHeight - 24, y));
+
+    for (let iter = 0; iter < 8; iter++) {
+      let collided = null;
+      for (let i = 0; i < this.floatingTexts.length; i++) {
+        const ft = this.floatingTexts[i];
+        const minDX = ((ft.width || 50) + textWidth) * 0.5 + 8;
+        const minDY = Math.max(ft.fontSize || 18, fontSize) + 6;
+        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < minDY) {
+          collided = ft;
+          break;
+        }
+      }
+      if (!collided) break;
+      const step = Math.max(collided.fontSize || 18, fontSize) + 7;
+      if (clampedY - step >= 48) {
+        clampedY -= step;
+      } else {
+        clampedY += step;
+      }
+      clampedY = Math.max(42, Math.min(this.renderHeight - 20, clampedY));
+    }
+
     this.floatingTexts.push({
       text,
-      x,
-      y,
-      vy: -55,
+      x: clampedX,
+      y: clampedY,
+      vy: -48,
       color,
       scale,
-      life: 0.95,
-      maxLife: 0.95
+      fontSize,
+      width: textWidth,
+      life: 1.1,
+      maxLife: 1.1
     });
   }
 
@@ -716,6 +809,36 @@ class CyberRunnerGame {
       }
     }
 
+    // Stacked Top Notification Banners Update (non-overlapping vertical slots)
+    if (!this.notifications) this.notifications = [];
+    for (let i = this.notifications.length - 1; i >= 0; i--) {
+      const n = this.notifications[i];
+      n.life -= dt;
+      if (n.life <= 0) this.notifications.splice(i, 1);
+    }
+    for (let idx = 0; idx < this.notifications.length; idx++) {
+      const n = this.notifications[idx];
+      const targetY = 24 + idx * 31;
+      if (n.y === null) n.y = targetY - 8;
+      n.y += (targetY - n.y) * Math.min(1, 16 * dt);
+    }
+
+    // Cyber-Ghost Afterimage Update & Overdrive Spawning
+    if (!this.afterimages) this.afterimages = [];
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].life -= dt;
+      if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+    }
+    if (this.overdriveTimer > 0) {
+      this._ghostTimer = (this._ghostTimer || 0) + dt;
+      if (this._ghostTimer >= 0.065) {
+        this._ghostTimer = 0;
+        this.spawnAfterimage(Math.floor(this.gameTime * 15) % 2 === 0 ? '#ff0055' : '#00f0ff');
+      }
+    } else {
+      this._ghostTimer = 0;
+    }
+
     // Smooth lateral movement towards target lane
     this.laneX += (this.targetLane - this.laneX) * Math.min(1, dt * 14);
 
@@ -732,7 +855,12 @@ class CyberRunnerGame {
         this.velocityY = 0;
         this.isJumping = false;
         this.createTrailParticles(6, '#00f0ff');
-        if (this.jumpBufferTimer > 0) {
+        if (this.pendingSlide) {
+          this.pendingSlide = false;
+          this.isSliding = true;
+          this.slideTimer = this.slideDuration;
+          this.createTrailParticles(10, '#ffd700');
+        } else if (this.jumpBufferTimer > 0) {
           this.jumpBufferTimer = 0;
           this.jump();
         }
@@ -752,8 +880,9 @@ class CyberRunnerGame {
       this.screenShake = Math.max(0, this.screenShake - dt * 25);
     }
 
-    // Ground Grid Animation
+    // Ground Grid & Trackside Pylon Animation
     this.groundGridOffset = (this.groundGridOffset + effectiveSpeed * dt * 80) % 40;
+    this.pylonOffset = (this.pylonOffset + effectiveSpeed * dt * 80) % 160;
 
     // Entity Spawning
     this.updateSpawning(dt);
@@ -786,7 +915,7 @@ class CyberRunnerGame {
               this.screenShake = 16;
               this.playSfx('shield_break');
               this.createExplosionParticles(this.getPlayerScreenPos(), '#00f0ff', 30);
-              this.addFloatingText('🛡️ SHIELD SHATTERED!', this.getPlayerScreenPos().x, this.getPlayerScreenPos().y - 40, '#ff007f', 1.3);
+              this.addNotification('🛡️ SHIELD SHATTERED!', '#ff007f', 'shield_break');
             } else {
               this.gameOver();
               return;
@@ -858,8 +987,7 @@ class CyberRunnerGame {
             this.playSfx('coin');
             this.createExplosionParticles(sPos, '#ffd700', 16);
             const coinText = this.overdriveTimer > 0 ? '🪙 +10 PGT COINS (2X!)' : '🪙 +5 PGT COIN!';
-            this.addFloatingText(coinText, sPos.x, sPos.y - 25, '#ffd700', 1.35);
-            // in-game toast removed
+            this.addNotification(coinText, '#ffd700', 'coin');
           } else if (item.type === 'shard') {
             const yieldCount = this.overdriveTimer > 0 ? 2 : 1;
             this.bonusItemsCollected = Math.min(50, this.bonusItemsCollected + yieldCount);
@@ -870,17 +998,17 @@ class CyberRunnerGame {
             this.hasShield = true;
             this.playSfx('shield_up');
             this.createExplosionParticles(sPos, '#00f0ff', 20);
-            this.addFloatingText('🛡️ SHIELD ACTIVE!', sPos.x, sPos.y - 20, '#00f0ff', 1.25);
+            this.addNotification('🛡️ SHIELD ACTIVE!', '#00f0ff', 'shield');
           } else if (item.type === 'magnet') {
             this.magnetTimer = 8.0;
             this.playSfx('magnet');
             this.createExplosionParticles(sPos, '#ffd700', 20);
-            this.addFloatingText('⚡ MAGNET ACTIVE!', sPos.x, sPos.y - 20, '#ffd700', 1.25);
+            this.addNotification('⚡ MAGNET ACTIVE!', '#ffd700', 'magnet');
           } else if (item.type === 'overdrive') {
             this.overdriveTimer = 5.5;
             this.playSfx('overdrive');
             this.createExplosionParticles(sPos, '#ff0055', 24);
-            this.addFloatingText('🔥 2X OVERDRIVE!', sPos.x, sPos.y - 20, '#ff0055', 1.35);
+            this.addNotification('🔥 2X OVERDRIVE!', '#ff0055', 'overdrive');
           }
           this.collectibles.splice(i, 1);
           continue;
@@ -1460,6 +1588,26 @@ class CyberRunnerGame {
       ctx.fill();
     }
 
+    // Dynamic Speed-Tier Atmosphere Glow (zero shadowBlur)
+    if (this.overdriveTimer > 0 || this.gameTime >= 80) {
+      const pulse = 0.8 + 0.2 * Math.sin(this.gameTime * 3);
+      let tintRgb = '0, 240, 255';
+      let tintAlpha = 0.08;
+      if (this.overdriveTimer > 0) {
+        tintRgb = '255, 0, 85';
+        tintAlpha = 0.14;
+      } else if (this.gameTime >= 120) {
+        tintRgb = '255, 42, 133';
+        tintAlpha = 0.10;
+      }
+      const atmoGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 55);
+      atmoGrad.addColorStop(0, `rgba(${tintRgb}, ${tintAlpha * pulse * 0.45})`);
+      atmoGrad.addColorStop(0.65, `rgba(${tintRgb}, ${tintAlpha * pulse})`);
+      atmoGrad.addColorStop(1, `rgba(${tintRgb}, 0)`);
+      ctx.fillStyle = atmoGrad;
+      ctx.fillRect(0, 0, w, horizonY + 55);
+    }
+
     // Twinkling Starfield (Zero shadowBlur, subtle + glint on largest stars)
     if (this.stars && this.stars.length) {
       for (let i = 0; i < this.stars.length; i++) {
@@ -1523,6 +1671,64 @@ class CyberRunnerGame {
       ctx.stroke();
     }
 
+    // Trackside Neon Guardrail Pylons / Light Posts (far-to-near, zero shadowBlur)
+    const pylonStart = 1600 - (this.pylonOffset % 160);
+    for (let pz = pylonStart; pz >= 30; pz -= 160) {
+      if (pz > 1600) continue;
+      const pIdx = Math.round((pz + this.pylonOffset) / 160);
+      const isAlt = (pIdx % 2) === 0;
+      const capColor = this.overdriveTimer > 0 ? '#ff0055' : (isAlt ? '#00f0ff' : '#ff2a85');
+      const haloColor = this.overdriveTimer > 0 ? 'rgba(255, 0, 85, 0.28)' : (isAlt ? 'rgba(0, 240, 255, 0.26)' : 'rgba(255, 42, 133, 0.26)');
+      for (let sIdx = 0; sIdx < 2; sIdx++) {
+        const side = sIdx === 0 ? -1.58 : 1.58;
+        const bp = this.getScreenPos(side, pz, 0);
+        const pf = bp.factor;
+        if (pf < 0.05) continue;
+        const postW = Math.max(1.2, 3.2 * pf);
+        const postH = 30 * pf;
+        const capR = Math.max(1.2, 3.2 * pf);
+
+        ctx.fillStyle = '#120a24';
+        ctx.fillRect(bp.x - postW / 2, bp.y - postH, postW, postH);
+
+        ctx.fillStyle = haloColor;
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y - postH, capR * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = capColor;
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y - postH, capR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Guardrail light reflection dot
+        ctx.fillStyle = haloColor;
+        ctx.fillRect(bp.x - postW * 1.4, bp.y - 1.5, postW * 2.8, Math.max(1, 2.5 * pf));
+      }
+    }
+
+    // Active Target-Lane Floor Glow
+    const laneLeftTop = this.getScreenPos(this.targetLane - 0.48, 1600, 0);
+    const laneRightTop = this.getScreenPos(this.targetLane + 0.48, 1600, 0);
+    const laneLeftBot = this.getScreenPos(this.targetLane - 0.48, 25, 0);
+    const laneRightBot = this.getScreenPos(this.targetLane + 0.48, 25, 0);
+    const activeLaneGrad = ctx.createLinearGradient(0, laneLeftTop.y, 0, laneLeftBot.y);
+    if (this.overdriveTimer > 0) {
+      activeLaneGrad.addColorStop(0, 'rgba(255, 0, 85, 0)');
+      activeLaneGrad.addColorStop(1, 'rgba(255, 0, 85, 0.09)');
+    } else {
+      activeLaneGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+      activeLaneGrad.addColorStop(1, 'rgba(0, 240, 255, 0.075)');
+    }
+    ctx.fillStyle = activeLaneGrad;
+    ctx.beginPath();
+    ctx.moveTo(laneLeftTop.x, laneLeftTop.y);
+    ctx.lineTo(laneRightTop.x, laneRightTop.y);
+    ctx.lineTo(laneRightBot.x, laneRightBot.y);
+    ctx.lineTo(laneLeftBot.x, laneLeftBot.y);
+    ctx.closePath();
+    ctx.fill();
+
     // Inner Lane Lines (-0.5, 0.5)
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
     ctx.lineWidth = 1.5;
@@ -1548,12 +1754,43 @@ class CyberRunnerGame {
       ctx.stroke();
     }
 
-    // 3. Render Collectibles & Power-Ups (Sorted Far to Near)
+    // Animated Glossy Lane Chevrons streaming toward camera
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let cz = 40 + (this.pylonOffset % 160); cz < 1600; cz += 160) {
+      const alpha = Math.min(0.24, Math.max(0.03, 75 / cz));
+      ctx.strokeStyle = this.overdriveTimer > 0
+        ? `rgba(255, 0, 85, ${alpha})`
+        : `rgba(0, 240, 255, ${alpha})`;
+      ctx.lineWidth = Math.max(0.9, Math.min(2.4, 90 / cz));
+      ctx.beginPath();
+      for (let lane = -1; lane <= 1; lane++) {
+        const tip = this.getScreenPos(lane, Math.max(25, cz - 28), 0);
+        const wingL = this.getScreenPos(lane - 0.24, cz, 0);
+        const wingR = this.getScreenPos(lane + 0.24, cz, 0);
+        ctx.moveTo(wingL.x, wingL.y);
+        ctx.lineTo(tip.x, tip.y);
+        ctx.lineTo(wingR.x, wingR.y);
+      }
+      ctx.stroke();
+    }
+
+    // 3. Render Collectibles & Power-Ups (Sorted Far to Near, zero shadowBlur for mobile FPS)
     this.collectibles.sort((a, b) => b.z - a.z);
     this.collectibles.forEach(item => {
       const p = this.getScreenPos(item.lane, item.z, item.y);
       const size = 26 * p.factor;
       if (size < 1.1) return;
+
+      // Soft colored floor reflection under collectible
+      const gp = this.getScreenPos(item.lane, item.z, 0);
+      const reflColor = (item.type === 'coin' || item.type === 'magnet')
+        ? 'rgba(255, 215, 0, 0.22)'
+        : (item.type === 'overdrive' ? 'rgba(255, 0, 85, 0.24)' : 'rgba(0, 240, 255, 0.22)');
+      ctx.fillStyle = reflColor;
+      ctx.beginPath();
+      ctx.ellipse(gp.x, gp.y, size * 0.95, Math.max(1.5, size * 0.26), 0, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -1565,9 +1802,11 @@ class CyberRunnerGame {
         const scaleX = Math.abs(cosSpin);
 
         ctx.save();
-        // Golden outer corona glow
-        ctx.shadowColor = '#ffd700';
-        ctx.shadowBlur = 14 * p.factor;
+        // Lightweight alpha outer corona halo
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.20)';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 1.38, 0, Math.PI * 2);
+        ctx.fill();
 
         // 3D Rim / Thickness when viewed at an angle
         if (scaleX > 0.12) {
@@ -1636,11 +1875,19 @@ class CyberRunnerGame {
 
         ctx.save();
         ctx.translate(0, bob);
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 18 * p.factor;
 
         const w2 = size * 0.85 * scaleX;
         const h2 = size * 1.35;
+
+        // Lightweight alpha diamond halo
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(0, -h2 * 1.28);
+        ctx.lineTo(w2 * 1.45, 0);
+        ctx.lineTo(0, h2 * 1.28);
+        ctx.lineTo(-w2 * 1.45, 0);
+        ctx.closePath();
+        ctx.fill();
 
         // Top-left facet
         ctx.fillStyle = '#bbfaff';
@@ -1697,8 +1944,12 @@ class CyberRunnerGame {
         ctx.save();
         ctx.translate(0, bob);
         ctx.scale(scaleX, 1);
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 20 * p.factor;
+
+        // Lightweight alpha halo
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 1.45, 0, Math.PI * 2);
+        ctx.fill();
 
         // Outer Hexagonal Crest
         ctx.strokeStyle = '#00f0ff';
@@ -1720,8 +1971,6 @@ class CyberRunnerGame {
         const sW = size * 0.42;
         const sH = size * 0.52;
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = '#00f0ff';
-        ctx.shadowBlur = 8 * p.factor;
         ctx.beginPath();
         ctx.moveTo(0, -sH);
         ctx.lineTo(sW, -sH * 0.5);
@@ -1742,8 +1991,12 @@ class CyberRunnerGame {
         const bob = Math.sin(this.gameTime * 5.0 + item.z * 0.04) * 4 * p.factor;
         ctx.save();
         ctx.translate(0, bob);
-        ctx.shadowColor = '#ffd700';
-        ctx.shadowBlur = 18 * p.factor;
+
+        // Lightweight alpha halo
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.20)';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 1.4, 0, Math.PI * 2);
+        ctx.fill();
 
         // Expanding electromagnetic aura ring
         const ringProg = ((this.gameTime * 2.8 + item.z * 0.03) % 1);
@@ -1790,8 +2043,16 @@ class CyberRunnerGame {
         const bob = Math.sin(this.gameTime * 6.5 + item.z * 0.04) * 4 * p.factor;
         ctx.save();
         ctx.translate(0, bob);
-        ctx.shadowColor = '#ff0055';
-        ctx.shadowBlur = 22 * p.factor;
+
+        // Lightweight alpha diamond halo
+        ctx.fillStyle = 'rgba(255, 0, 85, 0.24)';
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.6);
+        ctx.lineTo(size * 1.32, 0);
+        ctx.lineTo(0, size * 1.6);
+        ctx.lineTo(-size * 1.32, 0);
+        ctx.closePath();
+        ctx.fill();
 
         // Diamond Overdrive Badge
         ctx.fillStyle = 'rgba(255, 0, 85, 0.35)';
@@ -1809,8 +2070,6 @@ class CyberRunnerGame {
         // Procedural Vector Lightning Bolt
         const bH = size * 0.45;
         ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = '#ffff00';
-        ctx.shadowBlur = 10 * p.factor;
         ctx.beginPath();
         ctx.moveTo(-size * 0.12, -bH);
         ctx.lineTo(size * 0.22, -bH);
@@ -1900,9 +2159,32 @@ class CyberRunnerGame {
         ctx.fillStyle = '#ffd700';
         ctx.fillRect(-baseW / 2, -bH - railH, baseW, railH);
 
-        // Center Hazard Accent Stripe
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-7 * factor, -bH * 0.65, 14 * factor, 3 * factor);
+        // Warm amber glossy ground reflection
+        const bRefl = ctx.createLinearGradient(0, 0, 0, 14 * factor);
+        bRefl.addColorStop(0, 'rgba(255, 180, 0, 0.26)');
+        bRefl.addColorStop(1, 'rgba(255, 180, 0, 0)');
+        ctx.fillStyle = bRefl;
+        ctx.fillRect(-baseW * 0.48, 0, baseW * 0.96, 14 * factor);
+
+        // Upward Jump Chevron Cue ▲
+        if (factor >= 0.08) {
+          const cw = 9 * factor;
+          const ch = 6.5 * factor;
+          const cy = -bH * 0.52;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#ffd700';
+          ctx.lineWidth = Math.max(1.8, 3.8 * factor);
+          ctx.beginPath();
+          ctx.moveTo(-cw, cy + ch * 0.5);
+          ctx.lineTo(0, cy - ch * 0.5);
+          ctx.lineTo(cw, cy + ch * 0.5);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.0, 2.0 * factor);
+          ctx.stroke();
+        }
 
       } else if (obs.type === 'highLaser') {
         // --- CALIBRATED OVERHEAD ELECTRIC LASER FENCE (SLIDE UNDER) ---
@@ -1984,12 +2266,32 @@ class CyberRunnerGame {
           ctx.fill();
         });
 
-        // 5. Ground Clearance Laser Projection (Soft ambient ground glow under opening)
+        // 5. Ground Clearance Laser Projection (Brightened cyan slide cue)
         const groundGlow = ctx.createLinearGradient(0, gateBottom, 0, 0);
-        groundGlow.addColorStop(0, 'rgba(0, 240, 255, 0.25)');
+        groundGlow.addColorStop(0, 'rgba(0, 240, 255, 0.38)');
         groundGlow.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
         ctx.fillStyle = groundGlow;
         ctx.fillRect(pylonLeft + pylonW, gateBottom, spanW - pylonW * 2, -gateBottom);
+
+        // Downward Slide Chevron Cue ▼
+        if (factor >= 0.08) {
+          const cw = 9 * factor;
+          const ch = 6.5 * factor;
+          const cy = gateBottom - 10 * factor;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = Math.max(1.8, 3.8 * factor);
+          ctx.beginPath();
+          ctx.moveTo(-cw, cy - ch * 0.5);
+          ctx.lineTo(0, cy + ch * 0.5);
+          ctx.lineTo(cw, cy - ch * 0.5);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.0, 2.0 * factor);
+          ctx.stroke();
+        }
 
         ctx.restore();
       } else if (obs.type === 'fullWall') {
@@ -2087,28 +2389,45 @@ class CyberRunnerGame {
           ctx.fill();
         });
 
+        // Subtle crimson glossy ground reflection
+        const wRefl = ctx.createLinearGradient(0, 0, 0, 16 * factor);
+        wRefl.addColorStop(0, 'rgba(255, 0, 68, 0.26)');
+        wRefl.addColorStop(1, 'rgba(255, 0, 68, 0)');
+        ctx.fillStyle = wRefl;
+        ctx.fillRect(-halfW, 0, wallW, 16 * factor);
+
         ctx.restore();
       }
       ctx.restore();
     });
 
-    // 4B. Render Overdrive Speed Lines (if overdrive is active)
-    if (this.overdriveTimer > 0) {
+    // 4B. Render Radial Perspective Speed Lines (scales with speed & Overdrive)
+    if (this.overdriveTimer > 0 || this.speed >= 25) {
+      const speedIntensity = this.overdriveTimer > 0 ? 1.0 : Math.min(0.65, (this.speed - 25) / 35);
+      const vpX = w / 2;
+      const vpY = h * 0.36;
+      const lineCount = 14;
       ctx.save();
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 9; i++) {
-        const lx = ((i / 9) * w + Math.sin(this.gameTime * 20 + i) * 20) % w;
-        const ly = ((this.gameTime * 850 + i * 150) % h);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < lineCount; i++) {
+        const angle = (i / lineCount) * Math.PI * 2 + 0.19;
+        const cycle = (this.gameTime * (this.overdriveTimer > 0 ? 3.2 : 2.1) + i * 0.37) % 1;
+        const rStart = 120 + (i % 3) * 35 + cycle * 150;
+        const rEnd = rStart + 45 + (i % 2) * 30 + cycle * 20;
+        const isHot = this.overdriveTimer > 0 && (i % 2 === 0);
+        ctx.strokeStyle = isHot ? 'rgba(255, 0, 85, 1)' : 'rgba(0, 240, 255, 1)';
+        ctx.globalAlpha = speedIntensity * Math.sin(cycle * Math.PI) * 0.55;
+        ctx.lineWidth = this.overdriveTimer > 0 ? 2.2 : 1.6;
         ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx, ly + 35);
+        ctx.moveTo(vpX + Math.cos(angle) * rStart, vpY + Math.sin(angle) * rStart * 0.68);
+        ctx.lineTo(vpX + Math.cos(angle) * rEnd, vpY + Math.sin(angle) * rEnd * 0.68);
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 5. Render Player Character
+    // 5. Render Cyber-Ghost Afterimages & Player Character
+    this.renderAfterimages(ctx);
     this.renderPlayer(ctx);
 
     // 6. Render Particles (zero shadowBlur for 60 FPS performance)
@@ -2134,8 +2453,9 @@ class CyberRunnerGame {
       ctx.restore();
     }
 
-    // 8. Render Floating Score & Power-up Popups
+    // 8. Render Floating Score Popups & Stacked Top Notification Banners
     this.renderFloatingTexts(ctx);
+    this.renderNotifications(ctx);
 
     // 9. Render On-Canvas Active Power-Up Badges
     this.renderPowerupBadges(ctx);
@@ -2847,76 +3167,162 @@ class CyberRunnerGame {
     }
   }
 
+  renderAfterimages(ctx) {
+    if (!this.afterimages || this.afterimages.length === 0) return;
+    ctx.save();
+    for (let i = 0; i < this.afterimages.length; i++) {
+      const g = this.afterimages[i];
+      const alpha = Math.max(0, (g.life / g.maxLife) * 0.34);
+      if (alpha <= 0) continue;
+      const f = g.factor || 1;
+      const bw = 36 * f;
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.rotate(g.tilt || 0);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = g.color;
+      if (g.isSliding) {
+        const sw = bw * 1.45;
+        const sh = 17 * f;
+        ctx.beginPath();
+        this.drawRoundRect(ctx, -sw / 2, -sh, sw, sh, 6 * f);
+        ctx.fill();
+      } else {
+        const bh = 48 * f;
+        const tw = bw * 0.8;
+        ctx.beginPath();
+        this.drawRoundRect(ctx, -tw / 2, -bh * 0.76, tw, bh * 0.48, 5 * f);
+        ctx.fill();
+        const hw = bw * 0.6;
+        ctx.beginPath();
+        this.drawRoundRect(ctx, -hw / 2, -bh * 0.98, hw, bh * 0.25, 5 * f);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   renderFloatingTexts(ctx) {
     if (!this.floatingTexts || this.floatingTexts.length === 0) return;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
     for (let i = 0; i < this.floatingTexts.length; i++) {
       const ft = this.floatingTexts[i];
-      const progress = ft.life / ft.maxLife;
-      const alpha = Math.min(1.0, progress * 1.5);
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.font = `900 ${Math.floor(14 * ft.scale)}px "Segoe UI", sans-serif`;
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-      ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+      const alpha = Math.max(0, Math.min(1, ft.life / (ft.maxLife * 0.45)));
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
+      ctx.font = `800 ${ft.fontSize || Math.round(18 * ft.scale)}px "Outfit", "Segoe UI", sans-serif`;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+      ctx.strokeText(ft.text, ft.x, ft.y);
       ctx.fillStyle = ft.color;
       ctx.fillText(ft.text, ft.x, ft.y);
     }
     ctx.restore();
   }
 
+  renderNotifications(ctx) {
+    if (!this.notifications || this.notifications.length === 0) return;
+    const w = this.renderWidth;
+    ctx.save();
+    ctx.font = '800 15px "Outfit", "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < this.notifications.length; i++) {
+      const n = this.notifications[i];
+      const elapsed = n.maxLife - n.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 0.12, n.life / 0.35));
+      if (alpha <= 0) continue;
+      const tw = ctx.measureText(n.text).width;
+      const pillW = Math.min(w - 24, tw + 26);
+      const pillH = 26;
+      const px = (w - pillW) / 2;
+      const cy = n.y !== null ? n.y : (24 + i * 31);
+      const py = cy - pillH / 2;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      this.drawRoundRect(ctx, px, py, pillW, pillH, pillH / 2);
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = n.color;
+      ctx.stroke();
+
+      ctx.fillStyle = n.color;
+      ctx.fillText(n.text, w / 2, cy + 0.5);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   renderPowerupBadges(ctx) {
-    let badgeY = 22;
+    const badges = [];
     if (this.hasShield) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
-      ctx.strokeStyle = '#00f0ff';
-      ctx.lineWidth = 1.5;
-      this.drawRoundRect(ctx, 16, badgeY, 110, 22, 5);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#00f0ff';
-      ctx.font = '900 11px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('SHIELD READY', 24, badgeY + 11);
-      badgeY += 28;
-      ctx.restore();
+      badges.push({
+        label: '🛡️ SHIELD READY',
+        color: '#00f0ff',
+        tint: 'rgba(0, 240, 255, 0.18)',
+        pct: null
+      });
     }
-
     if (this.magnetTimer > 0) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 215, 0, 0.22)';
-      ctx.strokeStyle = '#ffd700';
-      ctx.lineWidth = 1.5;
-      this.drawRoundRect(ctx, 16, badgeY, 116, 22, 5);
+      badges.push({
+        label: `⚡ MAGNET ${this.magnetTimer.toFixed(1)}s`,
+        color: '#ffd700',
+        tint: 'rgba(255, 215, 0, 0.18)',
+        pct: Math.max(0, Math.min(1, this.magnetTimer / 8.0))
+      });
+    }
+    if (this.overdriveTimer > 0) {
+      badges.push({
+        label: `🔥 TURBO 2X ${this.overdriveTimer.toFixed(1)}s`,
+        color: '#ff0055',
+        tint: 'rgba(255, 0, 85, 0.22)',
+        pct: Math.max(0, Math.min(1, this.overdriveTimer / 5.5))
+      });
+    }
+    if (badges.length === 0) return;
+
+    const badgeX = 14;
+    let badgeY = 14;
+    const badgeH = 26;
+    const spacing = 32;
+
+    ctx.save();
+    ctx.font = '800 12px "Outfit", "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i < badges.length; i++) {
+      const b = badges[i];
+      const bw = Math.max(124, ctx.measureText(b.label).width + 20);
+
+      ctx.beginPath();
+      this.drawRoundRect(ctx, badgeX, badgeY, bw, badgeH, 6);
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.82)';
       ctx.fill();
+      ctx.fillStyle = b.tint;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = b.color;
       ctx.stroke();
-      ctx.fillStyle = '#ffd700';
-      ctx.font = '900 11px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`MAGNET (${this.magnetTimer.toFixed(1)}s)`, 24, badgeY + 11);
-      badgeY += 28;
-      ctx.restore();
+
+      if (b.pct !== null) {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(badgeX + 4, badgeY + badgeH - 4.5, (bw - 8) * b.pct, 2.5);
+      }
+
+      ctx.fillStyle = b.color;
+      ctx.fillText(b.label, badgeX + 10, badgeY + badgeH / 2 - 0.5);
+      badgeY += spacing;
     }
 
-    if (this.overdriveTimer > 0) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 0, 85, 0.25)';
-      ctx.strokeStyle = '#ff0055';
-      ctx.lineWidth = 1.5;
-      this.drawRoundRect(ctx, 16, badgeY, 122, 22, 5);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ff0055';
-      ctx.font = '900 11px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(`TURBO 2X (${this.overdriveTimer.toFixed(1)}s)`, 24, badgeY + 11);
-      ctx.restore();
-    }
+    ctx.restore();
   }
 
   // --- HUD Updates (Cached DOM refs + dirty checks) ---
@@ -3052,6 +3458,16 @@ class CyberRunnerGame {
 
     if (window.appState && typeof window.appState.addActivity === 'function' && verifiedPgt > 0) {
       window.appState.addActivity('You', `sprinted ${Math.floor(this.distance)}m in Cyber Runner (${cleanScore.toLocaleString()} pts)`, `+${verifiedPgt.toFixed(2)} PGT`);
+    }
+
+    window.lastArcadeResult = {
+      game: 'Cyber Runner',
+      title: 'Cyber Runner',
+      score: cleanScore,
+      pgt: isPlayerConnected ? verifiedPgt : 0
+    };
+    if (isNewHigh && cleanScore > 0 && typeof window.triggerConfetti === 'function') {
+      window.triggerConfetti();
     }
 
     // Render Game Over Screen Overlay
