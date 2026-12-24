@@ -43,6 +43,8 @@ class CyberInvaders {
     this.enemyBullets = [];
     this.invaders = [];
     this.particles = [];
+    this.notifications = [];
+    this.floatTexts = [];
     this.powerups = [];
     this.ufos = [];
     this.boss = null;
@@ -214,6 +216,8 @@ class CyberInvaders {
     this.missiles = [];
     this.enemyBullets = [];
     this.particles = [];
+    this.notifications = [];
+    this.floatTexts = [];
     this.invaders = [];
     this.powerups = [];
     this.ufos = [];
@@ -324,6 +328,198 @@ class CyberInvaders {
     }
   }
 
+  drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  addNotification(text, color = '#00f0ff', key = null) {
+    if (!this.notifications) this.notifications = [];
+    if (key) {
+      const existing = this.notifications.find(n => n.key === key);
+      if (existing) {
+        if (existing.baseText === text) {
+          existing.count = (existing.count || 1) + 1;
+          existing.text = `${existing.baseText} ×${existing.count}`;
+          existing.life = existing.maxLife;
+        } else {
+          existing.baseText = text;
+          existing.text = text;
+          existing.color = color;
+          existing.count = 1;
+          existing.life = existing.maxLife;
+        }
+        return;
+      }
+    }
+
+    this.notifications.push({
+      baseText: text,
+      text,
+      color,
+      key,
+      count: 1,
+      life: 105,
+      maxLife: 105,
+      y: null
+    });
+
+    if (this.notifications.length > 3) {
+      this.notifications.shift();
+    }
+  }
+
+  addFloatText(text, x, y, color = '#ffffff', scale = 1.0) {
+    if (!this.floatTexts) this.floatTexts = [];
+    const fontSize = Math.round(16 * scale);
+    let textWidth = text.length * fontSize * 0.6;
+    if (this.ctx) {
+      this.ctx.save();
+      this.ctx.font = `800 ${fontSize}px "Outfit", "Space Grotesk", sans-serif`;
+      textWidth = this.ctx.measureText(text).width;
+      this.ctx.restore();
+    }
+
+    const halfW = textWidth / 2;
+    const clampedX = Math.max(halfW + 8, Math.min(this.width - halfW - 8, x));
+    let clampedY = Math.max(42, Math.min(this.height - 34, y));
+
+    for (let iter = 0; iter < 8; iter++) {
+      let collided = null;
+      for (let i = 0; i < this.floatTexts.length; i++) {
+        const ft = this.floatTexts[i];
+        const minDX = ((ft.width || 50) + textWidth) * 0.5 + 8;
+        const minDY = Math.max(ft.fontSize || 16, fontSize) + 6;
+        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < minDY) {
+          collided = ft;
+          break;
+        }
+      }
+      if (!collided) break;
+      const step = Math.max(collided.fontSize || 16, fontSize) + 7;
+      if (clampedY - step >= 42) {
+        clampedY -= step;
+      } else {
+        clampedY += step;
+      }
+      clampedY = Math.max(38, Math.min(this.height - 30, clampedY));
+    }
+
+    if (this.floatTexts.length >= 16) {
+      this.floatTexts.shift();
+    }
+
+    this.floatTexts.push({
+      text,
+      x: clampedX,
+      y: clampedY,
+      color,
+      alpha: 1.0,
+      vy: -0.7,
+      fontSize,
+      width: textWidth,
+      life: 68,
+      maxLife: 68
+    });
+  }
+
+  updateTextEffects() {
+    if (this.floatTexts && this.floatTexts.length > 0) {
+      for (let i = this.floatTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatTexts[i];
+        ft.y += ft.vy;
+        ft.life--;
+        ft.alpha = Math.max(0, Math.min(1, ft.life / 20));
+        if (ft.life <= 0) this.floatTexts.splice(i, 1);
+      }
+    }
+
+    if (this.notifications && this.notifications.length > 0) {
+      for (let i = this.notifications.length - 1; i >= 0; i--) {
+        const n = this.notifications[i];
+        n.life--;
+        if (n.life <= 0) this.notifications.splice(i, 1);
+      }
+
+      const baseY = this.boss ? 124 : 22;
+      for (let i = 0; i < this.notifications.length; i++) {
+        const n = this.notifications[i];
+        const targetY = baseY + i * 28;
+        if (n.y === null) {
+          n.y = targetY - 8;
+        } else {
+          n.y += (targetY - n.y) * 0.24;
+        }
+      }
+    }
+  }
+
+  drawTextEffects() {
+    // 1. Floating Score & Bonus Popups
+    if (this.floatTexts && this.floatTexts.length > 0) {
+      this.ctx.save();
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+      this.ctx.lineJoin = 'round';
+      for (let i = 0; i < this.floatTexts.length; i++) {
+        const ft = this.floatTexts[i];
+        if (ft.alpha <= 0) continue;
+        this.ctx.globalAlpha = ft.alpha;
+        this.ctx.font = `800 ${ft.fontSize || 16}px "Outfit", "Space Grotesk", sans-serif`;
+        this.ctx.lineWidth = 4;
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+        this.ctx.strokeText(ft.text, Math.round(ft.x), Math.round(ft.y));
+        this.ctx.fillStyle = ft.color;
+        this.ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+      }
+      this.ctx.restore();
+    }
+
+    // 2. Stacked Non-Overlapping Pill Notification Banners
+    if (this.notifications && this.notifications.length > 0) {
+      this.ctx.save();
+      this.ctx.font = '800 14px "Outfit", "Space Grotesk", sans-serif';
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+      for (let i = 0; i < this.notifications.length; i++) {
+        const n = this.notifications[i];
+        const elapsed = n.maxLife - n.life;
+        const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
+        if (alpha <= 0) continue;
+
+        const tw = this.ctx.measureText(n.text).width;
+        const pillW = Math.min(this.width - 24, tw + 26);
+        const pillH = 24;
+        const px = (this.width - pillW) / 2;
+        const cy = n.y !== null ? n.y : ((this.boss ? 124 : 22) + i * 28);
+        const py = cy - pillH / 2;
+
+        this.ctx.save();
+        this.ctx.globalAlpha = alpha;
+        this.drawRoundedRect(this.ctx, px, py, pillW, pillH, pillH / 2);
+        this.ctx.fillStyle = 'rgba(6, 10, 22, 0.90)';
+        this.ctx.fill();
+        this.ctx.lineWidth = 1.5;
+        this.ctx.strokeStyle = n.color;
+        this.ctx.stroke();
+
+        this.ctx.fillStyle = n.color;
+        this.ctx.fillText(n.text, this.width / 2, cy + 0.5);
+        this.ctx.restore();
+      }
+      this.ctx.restore();
+    }
+  }
+
   spawnWave() {
     this.invaders = [];
     this.boss = null;
@@ -345,7 +541,7 @@ class CyberInvaders {
       this.boss = {
         name: bossName,
         x: this.width / 2 - 65,
-        y: 40,
+        y: 48,
         w: 130,
         h: 65,
         vx: 1.5 + (this.level * 0.12),
@@ -489,9 +685,9 @@ class CyberInvaders {
       this.shieldCount--;
       this.invincibleTimer = 40; // 0.6s grace period
       if (this.shieldCount === 1) {
-        this.particles.push({ text: '🛡️ 1 SHIELD REMAINING!', color: '#00f0ff', x: this.player ? this.player.x - 15 : 100, y: this.player ? this.player.y - 20 : 200, vy: -1.5, life: 1.2 });
+        this.addNotification('🛡️ 1 SHIELD REMAINING!', '#00f0ff', 'shield');
       } else {
-        this.particles.push({ text: '🛡️ SHIELD BROKE!', color: '#ff5500', x: this.player ? this.player.x : 100, y: this.player ? this.player.y - 20 : 200, vy: -1.5, life: 1.2 });
+        this.addNotification('🛡️ SHIELD BROKE!', '#ff5500', 'shield');
       }
       if (window.sfx && window.sfx.playExplosion) window.sfx.playExplosion();
       return;
@@ -504,7 +700,7 @@ class CyberInvaders {
 
     // Full weapon reset to Level 1 when losing a heart/life
     this.weaponLevel = 1;
-    this.particles.push({ text: '⚠️ WEAPON RESET TO LVL 1!', color: '#ff0055', x: this.player ? this.player.x - 20 : 100, y: this.player ? this.player.y - 25 : 200, vy: -1.6, life: 1.5 });
+    this.addNotification('⚠️ WEAPON RESET TO LVL 1!', '#ff0055', 'weapon');
 
     if (this.lives <= 0) {
       this.isDying = true;
@@ -524,14 +720,7 @@ class CyberInvaders {
     this.screenShake = 18;
     this.enemyBullets = []; // Vaporize all enemy bullets
 
-    this.particles.push({
-      text: '⚡ HYPER OVERDRIVE ACTIVATED! ⚡',
-      color: '#00f0ff',
-      x: this.player ? this.player.x - 40 : 100,
-      y: this.player ? this.player.y - 40 : 200,
-      vy: -2.2,
-      life: 2.0
-    });
+    this.addNotification('⚡ HYPER OVERDRIVE ACTIVATED!', '#00f0ff', 'overdrive');
 
     if (window.sfx && typeof window.sfx.playLaser === 'function') window.sfx.playLaser();
     // in-game toast removed
@@ -549,13 +738,16 @@ class CyberInvaders {
       if (this.comboTimer <= 0) this.combo = 0;
     }
 
+    // Update Floating Popups & Stacked Notifications (runs during death anim too)
+    this.updateTextEffects();
+
     // Update Death Animation Timer
     if (this.isDying) {
       this.deathTimer--;
       for (let pIdx = this.particles.length - 1; pIdx >= 0; pIdx--) {
         const p = this.particles[pIdx];
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += (p.vx || 0);
+        p.y += (p.vy || 0);
         p.alpha -= 0.02;
         if (p.alpha <= 0) this.particles.splice(pIdx, 1);
       }
@@ -770,30 +962,30 @@ class CyberInvaders {
           }
         } else if (p.type === 'weapon_upgrade') {
           this.weaponLevel = Math.min(4, this.weaponLevel + 1);
-          this.particles.push({ text: `⚡ WEAPON LEVEL ${this.weaponLevel}!`, color: '#00f0ff', x: this.player.x - 10, y: this.player.y - 25, vy: -1.8, life: 1.5 });
+          this.addNotification(`⚡ WEAPON LEVEL ${this.weaponLevel}!`, '#00f0ff', 'weapon');
         } else if (p.type === 'shield') {
           this.shieldCount = Math.min(2, (this.shieldCount || 0) + 1);
           if (this.shieldCount === 2) {
-            this.particles.push({ text: '🛡️🛡️ DOUBLE SHIELD ONLINE!', color: '#bd00ff', x: this.player.x - 25, y: this.player.y - 25, vy: -1.6, life: 1.5 });
+            this.addNotification('🛡️🛡️ DOUBLE SHIELD ONLINE!', '#bd00ff', 'shield');
           } else {
-            this.particles.push({ text: '🛡️ QUANTUM SHIELD!', color: '#00ffff', x: this.player.x - 15, y: this.player.y - 20, vy: -1.5, life: 1.2 });
+            this.addNotification('🛡️ QUANTUM SHIELD!', '#00ffff', 'shield');
           }
         } else if (p.type === 'beam') {
           this.beamTimer = 360;
-          this.particles.push({ text: '⚡ HYPER BEAM READY!', color: '#ffee00', x: this.player.x, y: this.player.y - 20, vy: -1.5, life: 1.2 });
+          this.addNotification('⚡ HYPER BEAM READY!', '#ffee00', 'beam');
         } else if (p.type === 'freeze') {
           this.freezeTimer = 300;
-          this.particles.push({ text: '❄️ CHRONO FREEZE!', color: '#38bdf8', x: this.player.x, y: this.player.y - 20, vy: -1.5, life: 1.2 });
+          this.addNotification('❄️ CHRONO FREEZE!', '#38bdf8', 'freeze');
         } else if (p.type === 'emp') {
           this.triggerEMP();
         } else if (p.type === 'life') {
           this.lives++;
           const livesEl = document.getElementById('invaders-live-lives');
           if (livesEl) livesEl.innerText = this.lives;
-          this.particles.push({ text: '❤️ EXTRA LIFE +1!', color: '#ff0055', x: this.player.x, y: this.player.y - 20, vy: -1.5, life: 1.2 });
+          this.addNotification('❤️ EXTRA LIFE +1!', '#ff0055', 'life');
         } else if (p.type === 'pgt_box') {
           this.bonusTokensCollected = (this.bonusTokensCollected || 0) + 1;
-          this.particles.push({ text: '🪙 +5 PGT VAULT!', color: '#ffd700', x: this.player.x, y: this.player.y - 20, vy: -1.5, life: 1.2 });
+          this.addNotification('🪙 +5 PGT VAULT!', '#ffd700', 'pgt');
         }
 
         this.powerups.splice(i, 1);
@@ -838,7 +1030,7 @@ class CyberInvaders {
         this.boss.isEnraged = true;
         this.boss.vx *= 1.4;
         this.screenShake = 12;
-        this.particles.push({ text: '⚠️ BOSS ENRAGED!', color: '#ff0000', x: this.boss.x + 20, y: this.boss.y - 20, vy: -1.8, life: 1.5 });
+        this.addNotification('🔥 BOSS ENRAGED!', '#ff0055', 'boss_enrage');
       }
 
       // Boss Weapon Attacks
@@ -997,6 +1189,7 @@ class CyberInvaders {
       this.score += 350;
       this.screenShake = 22;
       this.updateLiveScore();
+      this.addNotification(`🏆 ${this.boss.name.toUpperCase()} DEFEATED! +350`, '#ffd700', 'boss_defeat');
 
       this.dropPowerup(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, true, false);
 
@@ -1032,7 +1225,7 @@ class CyberInvaders {
             this.boss.leftWingHp--;
             if (this.boss.leftWingHp <= 0) {
               this.spawnExplosionParticles(bx + 18, by + 30, '#ffaa00', 6);
-              this.particles.push({ text: '💥 LEFT TURRET DESTROYED!', color: '#ffd700', x: bx, y: by - 15, vy: -1.5, life: 1.2 });
+              this.addNotification('💥 LEFT TURRET DESTROYED!', '#ffd700', 'boss_left');
             }
           }
           // Check Right Wing Turret
@@ -1040,7 +1233,7 @@ class CyberInvaders {
             this.boss.rightWingHp--;
             if (this.boss.rightWingHp <= 0) {
               this.spawnExplosionParticles(bx + bw - 18, by + 30, '#ffaa00', 6);
-              this.particles.push({ text: '💥 RIGHT TURRET DESTROYED!', color: '#ffd700', x: bx + bw - 40, y: by - 15, vy: -1.5, life: 1.2 });
+              this.addNotification('💥 RIGHT TURRET DESTROYED!', '#ffd700', 'boss_right');
             }
           }
           // Exposed Core Hit
@@ -1068,6 +1261,7 @@ class CyberInvaders {
           this.score += u.isGolden ? 250 : 75;
           this.overdrive = Math.min(100, this.overdrive + 12);
           this.updateLiveScore();
+          this.addFloatText(u.isGolden ? '🛸 +250' : '🛸 +75', u.x + u.w / 2, u.y + u.h / 2, u.isGolden ? '#ffd700' : '#ff4477', 1.1);
 
           this.dropPowerup(u.x + u.w / 2, u.y + u.h / 2, true, u.isGolden);
           this.ufos.splice(uIdx, 1);
@@ -1113,7 +1307,7 @@ class CyberInvaders {
             // Intercept mid-flight bonus
             if (this.waveEntering) {
               pts += 100;
-              this.particles.push({ text: '🎯 INTERCEPT! +100', color: '#ffd700', x: inv.x, y: inv.y - 12, vy: -1.6, life: 1.2 });
+              this.addFloatText('🎯 INTERCEPT! +100', inv.x + inv.w / 2, inv.y - 6, '#ffd700', 1.05);
             }
 
             this.score += pts;
@@ -1221,7 +1415,7 @@ class CyberInvaders {
   }
 
   triggerEMP() {
-    this.particles.push({ text: '💣 EMP BLAST WAVE!', color: '#ff5500', x: this.player ? this.player.x - 20 : 100, y: this.player ? this.player.y - 30 : 200, vy: -2, life: 1.5 });
+    this.addNotification('💣 EMP BLAST WAVE!', '#ff5500', 'emp');
     if (window.sfx && window.sfx.playExplosion) window.sfx.playExplosion();
     this.screenShake = 18;
     this.enemyBullets = [];
@@ -1246,8 +1440,10 @@ class CyberInvaders {
         totalPoints += pts;
         this.aliensKilled = (this.aliensKilled || 0) + 1;
         this.overdrive = Math.min(100, this.overdrive + (inv.type === 'tank' ? 4.5 : 2.8));
-        // Floating score indicator over each destroyed block
-        this.particles.push({ text: `+${pts}`, color: '#00ffcc', x: inv.x, y: inv.y, vy: -1.4, life: 1.0 });
+        // Floating score indicator over each destroyed block (capped to avoid clutter)
+        if (destroyedCount <= 8) {
+          this.addFloatText(`+${pts}`, inv.x + inv.w / 2, inv.y, '#00ffcc', 0.92);
+        }
         // Splitter Alien Spawns 2 Mini-Drones
         if (inv.type === 'splitter') {
           this.invaders.push({
@@ -1270,7 +1466,7 @@ class CyberInvaders {
       this.score += pts;
       totalPoints += pts;
       this.spawnExplosionParticles(u.x + u.w / 2, u.y + u.h / 2, u.color, 6);
-      this.particles.push({ text: `🛸 UFO DESTROYED! +${pts}`, color: u.isGolden ? '#ffd700' : '#ff0055', x: u.x, y: u.y, vy: -1.5, life: 1.4 });
+      this.addFloatText(`🛸 +${pts}`, u.x + u.w / 2, u.y + u.h / 2, u.isGolden ? '#ffd700' : '#ff0055', 1.1);
       this.dropPowerup(u.x + u.w / 2, u.y + u.h / 2, true, u.isGolden);
       this.ufos.splice(i, 1);
     }
@@ -1279,7 +1475,7 @@ class CyberInvaders {
       const bossDamage = 50;
       this.boss.hp -= bossDamage;
       this.spawnExplosionParticles(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, '#ff5500', 8);
-      this.particles.push({ text: `💥 -${bossDamage} BOSS HP!`, color: '#ff5500', x: this.boss.x + this.boss.w / 2 - 30, y: this.boss.y + 20, vy: -1.5, life: 1.4 });
+      this.addFloatText(`💥 -${bossDamage} HP`, this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2, '#ff5500', 1.15);
       if (this.boss.hp <= 0) {
         this.score += 350;
         totalPoints += 350;
@@ -1288,7 +1484,7 @@ class CyberInvaders {
       }
     }
     if (totalPoints > 0) {
-      this.particles.push({ text: `💣 TOTAL +${totalPoints} PTS!`, color: '#ffee00', x: (this.width / 2) - 50, y: (this.height / 2) - 40, vy: -1.1, life: 1.8 });
+      this.addNotification(`💣 EMP TOTAL +${totalPoints} PTS!`, '#ffee00', 'emp_total');
     }
     this.updateLiveScore();
   }
@@ -1336,6 +1532,8 @@ class CyberInvaders {
     this.missiles = [];
     this.enemyBullets = [];
     this.particles = [];
+    this.notifications = [];
+    this.floatTexts = [];
     this.invaders = [];
     this.powerups = [];
     this.ufos = [];
@@ -1786,7 +1984,7 @@ class CyberInvaders {
       this.ctx.stroke();
 
       if (p.type === 'quantum_relic') {
-        this.ctx.font = 'bold 13px sans-serif';
+        this.ctx.font = 'bold 15px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('🏺', cx, cy);
@@ -1802,65 +2000,69 @@ class CyberInvaders {
 
         // Top Chevron
         this.ctx.beginPath();
-        this.ctx.moveTo(cx, cy - 8);
-        this.ctx.lineTo(cx + 6, cy - 2);
-        this.ctx.lineTo(cx + 3, cy - 2);
-        this.ctx.lineTo(cx, cy - 5);
-        this.ctx.lineTo(cx - 3, cy - 2);
-        this.ctx.lineTo(cx - 6, cy - 2);
+        this.ctx.moveTo(cx, cy - 9);
+        this.ctx.lineTo(cx + 6, cy - 3);
+        this.ctx.lineTo(cx + 3, cy - 3);
+        this.ctx.lineTo(cx, cy - 6);
+        this.ctx.lineTo(cx - 3, cy - 3);
+        this.ctx.lineTo(cx - 6, cy - 3);
         this.ctx.closePath();
         this.ctx.fill();
 
         // Bottom Chevron
         this.ctx.beginPath();
-        this.ctx.moveTo(cx, cy - 2);
-        this.ctx.lineTo(cx + 6, cy + 4);
-        this.ctx.lineTo(cx + 3, cy + 4);
-        this.ctx.lineTo(cx, cy + 1);
-        this.ctx.lineTo(cx - 3, cy + 4);
-        this.ctx.lineTo(cx - 6, cy + 4);
+        this.ctx.moveTo(cx, cy - 3);
+        this.ctx.lineTo(cx + 6, cy + 3);
+        this.ctx.lineTo(cx + 3, cy + 3);
+        this.ctx.lineTo(cx, cy);
+        this.ctx.lineTo(cx - 3, cy + 3);
+        this.ctx.lineTo(cx - 6, cy + 3);
         this.ctx.closePath();
         this.ctx.fill();
 
-        // Bold white label text below
-        this.ctx.font = '900 8px monospace';
-        this.ctx.fillStyle = '#ffffff';
+        // Bold white label text below with dark stroke outline
+        this.ctx.font = '900 10px monospace';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
+        this.ctx.lineJoin = 'round';
+        this.ctx.lineWidth = 2.5;
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.95)';
+        this.ctx.strokeText('GUN UP', cx, cy + 8);
+        this.ctx.fillStyle = '#ffffff';
         this.ctx.fillText('GUN UP', cx, cy + 8);
       } else if (p.type === 'shield') {
         this.ctx.fillStyle = '#00f0ff';
-        this.ctx.font = 'bold 12px sans-serif';
+        this.ctx.font = 'bold 14px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('🛡️', cx, cy);
       } else if (p.type === 'life') {
         this.ctx.fillStyle = '#ff0055';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('❤️', cx, cy);
       } else if (p.type === 'pgt_box') {
         this.ctx.fillStyle = '#ffaa00';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('🪙', cx, cy);
       } else if (p.type === 'emp') {
         this.ctx.fillStyle = '#ff5500';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('💣', cx, cy);
       } else if (p.type === 'beam') {
         this.ctx.fillStyle = '#ffee00';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('⚡', cx, cy);
       } else if (p.type === 'freeze') {
         this.ctx.fillStyle = '#38bdf8';
-        this.ctx.font = 'bold 11px sans-serif';
+        this.ctx.font = 'bold 13px sans-serif';
         this.ctx.textAlign = 'center';
         this.ctx.textBaseline = 'middle';
         this.ctx.fillText('❄️', cx, cy);
@@ -1960,38 +2162,47 @@ class CyberInvaders {
       this.ctx.arc(bx + bw / 2, by + bh / 2, 12, 0, Math.PI * 2);
       this.ctx.fill();
 
-      // Boss Health Bar with Segmented Hull Display
+      // Boss Health Bar with Segmented Hull Display & Name
+      this.ctx.shadowBlur = 0;
       this.ctx.fillStyle = 'rgba(0,0,0,0.75)';
-      this.ctx.fillRect(bx, by - 16, bw, 8);
+      this.ctx.fillRect(bx, by - 15, bw, 10);
       this.ctx.fillStyle = this.boss.isEnraged ? '#ff0000' : '#00f0ff';
       const hpPct = Math.max(0, this.boss.hp / this.boss.maxHp);
-      this.ctx.fillRect(bx, by - 16, bw * hpPct, 8);
+      this.ctx.fillRect(bx, by - 15, bw * hpPct, 10);
       this.ctx.strokeStyle = '#ffffff';
       this.ctx.lineWidth = 1;
-      this.ctx.strokeRect(bx, by - 16, bw, 8);
+      this.ctx.strokeRect(bx, by - 15, bw, 10);
+
+      if (this.boss.name) {
+        const label = this.boss.isEnraged ? `🔥 ${this.boss.name.toUpperCase()}` : this.boss.name.toUpperCase();
+        this.ctx.font = '800 12px "Outfit", "Space Grotesk", sans-serif';
+        const labelW = this.ctx.measureText(label).width;
+        const labelX = Math.max(labelW / 2 + 8, Math.min(this.width - labelW / 2 - 8, bx + bw / 2));
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.lineJoin = 'round';
+        this.ctx.lineWidth = 3.5;
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+        this.ctx.strokeText(label, labelX, by - 24);
+        this.ctx.fillStyle = this.boss.isEnraged ? '#ff4466' : '#ffffff';
+        this.ctx.fillText(label, labelX, by - 24);
+      }
 
       this.ctx.restore();
     }
 
-    // Draw Particles & Floating Text (zero shadowBlur for 60 FPS)
+    // Draw Particles (zero shadowBlur for 60 FPS)
     this.ctx.shadowBlur = 0;
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
       p.x += (p.vx || 0);
       p.y += (p.vy || 0);
-      p.alpha = (p.alpha !== undefined) ? p.alpha - (p.text ? 0.02 : 0.045) : 1.0;
+      p.alpha = (p.alpha !== undefined) ? p.alpha - 0.045 : 1.0;
 
-      if (p.text) {
-        this.ctx.font = 'bold 12px monospace';
-        this.ctx.fillStyle = p.color;
-        this.ctx.globalAlpha = Math.max(0, p.alpha);
-        this.ctx.fillText(p.text, p.x, p.y);
-      } else {
-        this.ctx.fillStyle = p.color;
-        this.ctx.globalAlpha = Math.max(0, p.alpha);
-        const sz = p.size || 2;
-        this.ctx.fillRect(p.x, p.y, sz, sz);
-      }
+      this.ctx.fillStyle = p.color;
+      this.ctx.globalAlpha = Math.max(0, p.alpha);
+      const sz = p.size || 2;
+      this.ctx.fillRect(p.x, p.y, sz, sz);
 
       if (p.alpha <= 0) this.particles.splice(i, 1);
     }
@@ -2001,13 +2212,16 @@ class CyberInvaders {
     // Draw Overdrive Meter HUD (Bottom Screen)
     this.drawOverdriveHud();
 
+    // Draw Floating Score Popups & Stacked Top Notification Banners
+    this.drawTextEffects();
+
     this.ctx.restore();
   }
 
   drawOverdriveHud() {
-    const barWidth = 140;
-    const barHeight = 8;
-    const barX = this.width - barWidth - 14;
+    const barWidth = 176;
+    const barHeight = 10;
+    const barX = this.width - barWidth - 12;
     const barY = this.height - 18;
 
     this.ctx.save();
@@ -2026,10 +2240,17 @@ class CyberInvaders {
     this.ctx.lineWidth = 1;
     this.ctx.strokeRect(barX, barY, barWidth, barHeight);
 
-    this.ctx.font = 'bold 9px monospace';
-    this.ctx.fillStyle = isFull ? '#ffd700' : '#00f0ff';
+    this.ctx.shadowBlur = 0;
+    this.ctx.font = '800 12px "Outfit", monospace';
     this.ctx.textAlign = 'right';
-    this.ctx.fillText(isFull ? '⚡ OVERDRIVE READY (100%)' : `⚡ HYPER ${Math.floor(this.overdrive)}%`, barX + barWidth, barY - 4);
+    this.ctx.textBaseline = 'bottom';
+    this.ctx.lineJoin = 'round';
+    this.ctx.lineWidth = 3;
+    this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
+    const labelText = isFull ? '⚡ OVERDRIVE READY (SPACE)' : `⚡ HYPER ${Math.floor(this.overdrive)}%`;
+    this.ctx.strokeText(labelText, barX + barWidth, barY - 6);
+    this.ctx.fillStyle = isFull ? '#ffd700' : '#00f0ff';
+    this.ctx.fillText(labelText, barX + barWidth, barY - 6);
     this.ctx.restore();
   }
 }
