@@ -650,13 +650,13 @@ export class CyberDefenseEngine {
       2: { hpBase: 1.20,  speedMult: 1.02, spawnInterval: 0.78, name: 'Malware Overclock' },
       3: { hpBase: 1.95,  speedMult: 1.14, spawnInterval: 0.62, name: 'Zero-Day Corruption' },
       4: { hpBase: 3.40,  speedMult: 1.28, spawnInterval: 0.48, name: 'Rootkit Apocalypse' },
-      5: { hpBase: 5.80,  speedMult: 1.42, spawnInterval: 0.36, name: 'APEX SINGULARITY [NIGHTMARE]' }
+      5: { hpBase: 7.60,  speedMult: 1.54, spawnInterval: 0.30, name: 'APEX SINGULARITY [NIGHTMARE]' }
     };
 
     const tierConf = tierConfigs[tier];
-    // Intra-tier progressive ramp (+8% per wave within the tier)
-    const intraRamp = 1 + (waveInTier * 0.08);
-    const hpMult = tierConf.hpBase * intraRamp;
+    // Intra-tier progressive ramp (+8% per wave in Tiers 1-4, +11% in Tier 5; Wave 20 gets +18% peak)
+    const intraRamp = 1 + (waveInTier * (tier === 5 ? 0.11 : 0.08));
+    const hpMult = tierConf.hpBase * intraRamp * (waveNum === 20 ? 1.18 : 1.0);
     const speedMult = tierConf.speedMult + (waveInTier * 0.02);
     this.currentTierConf = tierConf;
     this.currentHpMult = hpMult;
@@ -664,7 +664,7 @@ export class CyberDefenseEngine {
     this.spawnInterval = tierConf.spawnInterval;
 
     // Total creep count scales progressively with wave and tier density
-    const count = 5 + Math.floor(waveNum * 1.6) + (tier >= 5 ? 10 : (tier >= 4 ? 6 : (tier >= 3 ? 3 : 0)));
+    const count = 5 + Math.floor(waveNum * 1.6) + (tier >= 5 ? 14 : (tier >= 4 ? 6 : (tier >= 3 ? 3 : 0)));
 
     // Compose Wave Spawns based on Tier & Wave
     for (let i = 0; i < count; i++) {
@@ -738,8 +738,8 @@ export class CyberDefenseEngine {
 
       // In Wave 25: Insert First Omega Leviathan Titan at 25% of the wave queue!
       if (waveNum === 25 && i === Math.floor(count * 0.25)) {
-        const bossHp = Math.round(1800 * hpMult);
-        const bossShield = Math.round(650 * hpMult);
+        const bossHp = Math.round(2300 * hpMult);
+        const bossShield = Math.round(900 * hpMult);
         this.spawnQueue.push({
           type: 'boss',
           hp: bossHp,
@@ -762,11 +762,11 @@ export class CyberDefenseEngine {
         baseBossHp = 1350;
         baseBossShield = 450;
       } else if (waveNum === 20) {
-        baseBossHp = 1700;
-        baseBossShield = 600;
-      } else if (waveNum === 25) {
-        baseBossHp = 2200;
+        baseBossHp = 2100;
         baseBossShield = 800;
+      } else if (waveNum === 25) {
+        baseBossHp = 2800;
+        baseBossShield = 1100;
       }
 
       const bossHp = Math.round(baseBossHp * hpMult);
@@ -794,7 +794,8 @@ export class CyberDefenseEngine {
         this.spawnQueue.push({ type: 'trojan', hp: Math.round(140 * hpMult), shield: 0, armor: 1, speed: Number((0.82 * speedMult).toFixed(2)) });
       } else if (tier >= 4) {
         // Full battle group for late game (Waves 20 & 25)
-        for (let k = 0; k < 3; k++) {
+        const escortLoops = (tier >= 5) ? 4 : 3;
+        for (let k = 0; k < escortLoops; k++) {
           this.spawnQueue.push({ type: 'trojan', hp: Math.round(140 * hpMult), shield: 0, armor: 2, speed: Number((0.82 * speedMult).toFixed(2)) });
           this.spawnQueue.push({ type: 'specter', hp: Math.round(75 * hpMult), shield: Math.round(85 * hpMult * 1.35), armor: 0, speed: Number((1.30 * speedMult).toFixed(2)) });
           this.spawnQueue.push({ type: 'swarm', hp: Math.round(30 * hpMult), shield: 0, armor: 0, speed: Number((2.10 * speedMult).toFixed(2)) });
@@ -841,7 +842,7 @@ export class CyberDefenseEngine {
     if (spec.bounty !== undefined) {
       finalBounty = spec.bounty;
     } else {
-      const tierBonus = tier - 1;
+      const tierBonus = Math.min(2, tier - 1);
       let baseBounty = 1 + tierBonus; // Standard Drone
       if (spec.type === 'boss') {
         baseBounty = 20 + Math.floor(this.wave * 2.5);
@@ -972,7 +973,7 @@ export class CyberDefenseEngine {
       this.waveActive = false;
       this.screenShake = 0; // Stop any residual shake immediately
       this.score += this.wave * 150;
-      const baseWaveBonus = 35 + (this.wave * 2);
+      const baseWaveBonus = Math.min(65, 35 + (this.wave * 2));
       const waveVariance = 0.92 + Math.random() * 0.16; // +-8% market flux
       const waveBonus = Math.round(baseWaveBonus * waveVariance);
       this.energy += waveBonus;
@@ -1001,9 +1002,9 @@ export class CyberDefenseEngine {
         if (c.pulseTimer <= 0) {
           const isLateTier = this.wave >= 20;
           const isMidTier = this.wave >= 15;
-          const jamInterval = isLateTier ? (8.0 + Math.random() * 2.0) : (isMidTier ? (9.5 + Math.random() * 2.5) : (11.5 + Math.random() * 2.5));
-          const jamRadius = isLateTier ? 130 : (isMidTier ? 110 : 85);
-          const jamDuration = isLateTier ? 1.6 : (isMidTier ? 1.3 : 1.0);
+          const jamInterval = isLateTier ? (7.0 + Math.random() * 1.8) : (isMidTier ? (9.5 + Math.random() * 2.5) : (11.5 + Math.random() * 2.5));
+          const jamRadius = isLateTier ? 145 : (isMidTier ? 110 : 85);
+          const jamDuration = isLateTier ? 2.0 : (isMidTier ? 1.3 : 1.0);
 
           c.pulseTimer = jamInterval;
           this.spawnRing(c.x, c.y, jamRadius, '#ff0055');
