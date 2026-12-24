@@ -10,7 +10,7 @@ export const WALLETCONNECT_PROJECT_ID = "00950c9a536e980dd84dbc015411baa7";
 export const ADMIN_WALLET_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // Master Admin Wallet
 export const VAULT_RECEIVER_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // 50% Treasury Pool (Master Admin)
 export const BURN_RECEIVER_ADDRESS = "0x000000000000000000000000000000000000dEaD"; // 50% Deflationary Burn
-export const APP_VERSION = "1.6.126"; // Fix mobile Transaction History modal height collapse and 2-line card layout
+export const APP_VERSION = "1.6.127"; // Add custom neon game icons to Dashboard game cards and Weekly Spotlight
 
 // Unified High-Reliability Polygon Public JSON-RPC Endpoints (CORS-friendly, zero API key required)
 export const POLYGON_PUBLIC_RPCS = [
