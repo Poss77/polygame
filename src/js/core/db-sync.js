@@ -2118,6 +2118,38 @@ const SPOTLIGHT_GAME_ICONS = {
   bubble: `<svg viewBox="0 0 64 64" width="54" height="54" fill="none"><circle cx="24" cy="24" r="12.5" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2.2"/><path d="M18 19 A7 7 0 0 1 25 15" stroke="#ffe4e6" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><circle cx="46" cy="29" r="8.5" fill="rgba(0,240,255,0.2)" stroke="#00f0ff" stroke-width="2"/><circle cx="15" cy="44" r="5" fill="rgba(168,85,247,0.25)" stroke="#c084fc" stroke-width="1.8"/><path d="M35 55 V26" stroke="#2ee59d" stroke-width="2.6" stroke-linecap="round"/><path d="M29 22 L35 12 L41 22" fill="rgba(46,229,157,0.25)" stroke="#2ee59d" stroke-width="2.2" stroke-linejoin="round"/></svg>`
 };
 
+function formatNextWeeklyResetUtc() {
+  const now = new Date();
+  const day = now.getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const daysUntilMon = day === 0 ? 1 : (8 - day);
+  const nextReset = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + daysUntilMon,
+    0, 0, 0, 0
+  );
+  const diffMs = Math.max(0, nextReset - now.getTime());
+  const totalMins = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMins / 1440);
+  const hours = Math.floor((totalMins % 1440) / 60);
+  const mins = totalMins % 60;
+  if (days > 0) return `${days}d ${hours}h ${mins}m`;
+  return `${hours}h ${mins}m`;
+}
+
+function updateSpotlightResetTimer() {
+  if (typeof document === 'undefined') return;
+  const resetEl = document.getElementById('spotlight-reset-val');
+  if (!resetEl) return;
+  resetEl.textContent = formatNextWeeklyResetUtc();
+  if (typeof window !== 'undefined' && !window._spotlightResetInterval) {
+    window._spotlightResetInterval = setInterval(() => {
+      const el = document.getElementById('spotlight-reset-val');
+      if (el) el.textContent = formatNextWeeklyResetUtc();
+    }, 60000);
+  }
+}
+
 export async function renderDashboardSpotlight(forceLeaderRefresh = false) {
   if (typeof document === 'undefined') return;
   const cardEl = document.getElementById('dashboard-featured-spotlight');
@@ -2167,6 +2199,8 @@ export async function renderDashboardSpotlight(forceLeaderRefresh = false) {
     launchBtn.textContent = `Launch ${game.title} →`;
     launchBtn.setAttribute('onclick', `switchGameModeView('${game.modeView}')`);
   }
+
+  updateSpotlightResetTimer();
 
   if (!leaderEl) return;
 

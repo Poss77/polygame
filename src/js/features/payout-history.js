@@ -20,6 +20,39 @@ let _lastRows = [];
 let _lastFilterLoaded = '';
 let _lastPageLoaded = 0;
 
+function updateHomepagePayoutPill(summary) {
+  if (typeof document === 'undefined' || !summary) return;
+  const totalPayouts = Number(summary.total_payouts || 0);
+  if (totalPayouts <= 0) return;
+
+  const labelEl = document.getElementById('homepage-tx-history-label');
+  if (labelEl) {
+    labelEl.textContent = `🧾 ${totalPayouts.toLocaleString()} Verified Payout${totalPayouts === 1 ? '' : 's'}`;
+  }
+  const btnEl = document.getElementById('btn-homepage-tx-history');
+  if (btnEl) {
+    const totalPgt = Number(summary.total_pgt_withdrawn || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    const totalPol = Number(summary.total_pol_withdrawn || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    btnEl.title = `${totalPayouts.toLocaleString()} verified payouts · ${totalPgt} PGT & ${totalPol} POL paid on Polygon — click to verify on PolygonScan`;
+  }
+}
+
+export async function hydrateHomepagePayoutPill() {
+  try {
+    const client = supabase || window.supabaseClient || window.supabase;
+    if (!client || typeof client.rpc !== 'function') return;
+    if (!document.getElementById('btn-homepage-tx-history')) return;
+    const { data, error } = await client.rpc('get_public_withdrawal_history', {
+      p_currency: 'ALL',
+      p_limit: 1,
+      p_offset: 0
+    });
+    if (!error && data && data.success && data.summary) {
+      updateHomepagePayoutPill(data.summary);
+    }
+  } catch (_) {}
+}
+
 function formatUtcTimestamp(isoStr) {
   if (!isoStr) return '--';
   try {
@@ -219,6 +252,7 @@ export async function loadPayoutHistory(page = 1, force = false) {
     _lastPageLoaded = targetPage;
     _lastLoadedAt = Date.now();
 
+    updateHomepagePayoutPill(_lastSummary);
     renderSummary(_lastSummary);
     renderFilters();
     renderTable(_lastRows);
@@ -267,4 +301,14 @@ if (typeof window !== 'undefined') {
   window.changePayoutHistoryPage = changePayoutHistoryPage;
   window.refreshPayoutHistory = refreshPayoutHistory;
   window.closePayoutHistoryModal = () => closeModal('payout-history');
+  window.hydrateHomepagePayoutPill = hydrateHomepagePayoutPill;
+  // Non-blocking homepage pill counter hydration after initial paint
+  if (typeof document !== 'undefined') {
+    const scheduleHydrate = () => setTimeout(hydrateHomepagePayoutPill, 600);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scheduleHydrate, { once: true });
+    } else {
+      scheduleHydrate();
+    }
+  }
 }

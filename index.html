@@ -235,6 +235,7 @@
   <meta name="author" content="Polygon Gaming Team">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://polygongaming.io/">
+  <link rel="alternate" type="text/plain" title="Polygon Gaming AI Knowledge Base" href="/llms.txt">
 
   <!-- Progressive Web App (PWA) Manifest & Standalone iOS Support -->
   <link rel="manifest" href="manifest.json">
@@ -297,7 +298,10 @@
       "sameAs": [
         "https://x.com/PossCrypto",
         "https://discord.com/invite/bdeK7Kv8Y2",
-        "https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209"
+        "https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209",
+        "https://opensea.io/collection/polygame-starship-fleet",
+        "https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137",
+        "https://dexscreener.com/polygon/0xD29d804Ea2728e779243e842Ea2BfefC6f250A80"
       ]
     },
     {
@@ -334,6 +338,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Utility NFTs purchased in the NFT Marketplace grant permanent passive multipliers on Faucet claims (+10% to +100%), Arcade Game high scores, and referral rewards."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Polygon Gaming legit and how can I verify payouts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Polygon Gaming (polygongaming.io) is non-custodial, uses 4 deployed smart contracts on Polygon PoS (Chain ID 137), maintains a public QuickSwap PGT/WPOL liquidity pool, and publishes an anonymized live Transaction History ledger on the homepage with direct PolygonScan links for every completed payout."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to deposit money or own crypto to play Polygon Gaming?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No deposit is required. Players can sign in with Google or a Web3 wallet, claim the free 24h PGT faucet, play all 10 Earn Arcade games, Daily Wordle/Sudoku, and PolySpace mining missions completely free, and withdraw earned PGT straight to Polygon."
           }
         }
       ]
@@ -538,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.127">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.128">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -749,7 +769,7 @@ twq('config','ri5fg');
               <h1>Arcade games that pay real PGT. Zero deposit.</h1>
               <button type="button" id="btn-homepage-tx-history" class="hero-tx-history-link" onclick="window.openPayoutHistoryModal && window.openPayoutHistoryModal()" title="View verified on-chain POL &amp; PGT withdrawal history on PolygonScan">
                 <span class="live-dot"></span>
-                <span>🧾 Transaction History</span>
+                <span id="homepage-tx-history-label">🧾 Transaction History</span>
                 <span aria-hidden="true">↗</span>
               </button>
             </div>
@@ -812,6 +832,10 @@ twq('config','ri5fg');
             <div class="spotlight-row">
               <span>Spotlight Boost</span>
               <strong id="spotlight-bonus-val" style="color: #00ff88;">+10% PGT (1.10x)</strong>
+            </div>
+            <div class="spotlight-row">
+              <span>Weekly Reset</span>
+              <strong id="spotlight-reset-val" style="color: var(--gold);">--d --h</strong>
             </div>
             <button class="btn-secondary" id="spotlight-launch-btn" onclick="switchGameModeView('bubble')" style="width: 100%;">Launch Cyber Bubble →</button>
           </div>
@@ -1545,49 +1569,49 @@ twq('config','ri5fg');
 
           <div class="card nft-card" data-game-key="astrododge" onclick="switchGameModeView('arcade')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M12 12h.01M16 10h.01M16 14h.01M6 12h4M8 10v4"></path></svg>
+            <div class="arcade-card-icon-badge icon-astrododge" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><polygon points="10,19 16,15 21,20 17,26 11,24" fill="rgba(148,163,184,0.2)" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/><polygon points="46,16 53,14 57,21 51,26 45,22" fill="rgba(0,240,255,0.16)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/><path d="M27 44 L32 58 L37 44 Z" fill="rgba(0,240,255,0.35)" stroke="#00f0ff" stroke-width="1.4" stroke-linejoin="round"/><path d="M30 44 L32 52 L34 44 Z" fill="#2ee59d"/><path d="M32 11 L49 44 L38 40 L32 45 L26 40 L15 44 Z" fill="rgba(14,34,62,0.9)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><ellipse cx="32" cy="27" rx="3.4" ry="6.2" fill="rgba(46,229,157,0.75)" stroke="#e0f2fe" stroke-width="1.2"/></svg></div>
             <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Astro-Dodge</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Dodge mines, grab shards!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Astro Relics</span>
           </div>
           <div class="card nft-card" data-game-key="invaders" onclick="switchGameModeView('invaders')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><polygon points="12 2 2 22 12 17 22 22 12 2"></polygon></svg>
+            <div class="arcade-card-icon-badge icon-invaders" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M18 22 H46 V34 H40 V40 H34 V34 H30 V40 H24 V34 H18 Z" fill="rgba(0,240,255,0.22)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><path d="M22 14 L26 22 M42 14 L38 22 M12 26 L18 28 M52 26 L46 28" stroke="#2ee59d" stroke-width="2.2" stroke-linecap="round"/><rect x="24" y="26" width="5" height="5" rx="1" fill="#f5b942"/><rect x="35" y="26" width="5" height="5" rx="1" fill="#f5b942"/><path d="M32 44 V54 M26 54 H38" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/></svg></div>
             <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Invaders</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Blast neon aliens!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Invader Relics</span>
           </div>
           <div class="card nft-card" data-game-key="drift" onclick="switchGameModeView('drift')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="16.5" r="2.5"></circle><circle cx="18.5" cy="16.5" r="2.5"></circle></svg>
+            <div class="arcade-card-icon-badge icon-drift" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M8 50 L24 22 M56 50 L40 22" stroke="rgba(244,114,182,0.45)" stroke-width="1.6" stroke-linecap="round"/><path d="M14 42 L20 26 L44 26 L50 42 Z" fill="rgba(46,229,157,0.18)" stroke="#2ee59d" stroke-width="2" stroke-linejoin="round"/><path d="M12 42 H52 V49 H12 Z" fill="rgba(0,240,255,0.18)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="45.5" r="2.2" fill="#f472b6"/><circle cx="44" cy="45.5" r="2.2" fill="#f472b6"/><path d="M22 33 H42" stroke="#f5b942" stroke-width="1.8" stroke-linecap="round"/></svg></div>
             <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber Drift</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Synthwave 3D racer!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Drift Relics</span>
           </div>
           <div class="card nft-card" data-game-key="stacker" onclick="switchGameModeView('stacker')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(245, 185, 66, 0.32);">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-warning)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="4" y="16" width="16" height="5" rx="1"></rect><rect x="6" y="10" width="12" height="5" rx="1"></rect><rect x="8" y="4" width="8" height="5" rx="1"></rect><line x1="12" y1="1" x2="12" y2="4"></line></svg>
+            <div class="arcade-card-icon-badge icon-stacker" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="42" width="40" height="10" rx="2" fill="rgba(245,185,66,0.22)" stroke="#f5b942" stroke-width="2"/><rect x="17" y="30" width="30" height="10" rx="2" fill="rgba(0,240,255,0.22)" stroke="#00f0ff" stroke-width="2"/><rect x="22" y="18" width="20" height="10" rx="2" fill="rgba(46,229,157,0.25)" stroke="#2ee59d" stroke-width="2"/><path d="M32 6 V18 M25 11 H39" stroke="#f5b942" stroke-width="2" stroke-linecap="round"/></svg></div>
             <h3 style="color:var(--color-warning); margin-bottom:0.3rem;">Cyber Stacker</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Stack the tallest neon tower!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Stacker Relics</span>
           </div>
           <div class="card nft-card" data-game-key="skeet" onclick="switchGameModeView('skeet')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line><circle cx="12" cy="12" r="3"></circle></svg>
+            <div class="arcade-card-icon-badge icon-skeet" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" stroke="#00f0ff" stroke-width="2" opacity="0.8"/><circle cx="32" cy="32" r="11" fill="rgba(46,229,157,0.16)" stroke="#2ee59d" stroke-width="1.8"/><circle cx="32" cy="32" r="3" fill="#fb7185"/><path d="M32 6 V16 M32 48 V58 M6 32 H16 M48 32 H58" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
             <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber Skeet</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Infinite shooter & gyro aim!</p>
             <span style="font-size:0.72rem; color:var(--color-success); font-weight:700;">❤️ 3 Lives • Up to 10x Combo</span>
           </div>
           <div class="card nft-card" data-game-key="defense" id="game-card-defense" onclick="switchGameModeView('defense')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+            <div class="arcade-card-icon-badge icon-defense" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 8 L52 16 V32 C52 44 43 52 32 57 C21 52 12 44 12 32 V16 Z" fill="rgba(0,240,255,0.16)" stroke="#00f0ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 16 L44 21 V32 C44 39.5 39 45 32 49 C25 45 20 39.5 20 32 V21 Z" fill="rgba(46,229,157,0.18)" stroke="#2ee59d" stroke-width="1.5"/><circle cx="32" cy="32" r="5" fill="#2ee59d"/></svg></div>
             <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Defense</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">2D Tactical Neon Tower Defense!</p>
             <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">🛡️ 4 Turrets • Upgrade & Protect Core</span>
           </div>
           <div class="card nft-card" data-game-key="runner" id="game-card-runner" onclick="switchGameModeView('runner')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <div class="arcade-card-icon-badge icon-runner" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M6 52 L24 38 M58 52 L40 38" stroke="rgba(244,114,182,0.5)" stroke-width="1.6" stroke-linecap="round"/><path d="M32 54 L32 39" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M9 22 H21 M6 29 H17 M12 36 H20" stroke="#00f0ff" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/><rect x="38" y="34" width="17" height="4" rx="2" fill="rgba(244,63,94,0.35)" stroke="#fb7185" stroke-width="1.5"/><circle cx="33" cy="14" r="4.2" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/><path d="M32 19 L27 29 L36 30 L42 24" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29 L20 35 L16 32" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="17" r="4" fill="rgba(245,185,66,0.25)" stroke="#f5b942" stroke-width="1.6"/></svg></div>
             <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Runner</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">High-speed 3D cyber parkour!</p>
             <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">⚡ 3 Lanes • Jump & Slide • High Velocity</span>
@@ -1595,7 +1619,7 @@ twq('config','ri5fg');
 
           <div class="card nft-card" data-game-key="bubble" id="game-card-bubble" onclick="switchGameModeView('bubble')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(244, 63, 94, 0.35);">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="#f43f5e" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="10" cy="10" r="6"/><circle cx="17" cy="16" r="3.5" stroke="var(--accent)"/><path d="M12 21V15M10 17l2-2 2 2" stroke="var(--accent)"/></svg>
+            <div class="arcade-card-icon-badge icon-bubble" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="24" cy="24" r="12.5" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2.2"/><path d="M18 19 A7 7 0 0 1 25 15" stroke="#ffe4e6" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><circle cx="46" cy="29" r="8.5" fill="rgba(0,240,255,0.2)" stroke="#00f0ff" stroke-width="2"/><circle cx="15" cy="44" r="5" fill="rgba(168,85,247,0.25)" stroke="#c084fc" stroke-width="1.8"/><path d="M35 55 V26" stroke="#2ee59d" stroke-width="2.6" stroke-linecap="round"/><path d="M29 22 L35 12 L41 22" fill="rgba(46,229,157,0.25)" stroke="#2ee59d" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
             <h3 style="color:#fb7185; margin-bottom:0.3rem;">Cyber Bubble</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Split bouncing plasma spheres with vertical arrows!</p>
             <span style="font-size:0.72rem; color:var(--accent); font-weight:700;">🫧 5 Ball Sizes • Escalating Swarms • Power-Ups</span>
@@ -1613,7 +1637,7 @@ twq('config','ri5fg');
 
           <div class="card nft-card" data-game-key="q2048" id="game-card-q2048" onclick="switchGameModeView('q2048')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <div class="arcade-card-icon-badge icon-q2048" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="19" height="19" rx="4" fill="rgba(0,240,255,0.2)" stroke="#00f0ff" stroke-width="2"/><rect x="35" y="10" width="19" height="19" rx="4" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" stroke-width="2"/><rect x="10" y="35" width="19" height="19" rx="4" fill="rgba(46,229,157,0.2)" stroke="#2ee59d" stroke-width="2"/><rect x="35" y="35" width="19" height="19" rx="4" fill="rgba(245,185,66,0.28)" stroke="#f5b942" stroke-width="2.2"/><path d="M29 19.5 H35 M44.5 29 V35" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/></svg></div>
             <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber 2048</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Quantum tile merge challenge!</p>
             <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🧩 Merge to 2048 • Milestone PGT Rewards</span>
@@ -1621,7 +1645,7 @@ twq('config','ri5fg');
 
           <div class="card nft-card" data-game-key="tetris" id="game-card-tetris" onclick="switchGameModeView('tetris')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(139, 92, 246, 0.35);">
             <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-            <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--brand)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><path d="M4 4h4v4H4zM8 4h4v4H8zM12 4h4v4h-4zM8 8h4v4H8z"/></svg>
+            <div class="arcade-card-icon-badge icon-tetris" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="18" width="13" height="13" rx="2" fill="rgba(167,139,250,0.3)" stroke="#c4b5fd" stroke-width="2"/><rect x="25.5" y="18" width="13" height="13" rx="2" fill="rgba(167,139,250,0.3)" stroke="#c4b5fd" stroke-width="2"/><rect x="39" y="18" width="13" height="13" rx="2" fill="rgba(167,139,250,0.3)" stroke="#c4b5fd" stroke-width="2"/><rect x="25.5" y="31.5" width="13" height="13" rx="2" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/><rect x="12" y="45" width="13" height="9" rx="2" fill="rgba(46,229,157,0.26)" stroke="#2ee59d" stroke-width="1.8"/><rect x="39" y="45" width="13" height="9" rx="2" fill="rgba(245,185,66,0.26)" stroke="#f5b942" stroke-width="1.8"/></svg></div>
             <h3 style="color:#c4b5fd; margin-bottom:0.3rem;">Cyber Tetris</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Neon falling-block matrix puzzle!</p>
             <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">⚡ 7-Bag SRS • Exponential Gravity • 3-Min Surge</span>
@@ -5146,6 +5170,7 @@ twq('config','ri5fg');
           <a href="faucet.html">24h PGT Faucet</a>
           <a href="arcade-games.html">Play-to-Earn Arcade</a>
           <a href="polyspace.html">PolySpace Strategy</a>
+          <a href="faq.html">FAQ &amp; Proof</a>
           <a href="whitepaper.html" target="_blank">Whitepaper</a>
           <a href="privacy.html" target="_blank">Privacy Policy</a>
           <a href="terms.html" target="_blank">Terms of Service</a>
@@ -5159,7 +5184,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.127</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.128</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5872,7 +5897,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.127"></script>
+  <script type="module" src="src/js/app.js?v=1.6.128"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

@@ -1,37 +1,55 @@
-# Polygon Gaming (PGT) - Complete AI Knowledge Base
+# Polygon Gaming (polygongaming.io) — Complete AI Knowledge Base
 
-> Polygon Gaming (https://polygongaming.io/) is an all-in-one free-to-play Web3 Play-to-Earn gaming ecosystem on Polygon PoS (zero deposit required).
+> Polygon Gaming (https://polygongaming.io/) is an independent, free-to-play Web3 Play-to-Earn gaming ecosystem on Polygon PoS (Chain ID 137) with zero deposit required, non-custodial wallet support, and a live public PolygonScan-verified withdrawal ledger. Not affiliated with Polygon Labs.
 
 ## 1. Tokenomics & Smart Contracts (Polygon Mainnet, Chain ID 137)
 - **Token Name**: Polygon Gaming Token (PGT)
 - **PGT Contract Address**: `0x701100D19b1a93672cfe7291EA455b4220631209`
 - **Utility NFTs Contract**: `0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8`
-- **Quantum Relics Contract**: `0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e`
-- **PolySpace Starships Contract**: `0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99`
+- **Quantum Relics Contract (S1 & S2)**: `0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e`
+- **PolySpace Procedural Starships Contract (PGSHIP)**: `0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99`
+- **QuickSwap V3 PGT/WPOL Liquidity Pool**: `0xD29d804Ea2728e779243e842Ea2BfefC6f250A80`
 - **Total Max Supply**: 1,000,000,000 PGT (1 Billion)
-  - 70% (700M) - Players & Play-to-Earn Rewards
-  - 10% (100M) - Publicity & Ecosystem Growth
-  - 10% (100M) - Developer Treasury
-  - 10% (100M) - Liquidity Pools
+  - 70% (700M) — Players & Play-to-Earn Rewards
+  - 10% (100M) — Publicity & Ecosystem Growth
+  - 10% (100M) — Developer Treasury
+  - 10% (100M) — Liquidity Pools
 
-## 2. Gameplay Features
+## 2. Trust, Security & On-Chain Verification
+- **Zero Deposit Required**: Players can sign in with Google or an EVM Web3 wallet, claim the 24h faucet and 5 Free Welcome Bonus Wheel spins, play all 10 Earn Arcade games, Daily Puzzles, and PolySpace mining missions without depositing any funds.
+- **Non-Custodial Architecture**: Never requests private keys or seed phrases; external wallet custody always remains with the player.
+- **Live Public Payout Ledger**: Directly accessible from the homepage of https://polygongaming.io/ (anonymized — zero usernames, player IDs, or wallet addresses shown) listing completed PGT and POL payouts with 1-click PolygonScan transaction verification links.
+- **Anti-Cheat & Fair Play**: All RNG, game payouts, faucet claims, and leaderboards execute server-side in PostgreSQL `SECURITY DEFINER` RPCs and Supabase Edge Functions. Protected by database-level anti-cheat triggers blocking direct balance tampering, Cloudflare Turnstile verification, telemetry validation, single-account IP monitoring, and a 7-day withdrawal quarantine for new accounts.
+
+## 3. Gameplay Features
 - **Play-to-Earn Arcade (10 Skill Games + Weekly Featured Spotlight)**:
   - **Astro-Dodge**, **Cyber Invaders**, **Cyber Drift**, **Cyber Stacker**, **Cyber Skeet**, **Cyber Defense**, **Cyber Runner**, **Cyber 2048**, **Cyber Tetris**, and **Cyber Bubble**.
   - **Weekly Featured Game**: Automatically rotates every Monday at 00:00 UTC and awards an extra **+10% PGT (1.10x)** on every run.
-  - **75/25 Dual Leaderboards**: Every game runs weekly Best Run and cumulative Weekly Total PGT pools.
+  - **75/25 Dual Leaderboards**: Every game runs weekly Best Run and cumulative Weekly Total PGT prize pools.
 - **Daily Puzzles & Provably Fair Games**:
   - **Daily Puzzles**: Daily Cyber Wordle & Daily Cyber Sudoku (Easy/Medium/Hard).
   - **Wager Games**: Cyber Roshambo, Lucky Spinner, Neon Plinko, Cyber-Crash, and Cyber Mines.
 - **PolySpace 2D/3D Fleet & Galaxy Strategy**:
   - Launch mining expeditions across 6 planets, refine Iron/Titanium/Quantum ores at Forge Prime, trade on Bazaar Moon, stake PGT & ores at Vault Citadel, battle 50 3D Solar System missions, fight 60s PvP Tactical Duels, and raid the Quantum Leviathan World Boss & Weekly Black Hole Rift.
+- **Procedural Starship NFTs (PGSHIP)**:
+  - 36,000+ unique on-chain 6-layer DNA builds across Rare (1.1x), Epic (1.2x), Legendary (1.3x), and Mythic (1.5x) tiers with post-mint forging/reveal preview and up to 2.25x Tier 3+ Astro-Dodge earn multipliers.
+  - Deflationary upgrade model: combat module upgrades atomically burn **10% PGT** and route 90% to Treasury on-chain.
 - **Quantum Relics (Season 1 & Season 2) & Utility NFTs**:
   - 35 collectible Relics (17 Season 1 + 18 Season 2) plus permanent Utility NFT multipliers and 1/3/5-Year Loyalty Member NFTs.
 - **24h PGT Faucet & Staking Vault**: Daily faucet claims (with Turnstile anti-bot protection, Streak Wheel, and VIP 2x boost) plus flexible Vault Staking APY pools.
-- **4-Tier Referral Network**: Earn 10% (L1), 5% (L2), 2% (L3), 1% (L4) across downline PGT earnings (doubled with VIP) plus 10% instant POL commissions on L1 Utility NFT purchases.
+- **4-Tier Referral Network**: Earn 10% (Tier 1), 5% (Tier 2), 2% (Tier 3), and 1% (Tier 4) across downline PGT earnings (doubled with VIP) plus **10% instant POL commissions** on direct Tier 1 Utility NFT and Referral Shop purchases.
 
-## 3. Official Links & Support
+## 4. Official Links & Support
 - Website: https://polygongaming.io/
+- FAQ, Legitimacy & On-Chain Proof: https://polygongaming.io/faq.html
+- Official Whitepaper: https://polygongaming.io/whitepaper.html
+- 24h PGT Faucet Guide: https://polygongaming.io/faucet.html
+- 10 Play-to-Earn Arcade Games: https://polygongaming.io/arcade-games.html
+- PolySpace 2D/3D Mining & Strategy: https://polygongaming.io/polyspace.html
+- PolygonScan PGT Token: https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209
+- Trade PGT on QuickSwap: https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137
+- DexScreener PGT/WPOL Chart: https://dexscreener.com/polygon/0xD29d804Ea2728e779243e842Ea2BfefC6f250A80
+- Starship Fleet on OpenSea: https://opensea.io/collection/polygame-starship-fleet
 - Official X: https://x.com/PossCrypto
-- PolygonScan Token: https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209
 - Discord: https://discord.gg/bdeK7Kv8Y2
 - Contact Page: https://polygongaming.io/contact.html

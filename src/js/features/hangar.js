@@ -5,6 +5,7 @@
 // ==============================================================================
 
 import { triggerToast, openModal, closeModal, escapeHtml } from '../core/ui.js';
+import { getReferralShareUrl } from '../utils/social-share.js';
 import { STARSHIP_CONTRACT_ADDRESS, TOKEN_CONTRACT_ADDRESS, ADMIN_WALLET_ADDRESS, POLYGON_PUBLIC_RPCS, setRealSigner, setWeb3Provider } from '../core/config.js';
 
 // --- ALPHA AUTHORIZED IDENTIFIERS ---
@@ -1296,6 +1297,28 @@ export function showMintReveal(ship, txHash = null) {
   renderHangarModalUI();
 }
 
+export function shareMintedStarshipOnX() {
+  const ship = (mintRevealState && mintRevealState.ship) ? mintRevealState.ship : getActivePreviewShip();
+  if (!ship || !ship.dna) {
+    triggerToast('No starship selected to share.', 'warning');
+    return;
+  }
+  const rarity = getStarshipRarity(ship.dna);
+  const baseMult = Number(rarity.baseEarnMultiplier || 1.1);
+  const t3Mult = parseFloat((baseMult * 1.5).toFixed(2));
+  const refUrl = (typeof getReferralShareUrl === 'function') ? getReferralShareUrl() : 'https://polygongaming.io/';
+  const openSeaLine = (!ship.isDemo && ship.tokenId > 0 && STARSHIP_CONTRACT_ADDRESS)
+    ? `\n⛵ OpenSea: https://opensea.io/assets/matic/${STARSHIP_CONTRACT_ADDRESS}/${ship.tokenId}`
+    : '';
+  const tweetText =
+    `Just minted a ${rarity.badge} Starship (${rarity.score}/100) on @PossCrypto's Polygon Gaming! 🚀✨\n` +
+    `🛸 ${ship.name} · ⚡ ${baseMult.toFixed(2)}x PGT Boost (up to ${t3Mult.toFixed(2)}x at Tier 3!)${openSeaLine}\n` +
+    `Play & mint yours: ${refUrl}\n#PolygonGaming #Web3Gaming #Polygon #NFT`;
+
+  const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+  window.open(intentUrl, '_blank', 'noopener,noreferrer');
+}
+
 export function dismissMintReveal(equipShip = false) {
   const revealedShip = mintRevealState?.ship || null;
   mintRevealState = null;
@@ -1629,6 +1652,9 @@ function renderHangarModalUI() {
             `}
             <button onclick="window.PolyHangar.mintNewStarship()" style="flex: 1; min-width: 165px; padding: 0.7rem 0.8rem; font-size: 0.82rem; font-weight: 800; border-radius: 8px; border: 1px dashed #00ff88; background: rgba(0, 255, 136, 0.1); color: #00ff88; cursor: pointer;">
               ➕ Mint Another (2.0 POL)
+            </button>
+            <button onclick="window.PolyHangar.shareMintedStarshipOnX()" style="flex: 0.85; min-width: 135px; padding: 0.7rem 0.8rem; font-size: 0.82rem; font-weight: 800; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer;" title="Share your newly minted Starship on X (with your referral link)">
+              𝕏 Share Mint
             </button>
           </div>
         </div>
@@ -2532,6 +2558,7 @@ window.PolyHangar = {
   mintNewStarship,
   showMintReveal,
   dismissMintReveal,
+  shareMintedStarshipOnX,
   clearFleet: clearHangarFleet,
   formatCanonicalShipName,
   upgradeSkill,
