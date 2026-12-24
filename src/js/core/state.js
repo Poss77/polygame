@@ -1637,10 +1637,18 @@ export class PolyState {
     if (dashRefAuth) dashRefAuth.style.display = isConn ? 'flex' : 'none';
     if (dashRefGuest) dashRefGuest.style.display = isConn ? 'none' : 'flex';
 
+    const heroCopyRefBtn = document.getElementById('btn-hero-copy-ref');
+    if (heroCopyRefBtn) heroCopyRefBtn.style.display = isConn ? 'inline-flex' : 'none';
+
+    const profileQuickCopyRefBtn = document.getElementById('btn-profile-quick-copy-ref');
+    if (profileQuickCopyRefBtn) profileQuickCopyRefBtn.style.display = isConn ? 'inline-flex' : 'none';
+
     const dashRef = document.getElementById('dashboard-ref-link');
     if (dashRef && isConn) {
       dashRef.value = `${cleanBaseUrl}?ref=${this.state.referralCode}`;
     }
+
+    this.updateQuickStartStrip();
     
     const l1 = document.getElementById('ref-level-1-count');
     const l2 = document.getElementById('ref-level-2-count');
@@ -1758,6 +1766,86 @@ export class PolyState {
     }
   }
 
+  updateQuickStartStrip() {
+    const strip = document.getElementById('dashboard-quickstart-strip');
+    if (!strip) return;
+
+    let dismissed = false;
+    let dailyLocalDone = false;
+    let refCopied = false;
+    try {
+      dismissed = localStorage.getItem('pg_quickstart_dismissed') === '1';
+      dailyLocalDone = localStorage.getItem('pg_qs_daily_done') === '1';
+      refCopied = localStorage.getItem('pg_qs_ref_copied') === '1';
+    } catch (_) {}
+
+    if (!this.isPlayerConnected() || dismissed) {
+      strip.style.display = 'none';
+      return;
+    }
+
+    const st = this.state || {};
+    const cachedHub = (typeof window !== 'undefined' && typeof window.getCachedDailyHubStatus === 'function')
+      ? window.getCachedDailyHubStatus()
+      : null;
+
+    const faucetDone = Boolean(st.lastClaimTime);
+    const arcadeDone = Boolean(
+      (st.weeklyGamesPlayed || 0) > 0 ||
+      (st.questGamesPlayed || 0) > 0 ||
+      (st.highScore || 0) > 0 ||
+      (st.invadersHighScore || 0) > 0 ||
+      (st.driftHighScore || 0) > 0 ||
+      (st.runnerHighScore || 0) > 0 ||
+      (st.bubbleHighScore || 0) > 0 ||
+      (st.stackerHighScore || 0) > 0 ||
+      (st.skeetHighScore || 0) > 0 ||
+      (st.defenseHighScore || 0) > 0 ||
+      (st.q2048HighScore || 0) > 0 ||
+      (st.tetrisHighScore || 0) > 0
+    );
+    const dailyDone = Boolean(
+      (cachedHub && ((cachedHub.wordle && (cachedHub.wordle.is_solved || cachedHub.wordle.claimed)) || (cachedHub.sudoku && cachedHub.sudoku.is_completed))) ||
+      (st.dailyLogicStreak || 0) > 0 ||
+      dailyLocalDone
+    );
+    const hasLinkedWallet = Boolean(
+      st.linkedWalletAddress &&
+      /^0x[a-fA-F0-9]{40}$/.test(st.linkedWalletAddress) &&
+      !st.linkedWalletAddress.startsWith('0xpgt') &&
+      !st.linkedWalletAddress.startsWith('0xg')
+    );
+    const walletOrRefDone = hasLinkedWallet || refCopied;
+
+    const steps = [
+      ['qs-step-faucet', faucetDone],
+      ['qs-step-arcade', arcadeDone],
+      ['qs-step-daily', dailyDone],
+      ['qs-step-wallet', walletOrRefDone]
+    ];
+
+    let doneCount = 0;
+    steps.forEach(([id, isDone]) => {
+      if (isDone) doneCount++;
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('done', isDone);
+      const check = el.querySelector('.quickstart-step-check');
+      if (check) check.textContent = isDone ? '✓' : '○';
+    });
+
+    if (doneCount >= steps.length) {
+      strip.style.display = 'none';
+      return;
+    }
+
+    const pill = document.getElementById('quickstart-progress-pill');
+    if (pill) pill.textContent = `${doneCount} / ${steps.length} Done`;
+    const fill = document.getElementById('quickstart-progress-fill');
+    if (fill) fill.style.width = `${Math.round((doneCount / steps.length) * 100)}%`;
+    strip.style.display = 'block';
+  }
+
   getMockActivities() {
     return [
       { user: 'RocketRacer', action: 'claimed faucet', reward: '+55.00 PGT', time: '12:04:12 PM' },
@@ -1780,6 +1868,16 @@ if (typeof window !== 'undefined') {
     return combined.includes('nft_relic_seeker') ? 2.0 : 1.0;
   };
 
+  window.dismissQuickStartStrip = () => {
+    try { localStorage.setItem('pg_quickstart_dismissed', '1'); } catch (_) {}
+    const strip = document.getElementById('dashboard-quickstart-strip');
+    if (strip) strip.style.display = 'none';
+  };
+  window.refreshQuickStartStrip = () => {
+    if (appState && typeof appState.updateQuickStartStrip === 'function') {
+      appState.updateQuickStartStrip();
+    }
+  };
   // Flush any pending throttled DB saves if the user closes or refreshes the page
   window.addEventListener('beforeunload', () => {
     if (appState && appState._dbSaveTimer) {

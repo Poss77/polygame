@@ -135,11 +135,16 @@ export function getFaucetCooldownSec() {
 
 export function updateFaucetNavBadge(overridePgtReady = null, overrideVipReady = null) {
   const navBadge = document.getElementById('faucet-nav-badge');
-  if (!navBadge) return;
+  const heroPrimaryBtn = document.getElementById('btn-banner-action');
+  if (!navBadge && !heroPrimaryBtn) return;
   const stateObj = getFaucetAppState();
   const isConnected = stateObj && typeof stateObj.isPlayerConnected === 'function' && stateObj.isPlayerConnected();
   if (!isConnected || !stateObj || !stateObj.state) {
-    if (navBadge.style.display !== 'none') navBadge.style.display = 'none';
+    if (navBadge) {
+      if (navBadge.style.display !== 'none') navBadge.style.display = 'none';
+      navBadge.classList.remove('faucet-ready-pulse');
+    }
+    if (heroPrimaryBtn) heroPrimaryBtn.classList.remove('btn-faucet-ready');
     return;
   }
 
@@ -181,18 +186,26 @@ export function updateFaucetNavBadge(overridePgtReady = null, overrideVipReady =
   // 3. Dynamic Dual Count: "1" if 1 ready, "2" if both ready, hidden if 0 ready
   const readyCount = (pgtReady ? 1 : 0) + (vipReady ? 1 : 0);
 
-  if (readyCount > 0) {
-    navBadge.innerText = readyCount.toString();
-    navBadge.style.display = 'inline-flex';
-    if (readyCount === 2) {
-      navBadge.setAttribute('title', '2 Daily Faucets ready to claim: PGT + VIP POL!');
-    } else if (pgtReady) {
-      navBadge.setAttribute('title', 'Daily PGT Faucet ready to claim!');
+  if (navBadge) {
+    if (readyCount > 0) {
+      navBadge.innerText = readyCount.toString();
+      navBadge.style.display = 'inline-flex';
+      navBadge.classList.add('faucet-ready-pulse');
+      if (readyCount === 2) {
+        navBadge.setAttribute('title', '2 Daily Faucets ready to claim: PGT + VIP POL!');
+      } else if (pgtReady) {
+        navBadge.setAttribute('title', 'Daily PGT Faucet ready to claim!');
+      } else {
+        navBadge.setAttribute('title', 'VIP POL Faucet ready to claim!');
+      }
     } else {
-      navBadge.setAttribute('title', 'VIP POL Faucet ready to claim!');
+      navBadge.style.display = 'none';
+      navBadge.classList.remove('faucet-ready-pulse');
     }
-  } else {
-    navBadge.style.display = 'none';
+  }
+
+  if (heroPrimaryBtn) {
+    heroPrimaryBtn.classList.toggle('btn-faucet-ready', readyCount > 0);
   }
 }
 

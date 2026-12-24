@@ -151,6 +151,21 @@
   letter-spacing: -0.02em;
 }
 
+@keyframes pgBadgePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(46, 229, 157, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(46, 229, 157, 0);
+    transform: scale(1.06);
+  }
+}
+
+.nav-badge-counter.faucet-ready-pulse {
+  animation: pgBadgePulse 2.1s ease-in-out infinite;
+}
+
 .nav-label-desktop {
   display: inline;
 }

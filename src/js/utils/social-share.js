@@ -103,8 +103,15 @@ export function shareToTelegram(text, url) {
  */
 export function copyReferralLink(customUrl) {
   const targetUrl = customUrl || getReferralShareUrl();
+  const markCopied = () => {
+    try { localStorage.setItem('pg_qs_ref_copied', '1'); } catch (_) {}
+    if (typeof window !== 'undefined' && typeof window.refreshQuickStartStrip === 'function') {
+      window.refreshQuickStartStrip();
+    }
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(targetUrl).then(() => {
+      markCopied();
       if (sfx && typeof sfx.playCoin === 'function') sfx.playCoin();
       if (triggerToast) triggerToast('🔗 Referral link copied to clipboard!', 'success');
     }).catch(() => {
@@ -125,6 +132,10 @@ function fallbackCopy(text) {
     input.select();
     document.execCommand('copy');
     document.body.removeChild(input);
+    try { localStorage.setItem('pg_qs_ref_copied', '1'); } catch (_) {}
+    if (typeof window !== 'undefined' && typeof window.refreshQuickStartStrip === 'function') {
+      window.refreshQuickStartStrip();
+    }
     if (sfx && typeof sfx.playCoin === 'function') sfx.playCoin();
     if (triggerToast) triggerToast('🔗 Referral link copied to clipboard!', 'success');
   } catch (err) {

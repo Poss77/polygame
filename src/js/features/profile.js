@@ -12,7 +12,7 @@ import { supabase, ADMIN_WALLET_ADDRESS, TOKEN_CONTRACT_ADDRESS, NFT_CONTRACT_AD
 import { sfx } from '../core/audio.js';
 import { NFT_REGISTRY, getOwnedNftsFromChain } from './nft.js';
 import { appState } from '../core/state.js';
-import { triggerToast, connectWeb3, escapeHtml } from '../core/ui.js';
+import { triggerToast, connectWeb3, escapeHtml, confirmDialog } from '../core/ui.js';
 import { renderRelicsVault, hydrateAndRenderRelicsVault, getSeason1Progress, getSeason2Progress, getRelicMeta, mergeRelicsObjects, getOwnedRelicsFromChain } from './relics.js';
 import { formatLeaderboardName, getLeaderboardStarshipBadge, loadAstroDodgeLeaderboard } from './leaderboards.js';
 
@@ -1401,7 +1401,14 @@ export async function triggerAdminGenerateCommunityScores(count = 3) {
 window.triggerAdminGenerateCommunityScores = triggerAdminGenerateCommunityScores;
 
 export async function triggerAdminClearCommunityScores() {
-  if (!confirm("Are you sure you want to deactivate and clear all simulated benchmark scores?")) return;
+  const confirmed = await confirmDialog({
+    title: 'Clear Benchmark Scores?',
+    message: 'Are you sure you want to deactivate and clear all simulated benchmark scores?',
+    confirmText: 'Clear Scores',
+    cancelText: 'Cancel',
+    danger: true
+  });
+  if (!confirmed) return;
   const statusEl = document.getElementById('admin-sim-score-status');
   const btn = document.getElementById('btn-admin-clear-scores');
   if (btn) btn.disabled = true;

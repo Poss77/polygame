@@ -1375,6 +1375,13 @@ class BubbleTroubleGame {
         ? window.getGuestBannerCtaHtml(verifiedPgt)
         : '';
 
+      window.lastArcadeResult = {
+        game: 'bubble',
+        title: 'Cyber Bubble',
+        score: cleanScore,
+        pgt: verifiedPgt
+      };
+
       this.overlay.innerHTML = `
         <div style="background: rgba(8, 12, 26, 0.94); border: 2px solid #ff2a85; border-radius: 12px; padding: 1.15rem; text-align: center; max-width: 440px; width: 92%; box-shadow: 0 0 28px rgba(255, 42, 133, 0.35);">
           <div class="game-title" style="color: #ff2a85; font-size: 1.4rem; margin-bottom: 0.35rem;">🫧 Run Complete!</div>
@@ -1384,10 +1391,10 @@ class BubbleTroubleGame {
           <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-success); display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem;">
             <span>Final Payout: ${payoutDisplay}</span>
             <span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">
-              <button type="button" onclick="if(window.shareCurrentGameScore)window.shareCurrentGameScore('Cyber Bubble', ${cleanScore}, ${verifiedPgt})" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+              <button type="button" onclick="if(window.shareCurrentGameScore)window.shareCurrentGameScore('Cyber Bubble')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
               </button>
-              <button type="button" onclick="if(window.shareCurrentGameScoreTg)window.shareCurrentGameScoreTg('Cyber Bubble', ${cleanScore}, ${verifiedPgt})" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.75rem;">
+              <button type="button" onclick="if(window.shareCurrentGameScoreTg)window.shareCurrentGameScoreTg('Cyber Bubble')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.75rem;">
                 ✈️
               </button>
             </span>

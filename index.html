@@ -558,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.128">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.129">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -788,7 +788,8 @@ twq('config','ri5fg');
               <button class="btn-primary" id="btn-banner-bonus-spins" onclick="openStreakWheelModal()" style="display: none; background: linear-gradient(135deg, #ff007a 0%, #7928ca 100%); color: #fff; border: 1px solid #ff66b2; box-shadow: 0 0 16px rgba(255, 0, 122, 0.35);">🎡 Bonus Wheel (5 Free)</button>
               <button class="btn-primary" id="btn-banner-signin" onclick="openModal('wallet')" style="background: var(--bg-card-solid); color: var(--text); border: 1px solid var(--border-strong);">🎁 Sign In — 5 Free Spins</button>
               <button class="btn-secondary" id="btn-banner-faucet" onclick="switchTab('faucet')">24h Faucet</button>
-              <button class="btn-secondary" onclick="switchTab('games', 'daily')">Daily Puzzles</button>
+              <button class="btn-secondary" onclick="switchTab('games', 'daily')" style="display: inline-flex; align-items: center;">Daily Puzzles<span id="hero-daily-puzzles-badge" class="hero-btn-badge" style="display: none;"></span></button>
+              <button type="button" class="btn-secondary" id="btn-hero-copy-ref" onclick="window.copyReferralShareLink && window.copyReferralShareLink()" style="display: none;" title="Copy your personal 4-tier referral link">🔗 Copy Ref Link</button>
             </div>
             <div class="hero-metrics">
               <div title="Total Arcade Plays across all players">
@@ -838,6 +839,38 @@ twq('config','ri5fg');
               <strong id="spotlight-reset-val" style="color: var(--gold);">--d --h</strong>
             </div>
             <button class="btn-secondary" id="spotlight-launch-btn" onclick="switchGameModeView('bubble')" style="width: 100%;">Launch Cyber Bubble →</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Quick Start Onboarding Strip (New Players) -->
+        <div id="dashboard-quickstart-strip" class="quickstart-strip" style="display: none;">
+          <div class="quickstart-head">
+            <div class="quickstart-title-wrap">
+              <h4 class="quickstart-title">🚀 Quick Start Checklist</h4>
+              <span id="quickstart-progress-pill" class="quickstart-progress-pill">0 / 4 Done</span>
+            </div>
+            <button type="button" class="quickstart-dismiss" onclick="window.dismissQuickStartStrip && window.dismissQuickStartStrip()" title="Dismiss Quick Start checklist">Dismiss ✕</button>
+          </div>
+          <div class="quickstart-bar">
+            <div id="quickstart-progress-fill" class="quickstart-bar-fill"></div>
+          </div>
+          <div class="quickstart-steps">
+            <button type="button" id="qs-step-faucet" class="quickstart-step" onclick="switchTab('faucet')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Claim 24h Faucet</span>
+            </button>
+            <button type="button" id="qs-step-arcade" class="quickstart-step" onclick="switchTab('games', 'earn')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Play 1 Arcade Game</span>
+            </button>
+            <button type="button" id="qs-step-daily" class="quickstart-step" onclick="switchTab('games', 'daily')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Solve 1 Daily Puzzle</span>
+            </button>
+            <button type="button" id="qs-step-wallet" class="quickstart-step" onclick="switchTab('profile')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Link Wallet or Copy Ref</span>
+            </button>
           </div>
         </div>
 
@@ -1665,7 +1698,7 @@ twq('config','ri5fg');
                   Cryptographic Daily Challenges
                 </h2>
                 <div style="font-size: 0.85rem; color: var(--text-muted);">
-                  Solve today's unique puzzles to earn guaranteed PGT and build your Daily Logic Streak! Refreshes at 00:00 UTC.
+                  Solve today's unique puzzles to earn guaranteed PGT and build your Daily Logic Streak! Next puzzle drop in <strong id="daily-hub-inline-countdown" style="color: var(--accent); font-family: var(--font-mono);">--h --m</strong> (00:00 UTC).
                 </div>
               </div>
 
@@ -1696,7 +1729,7 @@ twq('config','ri5fg');
               <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;">
                 <span class="badge" id="badge-daily-wordle-status" style="background: rgba(46, 229, 157, 0.14); color: var(--accent); border: 1px solid rgba(46, 229, 157, 0.35); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
               </div>
-              <div style="width: 52px; height: 52px; background: rgba(46, 229, 157, 0.1); border: 1px solid rgba(46, 229, 157, 0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; margin-bottom: 1rem;">🔠</div>
+              <div class="arcade-card-icon-badge icon-wordle" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="9" y="10" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="25.5" y="10" width="13" height="13" rx="3" fill="rgba(245,185,66,0.3)" stroke="#f5b942" stroke-width="1.8"/><rect x="42" y="10" width="13" height="13" rx="3" fill="rgba(148,163,184,0.2)" stroke="#64748b" stroke-width="1.6"/><rect x="9" y="25.5" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="25.5" y="25.5" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="42" y="25.5" width="13" height="13" rx="3" fill="rgba(245,185,66,0.3)" stroke="#f5b942" stroke-width="1.8"/><rect x="9" y="41" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="25.5" y="41" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="42" y="41" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><path d="M12.5 47.5 L14.8 49.8 L18.8 45.2" stroke="#ecfdf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 47.5 L31.3 49.8 L35.3 45.2" stroke="#ecfdf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M45.5 47.5 L47.8 49.8 L51.8 45.2" stroke="#ecfdf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
               <h3 style="color:var(--accent); margin-bottom:0.3rem;">Cyber Wordle</h3>
               <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5-Letter Cryptographic Cipher • 6 Attempts</p>
               <span style="font-size:0.75rem; color:var(--accent); font-weight:700;">💎 20 PGT Base • Up to 40 PGT Accuracy Bonus</span>
@@ -1708,7 +1741,7 @@ twq('config','ri5fg');
               <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;">
                 <span class="badge" id="badge-daily-sudoku-status" style="background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.4); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
               </div>
-              <div style="width: 52px; height: 52px; background: var(--gold-soft); border: 1px solid rgba(245, 185, 66, 0.35); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.65rem; margin-bottom: 1rem;">🔢</div>
+              <div class="arcade-card-icon-badge icon-sudoku" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="44" height="44" rx="7" fill="rgba(245,185,66,0.12)" stroke="#f5b942" stroke-width="2.2"/><line x1="24.7" y1="10" x2="24.7" y2="54" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><line x1="39.3" y1="10" x2="39.3" y2="54" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><line x1="10" y1="24.7" x2="54" y2="24.7" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><line x1="10" y1="39.3" x2="54" y2="39.3" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><circle cx="17.3" cy="17.3" r="3" fill="#00f0ff"/><rect x="28.5" y="13.8" width="7" height="7" rx="1.6" fill="rgba(245,185,66,0.45)" stroke="#fde68a" stroke-width="1.2"/><circle cx="46.7" cy="32" r="3" fill="#2ee59d"/><rect x="13.8" y="43.2" width="7" height="7" rx="1.6" fill="rgba(0,240,255,0.35)" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="32" cy="32" r="3.4" fill="#f5b942"/></svg></div>
               <h3 style="color:var(--gold); margin-bottom:0.3rem;">Cyber Sudoku</h3>
               <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Choose: 🟢 Easy | 🟡 Medium | 🔴 Hard</p>
               <span style="font-size:0.75rem; color:var(--gold); font-weight:700;">💎 20–60 PGT Base • +20% Flawless Solver Bonus</span>
@@ -1731,31 +1764,31 @@ twq('config','ri5fg');
               </div>
               <div class="card nft-card" data-game-key="roshambo" onclick="switchGameModeView('roshambo')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
                 <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-                <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-secondary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <div class="arcade-card-icon-badge icon-roshambo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><polygon points="32,8 52,20 52,44 32,56 12,44 12,20" fill="rgba(244,114,182,0.12)" stroke="rgba(244,114,182,0.55)" stroke-width="1.6"/><circle cx="32" cy="19" r="5.5" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/><path d="M21 37 L27 29 L31 37 Z" fill="rgba(245,185,66,0.3)" stroke="#f5b942" stroke-width="1.8" stroke-linejoin="round"/><path d="M35 30 L45 43 M45 30 L35 43" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/><circle cx="33" cy="45" r="2.2" fill="#f472b6"/><circle cx="47" cy="45" r="2.2" fill="#f472b6"/><path d="M24 23 L19 29 M40 23 L45 29" stroke="#2ee59d" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/></svg></div>
                 <h3 style="color:var(--color-secondary); margin-bottom:0.5rem;">Cyber-Roshambo</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted);">Rock, Paper, Scissors betting.</p>
               </div>
               <div class="card nft-card" data-game-key="spinner" onclick="switchGameModeView('spinner')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
                 <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-                <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-secondary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="2" x2="12" y2="12"></line><line x1="12" y1="12" x2="22" y2="12"></line></svg>
+                <div class="arcade-card-icon-badge icon-spinner" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="rgba(18,16,38,0.85)" stroke="#00f0ff" stroke-width="2.2"/><path d="M32 34 L32 13 A21 21 0 0 1 50.2 23.5 Z" fill="rgba(244,63,94,0.42)"/><path d="M32 34 L50.2 23.5 A21 21 0 0 1 50.2 44.5 Z" fill="rgba(46,229,157,0.42)"/><path d="M32 34 L50.2 44.5 A21 21 0 0 1 32 55 Z" fill="rgba(245,185,66,0.42)"/><path d="M32 34 L32 55 A21 21 0 0 1 13.8 44.5 Z" fill="rgba(0,240,255,0.36)"/><path d="M32 34 L13.8 44.5 A21 21 0 0 1 13.8 23.5 Z" fill="rgba(168,85,247,0.45)"/><path d="M32 34 L13.8 23.5 A21 21 0 0 1 32 13 Z" fill="rgba(244,114,182,0.4)"/><circle cx="32" cy="34" r="5.5" fill="#0b0e14" stroke="#f5b942" stroke-width="2"/><polygon points="27,7 37,7 32,16" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
                 <h3 style="color:var(--color-secondary); margin-bottom:0.5rem;">Lucky Spinner</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted);">Spin the wheel of fortune!</p>
               </div>
               <div class="card nft-card" data-game-key="crash" onclick="switchGameModeView('crash')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
                 <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-                <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-danger)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <div class="arcade-card-icon-badge icon-crash" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M11 50 H53 M11 50 V14" stroke="rgba(148,163,184,0.4)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 48 Q29 46 39 33 T50 15 L50 48 Z" fill="rgba(244,63,94,0.18)"/><path d="M13 48 Q29 46 39 33 T50 15" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><path d="M43 15 H50 V22" stroke="#f5b942" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="4.2" fill="#f5b942" stroke="#fff7ed" stroke-width="1.3"/><path d="M18 35 H27 M18 27 H23" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
                 <h3 style="color:var(--color-danger); margin-bottom:0.5rem;">Cyber-Crash</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted);">Cash out before it crashes!</p>
               </div>
               <div class="card nft-card" data-game-key="plinko" onclick="switchGameModeView('plinko')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
                 <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-                <svg viewBox="0 0 24 24" width="48" height="48" stroke="var(--color-accent)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><polygon points="12 2 22 22 2 22"></polygon></svg>
+                <div class="arcade-card-icon-badge icon-plinko" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="14" r="4.2" fill="#00f0ff" stroke="#e0f2fe" stroke-width="1.3"/><path d="M32 18 L26 26 L36 35 L29 44" stroke="rgba(0,240,255,0.65)" stroke-width="1.7" stroke-dasharray="3 2.5" stroke-linecap="round"/><circle cx="32" cy="24" r="2.2" fill="#e2e8f0"/><circle cx="23" cy="34" r="2.2" fill="#e2e8f0"/><circle cx="32" cy="34" r="2.2" fill="#2ee59d"/><circle cx="41" cy="34" r="2.2" fill="#e2e8f0"/><circle cx="17" cy="43" r="2.2" fill="#e2e8f0"/><circle cx="26" cy="43" r="2.2" fill="#e2e8f0"/><circle cx="38" cy="43" r="2.2" fill="#e2e8f0"/><circle cx="47" cy="43" r="2.2" fill="#e2e8f0"/><rect x="10" y="50" width="10" height="6" rx="2" fill="rgba(244,63,94,0.55)" stroke="#fb7185" stroke-width="1.2"/><rect x="22" y="50" width="9" height="6" rx="2" fill="rgba(245,185,66,0.5)" stroke="#f5b942" stroke-width="1.2"/><rect x="33" y="50" width="9" height="6" rx="2" fill="rgba(46,229,157,0.55)" stroke="#2ee59d" stroke-width="1.2"/><rect x="44" y="50" width="10" height="6" rx="2" fill="rgba(244,63,94,0.55)" stroke="#fb7185" stroke-width="1.2"/></svg></div>
                 <h3 style="color:var(--color-accent); margin-bottom:0.5rem;">Neon Plinko</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted);">Drop the ball for big multipliers.</p>
               </div>
               <div class="card nft-card" data-game-key="mines" onclick="switchGameModeView('mines')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
                 <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
-                <svg viewBox="0 0 24 24" width="44" height="44" stroke="var(--color-primary)" stroke-width="1.5" fill="none" style="margin-bottom: 1rem;"><circle cx="12" cy="12" r="8"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+                <div class="arcade-card-icon-badge icon-mines" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="20" height="20" rx="4" fill="rgba(46,229,157,0.22)" stroke="#2ee59d" stroke-width="1.8"/><polygon points="20,14 25,20 20,26 15,20" fill="#2ee59d"/><rect x="34" y="10" width="20" height="20" rx="4" fill="rgba(148,163,184,0.14)" stroke="#475569" stroke-width="1.6"/><rect x="10" y="34" width="20" height="20" rx="4" fill="rgba(0,240,255,0.18)" stroke="#00f0ff" stroke-width="1.8"/><polygon points="20,38 25,44 20,50 15,44" fill="#00f0ff"/><rect x="34" y="34" width="20" height="20" rx="4" fill="rgba(244,63,94,0.24)" stroke="#fb7185" stroke-width="1.8"/><circle cx="44" cy="44" r="4.5" fill="#fb7185"/><path d="M44 36.5 V39 M44 49 V51.5 M36.5 44 H39 M49 44 H51.5 M38.8 38.8 L40.6 40.6 M47.4 47.4 L49.2 49.2 M49.2 38.8 L47.4 40.6 M40.6 47.4 L38.8 49.2" stroke="#ffe4e6" stroke-width="1.5" stroke-linecap="round"/></svg></div>
                 <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Mines</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5x5 Cyber Grid Cashout</p>
                 <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">💎 Up to 1,000x Multiplier</span>
@@ -1827,6 +1860,15 @@ twq('config','ri5fg');
                     <button class="btn-play-game" id="btn-start-game" onclick="if(!window.dodgeGame && window.ensureGameLoaded){ window.ensureGameLoaded('arcade').then(function(){ if(window.dodgeGame) window.dodgeGame.startGame(); }); }" style="flex:1 1 0; min-width:0; padding:0.65rem 0.5rem; font-size:0.95rem; font-weight:800; border-radius:8px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; min-height:42px; text-align:center;">Launch</button>
                     <button type="button" id="btn-open-hangar" onclick="if(window.PolyHangar) window.PolyHangar.openHangarModal();" style="flex:1 1 0; min-width:0; display:inline-flex; justify-content:center; align-items:center; padding:0.65rem 0.5rem; background:rgba(0, 240, 255, 0.15); border:1px solid var(--color-primary); color:var(--color-primary); border-radius:8px; font-weight:800; font-size:0.82rem; cursor:pointer; gap:0.35rem; box-shadow:0 0 12px rgba(0,240,255,0.25); white-space:nowrap; min-height:42px; text-align:center;">
                       🛸 Starship Hangar <span style="font-size:0.65rem; background:rgba(0,240,255,0.25); color:#00f0ff; border:1px solid rgba(0,240,255,0.6); padding:1px 5px; border-radius:3px;">NFT</span>
+                    </button>
+                  </div>
+                  <div id="astro-dodge-share-row" style="display: none; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.35rem;">
+                    <button type="button" onclick="window.shareCurrentGameScore('Astro-Dodge')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 0.3rem 0.65rem; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #fff; font-size: 0.76rem; font-weight: 700;">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      Share Score
+                    </button>
+                    <button type="button" onclick="window.shareCurrentGameScoreTg('Astro-Dodge')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; padding: 0.3rem 0.65rem; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #00b0ff; font-size: 0.76rem; font-weight: 700;">
+                      ✈️ Telegram
                     </button>
                   </div>
 
@@ -3897,13 +3939,14 @@ twq('config','ri5fg');
         </div>
 
         <!-- Profile Sub-Tab Navigation Header -->
-        <div style="display: flex; gap: 0.65rem; margin-bottom: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; flex-wrap: wrap;">
+        <div style="display: flex; gap: 0.65rem; margin-bottom: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; flex-wrap: wrap; align-items: center;">
           <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); color: var(--accent); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             👤 Account Overview &amp; Career
           </button>
           <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             📬 Message Center <span id="profile-messages-badge" style="display: none; background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">0</span>
           </button>
+          <button type="button" id="btn-profile-quick-copy-ref" class="btn-secondary" onclick="window.copyReferralShareLink && window.copyReferralShareLink()" style="display: none; margin-left: auto; padding: 0.52rem 0.95rem; font-size: 0.84rem; white-space: nowrap;" title="Copy your personal 4-tier referral link">🔗 Copy Referral Link</button>
         </div>
 
         <!-- Section 1: Career & Account Grid -->
@@ -5184,7 +5227,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.128</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.129</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -5897,7 +5940,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.128"></script>
+  <script type="module" src="src/js/app.js?v=1.6.129"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

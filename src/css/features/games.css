@@ -2992,3 +2992,38 @@ body.game-fullscreen-open #panel-game-defense:not([style*="display: none"]):not(
   border-color: rgba(196, 181, 253, 0.42);
   filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.35));
 }
+.arcade-card-icon-badge.icon-wordle {
+  background: radial-gradient(circle at 50% 55%, rgba(46, 229, 157, 0.24), rgba(8, 22, 20, 0.9) 75%);
+  border-color: rgba(46, 229, 157, 0.42);
+  filter: drop-shadow(0 0 10px rgba(46, 229, 157, 0.32));
+}
+.arcade-card-icon-badge.icon-sudoku {
+  background: radial-gradient(circle at 50% 55%, rgba(245, 185, 66, 0.24), rgba(22, 16, 8, 0.9) 75%);
+  border-color: rgba(245, 185, 66, 0.44);
+  filter: drop-shadow(0 0 10px rgba(245, 185, 66, 0.32));
+}
+.arcade-card-icon-badge.icon-roshambo {
+  background: radial-gradient(circle at 50% 55%, rgba(244, 114, 182, 0.24), rgba(22, 10, 30, 0.9) 75%);
+  border-color: rgba(244, 114, 182, 0.42);
+  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.32));
+}
+.arcade-card-icon-badge.icon-spinner {
+  background: radial-gradient(circle at 50% 55%, rgba(168, 85, 247, 0.26), rgba(14, 10, 32, 0.9) 75%);
+  border-color: rgba(0, 240, 255, 0.42);
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.34));
+}
+.arcade-card-icon-badge.icon-crash {
+  background: radial-gradient(circle at 50% 55%, rgba(244, 63, 94, 0.26), rgba(26, 8, 16, 0.9) 75%);
+  border-color: rgba(251, 113, 133, 0.44);
+  filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.35));
+}
+.arcade-card-icon-badge.icon-plinko {
+  background: radial-gradient(circle at 50% 55%, rgba(46, 229, 157, 0.22), rgba(8, 20, 26, 0.9) 75%);
+  border-color: rgba(46, 229, 157, 0.4);
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
+}
+.arcade-card-icon-badge.icon-mines {
+  background: radial-gradient(circle at 50% 55%, rgba(0, 240, 255, 0.22), rgba(10, 14, 28, 0.9) 75%);
+  border-color: rgba(0, 240, 255, 0.42);
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.32));
+}

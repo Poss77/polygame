@@ -1110,11 +1110,13 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
       const shortAddr = displayAddr.length > 12 ? `${displayAddr.slice(0, 6)}...${displayAddr.slice(-4)}` : displayAddr;
       const pgtStr = (typeof pgtBalance === 'number' && !isNaN(pgtBalance)) ? ` | ${pgtBalance.toFixed(2)} PGT` : '';
       const polStr = (typeof maticBalance === 'number' && !isNaN(maticBalance)) ? ` | ${maticBalance.toFixed(3)} POL` : '';
-      console.log(
-        `%c🎮 Polygon Gaming%c Connected: ${shortAddr}${pgtStr}${polStr} (v${APP_VERSION})`,
-        'background: linear-gradient(135deg, #7928ca, #ff0080); color: #fff; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 11px;',
-        'color: #00f3ff; font-weight: bold; font-size: 11px;'
-      );
+      if (window.POLY_DEBUG) {
+        console.log(
+          `%c🎮 Polygon Gaming%c Connected: ${shortAddr}${pgtStr}${polStr} (v${APP_VERSION})`,
+          'background: linear-gradient(135deg, #7928ca, #ff0080); color: #fff; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 11px;',
+          'color: #00f3ff; font-weight: bold; font-size: 11px;'
+        );
+      }
     } catch (e) {}
 
     // Hook auto-reload events safely if window.ethereum exists
@@ -3549,11 +3551,13 @@ async function syncAuthenticatedUser(user, force = false) {
         const displayId = (realLinked || userPid || user.email || '');
         const shortId = displayId.length > 12 ? `${displayId.slice(0, 6)}...${displayId.slice(-4)}` : displayId;
         const syncLabel = isGoogleAccount ? 'Google Account Synced' : 'Web3 Account Synced';
-        console.log(
-          `%c🎮 Polygon Gaming%c ${syncLabel}: ${shortId} (v${APP_VERSION})`,
-          'background: linear-gradient(135deg, #7928ca, #ff0080); color: #fff; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 11px;',
-          'color: #00f3ff; font-weight: bold; font-size: 11px;'
-        );
+        if (window.POLY_DEBUG) {
+          console.log(
+            `%c🎮 Polygon Gaming%c ${syncLabel}: ${shortId} (v${APP_VERSION})`,
+            'background: linear-gradient(135deg, #7928ca, #ff0080); color: #fff; font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 11px;',
+            'color: #00f3ff; font-weight: bold; font-size: 11px;'
+          );
+        }
       } catch (e) {}
 
       // Non-blocking background NFT check for Google users with linked Web3 wallet

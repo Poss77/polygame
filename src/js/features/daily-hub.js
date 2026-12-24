@@ -21,7 +21,8 @@ export function startDailyHubCountdown() {
     if (typeof window !== 'undefined' && typeof window.isAnyArcadeGamePlaying === 'function' && window.isAnyArcadeGamePlaying()) return;
 
     const el = document.getElementById('daily-hub-countdown');
-    if (!el) return;
+    const inlineEl = document.getElementById('daily-hub-inline-countdown');
+    if (!el && !inlineEl) return;
 
     const now = new Date();
     const utcYear = now.getUTCFullYear();
@@ -37,7 +38,8 @@ export function startDailyHubCountdown() {
     const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
 
     const pad = n => String(n).padStart(2, '0');
-    el.innerText = `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    if (el) el.innerText = `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    if (inlineEl) inlineEl.innerText = `${hours}h ${mins}m`;
   }
 
   updateTimer();
@@ -141,6 +143,27 @@ export function updateHubUIFromStatus(status) {
     }
   }
 
+  if (completed > 0) {
+    try { localStorage.setItem('pg_qs_daily_done', '1'); } catch (_) {}
+  }
+
+  const heroDailyBadge = document.getElementById('hero-daily-puzzles-badge');
+  if (heroDailyBadge) {
+    const isConn = appState && typeof appState.isPlayerConnected === 'function' && appState.isPlayerConnected();
+    const remaining = Math.max(0, 2 - completed);
+    if (isConn && remaining > 0) {
+      heroDailyBadge.textContent = String(remaining);
+      heroDailyBadge.style.display = 'inline-flex';
+      heroDailyBadge.setAttribute('title', `${remaining} daily puzzle${remaining === 1 ? '' : 's'} available today`);
+    } else {
+      heroDailyBadge.style.display = 'none';
+    }
+  }
+
+  if (typeof window !== 'undefined' && typeof window.refreshQuickStartStrip === 'function') {
+    window.refreshQuickStartStrip();
+  }
+
   // 3. Wordle Tile Badge
   const wordleBadge = document.getElementById('badge-daily-wordle-status');
   if (wordleBadge) {
@@ -198,4 +221,5 @@ export function updateHubUIFromStatus(status) {
 if (typeof window !== 'undefined') {
   window.refreshDailyGamesHubStatus = refreshDailyGamesHubStatus;
   window.startDailyHubCountdown = startDailyHubCountdown;
+  window.getCachedDailyHubStatus = getCachedHubStatus;
 }
