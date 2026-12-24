@@ -56,11 +56,6 @@ class NeonAstroDodge {
     // Cosmic Atmosphere & Parallax Nebulae
     this.nebulae = [];
 
-    // Arcade Combo Multiplier System
-    this.combo = 1;
-    this.comboTimer = 0;
-    this.maxCombo = 8;
-
     this.initEvents();
   }
 
@@ -348,17 +343,7 @@ class NeonAstroDodge {
 
   addNotification(text, color = '#ffffff', key = null) {
     if (!this.notifications) this.notifications = [];
-    if (key === 'combo') {
-      const existingCombo = this.notifications.find(n => n.key === 'combo');
-      if (existingCombo) {
-        existingCombo.text = text;
-        existingCombo.baseText = text;
-        existingCombo.color = color;
-        existingCombo.life = existingCombo.maxLife;
-        existingCombo.count = 1;
-        return;
-      }
-    } else if (key) {
+    if (key) {
       const existing = this.notifications.find(n => n.key === key && n.baseText === text);
       if (existing) {
         existing.count = (existing.count || 1) + 1;
@@ -469,15 +454,15 @@ class NeonAstroDodge {
     this.addNotification('🌀 BARREL ROLL!', '#00f0ff', 'dash');
   }
 
-  registerComboHit(reason = "") {
-    this.comboTimer = 180; // 3 seconds before decay
-    if (this.combo < (this.maxCombo || 8)) {
-      this.combo++;
-      if (this.combo >= 2) {
-        const comboColor = this.combo >= 6 ? '#ff0055' : (this.combo >= 4 ? '#ffd700' : '#00f0ff');
-        this.addNotification(`🔥 x${this.combo} COMBO!`, comboColor, 'combo');
-      }
-    }
+  triggerShieldBreak(sparkX, sparkY) {
+    if (!this.player) return;
+    this.player.shield = false;
+    this.player.shieldTime = 0;
+    this.player.invulnTimer = 45; // ~0.75s post-shield grace invulnerability
+    if (typeof sfx.playError === 'function') sfx.playError();
+    this.addNotification('🛡️ SHIELD SHATTERED!', '#ffd700', 'shield_break');
+    this.createExplosionSparks(sparkX !== undefined ? sparkX : this.player.x, sparkY !== undefined ? sparkY : this.player.y, '#ffd700', 20);
+    this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 12);
   }
 
   launchSeekingMissile() {
@@ -578,9 +563,12 @@ class NeonAstroDodge {
     this.slowMoTime = 0;
     this.hasSpawnedTestRelic = false;
 
-    // Arcade Combo System
-    this.combo = 1;
-    this.comboTimer = 0;
+    // Soft Parallax Cosmic Nebulae
+    this.nebulae = [
+      { x: this.width * 0.22, y: this.height * 0.28, r: 155, speed: 0.14, color: 'rgba(139, 92, 246, 0.14)' },
+      { x: this.width * 0.72, y: this.height * 0.72, r: 180, speed: 0.10, color: 'rgba(0, 240, 255, 0.11)' },
+      { x: this.width * 1.10, y: this.height * 0.42, r: 145, speed: 0.18, color: 'rgba(236, 72, 153, 0.11)' }
+    ];
 
     // Single crisp, optimized background star layer (25 stars)
     this.stars = [];
@@ -623,6 +611,7 @@ class NeonAstroDodge {
       speed: 5.5,
       shield: false,
       shieldTime: 0,
+      invulnTimer: 0,
       tripleGun: false,
       weaponLevel: 0,
       tripleTime: 0,
@@ -643,8 +632,10 @@ class NeonAstroDodge {
     }
     const startDesc = document.getElementById('game-overlay-desc');
     if (startDesc) {
-      startDesc.innerHTML = "Use WASD / Mouse to fly, <b>Shift / Double-Tap for Barrel Roll Dash</b>, and blast hazards to chain combos!";
+      startDesc.innerHTML = "Use WASD / Mouse to fly, <b>Shift / Double-Tap for Barrel Roll Dash</b>, and blast hazards to survive!";
     }
+    const astroShareRow = document.getElementById('astro-dodge-share-row');
+    if (astroShareRow) astroShareRow.style.display = 'none';
     const startBtn = document.getElementById('btn-start-game');
     if (startBtn) {
       startBtn.innerText = "Launch";
@@ -875,17 +866,7 @@ class NeonAstroDodge {
         ${isNewHigh ? '<strong style="color:var(--color-warning);">🏆 NEW HIGH SCORE!</strong><br>' : ''}
         Score: <strong style="color:var(--color-primary);">${cleanScore.toLocaleString()}</strong> | Shards: <strong style="color:var(--color-accent);">${this.shardsCollected}</strong>${this.bossDefeatedCount > 0 ? ` | Bosses: <strong style="color:#ff0055;">☠️ ${this.bossDefeatedCount}</strong>` : ''}<br>
         <span style="font-size:0.9rem; color:var(--text-muted);">Base: ${rawBase.toFixed(2)} PGT • Multiplier: <strong style="color:var(--color-secondary);">${playerMult.toFixed(2)}x</strong> (${multis.nftGameMultiplier}% NFT${vipBadgeStr})</span><br>
-        <span style="font-size:1.1rem; font-weight:800; color:var(--color-success); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-          <span>Final Payout: ${payoutDisplay}</span>
-          <span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 4px;">
-            <button type="button" onclick="window.shareCurrentGameScore('Astro-Dodge')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-            </button>
-            <button type="button" onclick="window.shareCurrentGameScoreTg('Astro-Dodge')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.75rem;">
-              ✈️
-            </button>
-          </span>
-        </span>
+        <span style="font-size:1.1rem; font-weight:800; color:var(--color-success);">Final Payout: ${payoutDisplay}</span>
         ${guestBannerHtml}
       `;
     }
@@ -1188,8 +1169,18 @@ class NeonAstroDodge {
       this._hudTick++;
     }
 
-    // 0. Update Starfield
+    // 0. Update Starfield & Parallax Nebulae
     const starSpeedMult = this.slowMo ? 0.4 : 1.0;
+    if (this.nebulae) {
+      for (let i = 0; i < this.nebulae.length; i++) {
+        const nb = this.nebulae[i];
+        nb.x -= nb.speed * (this.baseSpeedMult || 1.0) * starSpeedMult;
+        if (nb.x < -nb.r) {
+          nb.x = this.width + nb.r;
+          nb.y = 40 + Math.random() * (this.height - 80);
+        }
+      }
+    }
     if (this.stars) {
       this.stars.forEach(star => {
         star.x -= star.speed * (this.baseSpeedMult || 1.0) * starSpeedMult;
@@ -1198,14 +1189,6 @@ class NeonAstroDodge {
           star.y = Math.random() * this.height;
         }
       });
-    }
-
-    // Handle Arcade Combo Timer Decay
-    if (this.comboTimer > 0) {
-      this.comboTimer--;
-      if (this.comboTimer <= 0) {
-        this.combo = 1;
-      }
     }
 
     // Handle Slow-Mo Chronos Timer
@@ -1267,7 +1250,10 @@ class NeonAstroDodge {
       if (this.player.x < pad) this.player.x = pad;
       if (this.player.x > maxAllowedX) this.player.x = maxAllowedX; // Keep in 3/4 window (75%)
 
-      // Decay shield timer
+      // Decay shield & post-shield invulnerability timers
+      if (this.player.invulnTimer > 0) {
+        this.player.invulnTimer--;
+      }
       if (this.player.shield) {
         this.player.shieldTime--;
         if (this.player.shieldTime <= 0) {
@@ -1552,17 +1538,15 @@ class NeonAstroDodge {
           this.player.x = Math.max(30, b.x - 38);
           this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 20);
           b.hp -= 3.0; // Ram damage against boss
-          this.registerComboHit("boss_ram");
           this.score += 150;
           if (b.hp <= 0) {
             this.onBossDestroyed();
           }
+        } else if ((this.player.invulnTimer || 0) > 0) {
+          this.player.x = Math.max(30, b.x - 34);
         } else if (this.player.shield) {
-          this.player.shield = false;
           this.player.x = Math.max(30, this.player.x - 50);
-          if (typeof sfx.playError === 'function') sfx.playError();
-          // in-game toast removed
-          this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 25);
+          this.triggerShieldBreak(this.player.x, this.player.y);
         } else {
           this.createExplosionSparks(this.player.x, this.player.y, '#ff0055', 50);
           this.gameOver();
@@ -1651,13 +1635,11 @@ class NeonAstroDodge {
             bulletHit = true;
 
             if (e.hp <= 0) {
-              const currentCombo = this.combo || 1;
               const points = e.type === 'shooter' ? 200 : 100;
               this.createExplosionSparks(e.x, e.y, e.type === 'asteroid' ? '#8a8a9a' : '#ff2255', 20);
               if (typeof sfx.playExplosion === 'function') sfx.playExplosion();
               
               this.score += points;
-              this.registerComboHit("enemy_kill");
               this.addFloatText(
                 e.type === 'shooter' ? `💥 +${points}` : `+${points}`,
                 e.x,
@@ -1793,15 +1775,14 @@ class NeonAstroDodge {
           // Bullet deflected during tactical barrel roll!
           this.createExplosionSparks(eb.x, eb.y, '#00f0ff', 12);
           this.score += 50;
-          this.registerComboHit("bullet_deflect");
           this.updateScoreUI();
           continue;
         }
+        if ((this.player.invulnTimer || 0) > 0) {
+          continue;
+        }
         if (this.player.shield) {
-          this.player.shield = false;
-          if (typeof sfx.playError === 'function') sfx.playError();
-          // in-game toast removed
-          this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 15);
+          this.triggerShieldBreak(eb.x, eb.y);
         } else {
           this.createExplosionSparks(this.player.x, this.player.y, '#ff0055', 40);
           this.gameOver();
@@ -1839,21 +1820,18 @@ class NeonAstroDodge {
         if (this.player.isDashing) {
           // Dash Ram Shatter!
           this.enemies.splice(i, 1);
-          const currentCombo = this.combo || 1;
           const pts = e.type === 'shooter' ? 250 : 150;
           this.score += pts;
-          this.registerComboHit("dash_kill");
           this.createExplosionSparks(e.x, e.y, '#00f0ff', 25);
           if (typeof sfx.playExplosion === 'function') sfx.playExplosion();
           this.addFloatText(`💥 DASH +${pts}`, e.x, e.y - 18, '#00f0ff');
           this.updateScoreUI();
           continue;
+        } else if ((this.player.invulnTimer || 0) > 0) {
+          continue;
         } else if (this.player.shield) {
-          this.player.shield = false;
-          if (typeof sfx.playError === 'function') sfx.playError();
           this.enemies.splice(i, 1);
-          // in-game toast removed
-          this.createExplosionSparks(e.x, e.y, '#ffd700', 15);
+          this.triggerShieldBreak(e.x, e.y);
           continue;
         } else {
           this.createExplosionSparks(this.player.x, this.player.y, '#ff0055', 40);
@@ -1948,10 +1926,8 @@ class NeonAstroDodge {
         obs.nearMissChecked = true;
         const distY = Math.abs(this.player.y - (obs.y + obs.h / 2));
         if (distY < obs.h / 2 + 35) {
-          const currentCombo = this.combo || 1;
           const nearPts = 50;
           this.score += nearPts;
-          this.registerComboHit("near_miss");
           this.addFloatText('⚡ NEAR MISS +50', this.player.x, this.player.y - 24, '#ffd700');
           sfx.playCoin();
           this.updateScoreUI();
@@ -1963,24 +1939,21 @@ class NeonAstroDodge {
         if (this.player.isDashing) {
           if (!obs.slipstreamDodged) {
             obs.slipstreamDodged = true;
-            const currentCombo = this.combo || 1;
             const evadePts = 100;
             this.score += evadePts;
-            this.registerComboHit("dash_dodge");
             this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 6);
             this.addFloatText('🌀 SLIPSTREAM +100', this.player.x, this.player.y - 24, '#00f0ff');
             this.updateScoreUI();
           }
           continue;
+        } else if ((this.player.invulnTimer || 0) > 0) {
+          continue;
         } else if (this.player.shield) {
-          this.player.shield = false;
-          sfx.playError();
           this.obstacles.splice(i, 1);
-          // in-game toast removed
-          this.createExplosionSparks(obs.x, this.player.y, 'var(--color-warning)', 15);
+          this.triggerShieldBreak(obs.x, this.player.y);
           continue;
         } else {
-          this.createExplosionSparks(this.player.x, this.player.y, 'var(--color-danger)', 40);
+          this.createExplosionSparks(this.player.x, this.player.y, '#ff0055', 40);
           this.gameOver();
           return;
         }
@@ -2058,7 +2031,6 @@ class NeonAstroDodge {
           sfx.playCoin();
           this.shardsCollected++;
           this.score += 100;
-          this.comboTimer = Math.max(this.comboTimer || 0, 120); // Collecting shards maintains combo
           this.createExplosionSparks(col.x, col.y, '#00f0ff', 12);
           this.createExplosionSparks(col.x, col.y, '#ffffff', 6);
         }
@@ -2086,7 +2058,7 @@ class NeonAstroDodge {
           this.slowMo = true;
           this.slowMoTime = Math.round(600 * overdriveMult); // Base 10s scaled by Overdrive Matrix
           this.addNotification('⌛ CHRONOS WARP!', '#c084fc', 'slow');
-          this.createExplosionSparks(pup.x, pup.y, 'var(--color-accent)', 18);
+          this.createExplosionSparks(pup.x, pup.y, '#00f0ff', 18);
         } else if (pup.type === 'triple') {
           const durationFrames = Math.round(1200 * overdriveMult);
           if (this.player.tripleGun && (this.player.weaponLevel || 0) >= 1) {
@@ -2108,7 +2080,7 @@ class NeonAstroDodge {
           const shieldFrames = Math.round(1200 * overdriveMult);
           this.player.shieldTime = shieldFrames;
           this.addNotification('🛡️ ENERGY SHIELD!', '#ffd700', 'shield');
-          this.createExplosionSparks(pup.x, pup.y, 'var(--color-warning)', 15);
+          this.createExplosionSparks(pup.x, pup.y, '#ffd700', 15);
         }
         
         this.powerups.splice(i, 1);
@@ -2200,6 +2172,9 @@ class NeonAstroDodge {
   createExplosionSparks(x, y, color, count) {
     const remaining = 60 - this.particles.length;
     if (remaining <= 0) return;
+    const safeColor = (typeof color === 'string' && color.startsWith('var('))
+      ? (color.includes('danger') ? '#ff0055' : (color.includes('accent') ? '#00f0ff' : '#ffd700'))
+      : color;
     const safeCount = Math.min(count, 10, remaining);
     for (let i = 0; i < safeCount; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -2209,7 +2184,7 @@ class NeonAstroDodge {
         y: y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        color: color,
+        color: safeColor,
         alpha: 1.0,
         size: 2 + Math.random() * 3
       });
@@ -2223,13 +2198,30 @@ class NeonAstroDodge {
     this.ctx.fillStyle = '#02030a';
     this.ctx.fillRect(0, 0, this.width, this.height);
 
-    // 1. Single Clean Starfield Layer (Batched fillRect, Zero Overhead)
+    // 0.5 Soft Parallax Cosmic Nebulae
+    if (this.nebulae && this.nebulae.length > 0) {
+      for (let i = 0; i < this.nebulae.length; i++) {
+        const nb = this.nebulae[i];
+        const grad = this.ctx.createRadialGradient(nb.x, nb.y, 0, nb.x, nb.y, nb.r);
+        grad.addColorStop(0, nb.color);
+        grad.addColorStop(1, 'rgba(2, 3, 10, 0)');
+        this.ctx.fillStyle = grad;
+        this.ctx.beginPath();
+        this.ctx.arc(nb.x, nb.y, nb.r, 0, Math.PI * 2);
+        this.ctx.fill();
+      }
+    }
+
+    // 1. Clean Starfield Layer with Warp Streaks during Barrel Roll Dash
     if (this.stars) {
-      this.ctx.fillStyle = '#ffffff';
+      const isDash = Boolean(this.player && this.player.isDashing);
+      const speedStreak = Math.max(0, ((this.difficulty || 1) - 1.2) * 3.5);
+      this.ctx.fillStyle = isDash ? '#a5f3fc' : '#ffffff';
       for (let i = 0; i < this.stars.length; i++) {
         const star = this.stars[i];
-        this.ctx.globalAlpha = star.alpha;
-        this.ctx.fillRect(star.x, star.y, star.size, star.size);
+        this.ctx.globalAlpha = isDash ? Math.min(1, star.alpha + 0.25) : star.alpha;
+        const streakLen = isDash ? (star.speed * 9 + 6) : (star.size + speedStreak);
+        this.ctx.fillRect(star.x, star.y, streakLen, star.size);
       }
       this.ctx.globalAlpha = 1.0;
     }
@@ -3032,6 +3024,18 @@ class NeonAstroDodge {
       this.ctx.translate(this.player.x, this.player.y);
       this.ctx.rotate(this.player.tilt || 0);
 
+      // Post-shield-break invulnerability pulse ring & blink
+      if ((this.player.invulnTimer || 0) > 0) {
+        this.ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+        this.ctx.lineWidth = 2.0;
+        this.ctx.beginPath();
+        this.ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        this.ctx.stroke();
+        if (Math.floor(this.gameTime / 4) % 2 === 0) {
+          this.ctx.globalAlpha = 0.4;
+        }
+      }
+
       // Tactical Barrel Roll Matrix Rotation (3D roll spin)
       if (this.player.isDashing) {
         const rollAngle = this.player.dashRoll || 0;
@@ -3483,38 +3487,6 @@ class NeonAstroDodge {
       this.ctx.fillStyle = '#e879f9';
       this.ctx.textBaseline = 'middle';
       this.ctx.fillText(label, badgeX + 8, badgeY + badgeHeight / 2);
-      this.ctx.restore();
-    }
-
-    // 8.95 Arcade Combo Multiplier HUD Display (Top Right)
-    if (this.combo >= 2 && this.comboTimer > 0) {
-      this.ctx.save();
-      const comboW = 126;
-      const comboH = 28;
-      const comboX = this.width - comboW - 12;
-      const comboY = 10;
-      const comboPct = Math.max(0, this.comboTimer / 180);
-
-      const comboColor = this.combo >= 6 ? '#ff0055' : (this.combo >= 4 ? '#ffd700' : '#00f0ff');
-
-      this.ctx.fillStyle = 'rgba(5, 7, 20, 0.9)';
-      this.ctx.strokeStyle = comboColor;
-      this.ctx.lineWidth = 1.5;
-
-      this.drawRoundedRect(this.ctx, comboX, comboY, comboW, comboH, 6);
-      this.ctx.fill();
-      this.ctx.stroke();
-
-      // Decaying Combo Gauge Bar
-      this.ctx.fillStyle = comboColor;
-      this.ctx.fillRect(comboX + 3, comboY + comboH - 3, (comboW - 6) * comboPct, 2);
-
-      // Combo Streak Text
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.font = 'bold 13px "Outfit", system-ui, sans-serif';
-      this.ctx.textAlign = 'center';
-      this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(`🔥 ${this.combo}x STREAK`, comboX + comboW / 2, comboY + comboH / 2 - 1);
       this.ctx.restore();
     }
 
