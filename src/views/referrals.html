@@ -1,0 +1,238 @@
+      <!-- ==================== VIEW: REFERRALS ==================== -->
+      <section class="view-panel" id="view-referrals">
+        <div class="referral-grid">
+
+          <!-- Main link details -->
+          <div class="card ref-link-card">
+            <h3 class="card-title">Affiliate & Referral Network</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Invite friends to PolygonGaming and earn 4-tier commissions (<strong>10% Tier 1</strong>, <strong>5% Tier 2</strong>, <strong>2% Tier 3</strong>, <strong>1% Tier 4</strong> — <em>doubled with 👑 VIP!</em>) across all downline gameplay, plus <strong>💎 10% POL Commission on direct referral Utility NFT & Referral Shop purchases</strong>! Commissions accumulate in your Unclaimed Pools to harvest or request on-chain payouts anytime.</p>
+            <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+              💎 <strong style="color: var(--text);">10% POL Store Referral Commission:</strong> Earn 10% instant POL commission whenever a direct referral (Tier 1) purchases a Utility NFT or adopts referrals in the Referral Shop! Accumulate your POL earnings and request direct POL payouts anytime.
+            </div>
+            <div id="referral-vip-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 0.5rem;">👑 VIP 2x Commission Multiplier Active!</div>
+            <div id="referral-ambassador-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 0.5rem;">🎖️ Ambassador 1.5x PGT Referral Multiplier Active!</div>
+            <div id="referral-nft-badge" style="color: var(--color-accent); font-weight: bold; margin-bottom: 0.5rem; font-size: 0.9rem;">🎨 Active NFT Referral Multiplier: <span id="referral-nft-multiplier-val" style="color: #fff;">1.00x (+0%)</span></div>
+            <div id="referral-total-badge" style="color: #00f2fe; font-weight: bold; margin-bottom: 1rem; font-size: 0.95rem;">⚡ Combined Referral Multiplier: <span id="referral-total-multiplier-val" style="color: #ffd700;">1.00x</span></div>
+
+            <div style="margin: 1rem 0;">
+              <span class="stat-label" style="display: block; margin-bottom: 0.5rem;">Your Unique Invite URL</span>
+              <div class="ref-input-group">
+                <input type="text" id="ref-invite-link" value="https://polygongaming.io/?ref=38297" readonly>
+                <button class="btn-copy" id="btn-copy-ref-link">Copy</button>
+              </div>
+            </div>
+
+            <!-- Commission stats -->
+            <div class="stats-grid" style="margin-top: 1rem;">
+              <div class="stat-item">
+                <div class="stat-label">Total Referrals</div>
+                <div class="stat-val" id="ref-stat-count">0</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Lifetime Earned</div>
+                <div class="stat-val highlight" id="ref-stat-commission">0.00 PGT</div>
+              </div>
+              <div class="stat-item" style="background: rgba(0, 242, 254, 0.05); border: 1px solid rgba(0, 242, 254, 0.2); padding: 0.75rem; border-radius: var(--border-radius-md); text-align: center;">
+                <div class="stat-label" style="color: var(--color-accent); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">🌾 Unclaimed PGT Pool</div>
+                <div class="stat-val highlight" id="ref-stat-unclaimed" style="font-size: 1.3rem; color: #00f2fe; margin: 0.25rem 0;">0.00 PGT</div>
+                <button class="btn btn-primary" id="btn-harvest-ref-rewards" style="width: 100%; margin-top: 0.35rem; font-size: 0.75rem; padding: 0.4rem;">Harvest PGT Rewards</button>
+              </div>
+              <div class="stat-item" style="background: rgba(0, 255, 102, 0.05); border: 1px solid var(--color-primary); padding: 0.75rem; border-radius: var(--border-radius-md); text-align: center;">
+                <div class="stat-label" style="color: var(--color-primary); font-size: 0.75rem; font-weight: bold; text-transform: uppercase;">💎 Unclaimed POL Pool (10% Store Sales)</div>
+                <div class="stat-val highlight" id="ref-stat-unclaimed-pol" style="font-size: 1.3rem; color: var(--color-primary); margin: 0.25rem 0;">0.0000 POL</div>
+                <div style="font-size: 0.7rem; color: var(--text-dim); margin-bottom: 0.25rem;">Total: <span id="ref-stat-total-pol">0.0000 POL</span></div>
+                <button class="btn btn-secondary" id="btn-request-pol-payout" onclick="requestPolReferralPayout()" style="width: 100%; margin-top: 0.25rem; font-size: 0.75rem; padding: 0.4rem; background: var(--color-primary); color: #000; font-weight: 800;">💸 Request POL Payout</button>
+              </div>
+            </div>
+
+            <!-- Multi-level downline list -->
+            <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-primary);">4-Tier Downline Network</h4>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; background: rgba(255,255,255,0.01); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); padding: 0.75rem; text-align: center;">
+              <div>
+                <span style="font-size: 0.7rem; color: var(--text-dim); display: block;">Tier 1 (10%)</span>
+                <strong id="ref-level-1-count" style="font-size: 1.1rem; color: white;">0</strong>
+                <span id="ref-level-1-earned" class="ref-level-earned">0.00 PGT</span>
+              </div>
+              <div>
+                <span style="font-size: 0.7rem; color: var(--text-dim); display: block;">Tier 2 (5%)</span>
+                <strong id="ref-level-2-count" style="font-size: 1.1rem; color: white;">0</strong>
+                <span id="ref-level-2-earned" class="ref-level-earned">0.00 PGT</span>
+              </div>
+              <div>
+                <span style="font-size: 0.7rem; color: var(--text-dim); display: block;">Tier 3 (2%)</span>
+                <strong id="ref-level-3-count" style="font-size: 1.1rem; color: white;">0</strong>
+                <span id="ref-level-3-earned" class="ref-level-earned">0.00 PGT</span>
+              </div>
+              <div>
+                <span style="font-size: 0.7rem; color: var(--text-dim); display: block;">Tier 4 (1%)</span>
+                <strong id="ref-level-4-count" style="font-size: 1.1rem; color: white;">0</strong>
+                <span id="ref-level-4-earned" class="ref-level-earned">0.00 PGT</span>
+              </div>
+            </div>
+
+            <!-- Direct (Tier 1) Referral Activity Level Breakdown (Levels 0 to 5) -->
+            <div style="margin-top: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap; gap: 0.3rem;">
+                <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-accent);">
+                  👥 Direct Referrals (Tier 1) — Weekly Activity
+                </span>
+                <span style="font-size: 0.7rem; color: var(--text-dim);">Count &amp; 7d PGT earned per activity level</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(85px, 1fr)); gap: 0.4rem; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--border-radius-md); padding: 0.6rem; text-align: center;">
+                <div style="background: rgba(255,255,255,0.02); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(148, 163, 184, 0.15);">
+                  <span style="font-size: 0.68rem; color: #94a3b8; display: block;">⚪ L0 Dormant (>7d)</span>
+                  <strong id="ref-tier-l0-count" style="font-size: 1rem; color: #fff;">0</strong>
+                  <span id="ref-tier-l0-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+                <div style="background: rgba(16, 185, 129, 0.05); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(16, 185, 129, 0.25);">
+                  <span style="font-size: 0.68rem; color: #10b981; display: block;">🌱 Recruit (<7d)</span>
+                  <strong id="ref-tier-recruit-count" style="font-size: 1rem; color: #10b981;">0</strong>
+                  <span id="ref-tier-recruit-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+                <div style="background: rgba(56,189,248,0.05); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(56,189,248,0.2);">
+                  <span style="font-size: 0.68rem; color: #38bdf8; display: block;">🥉 L1 Scout</span>
+                  <strong id="ref-tier-l1-count" style="font-size: 1rem; color: #38bdf8;">0</strong>
+                  <span id="ref-tier-l1-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+                <div style="background: rgba(192,132,252,0.05); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(192,132,252,0.2);">
+                  <span style="font-size: 0.68rem; color: #c084fc; display: block;">🥈 L2 Contender</span>
+                  <strong id="ref-tier-l2-count" style="font-size: 1rem; color: #c084fc;">0</strong>
+                  <span id="ref-tier-l2-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+                <div style="background: rgba(255,170,0,0.05); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(255,170,0,0.2);">
+                  <span style="font-size: 0.68rem; color: #ffaa00; display: block;">🥇 L3 Veteran</span>
+                  <strong id="ref-tier-l3-count" style="font-size: 1rem; color: #ffaa00;">0</strong>
+                  <span id="ref-tier-l3-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+                <div style="background: rgba(0,255,136,0.05); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(0,255,136,0.2);">
+                  <span style="font-size: 0.68rem; color: #00ff88; display: block;">💎 L4 Elite</span>
+                  <strong id="ref-tier-l4-count" style="font-size: 1rem; color: #00ff88;">0</strong>
+                  <span id="ref-tier-l4-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+                <div style="background: rgba(255,215,0,0.05); border-radius: 6px; padding: 0.35rem 0.2rem; border: 1px solid rgba(255,215,0,0.2);">
+                  <span style="font-size: 0.68rem; color: #ffd700; display: block;">👑 L5 Apex</span>
+                  <strong id="ref-tier-l5-count" style="font-size: 1rem; color: #ffd700;">0</strong>
+                  <span id="ref-tier-l5-earned" class="ref-activity-sub">0 PGT</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Referral Adoption Marketplace (Official Marketplace Entry) -->
+            <div id="card-referral-shop-preview" style="display: flex; background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(0, 242, 254, 0.08)); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: var(--border-radius-md); padding: 0.85rem 1.15rem; margin-top: 1.25rem; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem;">
+                  <span style="font-size: 0.72rem; font-weight: 800; color: #00ff88; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(0, 255, 136, 0.15); border: 1px solid rgba(0, 255, 136, 0.35); padding: 0.15rem 0.45rem; border-radius: 4px;">🛒 Official Marketplace</span>
+                  <strong style="color: #fff; font-size: 0.9rem;">Referral Adoption Marketplace</strong>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">
+                  Adopt active unreferred platform players into your Tier 1 network. Earn lifetime downline commissions on their daily faucets and game plays!
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="switchTab('buy-referrals')" style="font-size: 0.8rem; padding: 0.45rem 1rem; border-radius: var(--border-radius-sm); font-weight: 800; background: linear-gradient(135deg, #c084fc, #38bdf8); color: #000; border: none; cursor: pointer; white-space: nowrap;">
+                Open Marketplace →
+              </button>
+            </div>
+          </div>
+
+          <!-- Top Referrers Column -->
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.75rem;">
+              <div>
+                <h3 class="card-title" style="margin-bottom: 0.25rem; color: var(--color-secondary);">Top Referrers</h3>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0;">Global ranking of top network builders.</p>
+              </div>
+              <button class="btn-primary" onclick="switchTab('buy-referrals')" style="font-size: 0.78rem; padding: 0.45rem 0.85rem; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; cursor: pointer; flex-shrink: 0;">
+                🛒 Purchase Referrals
+              </button>
+            </div>
+            <div style="display: flex; gap: 0.4rem; margin-bottom: 0.75rem;">
+              <button class="btn-secondary active" id="btn-ref-tab-pgt" onclick="switchReferralLeaderboardTab('pgt')" style="flex:1; font-size:0.75rem; padding:0.35rem;">PGT Referrers</button>
+              <button class="btn-secondary" id="btn-ref-tab-pol" onclick="switchReferralLeaderboardTab('pol')" style="flex:1; font-size:0.75rem; padding:0.35rem; color:var(--color-primary);">💎 POL NFT Referrers</button>
+            </div>
+            <div class="leaderboard-list" id="leaderboard-ref-container">
+              <div style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading leaderboard...</div>
+            </div>
+          </div>
+
+          <!-- Privacy-First Network Analytics Dashboard -->
+          <div class="card ref-analytics-card animate-fade-in" id="ref-analytics-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title" style="margin-bottom: 0.15rem; color: var(--color-accent);">📊 Network Analytics &amp; Earnings Breakdown</h3>
+                <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0;">Track referral counts, active rates, and commission velocity across all 4 tiers.</p>
+              </div>
+              <span class="ref-privacy-pill">🔒 Privacy-Protected (Usernames Hidden)</span>
+            </div>
+
+            <div class="ref-kpi-strip">
+              <div class="ref-kpi-box">
+                <span class="ref-kpi-label">Total Network</span>
+                <span class="ref-kpi-val" id="ref-kpi-network">0</span>
+                <span class="ref-kpi-sub" id="ref-kpi-network-sub">+0 this week</span>
+              </div>
+              <div class="ref-kpi-box">
+                <span class="ref-kpi-label">Active (7 Days)</span>
+                <span class="ref-kpi-val" id="ref-kpi-active" style="color: #00ff88;">0 / 0</span>
+                <span class="ref-kpi-sub" id="ref-kpi-active-sub">0% active rate</span>
+              </div>
+              <div class="ref-kpi-box">
+                <span class="ref-kpi-label">Earned (7 Days)</span>
+                <span class="ref-kpi-val" id="ref-kpi-earned7d" style="color: #00f2fe;">0.00 PGT</span>
+                <span class="ref-kpi-sub" id="ref-kpi-earned7d-sub">+0.0000 POL</span>
+              </div>
+              <div class="ref-kpi-box">
+                <span class="ref-kpi-label">Network Perks</span>
+                <span class="ref-kpi-val" id="ref-kpi-perks" style="color: #ffd700; font-size: 1rem;">👑 0 VIPs</span>
+                <span class="ref-kpi-sub" id="ref-kpi-perks-sub">🎨 0 NFT holders</span>
+              </div>
+            </div>
+
+            <div class="ref-analytics-split">
+              <div class="ref-analytics-panel">
+                <div class="ref-analytics-subtitle">
+                  <span>🏆 4-Tier Performance</span>
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: none; font-weight: 600;">Count • Active • Earned</span>
+                </div>
+                <div id="ref-tier-breakdown-body">
+                  <div style="text-align: center; padding: 1rem; color: var(--text-dim); font-size: 0.82rem;">Loading tier breakdown...</div>
+                </div>
+              </div>
+
+              <div class="ref-analytics-panel">
+                <div class="ref-analytics-subtitle">
+                  <span>📈 Earnings by Source (30d)</span>
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: none; font-weight: 600;">Share of PGT</span>
+                </div>
+                <div id="ref-source-breakdown-body">
+                  <div style="text-align: center; padding: 1rem; color: var(--text-dim); font-size: 0.82rem;">Loading source stats...</div>
+                </div>
+                <div class="ref-velocity-footer" id="ref-velocity-footer">
+                  <div>Today: <strong>0.00 PGT</strong></div>
+                  <div>30d Total: <strong>0.00 PGT</strong></div>
+                  <div>Avg / Active (7d): <strong>0.00 PGT</strong></div>
+                  <div>Best Day (30d): <strong>0.00 PGT</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anonymized Downline Activity & Top Performers Ledger -->
+          <div class="card animate-fade-in" style="grid-column: span 2;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h3 class="card-title" style="margin-bottom: 0; color: var(--color-primary);">💸 Anonymous Commission Feed &amp; Top Performers</h3>
+              <div style="display: flex; gap: 0.5rem;" id="ref-ledger-tab-buttons">
+                <button class="nft-tab active" id="tab-ref-ledger-earnings" onclick="switchReferralLedgerTab('earnings')" style="padding: 0.3rem 0.8rem; font-size: 0.8rem; cursor: pointer;">💸 Recent Commissions</button>
+                <button class="nft-tab" id="tab-ref-ledger-network" onclick="switchReferralLedgerTab('network')" style="padding: 0.3rem 0.8rem; font-size: 0.8rem; cursor: pointer;">🏅 Top Performers</button>
+              </div>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;" id="ref-ledger-desc">
+              Live anonymized feed of commissions earned across your 4-tier network — referral usernames remain private.
+            </p>
+            <div class="activity-feed-container" id="ref-downline-ledger" style="max-height: 300px; overflow-y: auto;">
+              <div style="text-align: center; padding: 1rem 0; color: var(--text-dim); font-size: 0.85rem;">Loading referral activity...</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+

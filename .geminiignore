@@ -18,6 +18,7 @@ supabase/archive/
 .idea/
 supabase/master_rpcs.sql
 src/css/bundle.min.css
+index.html
 scratch/
 scripts/archive/
 scripts/popular_polygon_addresses.json

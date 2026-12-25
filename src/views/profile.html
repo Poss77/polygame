@@ -1,0 +1,732 @@
+      <!-- ==================== VIEW: PROFILE ==================== -->
+      <section class="view-panel" id="view-profile">
+
+        <!-- Account Suspended Warning Banner (Auto-shown if is_banned) -->
+        <div id="profile-banned-banner" style="display: none; background: linear-gradient(135deg, rgba(255, 0, 85, 0.2), rgba(20, 20, 30, 0.95)); border: 1px solid var(--color-danger); border-radius: 8px; padding: 1.1rem 1.35rem; margin-bottom: 1.35rem; box-shadow: 0 0 18px rgba(255,0,85,0.3);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <span style="font-size: 1.85rem;">🚫</span>
+              <div>
+                <h4 style="color: var(--color-danger); margin: 0 0 0.25rem 0; font-size: 1.05rem;">Account Suspended</h4>
+                <p style="color: var(--text-dim); margin: 0; font-size: 0.85rem;">This account has been suspended for security review. Reward claims and game sessions are currently locked.</p>
+              </div>
+            </div>
+            <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer" class="btn-primary" style="background: var(--color-danger); color: #fff; font-weight: 700; padding: 0.5rem 1rem; font-size: 0.85rem; text-decoration: none; border-radius: 6px;">
+              💬 Submit Dispute on Discord
+            </a>
+          </div>
+        </div>
+
+        <!-- Profile Sub-Tab Navigation Header -->
+        <div style="display: flex; gap: 0.65rem; margin-bottom: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; flex-wrap: wrap; align-items: center;">
+          <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); color: var(--accent); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
+            👤 Account Overview &amp; Career
+          </button>
+          <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
+            📬 Message Center <span id="profile-messages-badge" style="display: none; background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">0</span>
+          </button>
+          <button type="button" id="btn-profile-quick-copy-ref" class="btn-secondary" onclick="window.copyReferralShareLink && window.copyReferralShareLink()" style="display: none; margin-left: auto; padding: 0.52rem 0.95rem; font-size: 0.84rem; white-space: nowrap;" title="Copy your personal 4-tier referral link">🔗 Copy Referral Link</button>
+        </div>
+
+        <!-- Section 1: Career & Account Grid -->
+        <div id="profile-career-section">
+          <div class="referral-grid">
+
+          <!-- Admin Control Panel Card (Unlocked for Master Admin) -->
+          <div class="card" id="profile-admin-card" style="display: none !important; grid-column: 1 / -1; background: linear-gradient(135deg, rgba(255, 0, 255, 0.12), rgba(20, 20, 30, 0.95)); border: 1px solid #ff00ff; box-shadow: 0 0 20px rgba(255, 0, 255, 0.25);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h3 class="card-title" style="color: #ff00ff; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+                  ⚡ Master Admin Control Panel
+                </h3>
+                <p style="color: var(--text-dim); font-size: 0.88rem; margin: 0; max-width: 650px;">
+                  Access player ledgers, security audits, weekly tournaments, and treasury balances hosted securely on your local administrative environment (run <code>run_admin.bat</code>).
+                </p>
+              </div>
+              <div>
+                <button class="btn-primary" onclick="if(window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1'||window.location.protocol==='file:'){window.location.href='tools/admin/admin.html';}else{window.open('http://localhost:8080/tools/admin/admin.html','_blank');}" style="background: #ff00ff; color: #ffffff; font-weight: 800; font-size: 0.95rem; border: none; padding: 0.75rem 1.6rem; cursor: pointer; white-space: nowrap; border-radius: 6px; box-shadow: 0 0 12px rgba(255, 0, 255, 0.4);">
+                  ⚡ OPEN LOCAL ADMIN PORTAL
+                </button>
+              </div>
+            </div>
+            <!-- Community Leaderboard Benchmark Engine Section (Mobile & Desktop Friendly) -->
+            <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255, 0, 255, 0.25); display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                  <strong style="color: #00f0ff; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;">
+                    🎮 Daily Community Leaderboard Scores (Option C)
+                  </strong>
+                  <span style="font-size: 0.8rem; color: var(--text-dim); display: block; margin-top: 0.2rem;">
+                    Post 2–3 realistic benchmark scores (Ranks 4–15, never overtaking top 3). Easily deactivated with 1-click.
+                  </span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button class="btn-primary" onclick="triggerAdminGenerateCommunityScores(3)" id="btn-admin-gen-scores" style="background: linear-gradient(135deg, #00f0ff, #bd00ff); color: #000; font-weight: 800; font-size: 0.82rem; padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);">
+                    🎲 Generate Daily Scores (2-3 Players)
+                  </button>
+                  <button class="btn-secondary" onclick="triggerAdminClearCommunityScores()" id="btn-admin-clear-scores" style="background: rgba(255, 51, 102, 0.15); border: 1px solid #ff3366; color: #ff3366; font-weight: 700; font-size: 0.82rem; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">
+                    ⏸️ Clear / Deactivate
+                  </button>
+                </div>
+              </div>
+              <div id="admin-sim-score-status" style="font-size: 0.82rem; color: #00ff88; display: none;"></div>
+            </div>
+            <!-- AI Diagnostics & Live Telemetry Section -->
+            <div style="margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 0, 255, 0.25); display: flex; flex-direction: column; gap: 0.65rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                <div>
+                  <strong style="color: #00ff88; font-size: 0.92rem; display: flex; align-items: center; gap: 0.4rem;">
+                    🩺 AI Diagnostics &amp; Live RPC Telemetry
+                  </strong>
+                  <span style="font-size: 0.78rem; color: var(--text-dim); display: block; margin-top: 0.15rem;">
+                    Captures recent RPC calls, Edge Function latencies, and runtime errors. Copy a 1-click JSON snapshot to paste into AI chat.
+                  </span>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button class="btn-primary" onclick="window.PolyDebug && window.PolyDebug.copyReport()" style="background: linear-gradient(135deg, #00ff88, #00f0ff); color: #000; font-weight: 800; font-size: 0.8rem; padding: 0.45rem 0.95rem; border: none; border-radius: 6px; cursor: pointer;">
+                    📋 Copy AI Debug Snapshot
+                  </button>
+                  <button class="btn-secondary" onclick="window.PolyDebug && window.PolyDebug.togglePanel()" style="background: rgba(0, 240, 255, 0.12); border: 1px solid #00f0ff; color: #00f0ff; font-weight: 700; font-size: 0.8rem; padding: 0.45rem 0.95rem; border-radius: 6px; cursor: pointer;">
+                    🔍 Live Telemetry
+                  </button>
+                </div>
+              </div>
+              <div id="admin-telemetry-live-panel" style="display: none; background: rgba(10, 12, 20, 0.85); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 8px; padding: 0.75rem;"></div>
+            </div>
+          </div>
+
+          <!-- TOP ROW: Web3 Wallet Hub (Left) + VIP & Ambassador Hub (Right) on Desktop -->
+          <div class="profile-top-layout">
+
+            <!-- Left Side: Web3 Wallet & User Account Control Hub -->
+            <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: var(--color-primary); margin-bottom: 0.5rem;">
+                  🔐 Web3 Wallet &amp; Authentication Hub
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                  Manage your display name, linked Polygon wallet for instant withdrawals, and on-chain asset configurations.
+                </p>
+
+                <!-- Display Name Form -->
+                <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.25rem;">
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Public Display Name</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="profile-name-input" value="Anonymous Player" style="flex-grow:1; background:var(--bg-darker); border:1px solid var(--border-glass); border-radius:var(--border-radius-md); padding:0.65rem 0.9rem; color:white; font-family:inherit; font-size:0.95rem;">
+                    <button class="btn-primary" id="btn-save-profile" style="padding: 0.65rem 1.25rem; font-weight: 800;">Save Name</button>
+                  </div>
+                </div>
+
+                <!-- Linked Web3 Wallet Address Bar with 1-Click Copy & Explorer -->
+                <div style="margin-bottom: 1.25rem;">
+                  <label style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">🔗 Linked Polygon Wallet Address (Withdrawals &amp; NFTs)</label>
+                  <div class="profile-wallet-address-bar">
+                    <span class="profile-wallet-address-text" id="profile-linked-address">No Web3 Wallet Linked</span>
+                    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                      <button class="btn-icon-action" id="btn-copy-profile-addr" onclick="copyProfileAddress()" title="Copy linked wallet address">
+                        📋 Copy
+                      </button>
+                      <button class="btn-icon-action" id="btn-view-polygonscan" onclick="openPolygonScan()" title="View on PolygonScan Explorer">
+                        🔍 PolygonScan
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Account Details & Web3 Assets -->
+                <div style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.85rem; background: rgba(0, 0, 0, 0.25); padding: 0.9rem; border-radius: var(--border-radius-md); border: 1px solid rgba(255,255,255,0.06);">
+
+                  <!-- 1. Google Social Auth -->
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem;">
+                      🌐 <strong>Google Social Auth:</strong>
+                    </span>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <span id="profile-auth-google" style="color: var(--text-muted); font-weight: 700;">Not Connected</span>
+                      <button class="btn-secondary" id="btn-profile-link-google" onclick="loginWithGoogle()" style="display: none; padding: 0.2rem 0.6rem; font-size: 0.75rem; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--border-cyan); color: var(--color-accent); cursor: pointer;">🌐 Link Google</button>
+                    </div>
+                  </div>
+
+                  <!-- 2. Web3 Wallet Connection -->
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <span style="color: var(--text-muted); display: flex; align-items: center; gap: 0.4rem;">
+                      🦊 <strong>Web3 Wallet Provider:</strong>
+                    </span>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                      <span id="profile-auth-web3" style="color: var(--text-muted); font-weight: 700;">Not Connected</span>
+                      <button class="btn-secondary" id="btn-profile-connect-web3" onclick="connectWeb3()" style="display: none; padding: 0.2rem 0.65rem; font-size: 0.75rem; background: rgba(255, 153, 0, 0.12); border: 1px solid rgba(255, 153, 0, 0.4); color: #ff9900; font-weight: 700; cursor: pointer; border-radius: 4px; transition: all 0.2s ease;">🔗 Connect Wallet</button>
+                    </div>
+                  </div>
+
+                  <!-- 3. One-Click Asset Importers -->
+                  <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 0.6rem; margin-top: 0.2rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <span style="color: var(--text-muted);">🪙 <strong>Add Assets to MetaMask:</strong></span>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                      <button class="btn-icon-action orange" onclick="addPgtToMetaMask()">
+                        🦊 Add PGT Token
+                      </button>
+                      <button class="btn-icon-action purple" onclick="addNftToMetaMask()">
+                        🎨 Add NFT Contract
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Logout & Danger Zone -->
+              <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap;">
+                <button class="btn-secondary btn-account-logout" style="flex: 1; white-space: nowrap; font-weight: 700;">🚪 Log Out Account</button>
+                <button id="btn-delete-account" class="btn-secondary" style="display: none; flex: 1; border: 1px solid var(--color-danger); color: var(--color-danger); background: rgba(255,0,85,0.08); white-space: nowrap; font-weight: 700;" onclick="deleteUserAccount()">🗑️ Delete Account</button>
+              </div>
+
+            </div>
+
+            <!-- Right Side: VIP & Ambassador Stack -->
+            <div style="display: flex; flex-direction: column; gap: 1rem; justify-content: space-between;">
+
+              <!-- VIP Subscription Card -->
+              <div class="card" style="margin-bottom: 0; flex: 1; background: var(--bg-elevated); border: 1px solid rgba(245, 185, 66, 0.35); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h3 class="card-title" style="color: var(--color-warning); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0;">
+                      👑 VIP Supporter Pass
+                    </h3>
+                    <span id="vip-status-badge" style="padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold; background: rgba(255,255,255,0.1); color: var(--text-muted);">INACTIVE</span>
+                  </div>
+                  <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 0.75rem;">
+                    Unlock massive <strong>2x Multipliers</strong> on Faucet claims, Arcade Game payouts, &amp; Referral commissions, plus <strong>⚡ 10% Faster Faucet Cooldowns (21.6 Hrs)</strong> &amp; <strong>Instant Captcha-Free Claims</strong>!
+                  </p>
+                  <div id="vip-expiry-text" style="display: none; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                    Active until: <strong id="vip-expiry-date" style="color: white;">-</strong>
+                  </div>
+                </div>
+
+                <div style="text-align: right; margin-top: 0.5rem;">
+                  <button class="btn-primary" id="btn-buy-vip" style="background: var(--color-warning); color: #000; font-weight: 800; border: none; padding: 0.65rem 1.25rem; width: 100%; white-space: nowrap; font-size: 0.88rem;">
+                    BUY 30-DAY VIP PASS NFT
+                  </button>
+                  <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 0.35rem; text-align: center;">Requires connected Web3 wallet</div>
+                </div>
+              </div>
+
+              <!-- Ambassador Status Card -->
+              <div class="card" style="margin-bottom: 0; flex: 1; background: linear-gradient(135deg, rgba(255, 170, 0, 0.08), rgba(20, 20, 30, 0.9)); border: 1px solid var(--color-warning); display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h3 class="card-title" style="color: var(--color-warning); margin-bottom: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 0.98rem;">
+                      🎖️ Official Ambassador
+                    </h3>
+                    <span id="ambassador-profile-status-badge" style="padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.78rem; font-weight: 800; background: rgba(255,170,0,0.15); color: var(--color-warning); border: 1px solid var(--color-warning);">
+                      REGULAR PLAYER
+                    </span>
+                  </div>
+                  <p style="color: var(--text-dim); font-size: 0.83rem; margin-bottom: 0.5rem;">
+                    Promote PolyGame on Discord &amp; socials to unlock <strong>⚡ 2x Faucet</strong>, <strong>🎮 2x Arcade</strong>, <strong>🔒 1.1x APY Boost</strong>, <strong>🔗 1.5x Referral Mult</strong>, &amp; private Discord access!
+                  </p>
+                </div>
+                <div style="background: rgba(255, 170, 0, 0.08); border: 1px solid rgba(255, 170, 0, 0.3); border-radius: 6px; padding: 0.4rem 0.65rem; margin-top: 0.4rem; font-size: 0.78rem; color: #fff;">
+                  📋 <strong>Requirements:</strong> Active on social media, Active 👑 <strong>VIP</strong> &amp; more than <strong>5 active referrals</strong> (>5).
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Wealth & Balances Breakdown Grid (Item 4) -->
+          <div class="profile-wealth-container">
+            <div class="profile-wealth-card">
+              <div class="profile-wealth-label">
+                <span>💰</span> Available Balance
+              </div>
+              <div class="profile-wealth-val" id="profile-wealth-available" style="color: var(--color-primary);">0.00 PGT</div>
+              <div class="profile-wealth-sub">Instant in-game wallet</div>
+            </div>
+
+            <div class="profile-wealth-card">
+              <div class="profile-wealth-label">
+                <span>🔒</span> Staked in Vault
+              </div>
+              <div class="profile-wealth-val" id="profile-wealth-staked" style="color: var(--color-accent);">0.00 PGT</div>
+              <div class="profile-wealth-sub">Earning up to 35% APY yield</div>
+            </div>
+
+            <div class="profile-wealth-card">
+              <div class="profile-wealth-label">
+                <span>🎁</span> Unclaimed Referrals
+              </div>
+              <div class="profile-wealth-val" id="profile-wealth-unclaimed" style="color: var(--color-warning);">0.00 PGT</div>
+              <div class="profile-wealth-sub" id="profile-wealth-unclaimed-sub">0.0000 POL available</div>
+            </div>
+
+            <div class="profile-wealth-card net-worth">
+              <div class="profile-wealth-label" style="color: var(--color-primary);">
+                <span>💎</span> Total Net Worth
+              </div>
+              <div class="profile-wealth-val" id="profile-wealth-networth" style="color: #fff; text-shadow: 0 0 10px rgba(0,240,255,0.4);">0.00 PGT</div>
+              <div class="profile-wealth-sub">Estimated cumulative value</div>
+            </div>
+          </div>
+
+          <!-- ==================== WEEKLY ACTIVITY & TIER PROGRESSION HUB ==================== -->
+          <div class="card" id="profile-weekly-activity-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(20, 25, 45, 0.95), rgba(10, 15, 30, 0.98)); border: 1px solid var(--border-glass); box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 1.25rem;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 0.75rem;">
+              <div>
+                <h3 class="card-title" style="color: var(--color-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem;">
+                  ⚡ Weekly Activity & Tier Progression
+                </h3>
+                <p style="color: var(--text-dim); font-size: 0.82rem; margin: 0.25rem 0 0 0;">
+                  Maintain activity across Faucet logins and Arcade games to climb active tiers (Levels 0 to 5).
+                </p>
+              </div>
+              <div id="weekly-reset-countdown-badge" style="font-size: 0.78rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 20px; background: rgba(0,240,255,0.08); color: var(--color-primary); border: 1px solid var(--border-cyan); display: flex; align-items: center; gap: 0.35rem;">
+                ⏱️ Resets Sunday 23:59 UTC
+              </div>
+            </div>
+
+            <!-- Two-Column Layout: Left = Official Active Tier (Earned Last Week) | Right = Current Week Live Progression -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem;">
+
+              <!-- 1. OFFICIAL ACTIVE STATUS (FROM LAST WEEK) -->
+              <div id="profile-last-week-tier-box" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span>🏆 Official Active Status</span>
+                    <span style="font-size: 0.7rem; color: var(--text-dim); font-weight: normal;">(Earned Last Week)</span>
+                  </div>
+
+                  <div style="display: flex; align-items: center; gap: 0.85rem; margin: 0.75rem 0;">
+                    <div id="profile-active-tier-icon" style="font-size: 2.2rem; line-height: 1; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                      ⚪
+                    </div>
+                    <div>
+                      <div id="profile-active-tier-title" style="font-size: 1.15rem; font-weight: 900; color: #fff;">
+                        Level 0: Dormant
+                      </div>
+                      <div id="profile-active-tier-req" style="font-size: 0.78rem; color: var(--text-dim); margin-top: 0.15rem;">
+                        No activity recorded last week
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="profile-active-tier-desc" style="font-size: 0.8rem; color: var(--text-muted); background: rgba(0,0,0,0.25); border-radius: 8px; padding: 0.6rem 0.75rem; border: 1px solid rgba(255,255,255,0.04); margin-top: 0.5rem;">
+                  Active level earned from your activity in the previous weekly cycle.
+                </div>
+              </div>
+
+              <!-- 2. CURRENT WEEK PROGRESSION (ACTIVE CYCLE) -->
+              <div id="profile-current-week-progress-box" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(0,240,255,0.15); border-radius: 12px; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--color-primary); margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span>🎯 Current Week Progression</span>
+                    <span id="profile-projected-tier-tag" style="font-size: 0.72rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 12px; background: rgba(0,240,255,0.12); color: var(--color-primary); border: 1px solid var(--border-cyan);">On track for Level 0</span>
+                  </div>
+
+                  <!-- Live Stats Row -->
+                  <div style="display: flex; gap: 0.75rem; margin: 0.6rem 0 0.85rem 0; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 120px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 0.55rem 0.75rem;">
+                      <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.3rem;">
+                        <span>💧</span> Faucets This Week
+                      </div>
+                      <div id="profile-live-faucets-val" style="font-size: 1.05rem; font-weight: 900; color: #fff; margin-top: 0.2rem;">
+                        0 <span style="font-size: 0.78rem; color: var(--text-dim); font-weight: normal;">/ 1</span>
+                      </div>
+                    </div>
+                    <div style="flex: 1; min-width: 120px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 0.55rem 0.75rem;">
+                      <div style="font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.3rem;">
+                        <span>🎮</span> Games This Week
+                      </div>
+                      <div id="profile-live-games-val" style="font-size: 1.05rem; font-weight: 900; color: #fff; margin-top: 0.2rem;">
+                        0 <span style="font-size: 0.78rem; color: var(--text-dim); font-weight: normal;">/ 0</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Next Tier Progress Bar -->
+                  <div style="margin-top: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.3rem;">
+                      <span id="profile-progress-label">Progress to Level 1:</span>
+                      <strong id="profile-progress-percent" style="color: var(--color-primary);">0%</strong>
+                    </div>
+                    <div style="height: 8px; background: rgba(0,0,0,0.4); border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06);">
+                      <div id="profile-tier-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-accent)); transition: width 0.4s ease; border-radius: 4px;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="profile-next-tier-hint" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.65rem;">
+                  Claim 1 faucet drop to unlock 🥉 <strong>Level 1 (Scout)</strong> for next week!
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tiers Reference Ladder Pill Bar -->
+            <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.04); display: flex; gap: 0.45rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.25rem;">
+              <span style="font-size: 0.7rem; color: var(--text-dim); padding: 0.2rem 0.5rem; background: rgba(255,255,255,0.02); border-radius: 4px; white-space: nowrap; border: 1px solid rgba(255,255,255,0.05);">⚪ L0: Inactive</span>
+              <span style="font-size: 0.7rem; color: #38bdf8; padding: 0.2rem 0.5rem; background: rgba(56,189,248,0.06); border-radius: 4px; white-space: nowrap; border: 1px solid rgba(56,189,248,0.2);">🥉 L1: 1+ Faucet</span>
+              <span style="font-size: 0.7rem; color: #c084fc; padding: 0.2rem 0.5rem; background: rgba(192,132,252,0.06); border-radius: 4px; white-space: nowrap; border: 1px solid rgba(192,132,252,0.2);">🥈 L2: 2+ Faucets & 1+ Game</span>
+              <span style="font-size: 0.7rem; color: #ffaa00; padding: 0.2rem 0.5rem; background: rgba(255,170,0,0.06); border-radius: 4px; white-space: nowrap; border: 1px solid rgba(255,170,0,0.2);">🥇 L3: 3+ Faucets & 5+ Games</span>
+              <span style="font-size: 0.7rem; color: #00ff88; padding: 0.2rem 0.5rem; background: rgba(0,255,136,0.06); border-radius: 4px; white-space: nowrap; border: 1px solid rgba(0,255,136,0.2);">💎 L4: 5+ Faucets & 25+ Games</span>
+              <span style="font-size: 0.7rem; color: #ffd700; padding: 0.2rem 0.5rem; background: rgba(255,215,0,0.06); border-radius: 4px; white-space: nowrap; border: 1px solid rgba(255,215,0,0.2);">👑 L5: 6+ Faucets & 50+ Games</span>
+            </div>
+
+          </div>
+
+          <!-- Comprehensive Arcade & Career Stats Hub (Item 2) -->
+          <div class="card" style="grid-column: 1 / -1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h3 class="card-title" style="color: var(--color-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                🕹️ Arcade & Career Operations Hub
+              </h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <div style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 6px; padding: 0.25rem 0.65rem; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;" title="Your all-time career arcade games played across all mini-games">
+                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-weight: 700;">🎮 Career Plays:</span>
+                  <strong id="profile-total-arcade-plays" style="color: var(--color-primary); font-size: 0.95rem;">0</strong>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab) window.switchTab('games');" style="padding: 0.35rem 0.85rem; font-size: 0.8rem;">
+                  🎮 Launch Game Hub
+                </button>
+              </div>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+              Track your weekly tournament scores and all-time career bests across all Web3 arcade games and fleet operations.
+            </p>
+
+            <div class="profile-career-grid">
+              <!-- Cyber Stacker -->
+              <div class="profile-game-card" data-game-key="stacker">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-stacker" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-stacker"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Cyber Stacker</h4>
+                    <span class="profile-game-tag">Physics Tower</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-stacker">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-stacker" style="color: #fff;">0</strong></span>
+                  <span>Multiplier: <strong>Up to 5x</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.selectGame) window.selectGame('stacker'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Stacker</button>
+              </div>
+
+              <!-- Cyber Drift -->
+              <div class="profile-game-card" data-game-key="drift">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-drift" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-drift"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Cyber Drift</h4>
+                    <span class="profile-game-tag">Highway Survival</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-drift">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-drift" style="color: #fff;">0</strong></span>
+                  <span>Bonus: <strong>Near Miss +50</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.selectGame) window.selectGame('drift'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Drift</button>
+              </div>
+
+              <!-- Cyber Invaders -->
+              <div class="profile-game-card" data-game-key="invaders">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-invaders" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-invaders"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Cyber Invaders</h4>
+                    <span class="profile-game-tag">Space Defense</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-invaders">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-invaders" style="color: #fff;">0</strong></span>
+                  <span>Waves: <strong>Continuous</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.selectGame) window.selectGame('invaders'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Invaders</button>
+              </div>
+
+              <!-- Astro-Dodge -->
+              <div class="profile-game-card" data-game-key="astrododge">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-astrododge" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-astrododge"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Astro-Dodge</h4>
+                    <span class="profile-game-tag">Asteroid Survival</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-dodge">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-dodge" style="color: #fff;">0</strong></span>
+                  <span>Pacing: <strong>Accelerating</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.selectGame) window.selectGame('astrododge'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Astro-Dodge</button>
+              </div>
+
+              <!-- Cyber Skeet -->
+              <div class="profile-game-card" data-game-key="skeet">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-skeet" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-skeet"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Cyber Skeet</h4>
+                    <span class="profile-game-tag">Gyro Firing Range</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-skeet">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-skeet" style="color: #fff;">0</strong></span>
+                  <span>Combo: <strong>Up to 10x</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.switchGameModeView) window.switchGameModeView('skeet'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Skeet</button>
+              </div>
+
+              <!-- Cyber Runner -->
+              <div class="profile-game-card" data-game-key="runner">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-runner" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-runner"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Cyber Runner</h4>
+                    <span class="profile-game-tag">3D Parkour</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-runner">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-runner" style="color: #fff;">0</strong></span>
+                  <span>Lanes: <strong>3-Lane Dynamic</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.switchGameModeView) window.switchGameModeView('runner'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Runner</button>
+              </div>
+
+              <!-- Cyber 2048 -->
+              <div class="profile-game-card" data-game-key="q2048">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-q2048" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-q2048"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title">Cyber 2048</h4>
+                    <span class="profile-game-tag">Quantum Matrix</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-q2048">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-q2048" style="color: #fff;">0</strong></span>
+                  <span>Grid: <strong>4x4 Matrix</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.switchGameModeView) window.switchGameModeView('q2048'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play 2048</button>
+              </div>
+
+              <!-- Cyber Tetris -->
+              <div class="profile-game-card" data-game-key="tetris">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-tetris" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-tetris"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title" style="color: #d500f9;">Cyber Tetris</h4>
+                    <span class="profile-game-tag">7-Bag Matrix</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-tetris">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-tetris" style="color: #fff;">0</strong></span>
+                  <span>Engine: <strong>SRS 20G</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.switchGameModeView) window.switchGameModeView('tetris'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Tetris</button>
+              </div>
+
+              <!-- Bubble Trouble -->
+              <div class="profile-game-card" data-game-key="bubble">
+                <div class="profile-game-header">
+                  <div class="profile-game-icon arcade-card-icon-badge icon-bubble" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><use href="#icon-game-bubble"></use></svg></div>
+                  <div>
+                    <h4 class="profile-game-title" style="color: #ff2a85;">Cyber Bubble</h4>
+                    <span class="profile-game-tag">Plasma Split</span>
+                  </div>
+                </div>
+                <div class="profile-score-box">
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">High Score</span>
+                  <span class="profile-score-val" id="profile-score-bubble">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                  <span>Weekly: <strong id="profile-weekly-bubble" style="color: #fff;">0</strong></span>
+                  <span>Sizes: <strong>5 Tiers</strong></span>
+                </div>
+                <button class="btn-secondary" onclick="if(window.switchTab){ window.switchTab('games'); if(window.switchGameModeView) window.switchGameModeView('bubble'); }" style="width: 100%; padding: 0.35rem; font-size: 0.75rem;">▶ Play Bubble</button>
+              </div>
+
+            </div>
+
+            <!-- Fleet Operations & Daily Quests Row -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+              <!-- PolySpace Fleet Stats -->
+              <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 10px; padding: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <span style="font-size: 0.88rem; font-weight: 800; color: var(--color-primary); display: flex; align-items: center; gap: 0.4rem;">
+                    🌌 PolySpace Fleet Operations
+                  </span>
+                  <button class="btn-icon-action" onclick="if(window.launchPolySpace) window.launchPolySpace();">🚀 Command</button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center;">
+                  <div style="background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 6px;">
+                    <span style="font-size: 0.68rem; color: var(--text-dim); display: block;">Fleet Power</span>
+                    <strong id="profile-space-power" style="color: var(--color-accent); font-size: 0.95rem;">100</strong>
+                  </div>
+                  <div style="background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 6px;">
+                    <span style="font-size: 0.68rem; color: var(--text-dim); display: block;">Ship Modules</span>
+                    <strong id="profile-space-upgrades" style="color: #fff; font-size: 0.85rem;">Lv. 1</strong>
+                  </div>
+                  <div style="background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 6px;">
+                    <span style="font-size: 0.68rem; color: var(--text-dim); display: block;">Ore Extracted</span>
+                    <strong id="profile-space-mined" style="color: var(--color-warning); font-size: 0.95rem;">0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Daily Operations & Streaks -->
+              <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <span style="font-size: 0.88rem; font-weight: 800; color: var(--color-warning); display: flex; align-items: center; gap: 0.4rem;">
+                    💧 Daily Activity & Quests
+                  </span>
+                  <div style="display: flex; gap: 0.4rem;">
+                    <button class="btn-icon-action" onclick="if(window.navigateToQuests) window.navigateToQuests(); else if(window.switchTab) window.switchTab('dashboard');" title="View & claim daily quests on Dashboard">🎯 Quests</button>
+                    <button class="btn-icon-action" onclick="if(window.switchTab) window.switchTab('faucet');">💧 Faucet</button>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; text-align: center;">
+                  <div style="background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 6px;">
+                    <span style="font-size: 0.68rem; color: var(--text-dim); display: block;">Total Claims</span>
+                    <strong id="profile-faucet-total" style="color: #fff; font-size: 0.95rem;">0</strong>
+                  </div>
+                  <div style="background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 6px;">
+                    <span style="font-size: 0.68rem; color: var(--text-dim); display: block;">Claim Streak</span>
+                    <strong id="profile-faucet-streak" style="color: var(--color-accent); font-size: 0.95rem;">0 Days</strong>
+                  </div>
+                  <div style="background: rgba(255,255,255,0.02); padding: 0.5rem; border-radius: 6px; cursor: pointer; transition: all 0.2s;" onclick="if(window.navigateToQuests) window.navigateToQuests(); else if(window.switchTab) window.switchTab('dashboard');" title="Click to view and claim Daily Quests">
+                    <span style="font-size: 0.68rem; color: var(--text-dim); display: block;">Quests Today ↗</span>
+                    <strong id="profile-quests-completed" style="color: var(--color-primary); font-size: 0.95rem;">0 / 3</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Tournament Payout History -->
+          <div class="card" id="profile-weekly-payout-history-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h3 class="card-title" style="color: #00ff87; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                🏆 Weekly Payout History
+              </h3>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span id="profile-weekly-payout-total" style="font-size: 0.78rem; font-weight: 800; color: #00ff87; background: rgba(0, 255, 135, 0.1); border: 1px solid rgba(0, 255, 135, 0.3); padding: 0.25rem 0.65rem; border-radius: 999px;">
+                  Total Won: 0 PGT
+                </span>
+                <button class="btn-icon-action" onclick="if(window.openMyWeeklyStandingModal) window.openMyWeeklyStandingModal();" title="View your live projected payout for this Sunday">
+                  📊 This Week
+                </button>
+              </div>
+            </div>
+            <div id="profile-weekly-payout-list" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.82rem; color: var(--text-dim);">
+              Loading weekly payout history...
+            </div>
+          </div>
+
+          <!-- Equipped NFT & Active Multiplier Summary (Item 5) -->
+          <div class="card profile-nft-booster-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h3 class="card-title" style="color: var(--color-secondary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                🛡️ Equipped Utility NFT Core
+              </h3>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn-icon-action purple" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('inventory'); }">
+                  🎒 Manage Backpack
+                </button>
+                <button class="btn-icon-action" onclick="if(window.switchTab){ window.switchTab('nft'); if(window.switchNftView) window.switchNftView('market'); }">
+                  🛒 NFT Store
+                </button>
+              </div>
+            </div>
+
+            <!-- Active NFT Display Box -->
+            <div class="profile-nft-display-box" id="profile-nft-display-container">
+              <div class="profile-nft-avatar-frame" id="profile-nft-avatar-frame">
+                <span style="font-size: 2rem;">🎨</span>
+              </div>
+              <div style="flex-grow: 1;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                  <h4 id="profile-nft-name" style="font-size: 1.1rem; font-weight: 800; color: #fff; margin: 0;">No NFT Core Equipped</h4>
+                  <span id="profile-nft-rarity-badge" style="padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; background: rgba(255,255,255,0.1); color: var(--text-muted);">INACTIVE</span>
+                </div>
+                <p id="profile-nft-desc" style="color: var(--text-dim); font-size: 0.85rem; margin: 0; max-width: 500px;">
+                  Equip a booster NFT from your backpack to amplify your faucet rewards, arcade payouts, and referral yields.
+                </p>
+              </div>
+            </div>
+
+            <!-- Combined Multipliers Breakdown -->
+            <div>
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+                ⚡ Total Active Multipliers (NFT + VIP + Ambassador + Relics)
+              </span>
+              <div class="profile-multiplier-grid">
+                <div class="profile-multiplier-chip" id="chip-mult-faucet">
+                  <span class="profile-mult-label">💧 Faucet Boost</span>
+                  <span class="profile-mult-val" id="profile-mult-faucet">1.0x</span>
+                </div>
+                <div class="profile-multiplier-chip" id="chip-mult-arcade">
+                  <span class="profile-mult-label">🎮 Arcade Multiplier</span>
+                  <span class="profile-mult-val" id="profile-mult-arcade">1.0x</span>
+                </div>
+                <div class="profile-multiplier-chip" id="chip-mult-referral">
+                  <span class="profile-mult-label">🔗 Referral Commission</span>
+                  <span class="profile-mult-val" id="profile-mult-referral">1.0x</span>
+                </div>
+                <div class="profile-multiplier-chip" id="chip-mult-staking">
+                  <span class="profile-mult-label">🔒 Staking APY Boost</span>
+                  <span class="profile-mult-val" id="profile-mult-staking">1.0x</span>
+                </div>
+                <div class="profile-multiplier-chip" id="chip-mult-leaderboard">
+                  <span class="profile-mult-label">🏆 Leaderboard Multiplier</span>
+                  <span class="profile-mult-val" id="profile-mult-leaderboard">1.00x</span>
+                </div>
+              </div>
+              <p style="margin: 0.6rem 0 0 0; font-size: 0.76rem; color: var(--text-dim); line-height: 1.4;">
+                🏺 <strong style="color: #ffd700;">Relics Boost:</strong> Complete any <strong>1 Relic Set</strong> (Serie 1 or Serie 2) for <strong>1.5x</strong> Faucet Boost, <strong>2 Sets</strong> for <strong>1.75x</strong>, and <strong>3 Sets</strong> for <strong>2.0x</strong> (Serie 1 also unlocks <strong>1.5x Arcade</strong>; Serie 2 also unlocks <strong>1.5x PolySpace</strong>).
+              </p>
+            </div>
+          </div>
+
+        </div>
+        </div> <!-- End profile-career-section -->
+
+        <!-- Section 2: Player Message Center & Notifications -->
+        <div id="profile-messages-section" style="display: none;">
+          <div id="player-messages-container">
+            <!-- Dynamically populated by renderPlayerMessageCenter() -->
+          </div>
+        </div>
+
+      </section>

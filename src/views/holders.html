@@ -1,0 +1,98 @@
+      <!-- ==================== VIEW: HOLDERS ==================== -->
+      <section class="view-panel" id="view-holders">
+        <div class="dashboard-grid">
+          <!-- Supply History Chart Card -->
+          <div class="card" style="grid-column: span 2; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title" style="color: var(--color-primary); margin: 0;">📈 Total Onsite PGT Supply History</h3>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Historical growth of total PGT tokens in circulation & staked across all accounts.</p>
+              </div>
+              <div style="display: flex; gap: 0.5rem;" id="holders-timeframe-btns">
+                <button class="btn-secondary active" onclick="switchHoldersTimeframe('day')" id="btn-holders-tf-day" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;">1 Day</button>
+                <button class="btn-secondary" onclick="switchHoldersTimeframe('month')" id="btn-holders-tf-month" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;">1 Month</button>
+                <button class="btn-secondary" onclick="switchHoldersTimeframe('year')" id="btn-holders-tf-year" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;">1 Year</button>
+              </div>
+            </div>
+
+            <div style="width: 100%; height: 260px; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 1rem;">
+              <canvas id="holders-supply-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Top Holders Leaderboard Card with Pagination -->
+          <div class="card" style="grid-column: span 2;">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-glass); padding-bottom: 0.75rem; flex-wrap: wrap;">
+              <button class="nft-tab active" id="tab-holders-total" onclick="switchHoldersMode('total')">💰 Total Wealth Leaderboard</button>
+              <button class="nft-tab" id="tab-holders-staking" onclick="switchHoldersMode('staking')">📈 Staking Vault Leaderboard</button>
+              <button class="nft-tab" id="tab-holders-starships" onclick="switchHoldersMode('starships')">🛸 Top 10 NFT Starships</button>
+              <button class="nft-tab" id="tab-holders-archive" onclick="switchHoldersMode('archive')">🏆 Past Weekly Winners Archive</button>
+            </div>
+
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;" id="holders-desc-text">Global ranking of wallets by total wealth (Wallet + Staked PGT).</p>
+
+            <!-- Week Selector Dropdown Bar for Archive Tab -->
+            <div id="holders-archive-selector-wrapper" style="display: none; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: rgba(255,170,0,0.05); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-yellow); flex-wrap: wrap; gap: 0.5rem;">
+              <span style="font-weight: 700; color: var(--color-warning); font-size: 0.88rem;">🗓️ Select Weekly Reset Snapshot:</span>
+              <select id="weekly-archive-select-week" onchange="loadPastWeeklyArchive(this.value)" style="background: var(--bg-dark); border: 1px solid var(--border-cyan); color: #fff; padding: 0.4rem 0.75rem; border-radius: 4px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                <option value="">🗓️ Previous Week (Latest)</option>
+              </select>
+            </div>
+            <!-- Global Ecosystem Statistics Grid (6 Stat Cards) -->
+            <div class="holders-stats-grid" id="holders-global-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
+              <!-- 1. Total Onsite Wealth -->
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total PGT tokens held in player accounts &amp; staking vaults">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">💰 Total Onsite PGT</span>
+                <span id="global-stat-total-pgt" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--accent);">Loading...</span>
+              </div>
+
+              <!-- 2. Staked PGT in Vaults -->
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--brand); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total PGT actively earning APY interest in Staking Vaults">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">📈 Staked in Vaults</span>
+                <span id="global-stat-staked-pgt" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #c4b5fd;">Loading...</span>
+              </div>
+
+              <!-- 3. Total Arcade Games Played -->
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total completed arcade runs across AstroDodge, Invaders, Drift, and Stacker">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">🎮 Arcade Plays</span>
+                <span id="global-stat-arcade-games" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--accent);">Loading...</span>
+              </div>
+
+              <!-- 4. Total PolySpace Missions -->
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--gold); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total planetary and deep space mining expeditions completed in PolySpace">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">🚀 Space Missions</span>
+                <span id="global-stat-space-missions" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--gold);">Loading...</span>
+              </div>
+
+              <!-- 5. Total Relics Discovered -->
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--gold); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total Quantum Relics harvested across arcade gameplay &amp; expeditions (Serie 1 &amp; Serie 2)">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">🏺 Relics Found</span>
+                <span id="global-stat-relics-found" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--gold);">Loading...</span>
+                <span id="global-stat-relics-split" style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); font-weight: 600;">S1: -- • S2: --</span>
+              </div>
+
+              <!-- 6. Total Faucet Claims -->
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 0.75rem 0.6rem; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 0.25rem; transition: transform 0.15s ease, border-color 0.15s ease;" title="Total free daily PGT faucet drops claimed by players">
+                <span style="font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">💧 Faucet Claims</span>
+                <span id="global-stat-faucet-claims" style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: var(--accent);">Loading...</span>
+              </div>
+            </div>
+
+            <div class="leaderboard-list" id="leaderboard-pgt-container">
+              <div style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading leaderboard...</div>
+            </div>
+            <div id="leaderboard-starships-wrapper" style="display: none;"></div>
+
+            <!-- Page Navigation Controls -->
+            <div id="holders-pagination-container" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
+              <button class="btn-secondary" id="btn-holders-prev" onclick="changeHoldersPage(-1)" style="padding: 0.4rem 1rem; font-size: 0.85rem;">← Previous</button>
+              <span id="holders-page-indicator" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 700;">Page 1 of 1</span>
+              <button class="btn-secondary" id="btn-holders-next" onclick="changeHoldersPage(1)" style="padding: 0.4rem 1rem; font-size: 0.85rem;">Next →</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Admin Control Panel has been moved to dedicated standalone admin.html -->
+

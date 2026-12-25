@@ -1,0 +1,1463 @@
+      <!-- ==================== VIEW: MINI-GAMES ==================== -->
+      <section class="view-panel" id="view-games">
+
+        <!-- Game Categories Tabs -->
+        <div class="nft-view-tabs" id="games-category-tabs" style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <button class="nft-tab active" id="tab-category-earn" onclick="switchGameCategory('earn')">Mini-Games (Earn)</button>
+          <button class="nft-tab" id="tab-category-daily" onclick="switchGameCategory('daily')">📅 Daily Games</button>
+          <button class="nft-tab" id="tab-category-bet" onclick="switchGameCategory('bet')">Win PGT (Bet)</button>
+        </div>
+
+        <!-- Category Grids -->
+        <div id="grid-category-earn" class="nft-grid" style="margin-bottom: 2rem;">
+          <!-- Top Banner Grid: Left = Top 3 Weekly Players (Half), Right = Quantum Relics (Half) -->
+          <div class="earn-top-banner-grid">
+            <!-- Top 3 Best Weekly Players (Grand Prix Showcase) -->
+            <div id="weekly-champions-showcase" class="weekly-champions-container">
+              <div class="weekly-champions-header">
+                <div style="display: flex; align-items: center; gap: 0.45rem;">
+                  <span style="font-size: 1.1rem; line-height: 1;">🏆</span>
+                  <span class="weekly-champions-title">Top 3 Weekly Players</span>
+                  <span class="champions-live-badge">LIVE</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                  <button class="btn-grandprix-standing" onclick="openMyWeeklyStandingModal()" title="View My Weekly Rankings & Projected Payouts">
+                    📊 My Standing
+                  </button>
+                  <button class="btn-grandprix-rules" onclick="openModal('grandprix-rules')" title="View Point System Rules">
+                    ℹ️ Rules
+                  </button>
+                </div>
+              </div>
+              <div id="weekly-champions-podium" class="weekly-champions-podium">
+                <!-- Rendered dynamically by loadTopWeeklyArcadePlayers() -->
+                <div class="podium-loading-shimmer">
+                  <div class="shimmer-card"></div>
+                  <div class="shimmer-card"></div>
+                  <div class="shimmer-card"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Serie 1 Quantum Relics Collection Banner -->
+            <div id="earn-relics-banner" class="earn-relics-banner">
+              <div>
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.35rem;">
+                  <div style="display: flex; align-items: center; gap: 0.45rem;">
+                    <span style="font-size: 1.15rem; line-height: 1;">🏺</span>
+                    <span style="font-weight: 800; font-size: 0.85rem; color: var(--color-warning);">Quantum Relics Collection</span>
+                  </div>
+                  <span style="background: rgba(255, 170, 0, 0.2); color: #ffea00; font-size: 0.62rem; font-weight: 900; padding: 0.1rem 0.45rem; border-radius: 12px; border: 1px solid rgba(255, 234, 0, 0.4); white-space: nowrap;">⚡ 1.5x BOOST</span>
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-dim); line-height: 1.35; margin-bottom: 0.65rem;">
+                  Collect all 17 Relics in arcade games & PolySpace fleet expeditions to unlock permanent multipliers.
+                </div>
+              </div>
+              <div style="display: flex; justify-content: flex-end; margin-top: auto;">
+                <button class="btn-primary" onclick="window.openRelicsVault()" style="background: linear-gradient(135deg, #ffaa00, #ff5500); color: #000; font-weight: 800; font-size: 0.76rem; padding: 0.4rem 0.9rem; border-radius: 6px; border: none; cursor: pointer; white-space: nowrap; width: 100%;">
+                  🏺 View Relic Vault ↗
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card nft-card" data-game-key="astrododge" onclick="switchGameModeView('arcade')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-astrododge" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><polygon points="10,19 16,15 21,20 17,26 11,24" fill="rgba(148,163,184,0.2)" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/><polygon points="46,16 53,14 57,21 51,26 45,22" fill="rgba(0,240,255,0.16)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/><path d="M27 44 L32 58 L37 44 Z" fill="rgba(0,240,255,0.35)" stroke="#00f0ff" stroke-width="1.4" stroke-linejoin="round"/><path d="M30 44 L32 52 L34 44 Z" fill="#2ee59d"/><path d="M32 11 L49 44 L38 40 L32 45 L26 40 L15 44 Z" fill="rgba(14,34,62,0.9)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><ellipse cx="32" cy="27" rx="3.4" ry="6.2" fill="rgba(46,229,157,0.75)" stroke="#e0f2fe" stroke-width="1.2"/></svg></div>
+            <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Astro-Dodge</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Dodge mines, grab shards!</p>
+            <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Astro Relics</span>
+          </div>
+          <div class="card nft-card" data-game-key="invaders" onclick="switchGameModeView('invaders')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-invaders" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M18 22 H46 V34 H40 V40 H34 V34 H30 V40 H24 V34 H18 Z" fill="rgba(0,240,255,0.22)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><path d="M22 14 L26 22 M42 14 L38 22 M12 26 L18 28 M52 26 L46 28" stroke="#2ee59d" stroke-width="2.2" stroke-linecap="round"/><rect x="24" y="26" width="5" height="5" rx="1" fill="#f5b942"/><rect x="35" y="26" width="5" height="5" rx="1" fill="#f5b942"/><path d="M32 44 V54 M26 54 H38" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+            <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Invaders</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Blast neon aliens!</p>
+            <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Invader Relics</span>
+          </div>
+          <div class="card nft-card" data-game-key="drift" onclick="switchGameModeView('drift')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-drift" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M8 50 L24 22 M56 50 L40 22" stroke="rgba(244,114,182,0.45)" stroke-width="1.6" stroke-linecap="round"/><path d="M14 42 L20 26 L44 26 L50 42 Z" fill="rgba(46,229,157,0.18)" stroke="#2ee59d" stroke-width="2" stroke-linejoin="round"/><path d="M12 42 H52 V49 H12 Z" fill="rgba(0,240,255,0.18)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="45.5" r="2.2" fill="#f472b6"/><circle cx="44" cy="45.5" r="2.2" fill="#f472b6"/><path d="M22 33 H42" stroke="#f5b942" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber Drift</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Synthwave 3D racer!</p>
+            <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Drift Relics</span>
+          </div>
+          <div class="card nft-card" data-game-key="stacker" onclick="switchGameModeView('stacker')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(245, 185, 66, 0.32);">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-stacker" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="42" width="40" height="10" rx="2" fill="rgba(245,185,66,0.22)" stroke="#f5b942" stroke-width="2"/><rect x="17" y="30" width="30" height="10" rx="2" fill="rgba(0,240,255,0.22)" stroke="#00f0ff" stroke-width="2"/><rect x="22" y="18" width="20" height="10" rx="2" fill="rgba(46,229,157,0.25)" stroke="#2ee59d" stroke-width="2"/><path d="M32 6 V18 M25 11 H39" stroke="#f5b942" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <h3 style="color:var(--color-warning); margin-bottom:0.3rem;">Cyber Stacker</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Stack the tallest neon tower!</p>
+            <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🏺 Drops 3 Stacker Relics</span>
+          </div>
+          <div class="card nft-card" data-game-key="skeet" onclick="switchGameModeView('skeet')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-skeet" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" stroke="#00f0ff" stroke-width="2" opacity="0.8"/><circle cx="32" cy="32" r="11" fill="rgba(46,229,157,0.16)" stroke="#2ee59d" stroke-width="1.8"/><circle cx="32" cy="32" r="3" fill="#fb7185"/><path d="M32 6 V16 M32 48 V58 M6 32 H16 M48 32 H58" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+            <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber Skeet</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Infinite shooter & gyro aim!</p>
+            <span style="font-size:0.72rem; color:var(--color-success); font-weight:700;">❤️ 3 Lives • Up to 10x Combo</span>
+          </div>
+          <div class="card nft-card" data-game-key="defense" id="game-card-defense" onclick="switchGameModeView('defense')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-defense" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 8 L52 16 V32 C52 44 43 52 32 57 C21 52 12 44 12 32 V16 Z" fill="rgba(0,240,255,0.16)" stroke="#00f0ff" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 16 L44 21 V32 C44 39.5 39 45 32 49 C25 45 20 39.5 20 32 V21 Z" fill="rgba(46,229,157,0.18)" stroke="#2ee59d" stroke-width="1.5"/><circle cx="32" cy="32" r="5" fill="#2ee59d"/></svg></div>
+            <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Defense</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">2D Tactical Neon Tower Defense!</p>
+            <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">🛡️ 4 Turrets • Upgrade & Protect Core</span>
+          </div>
+          <div class="card nft-card" data-game-key="runner" id="game-card-runner" onclick="switchGameModeView('runner')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-runner" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M6 52 L24 38 M58 52 L40 38" stroke="rgba(244,114,182,0.5)" stroke-width="1.6" stroke-linecap="round"/><path d="M32 54 L32 39" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M9 22 H21 M6 29 H17 M12 36 H20" stroke="#00f0ff" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/><rect x="38" y="34" width="17" height="4" rx="2" fill="rgba(244,63,94,0.35)" stroke="#fb7185" stroke-width="1.5"/><circle cx="33" cy="14" r="4.2" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/><path d="M32 19 L27 29 L36 30 L42 24" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 29 L20 35 L16 32" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="49" cy="17" r="4" fill="rgba(245,185,66,0.25)" stroke="#f5b942" stroke-width="1.6"/></svg></div>
+            <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Runner</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">High-speed 3D cyber parkour!</p>
+            <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">⚡ 3 Lanes • Jump & Slide • High Velocity</span>
+          </div>
+
+          <div class="card nft-card" data-game-key="bubble" id="game-card-bubble" onclick="switchGameModeView('bubble')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(244, 63, 94, 0.35);">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-bubble" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="24" cy="24" r="12.5" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2.2"/><path d="M18 19 A7 7 0 0 1 25 15" stroke="#ffe4e6" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><circle cx="46" cy="29" r="8.5" fill="rgba(0,240,255,0.2)" stroke="#00f0ff" stroke-width="2"/><circle cx="15" cy="44" r="5" fill="rgba(168,85,247,0.25)" stroke="#c084fc" stroke-width="1.8"/><path d="M35 55 V26" stroke="#2ee59d" stroke-width="2.6" stroke-linecap="round"/><path d="M29 22 L35 12 L41 22" fill="rgba(46,229,157,0.25)" stroke="#2ee59d" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+            <h3 style="color:#fb7185; margin-bottom:0.3rem;">Cyber Bubble</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Split bouncing plasma spheres with vertical arrows!</p>
+            <span style="font-size:0.72rem; color:var(--accent); font-weight:700;">🫧 5 Ball Sizes • Escalating Swarms • Power-Ups</span>
+          </div>
+
+          <!-- Puzzle Games Section Divider (PLAN-013) -->
+          <div style="grid-column: 1 / -1; margin-top: 1.5rem; margin-bottom: 0.25rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+              <span style="font-size: 1.2rem;">🧩</span>
+              <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 0;">Puzzle Games</h3>
+              <span class="nav-tag live">Tactical Mind</span>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.35rem;">Test your logic, merge quantum matrix tiles, and climb the weekly leaderboard!</p>
+          </div>
+
+          <div class="card nft-card" data-game-key="q2048" id="game-card-q2048" onclick="switchGameModeView('q2048')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-q2048" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="19" height="19" rx="4" fill="rgba(0,240,255,0.2)" stroke="#00f0ff" stroke-width="2"/><rect x="35" y="10" width="19" height="19" rx="4" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" stroke-width="2"/><rect x="10" y="35" width="19" height="19" rx="4" fill="rgba(46,229,157,0.2)" stroke="#2ee59d" stroke-width="2"/><rect x="35" y="35" width="19" height="19" rx="4" fill="rgba(245,185,66,0.28)" stroke="#f5b942" stroke-width="2.2"/><path d="M29 19.5 H35 M44.5 29 V35" stroke="#e2e8f0" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/></svg></div>
+            <h3 style="color:var(--color-accent); margin-bottom:0.3rem;">Cyber 2048</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Quantum tile merge challenge!</p>
+            <span style="font-size:0.72rem; color:var(--color-warning); font-weight:700;">🧩 Merge to 2048 • Milestone PGT Rewards</span>
+          </div>
+
+          <div class="card nft-card" data-game-key="tetris" id="game-card-tetris" onclick="switchGameModeView('tetris')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(139, 92, 246, 0.35);">
+            <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+            <div class="arcade-card-icon-badge icon-tetris" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="18" width="13" height="13" rx="2" fill="rgba(167,139,250,0.3)" stroke="#c4b5fd" stroke-width="2"/><rect x="25.5" y="18" width="13" height="13" rx="2" fill="rgba(167,139,250,0.3)" stroke="#c4b5fd" stroke-width="2"/><rect x="39" y="18" width="13" height="13" rx="2" fill="rgba(167,139,250,0.3)" stroke="#c4b5fd" stroke-width="2"/><rect x="25.5" y="31.5" width="13" height="13" rx="2" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/><rect x="12" y="45" width="13" height="9" rx="2" fill="rgba(46,229,157,0.26)" stroke="#2ee59d" stroke-width="1.8"/><rect x="39" y="45" width="13" height="9" rx="2" fill="rgba(245,185,66,0.26)" stroke="#f5b942" stroke-width="1.8"/></svg></div>
+            <h3 style="color:#c4b5fd; margin-bottom:0.3rem;">Cyber Tetris</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Neon falling-block matrix puzzle!</p>
+            <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">⚡ 7-Bag SRS • Exponential Gravity • 3-Min Surge</span>
+          </div>
+        </div>
+
+        <!-- Category Grid: Daily Cyber Games Hub (PLAN-020) -->
+        <div id="grid-category-daily" style="margin-bottom: 2rem; display: none;">
+          <!-- Top Cyber Hub Dashboard -->
+          <div class="daily-hub-banner card" style="background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase;">
+                  📅 DAILY CYBER LOGIC MATRIX
+                </div>
+                <h2 style="font-size: 1.5rem; font-weight: 700; margin: 0.25rem 0; color: var(--text);">
+                  Cryptographic Daily Challenges
+                </h2>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">
+                  Solve today's unique puzzles to earn guaranteed PGT and build your Daily Logic Streak! Next puzzle drop in <strong id="daily-hub-inline-countdown" style="color: var(--accent); font-family: var(--font-mono);">--h --m</strong> (00:00 UTC).
+                </div>
+              </div>
+
+              <!-- Quick Status & Countdown Widget -->
+              <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                <div class="daily-stat-badge" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; text-align: center;">
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; display: block;">NEXT RESET (UTC)</span>
+                  <strong id="daily-hub-countdown" style="font-size: 1.05rem; color: var(--accent); font-family: var(--font-mono);">--:--:--</strong>
+                </div>
+
+                <div class="daily-stat-badge" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; text-align: center;">
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; display: block;">DAILY STREAK</span>
+                  <strong id="daily-logic-streak-badge" style="font-size: 1.05rem; color: var(--gold); font-family: var(--font-mono);">🔥 0 Days</strong>
+                </div>
+
+                <div class="daily-stat-badge" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; text-align: center;">
+                  <span style="font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; display: block;">TODAY'S MATRIX</span>
+                  <strong id="daily-matrix-progress-badge" style="font-size: 1.05rem; color: var(--accent); font-family: var(--font-mono);">0 / 2 Done</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cards Grid for Wordle and Sudoku -->
+          <div class="nft-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+            <!-- Game 1: Cyber Wordle -->
+            <div class="card nft-card" data-game-key="wordle" id="game-card-wordle" onclick="switchGameModeView('wordle')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(46, 229, 157, 0.35);">
+              <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;">
+                <span class="badge" id="badge-daily-wordle-status" style="background: rgba(46, 229, 157, 0.14); color: var(--accent); border: 1px solid rgba(46, 229, 157, 0.35); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
+              </div>
+              <div class="arcade-card-icon-badge icon-wordle" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="9" y="10" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="25.5" y="10" width="13" height="13" rx="3" fill="rgba(245,185,66,0.3)" stroke="#f5b942" stroke-width="1.8"/><rect x="42" y="10" width="13" height="13" rx="3" fill="rgba(148,163,184,0.2)" stroke="#64748b" stroke-width="1.6"/><rect x="9" y="25.5" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="25.5" y="25.5" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="42" y="25.5" width="13" height="13" rx="3" fill="rgba(245,185,66,0.3)" stroke="#f5b942" stroke-width="1.8"/><rect x="9" y="41" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="25.5" y="41" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><rect x="42" y="41" width="13" height="13" rx="3" fill="rgba(46,229,157,0.34)" stroke="#2ee59d" stroke-width="1.8"/><path d="M12.5 47.5 L14.8 49.8 L18.8 45.2" stroke="#ecfdf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 47.5 L31.3 49.8 L35.3 45.2" stroke="#ecfdf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M45.5 47.5 L47.8 49.8 L51.8 45.2" stroke="#ecfdf5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <h3 style="color:var(--accent); margin-bottom:0.3rem;">Cyber Wordle</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5-Letter Cryptographic Cipher • 6 Attempts</p>
+              <span style="font-size:0.75rem; color:var(--accent); font-weight:700;">💎 20 PGT Base • Up to 40 PGT Accuracy Bonus</span>
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.5rem;">Unique seeded word per player • 1 Play / Day</div>
+            </div>
+
+            <!-- Game 2: Cyber Sudoku -->
+            <div class="card nft-card" data-game-key="sudoku" id="game-card-sudoku" onclick="switchGameModeView('sudoku')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(245, 185, 66, 0.35);">
+              <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;">
+                <span class="badge" id="badge-daily-sudoku-status" style="background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.4); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px;">AVAILABLE</span>
+              </div>
+              <div class="arcade-card-icon-badge icon-sudoku" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="44" height="44" rx="7" fill="rgba(245,185,66,0.12)" stroke="#f5b942" stroke-width="2.2"/><line x1="24.7" y1="10" x2="24.7" y2="54" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><line x1="39.3" y1="10" x2="39.3" y2="54" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><line x1="10" y1="24.7" x2="54" y2="24.7" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><line x1="10" y1="39.3" x2="54" y2="39.3" stroke="#f5b942" stroke-width="1.7" opacity="0.8"/><circle cx="17.3" cy="17.3" r="3" fill="#00f0ff"/><rect x="28.5" y="13.8" width="7" height="7" rx="1.6" fill="rgba(245,185,66,0.45)" stroke="#fde68a" stroke-width="1.2"/><circle cx="46.7" cy="32" r="3" fill="#2ee59d"/><rect x="13.8" y="43.2" width="7" height="7" rx="1.6" fill="rgba(0,240,255,0.35)" stroke="#7dd3fc" stroke-width="1.2"/><circle cx="32" cy="32" r="3.4" fill="#f5b942"/></svg></div>
+              <h3 style="color:var(--gold); margin-bottom:0.3rem;">Cyber Sudoku</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Choose: 🟢 Easy | 🟡 Medium | 🔴 Hard</p>
+              <span style="font-size:0.75rem; color:var(--gold); font-weight:700;">💎 20–60 PGT Base • +20% Flawless Solver Bonus</span>
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.5rem;">Unique seeded board per player • 1 Play / Day</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="grid-category-bet" style="margin-bottom: 2rem; display: none;">
+          <div style="display: flex; flex-wrap: wrap; gap: 1.5rem;">
+            <!-- Left: Games & Jackpot -->
+            <div class="nft-grid" style="flex: 2 1 500px; align-content: start;">
+              <!-- Progressive Jackpot Header -->
+              <div class="card" style="grid-column: 1 / -1; background: var(--bg-elevated); border-color: rgba(245, 185, 66, 0.35); text-align: center; padding: 1.35rem; position: relative; overflow: hidden;">
+                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--gold); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem;">🔥 Global Progressive Jackpot 🔥</div>
+                <div id="progressive-jackpot-counter" style="font-size: 2.3rem; font-weight: 700; color: var(--text); font-family: var(--font-mono); letter-spacing: -0.02em;">2000.00 PGT</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.45rem;">
+                  1% of all bets fuel the pool. <strong style="color:var(--text);">1/10,000 chance</strong> to win on any bet!
+                </div>
+              </div>
+              <div class="card nft-card" data-game-key="roshambo" onclick="switchGameModeView('roshambo')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-roshambo" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><polygon points="32,8 52,20 52,44 32,56 12,44 12,20" fill="rgba(244,114,182,0.12)" stroke="rgba(244,114,182,0.55)" stroke-width="1.6"/><circle cx="32" cy="19" r="5.5" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/><path d="M21 37 L27 29 L31 37 Z" fill="rgba(245,185,66,0.3)" stroke="#f5b942" stroke-width="1.8" stroke-linejoin="round"/><path d="M35 30 L45 43 M45 30 L35 43" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/><circle cx="33" cy="45" r="2.2" fill="#f472b6"/><circle cx="47" cy="45" r="2.2" fill="#f472b6"/><path d="M24 23 L19 29 M40 23 L45 29" stroke="#2ee59d" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/></svg></div>
+                <h3 style="color:var(--color-secondary); margin-bottom:0.5rem;">Cyber-Roshambo</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Rock, Paper, Scissors betting.</p>
+              </div>
+              <div class="card nft-card" data-game-key="spinner" onclick="switchGameModeView('spinner')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-spinner" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="rgba(18,16,38,0.85)" stroke="#00f0ff" stroke-width="2.2"/><path d="M32 34 L32 13 A21 21 0 0 1 50.2 23.5 Z" fill="rgba(244,63,94,0.42)"/><path d="M32 34 L50.2 23.5 A21 21 0 0 1 50.2 44.5 Z" fill="rgba(46,229,157,0.42)"/><path d="M32 34 L50.2 44.5 A21 21 0 0 1 32 55 Z" fill="rgba(245,185,66,0.42)"/><path d="M32 34 L32 55 A21 21 0 0 1 13.8 44.5 Z" fill="rgba(0,240,255,0.36)"/><path d="M32 34 L13.8 44.5 A21 21 0 0 1 13.8 23.5 Z" fill="rgba(168,85,247,0.45)"/><path d="M32 34 L13.8 23.5 A21 21 0 0 1 32 13 Z" fill="rgba(244,114,182,0.4)"/><circle cx="32" cy="34" r="5.5" fill="#0b0e14" stroke="#f5b942" stroke-width="2"/><polygon points="27,7 37,7 32,16" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+                <h3 style="color:var(--color-secondary); margin-bottom:0.5rem;">Lucky Spinner</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Spin the wheel of fortune!</p>
+              </div>
+              <div class="card nft-card" data-game-key="crash" onclick="switchGameModeView('crash')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-crash" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M11 50 H53 M11 50 V14" stroke="rgba(148,163,184,0.4)" stroke-width="1.6" stroke-linecap="round"/><path d="M13 48 Q29 46 39 33 T50 15 L50 48 Z" fill="rgba(244,63,94,0.18)"/><path d="M13 48 Q29 46 39 33 T50 15" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><path d="M43 15 H50 V22" stroke="#f5b942" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="15" r="4.2" fill="#f5b942" stroke="#fff7ed" stroke-width="1.3"/><path d="M18 35 H27 M18 27 H23" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <h3 style="color:var(--color-danger); margin-bottom:0.5rem;">Cyber-Crash</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Cash out before it crashes!</p>
+              </div>
+              <div class="card nft-card" data-game-key="plinko" onclick="switchGameModeView('plinko')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 2rem; position: relative;">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-plinko" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="14" r="4.2" fill="#00f0ff" stroke="#e0f2fe" stroke-width="1.3"/><path d="M32 18 L26 26 L36 35 L29 44" stroke="rgba(0,240,255,0.65)" stroke-width="1.7" stroke-dasharray="3 2.5" stroke-linecap="round"/><circle cx="32" cy="24" r="2.2" fill="#e2e8f0"/><circle cx="23" cy="34" r="2.2" fill="#e2e8f0"/><circle cx="32" cy="34" r="2.2" fill="#2ee59d"/><circle cx="41" cy="34" r="2.2" fill="#e2e8f0"/><circle cx="17" cy="43" r="2.2" fill="#e2e8f0"/><circle cx="26" cy="43" r="2.2" fill="#e2e8f0"/><circle cx="38" cy="43" r="2.2" fill="#e2e8f0"/><circle cx="47" cy="43" r="2.2" fill="#e2e8f0"/><rect x="10" y="50" width="10" height="6" rx="2" fill="rgba(244,63,94,0.55)" stroke="#fb7185" stroke-width="1.2"/><rect x="22" y="50" width="9" height="6" rx="2" fill="rgba(245,185,66,0.5)" stroke="#f5b942" stroke-width="1.2"/><rect x="33" y="50" width="9" height="6" rx="2" fill="rgba(46,229,157,0.55)" stroke="#2ee59d" stroke-width="1.2"/><rect x="44" y="50" width="10" height="6" rx="2" fill="rgba(244,63,94,0.55)" stroke="#fb7185" stroke-width="1.2"/></svg></div>
+                <h3 style="color:var(--color-accent); margin-bottom:0.5rem;">Neon Plinko</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Drop the ball for big multipliers.</p>
+              </div>
+              <div class="card nft-card" data-game-key="mines" onclick="switchGameModeView('mines')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative;">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-mines" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="10" width="20" height="20" rx="4" fill="rgba(46,229,157,0.22)" stroke="#2ee59d" stroke-width="1.8"/><polygon points="20,14 25,20 20,26 15,20" fill="#2ee59d"/><rect x="34" y="10" width="20" height="20" rx="4" fill="rgba(148,163,184,0.14)" stroke="#475569" stroke-width="1.6"/><rect x="10" y="34" width="20" height="20" rx="4" fill="rgba(0,240,255,0.18)" stroke="#00f0ff" stroke-width="1.8"/><polygon points="20,38 25,44 20,50 15,44" fill="#00f0ff"/><rect x="34" y="34" width="20" height="20" rx="4" fill="rgba(244,63,94,0.24)" stroke="#fb7185" stroke-width="1.8"/><circle cx="44" cy="44" r="4.5" fill="#fb7185"/><path d="M44 36.5 V39 M44 49 V51.5 M36.5 44 H39 M49 44 H51.5 M38.8 38.8 L40.6 40.6 M47.4 47.4 L49.2 49.2 M49.2 38.8 L47.4 40.6 M40.6 47.4 L38.8 49.2" stroke="#ffe4e6" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Mines</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5x5 Cyber Grid Cashout</p>
+                <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">💎 Up to 1,000x Multiplier</span>
+              </div>
+            </div>
+
+            <!-- Right: Leaderboards -->
+            <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 1.5rem;">
+              <!-- Recent Winners List -->
+              <div class="card" style="padding: 1.25rem;">
+                <h4 style="margin-bottom: 1rem; color: var(--color-primary); display: flex; align-items: center; gap: 0.5rem;">
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                  Recent Jackpot Winners
+                </h4>
+                <div id="jackpot-winners-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 400px; overflow-y: auto; font-size: 0.85rem;">
+                  <div style="color: var(--text-dim); text-align: center; padding: 1rem;">Loading winners...</div>
+                </div>
+              </div>
+
+              <!-- Top 10 Weekly Wins Leaderboard -->
+              <div class="card" style="padding: 1.25rem;">
+                <h4 style="margin-bottom: 1rem; color: var(--color-accent); display: flex; align-items: center; justify-content: space-between;">
+                  <span style="display: flex; align-items: center; gap: 0.5rem;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    Top 10 Weekly Wins
+                  </span>
+                  <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;">(Last 7 Days)</span>
+                </h4>
+                <div id="weekly-wins-leaderboard" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 600px; overflow-y: auto; font-size: 0.85rem;">
+                  <div style="color: var(--text-dim); text-align: center; padding: 1rem;">Loading leaderboard...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="games-dashboard" id="active-game-container" style="display: none;">
+
+          <!-- Left Column: Active Game Panel -->
+          <div class="game-window-container" id="game-window-container" data-active-game="astrododge" data-aspect-preset="landscape">
+            <button type="button" id="btn-fullscreen-mute" class="btn-fullscreen-mute" onclick="window.toggleArcadeHostMute()" title="Toggle Game Audio" aria-label="Toggle Game Audio">🔊</button>
+            <button type="button" class="btn-fullscreen-close" onclick="exitGameFullscreen()" title="Exit Fullscreen" aria-label="Exit Fullscreen">&times;</button>
+
+            <div class="game-header-bar arcade-host-header-bar" id="arcade-host-header-bar">
+              <div class="arcade-host-header-left">
+                <div class="arcade-host-game-badge" id="arcade-host-game-badge">
+                  <span class="arcade-host-badge-icon">🚀</span> <span class="arcade-host-badge-title">Astro-Dodge</span>
+                </div>
+              </div>
+              <div class="arcade-host-header-right">
+                <button type="button" class="arcade-host-mult-pill" id="arcade-host-mult-pill" onclick="window.showArcadeMultiplierInfo()" title="Click to view your active multiplier breakdown">⚡ <span>1.0x</span></button>
+                <button type="button" class="btn-secondary arcade-host-icon-btn" id="arcade-host-mute-btn" onclick="window.toggleArcadeHostMute()" title="Mute Game Audio" aria-label="Mute Game Audio">🔊</button>
+                <button type="button" class="btn-secondary arcade-host-btn-fs" id="arcade-host-fs-btn" onclick="toggleGameFullscreen()" title="Toggle Fullscreen Mode">⛶ Fullscreen</button>
+                <button type="button" class="btn-primary arcade-host-btn-quit" onclick="closeGameView()" title="Back to Arcade Lobby">&times;</button>
+              </div>
+            </div>
+
+            <!-- Panel A: Astro-Dodge Canvas -->
+            <div id="panel-game-arcade" style="width: 100%; display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-arcade">
+                <!-- Canvas element -->
+                <canvas id="game-canvas" width="640" height="360"></canvas>
+
+                <!-- Initial Screen / Game Over Screen Overlay -->
+                <div class="game-overlay" id="game-ui-overlay">
+                  <div class="game-title" id="game-overlay-title">Astro-Dodge Arcade</div>
+                  <p class="game-desc" id="game-overlay-desc" style="margin-bottom: 0.85rem; max-width: 440px; text-align: center; line-height: 1.4;">Use WASD / Mouse to pilot your starship, blast enemies and collect PGT shards!</p>
+                  <div id="astro-dodge-btn-group" style="display:flex; gap:0.5rem; justify-content:center; align-items:stretch; flex-wrap:nowrap; width:100%; max-width:420px; margin: 0.35rem 0;">
+                    <button class="btn-play-game" id="btn-start-game" onclick="if(!window.dodgeGame && window.ensureGameLoaded){ window.ensureGameLoaded('arcade').then(function(){ if(window.dodgeGame) window.dodgeGame.startGame(); }); }" style="flex:1 1 0; min-width:0; padding:0.65rem 0.5rem; font-size:0.95rem; font-weight:800; border-radius:8px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; min-height:42px; text-align:center;">Launch</button>
+                    <button type="button" id="btn-open-hangar" onclick="if(window.PolyHangar) window.PolyHangar.openHangarModal();" style="flex:1 1 0; min-width:0; display:inline-flex; justify-content:center; align-items:center; padding:0.65rem 0.5rem; background:rgba(0, 240, 255, 0.15); border:1px solid var(--color-primary); color:var(--color-primary); border-radius:8px; font-weight:800; font-size:0.82rem; cursor:pointer; gap:0.35rem; box-shadow:0 0 12px rgba(0,240,255,0.25); white-space:nowrap; min-height:42px; text-align:center;">
+                      🛸 Starship Hangar <span style="font-size:0.65rem; background:rgba(0,240,255,0.25); color:#00f0ff; border:1px solid rgba(0,240,255,0.6); padding:1px 5px; border-radius:3px;">NFT</span>
+                    </button>
+                  </div>
+                  <div id="astro-dodge-share-row" style="display: none; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.35rem;">
+                    <button type="button" onclick="window.shareCurrentGameScore('Astro-Dodge')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 0.3rem 0.65rem; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #fff; font-size: 0.76rem; font-weight: 700;">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      Share Score
+                    </button>
+                    <button type="button" onclick="window.shareCurrentGameScoreTg('Astro-Dodge')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; padding: 0.3rem 0.65rem; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #00b0ff; font-size: 0.76rem; font-weight: 700;">
+                      ✈️ Telegram
+                    </button>
+                  </div>
+
+                  <!-- Soundtrack Preview & Selection Tool -->
+                  <div style="display:flex; flex-direction:column; align-items:center; gap:0.35rem; margin-top:0.55rem; background:rgba(0,0,0,0.55); padding:0.45rem 0.75rem; border-radius:8px; border:1px solid rgba(0,240,255,0.3); width:92%; max-width:440px;">
+                    <span style="font-size:0.75rem; font-weight:800; color:var(--color-accent); letter-spacing:0.4px;">🎵 Soundtracks Preview & Selector</span>
+                    <div style="display:flex; gap:0.35rem; width:100%; justify-content:center; align-items:center; flex-wrap:wrap;">
+                      <button type="button" id="btn-preview-hyperdrive" onclick="toggleBgmSoundtrackPreview('hyperdrive')" style="font-size:0.72rem; padding:0.25rem 0.5rem; background:rgba(255,45,120,0.18); color:#ff2d78; border:1px solid #ff2d78; border-radius:4px; font-weight:800; cursor:pointer; white-space:nowrap;">
+                        ▶️ 1. Hyperdrive
+                      </button>
+                      <button type="button" id="btn-preview-mp3" onclick="toggleBgmSoundtrackPreview('synthwave')" style="font-size:0.72rem; padding:0.25rem 0.5rem; background:rgba(189,0,255,0.18); color:#d946ef; border:1px solid #bd00ff; border-radius:4px; font-weight:800; cursor:pointer; white-space:nowrap;">
+                        ▶️ 2. Synthwave
+                      </button>
+                      <button type="button" id="btn-preview-none" onclick="toggleBgmSoundtrackPreview('none')" title="Mute Music" style="font-size:0.8rem; padding:0.22rem 0.5rem; background:rgba(255,255,255,0.06); color:var(--text-muted); border:1px solid rgba(255,255,255,0.2); border-radius:4px; font-weight:800; cursor:pointer; white-space:nowrap;" aria-label="Mute Music">
+                        🔇
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="game-controls-hint" style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
+                    <span><span class="key-badge">🖱️ Mouse</span> / <span class="key-badge">WASD</span> Steer</span>
+                    <span><span class="key-badge">Left Click</span> / <span class="key-badge">SPACE</span> Fire Laser</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 640px; font-size: 0.9rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md);">
+                <span>Score: <strong id="game-live-score" style="color: var(--color-primary);">0</strong></span>
+                <span>Shards: <strong id="game-live-shards" style="color: var(--color-accent);">0</strong></span>
+                <span>Earned PGT: <strong id="game-live-earned" style="color: var(--color-success);">0.00</strong></span>
+                <span>Earn Multiplier: <strong id="game-nft-boost-label" style="color: var(--color-secondary);">1.0x</strong></span>
+              </div>
+            </div>
+
+            <!-- Panel C: Cyber Invaders Canvas -->
+            <div id="panel-game-invaders" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-invaders" style="position: relative; width: 100%; aspect-ratio: 16/9;">
+                <canvas id="invaders-canvas" width="640" height="360" style="background: black; border-radius: var(--border-radius-md); box-shadow: var(--glow-cyan); width: 100%; height: 100%; display: block;"></canvas>
+
+                <div class="game-overlay" id="invaders-ui-overlay">
+                  <div class="game-title" id="invaders-overlay-title">Cyber Invaders</div>
+                  <p class="game-desc" id="invaders-overlay-desc">Move ship with A/D or Left/Right arrows. Press SPACEBAR to fire laser cannons! Protect neon shields and blast the falling cyber alien matrix blocks!</p>
+                  <button class="btn-play-game" id="btn-start-invaders" onclick="window.startInvadersGame()">Launch Cannons</button>
+                  <div class="game-controls-hint">
+                    <span>Controls:</span>
+                    <span><span class="key-badge">A</span> / <span class="key-badge">◀</span> Left</span>
+                    <span><span class="key-badge">D</span> / <span class="key-badge">▶</span> Right</span>
+                    <span><span class="key-badge">SPACE</span> Fire Laser</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 640px; font-size: 0.95rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem;">
+                <span>Blasted: <strong id="invaders-live-score" style="color: var(--color-primary);">0</strong></span>
+                <span>Level: <strong id="invaders-live-level" style="color: var(--color-warning);">1</strong></span>
+                <span>Lives: <strong id="invaders-live-lives" style="color: var(--color-danger);">3</strong></span>
+                <span>Earned PGT: <strong id="invaders-live-earned" style="color: var(--color-success);">0.00</strong></span>
+                <span>Earn Multiplier: <strong id="invaders-nft-boost-label" style="color: var(--color-secondary);">1.0x</strong></span>
+              </div>
+            </div>
+
+            <!-- Panel E: Cyber Drift Canvas -->
+            <div id="panel-game-drift" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-drift" style="position: relative; width: 100%;">
+                <canvas id="drift-canvas" width="640" height="400" style="background: #0a0314; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(0, 240, 255, 0.3); width: 100%;"></canvas>
+
+                <!-- Start Screen Overlay -->
+                <div class="game-overlay" id="drift-start-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 3, 20, 0.95);">
+                  <div class="game-title" style="color: var(--color-accent); font-size: 2rem; font-weight: 900; letter-spacing: 2px;">CYBER DRIFT</div>
+                  <p class="game-desc" style="color: var(--text-muted); max-width: 400px; text-align: center; margin: 1rem 0;">Steer your neon supercar down the synthwave highway. Dodge traffic, hit nitro pads, and collect PGT Orbs!</p>
+                  <button class="btn-play-game" onclick="startCyberDrift()" style="background: var(--color-accent); color: #000; font-weight: 800; font-size: 1.1rem; padding: 0.85rem 2rem; border-radius: 8px; border: none; cursor: pointer;">LAUNCH RACER</button>
+                  <div class="game-controls-hint" style="margin-top: 1.5rem; display: flex; gap: 1rem; color: var(--text-dim); font-size: 0.85rem;">
+                    <span><span class="key-badge">A</span>/<span class="key-badge">◀</span> Left</span>
+                    <span><span class="key-badge">D</span>/<span class="key-badge">▶</span> Right</span>
+                    <span><span class="key-badge">SPACE</span> Nitro</span>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="drift-gameover-screen" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 3, 20, 0.95);">
+                  <div style="font-size: 2.2rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.5rem;">CRASHED!</div>
+                  <div style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1rem;">Final Score: <strong id="drift-final-score" style="color: #fff;">0</strong></div>
+                  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--color-success);" id="drift-final-pgt">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Cyber Drift')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Cyber Drift')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.78rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                  <div id="drift-mult-breakdown" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Base: 0.00 PGT • Multiplier: 1.0x</div>
+                  <div id="drift-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 1rem;">🎉 NEW HIGH SCORE!</div>
+                  <button class="btn-play-game" onclick="startCyberDrift()" style="background: var(--color-primary); color: #000; font-weight: 800; padding: 0.75rem 2rem; border-radius: 8px; border: none; cursor: pointer;">PLAY AGAIN (SPACE)</button>
+                </div>
+              </div>
+
+              <!-- HUD Status Bar -->
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 640px; font-size: 0.9rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md);">
+                <span>Score: <strong id="drift-score-val" style="color: var(--color-accent);">0</strong></span>
+                <span>Distance: <strong id="drift-dist-val" style="color: var(--color-primary);">0m</strong></span>
+                <span>Orbs: <strong id="drift-orbs-val" style="color: var(--color-warning);">0</strong></span>
+                <span style="display: flex; align-items: center; gap: 0.5rem;">Shield: <div style="width: 80px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden;"><div id="drift-shield-bar" style="width: 100%; height: 100%; background: var(--color-primary); transition: width 0.2s;"></div></div></span>
+              </div>
+
+              <!-- Mobile Controls Bar -->
+              <div id="drift-controls-hud" style="display: none; gap: 1rem; width: 100%; max-width: 640px; justify-content: space-between; margin-top: 0.5rem;">
+                <button id="drift-btn-left" class="btn-secondary" style="flex: 1; padding: 1rem; font-size: 1.2rem; font-weight: 900; background: rgba(0, 240, 255, 0.1); border-color: var(--color-accent);">◀ STEER LEFT</button>
+                <button id="drift-btn-nitro" class="btn-secondary" style="flex: 1; padding: 1rem; font-size: 1.1rem; font-weight: 900; background: rgba(255, 0, 127, 0.2); border-color: #ff007f; color: #ff007f;">🔥 NITRO</button>
+                <button id="drift-btn-right" class="btn-secondary" style="flex: 1; padding: 1rem; font-size: 1.2rem; font-weight: 900; background: rgba(0, 240, 255, 0.1); border-color: var(--color-accent);">STEER RIGHT ▶</button>
+              </div>
+            </div>
+
+            <!-- Panel F: Cyber Stacker Canvas (VIP Exclusive) -->
+            <div id="panel-game-stacker" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-stacker" style="position: relative; width: 100%; aspect-ratio: 4/3;">
+                <canvas id="stacker-canvas" width="640" height="480" style="background: #060a14; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(255, 170, 0, 0.25); width: 100%; height: 100%; display: block; cursor: pointer;"></canvas>
+
+                <!-- Start Screen Overlay -->
+                <div class="game-overlay" id="stacker-start-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(6, 10, 20, 0.95);">
+                  <div style="background: linear-gradient(135deg, #ffaa00, #ff5500); color: #000; font-size: 0.75rem; font-weight: 900; padding: 0.25rem 0.8rem; border-radius: 12px; letter-spacing: 1px; margin-bottom: 0.5rem;">👑 VIP EXCLUSIVE</div>
+                  <div class="game-title" style="color: var(--color-warning); font-size: 2rem; font-weight: 900; letter-spacing: 2px;">CYBER STACKER</div>
+                  <p class="game-desc" style="color: var(--text-muted); max-width: 440px; text-align: center; margin: 1rem 0; font-size: 0.9rem;">
+                    Drop geometric quantum blocks from the swinging crane to build the tallest skyscraper in cyberspace! Perfect centered drops stabilize the tower & boost your combo multiplier.
+                  </p>
+                  <button class="btn-play-game" id="btn-stacker-start" onclick="window.launchCyberStackerGame()" style="background: linear-gradient(135deg, #ffaa00 0%, #ff5500 100%); color: #000; font-weight: 900; font-size: 1.1rem; padding: 0.85rem 2.2rem; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);">START STACKING</button>
+                  <div class="game-controls-hint" style="margin-top: 1.5rem; display: flex; gap: 1rem; color: var(--text-dim); font-size: 0.85rem; flex-wrap: wrap; justify-content: center;">
+                    <span><span class="key-badge">SPACE</span> / <span class="key-badge">▼</span> / <span class="key-badge">S</span> Drop Block</span>
+                    <span>🖱️ Click / Tap Anywhere</span>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="stacker-gameover-screen" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(6, 10, 20, 0.95);">
+                  <div style="font-size: 2.2rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.5rem;">TOWER COLLAPSED</div>
+                  <div style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 0.25rem;">Final Score: <strong id="stacker-final-score" style="color: #fff;">0</strong></div>
+                  <div style="font-size: 0.95rem; color: var(--color-primary); margin-bottom: 0.5rem;" id="stacker-final-floors">0 Floors Stacked</div>
+                  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--color-success);" id="stacker-final-pgt">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Cyber Stacker')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Cyber Stacker')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.78rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                  <div id="stacker-mult-breakdown" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Base: 0.00 PGT • Multiplier: 1.0x</div>
+                  <div id="stacker-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 1rem;">🎉 NEW HIGH SCORE!</div>
+                  <button class="btn-play-game" id="btn-stacker-restart" onclick="window.launchCyberStackerGame()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.75rem 2rem; border-radius: 8px; border: none; cursor: pointer;">PLAY AGAIN (SPACE)</button>
+                </div>
+              </div>
+
+              <!-- HUD Status Bar -->
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 640px; font-size: 0.9rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem;">
+                <span>Height: <strong id="stacker-live-floors" style="color: var(--color-warning);">0F (0m)</strong></span>
+                <span>Score: <strong id="stacker-live-score" style="color: #fff;">0</strong></span>
+                <span>Combo: <strong id="stacker-live-combo" style="color: var(--color-secondary);">1.0x</strong></span>
+                <span>Lives: <strong id="stacker-live-lives" style="color: var(--color-danger);">❤️❤️❤️</strong></span>
+                <span>Earned: <strong id="stacker-live-earned" style="color: var(--color-success);">0.00</strong> PGT</span>
+              </div>
+
+              <!-- Mobile Touch Drop Button HUD -->
+              <div id="stacker-controls-hud" style="display: none; width: 100%; max-width: 640px; justify-content: center; margin-top: 0.5rem;">
+                <button id="stacker-btn-drop" class="btn-secondary" style="width: 100%; padding: 1.1rem; font-size: 1.25rem; font-weight: 900; background: linear-gradient(135deg, rgba(255, 170, 0, 0.2), rgba(255, 85, 0, 0.2)); border-color: var(--color-warning); color: #ffaa00; box-shadow: 0 0 15px rgba(255, 170, 0, 0.2);">⬇️ DROP BLOCK</button>
+              </div>
+            </div>
+
+            <!-- Panel G: Cyber Skeet Canvas -->
+            <div id="panel-game-skeet" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-skeet" style="position: relative; width: 100%; max-width: 800px; aspect-ratio: 16/9; margin: 0 auto; padding: 0; overflow: hidden; display: block;">
+                <canvas id="skeet-canvas" width="800" height="450" style="background: #060a14; border-radius: var(--border-radius-md); width: 100%; height: 100%; display: block; cursor: crosshair; object-fit: fill; padding: 0; margin: 0;"></canvas>
+
+                <!-- Start Screen Overlay -->
+                <div class="game-overlay" id="skeet-overlay-start" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(6, 10, 20, 0.95); z-index: 10;">
+                  <div style="background: linear-gradient(135deg, #00f0ff, #00ff66); color: #000; font-size: 0.75rem; font-weight: 900; padding: 0.25rem 0.8rem; border-radius: 12px; letter-spacing: 1px; margin-bottom: 0.5rem;">🎯 INFINITE SURVIVAL SHOOTER</div>
+                  <div class="game-title" style="color: var(--color-accent); font-size: 2rem; font-weight: 900; letter-spacing: 2px;">CYBER SKEET</div>
+                  <p class="game-desc" style="color: var(--text-muted); max-width: 460px; text-align: center; margin: 0.75rem 0; font-size: 0.88rem; line-height: 1.4;">
+                    Blast flying cyber clays in an infinite survival firing range! Clays launch faster and faster. You have 3 Hearts (❤️❤️❤️)—don't let clays escape, avoid hazard drones, and chain combos up to 10x!
+                  </p>
+
+                  <div style="display: flex; gap: 0.75rem; margin: 0.5rem 0 1rem 0; flex-wrap: wrap; justify-content: center;">
+                    <button class="btn-play-game" onclick="window.startCyberSkeet()" style="background: linear-gradient(135deg, #00f0ff 0%, #00ff66 100%); color: #000; font-weight: 900; font-size: 1.1rem; padding: 0.85rem 2.2rem; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);">🎯 START SHOOTING</button>
+                    <button id="skeet-btn-gyro" class="btn-secondary" onclick="window.toggleSkeetGyro()" style="padding: 0.85rem 1.2rem; font-size: 0.9rem; font-weight: 800; border-radius: 8px; cursor: pointer; border-color: var(--color-accent); color: var(--color-accent); background: rgba(0, 240, 255, 0.15);">📱 Motion Aim: OFF</button>
+                  </div>
+
+                  <div class="game-controls-hint" style="display: flex; gap: 1rem; color: var(--text-dim); font-size: 0.82rem; flex-wrap: wrap; justify-content: center;">
+                    <span>🖱️ Mouse Aim + Click</span>
+                    <span>⌨️ Arrows / WASD + <span class="key-badge">SPACE</span></span>
+                    <span>📱 Swipe to Aim + Release to Shoot</span>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="skeet-overlay-gameover" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(6, 10, 20, 0.95); z-index: 10;">
+                  <div style="font-size: 2.2rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.25rem;">💔 OUT OF HEARTS!</div>
+                  <div style="font-size: 1.15rem; color: var(--text-muted); margin-bottom: 0.25rem;">Final Score: <strong id="skeet-res-score" style="color: #fff;">0</strong></div>
+                  <div style="font-size: 0.95rem; color: var(--color-primary); margin-bottom: 0.25rem;">Accuracy: <strong id="skeet-res-accuracy">0%</strong> • Max Combo: <strong id="skeet-res-combo">1x</strong></div>
+                  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.25rem 0;">
+                    <span style="font-size: 1.6rem; font-weight: 800; color: var(--color-success);" id="skeet-res-payout">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Cyber Skeet')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Cyber Skeet')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.78rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                  <div id="skeet-mult-breakdown" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.4rem;">Base: 0.00 PGT • Multiplier: 1.0x</div>
+                  <div id="skeet-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 0.5rem;">🎉 NEW HIGH SCORE!</div>
+                  <div id="skeet-limit-warning" style="display: none; color: var(--color-warning); font-size: 0.82rem; font-weight: 700; margin-bottom: 0.5rem;"></div>
+                  <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                    <button class="btn-play-game" id="btn-skeet-restart" onclick="window.startCyberSkeet()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.75rem 2rem; border-radius: 8px; border: none; cursor: pointer;">🎯 PLAY AGAIN</button>
+                    <button class="btn-secondary" onclick="closeGameView()" style="padding: 0.75rem 1.25rem; font-weight: 700; border-radius: 8px; cursor: pointer;">LOBBY</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HUD Status Bar -->
+              <div id="skeet-hud" class="game-stats-hud" style="display: none; justify-content: space-between; width: 100%; max-width: 800px; font-size: 0.98rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <span>Lives: <strong id="skeet-hud-hearts" style="font-size: 1.15rem; letter-spacing: 2px;">❤️❤️❤️</strong></span>
+                <span>Score: <strong id="skeet-hud-score" style="color: #fff; font-size: 1.15rem;">0</strong></span>
+                <span id="skeet-hud-combo" style="color: var(--color-accent); font-weight: 800; font-size: 1.08rem;">1x COMBO</span>
+                <div id="skeet-hud-buffs" style="display: flex; gap: 0.35rem;"></div>
+                <button class="btn-secondary" onclick="window.recenterSkeetGyro()" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; border-radius: 4px; border-color: var(--color-accent); color: var(--color-accent);">🎯 Recenter Gyro</button>
+              </div>
+
+              <!-- Dedicated Mobile Touchpad Zone (Aim without covering the screen) -->
+              <div id="skeet-touchpad" style="display: none; width: 100%; max-width: 800px; padding: 1rem 0.75rem; background: rgba(0, 240, 255, 0.04); border: 1px dashed rgba(0, 240, 255, 0.25); border-radius: var(--border-radius-md); flex-direction: column; align-items: center; justify-content: center; user-select: none; touch-action: none; -webkit-user-select: none; cursor: crosshair;">
+                <span style="color: var(--color-accent); font-weight: 800; font-size: 0.85rem; letter-spacing: 0.5px;">📱 TOUCHPAD AIM ZONE</span>
+                <span style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px;">Swipe anywhere outside the game to aim • Release to shoot</span>
+              </div>
+            </div>
+
+            <!-- Panel H: Cyber Defense Canvas -->
+            <div id="panel-game-defense" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-defense" style="position: relative; width: 100%; max-width: 800px; aspect-ratio: 16/9;">
+                <canvas id="defense-canvas" width="800" height="450" style="background: #050811; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(0, 240, 255, 0.25); width: 100%; height: 100%; display: block;"></canvas>
+
+                <!-- Start Screen Overlay -->
+                <div class="game-overlay" id="defense-overlay-start" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(5, 8, 17, 0.95); z-index: 10;">
+                  <div style="background: linear-gradient(135deg, #00f0ff, #7000ff); color: #fff; font-size: 0.75rem; font-weight: 900; padding: 0.25rem 0.8rem; border-radius: 12px; letter-spacing: 1px; margin-bottom: 0.5rem;">🛡️ 2D TACTICAL TOWER DEFENSE</div>
+                  <div class="game-title" style="color: var(--color-primary); font-size: 2rem; font-weight: 900; letter-spacing: 2px;">CYBER DEFENSE</div>
+                  <p class="game-desc" style="color: var(--text-muted); max-width: 480px; text-align: center; margin: 0.5rem 0 0.75rem 0; font-size: 0.88rem; line-height: 1.4;">
+                    Malware creeps are invading the Quantum Core! Deploy Laser Turrets, Plasma Mortars, EMP Frost Pylons, and Railgun Snipers. Upgrade defenses, survive 25 escalating threat waves, and harvest PGT!
+                  </p>
+
+                  <!-- Interactive Tactical Sector Selector -->
+                  <div id="defense-sector-selector" style="display: flex; align-items: center; justify-content: space-between; background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.28); border-radius: 10px; padding: 0.55rem 0.85rem; margin-bottom: 0.85rem; max-width: 520px; width: 92%; box-shadow: 0 0 15px rgba(0, 240, 255, 0.12);">
+                    <button type="button" class="btn-secondary" onclick="window.cycleDefenseSector(-1)" style="padding: 0.35rem 0.75rem; font-size: 1rem; font-weight: 800; border-radius: 6px; cursor: pointer; color: var(--color-primary); border-color: rgba(0, 240, 255, 0.45); background: rgba(0, 240, 255, 0.1);" title="Previous Sector">◀</button>
+                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; flex: 1; padding: 0 0.5rem;">
+                      <span id="defense-sector-title" style="color: #00f0ff; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.5px;">SECTOR 1: ALPHA // CIRCUIT HIGHWAY</span>
+                      <span id="defense-sector-desc" style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px; line-height: 1.25;">Classic S-curve gauntlet with alternating chokepoints. Balanced baseline.</span>
+                      <div style="display: flex; gap: 0.6rem; margin-top: 5px; font-size: 0.72rem; font-weight: 700; flex-wrap: wrap; justify-content: center;">
+                        <span style="color: #eab308; background: rgba(234, 179, 8, 0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(234, 179, 8, 0.3);">⚡ Overclock +25% Spd</span>
+                        <span style="color: #06b6d4; background: rgba(6, 182, 212, 0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(6, 182, 212, 0.3);">🎯 Spotter +30% Rng</span>
+                        <span style="color: #f43f5e; background: rgba(244, 63, 94, 0.12); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(244, 63, 94, 0.3);">💥 Amplifier +20% Dmg</span>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-secondary" onclick="window.cycleDefenseSector(1)" style="padding: 0.35rem 0.75rem; font-size: 1rem; font-weight: 800; border-radius: 6px; cursor: pointer; color: var(--color-primary); border-color: rgba(0, 240, 255, 0.45); background: rgba(0, 240, 255, 0.1);" title="Next Sector">▶</button>
+                  </div>
+
+                  <div style="display: flex; gap: 0.75rem; margin: 0.25rem 0 0.85rem 0; flex-wrap: wrap; justify-content: center;">
+                    <button class="btn-play-game" onclick="window.startCyberDefense()" style="background: linear-gradient(135deg, #00f0ff 0%, #7000ff 100%); color: #fff; font-weight: 900; font-size: 1.1rem; padding: 0.85rem 2.2rem; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);">🛡️ DEPLOY DEFENSES</button>
+                  </div>
+
+                  <div class="game-controls-hint" style="display: flex; gap: 1rem; color: var(--text-dim); font-size: 0.82rem; flex-wrap: wrap; justify-content: center;">
+                    <span>🖱️ Click Grid Pads to Build</span>
+                    <span>⚡ Click Turrets to Upgrade / Sell</span>
+                    <span>⏩ Speed Button to 2x Pace</span>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="defense-overlay-gameover" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(5, 8, 17, 0.95); z-index: 10;">
+                  <div id="defense-gameover-title" style="font-size: 2.2rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.25rem;">💥 CORE COMPROMISED!</div>
+                  <div id="defense-res-sector" style="font-size: 0.88rem; color: #00f0ff; font-weight: 700; margin-bottom: 0.35rem;">Sector Alpha // Circuit Highway</div>
+                  <div style="font-size: 1.15rem; color: var(--text-muted); margin-bottom: 0.25rem;">Final Score: <strong id="defense-res-score" style="color: #fff;">0</strong></div>
+                  <div style="font-size: 0.95rem; color: var(--color-primary); margin-bottom: 0.25rem;">Waves Cleared: <strong id="defense-res-waves">0</strong> • Creeps Slain: <strong id="defense-res-kills">0</strong></div>
+                  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.25rem 0;">
+                    <span style="font-size: 1.6rem; font-weight: 800; color: var(--color-success);" id="defense-res-payout">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Cyber Defense')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Cyber Defense')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.78rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                  <div id="defense-mult-breakdown" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.4rem;">Base: 0.00 PGT • Multiplier: 1.0x</div>
+                  <div id="defense-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 0.5rem;">🎉 NEW HIGH SCORE!</div>
+                  <div id="defense-limit-warning" style="display: none; color: var(--color-warning); font-size: 0.82rem; font-weight: 700; margin-bottom: 0.5rem;"></div>
+                  <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                    <button class="btn-play-game" id="btn-defense-restart" onclick="window.startCyberDefense()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.75rem 2rem; border-radius: 8px; border: none; cursor: pointer;">🔄 DEFEND AGAIN</button>
+                    <button class="btn-secondary" onclick="closeGameView()" style="padding: 0.75rem 1.25rem; font-weight: 700; border-radius: 8px; cursor: pointer;">LOBBY</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HUD Status Bar -->
+              <div id="defense-hud" class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 800px; font-size: 0.9rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <span>Core HP: <strong id="defense-hud-hp" style="color: var(--color-success); font-size: 1.05rem;">15 / 15</strong></span>
+                <span>Energy: <strong id="defense-hud-energy" style="color: var(--color-warning); font-size: 1.05rem;">⚡ 300</strong></span>
+                <span>Wave: <strong id="defense-hud-wave" style="color: var(--color-primary); font-size: 1.05rem;">1 / 25</strong></span>
+                <span>Score: <strong id="defense-hud-score" style="color: #fff; font-size: 1.05rem;">0</strong></span>
+                <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
+                  <button id="defense-btn-speed" class="btn-secondary" onclick="window.toggleDefenseSpeed()" style="padding: 0.3rem 0.7rem; font-size: 0.82rem; border-radius: 5px; border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; cursor: pointer;" title="Toggle Simulation Speed (1x, 2x, 4x)">⏩ 1x</button>
+                  <button id="defense-btn-auto" class="btn-secondary" onclick="window.toggleDefenseAutoWave()" style="padding: 0.3rem 0.65rem; font-size: 0.82rem; border-radius: 5px; border-color: rgba(255,255,255,0.25); color: var(--text-muted); cursor: pointer;" title="Toggle Auto-Start Waves">🔄 Auto: OFF</button>
+                  <button id="defense-btn-nextwave" class="btn-secondary" onclick="window.triggerNextDefenseWave()" style="padding: 0.3rem 0.85rem; font-size: 0.82rem; border-radius: 5px; border-color: var(--color-success); color: var(--color-success); font-weight: 700; cursor: pointer;" title="Start Next Wave">▶ Start Wave</button>
+                </div>
+              </div>
+
+              <!-- Turret Selector Bar -->
+              <div id="defense-turret-bar" style="display: none;">
+                <button type="button" class="btn-secondary turret-select-btn active" data-turret-type="laser" onclick="window.selectDefenseTurretType('laser')" ontouchstart="window.selectDefenseTurretType('laser')" title="⚡ Laser Turret (100⚡): Rapid point-defense beam. +35% bonus vs fast Swarms.">
+                  <span class="turret-btn-title">⚡ Laser</span>
+                  <span class="turret-btn-cost">100⚡</span>
+                </button>
+                <button type="button" class="btn-secondary turret-select-btn" data-turret-type="plasma" onclick="window.selectDefenseTurretType('plasma')" ontouchstart="window.selectDefenseTurretType('plasma')" title="💥 Plasma Mortar (150⚡): Heavy siege mortar. 2.2x Boss damage & armor melt.">
+                  <span class="turret-btn-title">💥 Plasma</span>
+                  <span class="turret-btn-cost">150⚡</span>
+                </button>
+                <button type="button" class="btn-secondary turret-select-btn" data-turret-type="emp" onclick="window.selectDefenseTurretType('emp')" ontouchstart="window.selectDefenseTurretType('emp')" title="❄️ EMP Frost Pylon (120⚡): Radial cryo pulse. 3.5x shield damage & +25% damage vulnerability on chilled targets.">
+                  <span class="turret-btn-title">❄️ EMP</span>
+                  <span class="turret-btn-cost">120⚡</span>
+                </button>
+                <button type="button" class="btn-secondary turret-select-btn" data-turret-type="railgun" onclick="window.selectDefenseTurretType('railgun')" ontouchstart="window.selectDefenseTurretType('railgun')" title="🎯 Railgun Sniper (200⚡): Hypervelocity line-pierce. 100% Armor Penetration & 2x vs Armored Trojans.">
+                  <span class="turret-btn-title">🎯 Railgun</span>
+                  <span class="turret-btn-cost">200⚡</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel I: Cyber Runner Canvas (PLAN-013) -->
+            <div id="panel-game-runner" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-runner" style="position: relative; width: 100%;">
+                <canvas id="runner-canvas" width="640" height="360" style="background: #05020c; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(0, 240, 255, 0.3); width: 100%; display: block;"></canvas>
+
+                <!-- Start Screen Overlay -->
+                <div class="game-overlay" id="runner-start-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(5, 2, 12, 0.95);">
+                  <div style="background: linear-gradient(135deg, #00f0ff, #ff007f); color: #fff; font-size: 0.75rem; font-weight: 900; padding: 0.25rem 0.8rem; border-radius: 12px; letter-spacing: 1px; margin-bottom: 0.5rem;">⚡ 3D CYBER PARKOUR</div>
+                  <div class="game-title" style="color: var(--color-primary); font-size: 2.2rem; font-weight: 900; letter-spacing: 2px;">CYBER RUNNER</div>
+                  <p class="game-desc" style="color: var(--text-muted); max-width: 440px; text-align: center; margin: 0.5rem 0 1rem 0; font-size: 0.88rem; line-height: 1.4;">
+                    Sprint through the neon cyber-city! Vault low hurdles &amp; slide under laser gates for <strong style="color: #00f0ff;">+75 Trick Points</strong> (or dodge around them). Collect Shields (🛡️), Magnets (🧲), and Overdrive (🔥) as speed continuously escalates!
+                  </p>
+                  <button class="btn-play-game" onclick="window.startCyberRunner()" style="background: linear-gradient(135deg, #00f0ff, #ff007f); color: #fff; font-weight: 900; font-size: 1.1rem; padding: 0.85rem 2.2rem; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);">⚡ START RUN</button>
+                  <div class="game-controls-hint" style="margin-top: 1.25rem; display: flex; gap: 0.85rem; color: var(--text-dim); font-size: 0.82rem; flex-wrap: wrap; justify-content: center;">
+                    <span><span class="key-badge">A</span>/<span class="key-badge">◀</span> Left</span>
+                    <span><span class="key-badge">D</span>/<span class="key-badge">▶</span> Right</span>
+                    <span><span class="key-badge">W</span>/<span class="key-badge">▲</span>/<span class="key-badge">SPACE</span> Jump</span>
+                    <span><span class="key-badge">S</span>/<span class="key-badge">▼</span> Slide</span>
+                    <span>📱 Swipe on Mobile</span>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="runner-gameover-screen" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(5, 2, 12, 0.95); z-index: 10;">
+                  <div style="font-size: 2.2rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.35rem;">⚡ RUN TERMINATED!</div>
+                  <div style="font-size: 1.15rem; color: var(--text-muted); margin-bottom: 0.25rem;">Final Score: <strong id="runner-final-score" style="color: #fff;">0</strong></div>
+                  <div style="font-size: 0.9rem; color: var(--color-primary); margin-bottom: 0.25rem;">Distance: <strong id="runner-final-dist">0m (0s)</strong></div>
+                  <div style="font-size: 0.85rem; color: #ffd700; margin-bottom: 0.25rem;" id="runner-final-tricks">⚡ Acrobatics: <strong>0 Vaults • 0 Slides (+0 pts)</strong></div>
+                  <div id="runner-mult-breakdown" style="font-size: 0.85rem; color: var(--text-muted); margin: 0.35rem 0 0.15rem 0;">Base: 0.00 PGT • Multiplier: 1.0x (0% NFT)</div>
+                  <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">Final Payout:</div>
+                  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.15rem 0 0.4rem 0;">
+                    <span style="font-size: 1.6rem; font-weight: 800; color: var(--color-success);" id="runner-final-pgt">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Cyber Runner')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Cyber Runner')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.78rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                  <div id="runner-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 0.5rem;">🎉 NEW HIGH SCORE!</div>
+                  <div id="runner-limit-warning" style="display: none; color: var(--color-warning); font-size: 0.82rem; font-weight: 700; margin-bottom: 0.5rem;"></div>
+                  <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                    <button class="btn-play-game" onclick="window.startCyberRunner()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.75rem 2rem; border-radius: 8px; border: none; cursor: pointer;">⚡ RUN AGAIN (SPACE)</button>
+                    <button class="btn-secondary" onclick="closeGameView()" style="padding: 0.75rem 1.25rem; font-weight: 700; border-radius: 8px; cursor: pointer;">LOBBY</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HUD Status Bar -->
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 640px; font-size: 0.88rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                <span>Score: <strong id="runner-score-val" style="color: var(--color-primary);">0</strong></span>
+                <span>Dist: <strong id="runner-dist-val" style="color: #fff;">0m</strong></span>
+                <span>Speed: <strong id="runner-speed-val" style="color: var(--color-warning);">40 km/h</strong></span>
+                <span>Items: <strong id="runner-tokens-val" style="color: var(--color-accent);">🪙 0 • ✨ 0</strong></span>
+                <span>Time: <strong id="runner-time-val" style="color: var(--color-accent);">0:00</strong></span>
+              </div>
+
+              <!-- Dedicated Mobile Touch Controls HUD -->
+              <div id="runner-controls-hud">
+                <button type="button" class="btn-secondary" onclick="if(window.cyberRunner) window.cyberRunner.moveLane(-1)" style="flex:1; padding:0.85rem; font-size:1.2rem; font-weight:900;">◀ LEFT</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberRunner) window.cyberRunner.jump()" style="flex:1; padding:0.85rem; font-size:1.2rem; font-weight:900; color:var(--color-primary); border-color:var(--color-primary);">▲ JUMP</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberRunner) window.cyberRunner.slide()" style="flex:1; padding:0.85rem; font-size:1.2rem; font-weight:900; color:var(--color-warning); border-color:var(--color-warning);">▼ SLIDE</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberRunner) window.cyberRunner.moveLane(1)" style="flex:1; padding:0.85rem; font-size:1.2rem; font-weight:900;">RIGHT ▶</button>
+              </div>
+            </div>
+
+            <!-- Panel J: Cyber 2048 Quantum Matrix (PLAN-013) -->
+            <div id="panel-game-q2048" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+
+              <!-- HUD Status Bar -->
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 440px; font-size: 0.88rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); align-items: center;">
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">SCORE</span>
+                  <strong id="q2048-score-val" style="color: var(--color-primary); font-size:1.2rem;">0</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">BEST</span>
+                  <strong id="q2048-best-val" style="color: #fff; font-size:1.2rem;">0</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">MAX TILE</span>
+                  <strong id="q2048-maxtile-val" style="color: var(--color-accent); font-size:1.2rem;">2</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">BONUS PGT</span>
+                  <strong id="q2048-tokens-val" style="color: var(--color-warning); font-size:1.2rem;">🪙 0</strong>
+                </div>
+              </div>
+
+              <!-- 4x4 Quantum Board Container -->
+              <div class="q2048-board-wrapper" id="container-q2048">
+                <div class="q2048-grid" id="q2048-grid">
+                  <!-- Generated dynamically by Cyber2048Game -->
+                </div>
+
+                <!-- Start Screen Overlay -->
+                <div class="game-overlay" id="q2048-start-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 4, 20, 0.95); z-index: 10; border-radius: 10px;">
+                  <div style="background: linear-gradient(135deg, #00f0ff, #7000ff); color: #fff; font-size: 0.75rem; font-weight: 900; padding: 0.25rem 0.8rem; border-radius: 12px; letter-spacing: 1px; margin-bottom: 0.5rem;">🧩 QUANTUM MATRIX MERGE</div>
+                  <div class="game-title" style="color: var(--color-accent); font-size: 2.2rem; font-weight: 900; letter-spacing: 2px;">CYBER 2048</div>
+                  <p class="game-desc" style="color: var(--text-muted); max-width: 360px; text-align: center; margin: 0.5rem 0 1rem 0; font-size: 0.85rem; line-height: 1.4;">
+                    Slide and merge matching quantum tiles to create higher powers of 2. Reach the legendary 2048 tile to unlock massive milestone PGT drops!
+                  </p>
+                  <button class="btn-play-game q2048-start-btn" onclick="window.startCyber2048()" style="background: linear-gradient(135deg, #00f0ff, #7000ff); color: #fff; font-weight: 900; font-size: 1.1rem; padding: 0.85rem 2.2rem; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);">🧩 START PUZZLE</button>
+                  <div class="game-controls-hint" style="margin-top: 1.25rem; display: flex; gap: 0.75rem; color: var(--text-dim); font-size: 0.82rem; flex-wrap: wrap; justify-content: center;">
+                    <span><span class="key-badge">▲</span><span class="key-badge">▼</span><span class="key-badge">◀</span><span class="key-badge">▶</span> Arrow Keys</span>
+                    <span><span class="key-badge">W</span><span class="key-badge">A</span><span class="key-badge">S</span><span class="key-badge">D</span></span>
+                    <span>📱 Swipe on Mobile</span>
+                  </div>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div class="game-overlay" id="q2048-gameover-screen" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 4, 20, 0.95); z-index: 10; border-radius: 10px;">
+                  <div style="font-size: 2rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.35rem;">🧩 NO MORE MOVES!</div>
+                  <div style="font-size: 1.15rem; color: var(--text-muted); margin-bottom: 0.25rem;">Final Score: <strong id="q2048-final-score" style="color: #fff;">0</strong></div>
+                  <div style="font-size: 0.9rem; color: var(--color-primary); margin-bottom: 0.25rem;">Max Tile: <strong id="q2048-final-tile" style="color: var(--color-accent);">0</strong></div>
+                  <div style="font-size: 0.85rem; color: #ffd700; margin-bottom: 0.25rem;">Bonus PGT Coins: <strong id="q2048-final-tokens">0 (0 PGT)</strong></div>
+                  <div id="q2048-mult-breakdown" style="font-size: 0.85rem; color: var(--text-muted); margin: 0.35rem 0 0.15rem 0;">Base: 0.00 PGT • Multiplier: 1.0x (0% NFT)</div>
+                  <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">Final Payout:</div>
+                  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.15rem 0 0.4rem 0;">
+                    <span style="font-size: 1.6rem; font-weight: 800; color: var(--color-success);" id="q2048-final-pgt">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Quantum 2048')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Quantum 2048')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.78rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                  <div id="q2048-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 0.5rem;">🎉 NEW HIGH SCORE!</div>
+                  <div id="q2048-limit-warning" style="display: none; color: var(--color-warning); font-size: 0.82rem; font-weight: 700; margin-bottom: 0.5rem;"></div>
+                  <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                    <button class="btn-play-game q2048-restart-btn" onclick="window.startCyber2048()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.75rem 2rem; border-radius: 8px; border: none; cursor: pointer;">🔄 PLAY AGAIN (SPACE)</button>
+                    <button class="btn-secondary q2048-lobby-btn" onclick="closeGameView()" style="padding: 0.75rem 1.25rem; font-weight: 700; border-radius: 8px; cursor: pointer;">LOBBY</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- On-Screen Directional D-Pad Controls -->
+              <div id="q2048-controls-hud">
+                <button type="button" class="btn-secondary q2048-dpad-btn" onclick="if(window.cyber2048) window.cyber2048.move(0)" aria-label="Up">▲</button>
+                <div class="q2048-dpad-row">
+                  <button type="button" class="btn-secondary q2048-dpad-btn" onclick="if(window.cyber2048) window.cyber2048.move(3)" aria-label="Left">◀</button>
+                  <button type="button" class="btn-secondary q2048-dpad-btn" onclick="if(window.cyber2048) window.cyber2048.move(2)" aria-label="Down">▼</button>
+                  <button type="button" class="btn-secondary q2048-dpad-btn" onclick="if(window.cyber2048) window.cyber2048.move(1)" aria-label="Right">▶</button>
+                </div>
+              </div>
+
+              <!-- In-Game Action Bar -->
+              <div class="q2048-action-bar">
+                <button type="button" class="btn-secondary q2048-action-btn" onclick="window.startCyber2048()">🔄 Restart Board</button>
+                <button type="button" class="btn-secondary q2048-action-btn" onclick="closeGameView()">&larr; Exit to Arcade</button>
+              </div>
+            </div>
+
+            <!-- Panel K: Cyber Tetris Matrix (PLAN-014) -->
+            <div id="panel-game-tetris" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+
+              <!-- HUD Status Bar -->
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 500px; font-size: 0.88rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1.25rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">SCORE</span>
+                  <strong id="tetris-score-val" style="color: var(--color-primary); font-size:1.2rem;">0</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">LINES</span>
+                  <strong id="tetris-lines-val" style="color: var(--color-accent); font-size:1.2rem;">0</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">LEVEL</span>
+                  <strong id="tetris-level-val" style="color: var(--color-warning); font-size:1.2rem;">1</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">COINS</span>
+                  <strong id="tetris-coins-val" style="color: #ffd700; font-size:1.2rem;">🪙 0</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">TIME</span>
+                  <strong id="tetris-time-val" style="color: #fff; font-size:1.2rem;">0:00</strong>
+                </div>
+                <div>
+                  <span style="font-size:0.7rem; color:var(--text-dim); display:block;">BEST</span>
+                  <strong id="tetris-best-val" style="color: #ffd700; font-size:1.2rem;">0</strong>
+                </div>
+              </div>
+
+              <!-- Main Board & Right Sidebar Layout -->
+              <div class="tetris-layout-container" style="display: flex; justify-content: center; align-items: flex-start; gap: 10px; position: relative; max-width: 100%; box-sizing: border-box;">
+
+                <!-- Left/Center: Matrix Canvas & Overlays Wrapper -->
+                <div class="tetris-board-wrapper" id="tetris-board-wrapper" style="position: relative; border: 2px solid rgba(0, 240, 255, 0.4); border-radius: 8px; overflow: hidden; background: #060a17; box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);">
+                  <canvas id="tetris-canvas" width="260" height="520" style="display: block;"></canvas>
+
+                  <!-- Start Screen Overlay -->
+                  <div class="game-overlay" id="tetris-start-screen" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 4, 20, 0.95); z-index: 10; border-radius: 8px; position: absolute; inset: 0;">
+                    <div style="background: linear-gradient(135deg, #d500f9, #00f0ff); color: #fff; font-size: 0.75rem; font-weight: 900; padding: 0.25rem 0.8rem; border-radius: 12px; letter-spacing: 1px; margin-bottom: 0.5rem;">🧱 NEON FALLING MATRIX</div>
+                    <div class="game-title" style="color: #d500f9; font-size: 2.2rem; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 15px rgba(213, 0, 249, 0.6);">CYBER TETRIS</div>
+                    <p class="game-desc" style="color: var(--text-muted); max-width: 230px; text-align: center; margin: 0.5rem 0 1rem 0; font-size: 0.82rem; line-height: 1.4;">
+                      Rotate and stack tetrominoes! Speed scales continuously—survival past 5 to 6 minutes is near impossible.
+                    </p>
+                    <button class="btn-play-game" onclick="window.startCyberTetris()" style="background: linear-gradient(135deg, #d500f9, #00f0ff); color: #fff; font-weight: 900; font-size: 1.05rem; padding: 0.8rem 2rem; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 0 20px rgba(213, 0, 249, 0.5);">🧱 START MATRIX</button>
+                    <button class="btn-secondary" onclick="closeGameView()" style="margin-top: 0.6rem; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px; cursor: pointer; opacity: 0.85;">&larr; Exit to Arcade</button>
+                    <div class="game-controls-hint" style="margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; color: var(--text-dim); font-size: 0.72rem; text-align: center;">
+                      <span><span class="key-badge">◀</span><span class="key-badge">▶</span> Move • <span class="key-badge">▲</span> / <span class="key-badge">W</span> Rotate</span>
+                      <span><span class="key-badge">▼</span> Soft Drop • <span class="key-badge">Space</span> Hard Drop</span>
+                      <span><span class="key-badge">C</span> Hold • <span class="key-badge">P</span> Pause</span>
+                      <span>📱 Swipe / Tap Canvas on Mobile</span>
+                    </div>
+                  </div>
+
+                  <!-- Pause Screen Overlay with Resume, Restart & Exit -->
+                  <div class="game-overlay" id="tetris-pause-screen" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 4, 20, 0.95); z-index: 20; border-radius: 8px; position: absolute; inset: 0; gap: 0.75rem; padding: 1.5rem;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--color-warning); margin-bottom: 0.25rem; letter-spacing: 1px;">⏸ PAUSED</div>
+                    <button class="btn-play-game" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.togglePause()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.7rem 1.8rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; width: 190px;">▶ RESUME</button>
+                    <button class="btn-secondary" onclick="window.startCyberTetris()" style="padding: 0.65rem 1.5rem; font-size: 0.85rem; font-weight: 700; width: 190px; border-radius: 8px; cursor: pointer;">🔄 RESTART</button>
+                    <button class="btn-secondary" onclick="closeGameView()" style="padding: 0.65rem 1.5rem; font-size: 0.85rem; font-weight: 700; width: 190px; border-radius: 8px; cursor: pointer; color: var(--color-danger); border-color: rgba(255, 23, 68, 0.4);">&larr; EXIT TO ARCADE</button>
+                  </div>
+
+                  <!-- Game Over Overlay -->
+                  <div class="game-overlay" id="tetris-gameover-screen" style="display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(10, 4, 20, 0.95); z-index: 10; border-radius: 8px; position: absolute; inset: 0; padding: 1rem; text-align: center;">
+                    <div style="font-size: 1.8rem; font-weight: 900; color: var(--color-danger); margin-bottom: 0.35rem;">💥 MATRIX TOP-OUT!</div>
+                    <div style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 0.2rem;">Score: <strong id="tetris-final-score" style="color: #fff;">0</strong></div>
+                    <div style="font-size: 0.88rem; color: var(--color-accent); margin-bottom: 0.2rem;">Lines Cleared: <strong id="tetris-final-lines" style="color: #fff;">0</strong></div>
+                    <div style="font-size: 0.85rem; color: #ffd700; margin-bottom: 0.2rem;">🪙 Bonus Coins: <strong id="tetris-final-coins" style="color: #ffd700;">0 (0.00 PGT)</strong></div>
+                    <div id="tetris-mult-breakdown" style="font-size: 0.82rem; color: var(--text-muted); margin: 0.35rem 0 0.15rem 0;">Base: 0.00 PGT • Multiplier: 1.0x (0% NFT)</div>
+                    <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.2rem;">Final Payout:</div>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.1rem 0 0.35rem 0;">
+                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--color-success);" id="tetris-final-pgt">+0.00 PGT</span>
+                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                      <button type="button" onclick="window.shareCurrentGameScore('Cyber Tetris')" title="Share score on 𝕏" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; padding: 0;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      </button>
+                      <button type="button" onclick="window.shareCurrentGameScoreTg('Cyber Tetris')" title="Share score on Telegram" style="background: rgba(0,136,204,0.18); border: 1px solid rgba(0,136,204,0.45); border-radius: 6px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #00b0ff; padding: 0; font-size: 0.75rem;">
+                        ✈️
+                      </button>
+                    </span>
+                  </div>
+                    <div id="tetris-highscore-text" style="color: var(--color-warning); font-weight: 700; display: none; margin-bottom: 0.4rem;">🎉 NEW HIGH SCORE!</div>
+                    <div id="tetris-limit-warning" style="display: none; color: var(--color-warning); font-size: 0.78rem; font-weight: 700; margin-bottom: 0.4rem;">Daily payout limit reached (50/50). Leaderboard score recorded!</div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; justify-content: center;">
+                      <button class="btn-play-game" onclick="window.startCyberTetris()" style="background: var(--color-primary); color: #000; font-weight: 900; padding: 0.65rem 1.4rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem;">🔄 RETRY (SPACE)</button>
+                      <button class="btn-secondary" onclick="closeGameView()" style="padding: 0.65rem 1rem; font-weight: 700; border-radius: 8px; cursor: pointer; font-size: 0.85rem;">LOBBY</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right Side Panel: HOLD, NEXT, and In-Game Controls -->
+                <div class="tetris-side-col" id="tetris-side-col" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 80px; box-sizing: border-box; flex-shrink: 0;">
+
+                  <!-- HOLD Box (Tap to Hold) -->
+                  <div onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.hold()" style="background: rgba(10, 15, 30, 0.85); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 5px; text-align: center; width: 100%; box-sizing: border-box; cursor: pointer;" title="Hold Piece">
+                    <span style="font-size: 0.65rem; font-weight: 800; color: var(--color-primary); letter-spacing: 1px; display: block; margin-bottom: 2px;">HOLD (C)</span>
+                    <canvas id="tetris-hold-canvas" width="72" height="72" style="background: #060a17; border-radius: 4px; display: block; margin: 0 auto; width: 68px; height: 68px;"></canvas>
+                  </div>
+                  <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.hold()" style="padding: 0.3rem 0.4rem; font-size: 0.68rem; font-weight: 700; width: 100%; border-radius: 6px;">📦 HOLD</button>
+
+                  <!-- NEXT Queue Box -->
+                  <div style="background: rgba(10, 15, 30, 0.85); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 5px; text-align: center; width: 100%; box-sizing: border-box;">
+                    <span style="font-size: 0.65rem; font-weight: 800; color: var(--color-accent); letter-spacing: 1px; display: block; margin-bottom: 2px;">NEXT (3)</span>
+                    <canvas id="tetris-next-canvas" width="72" height="180" style="background: #060a17; border-radius: 4px; display: block; margin: 0 auto; width: 68px; height: 170px;"></canvas>
+                  </div>
+
+                  <!-- PAUSE Menu Button -->
+                  <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.togglePause()" style="padding: 0.35rem 0.4rem; font-size: 0.7rem; font-weight: 700; width: 100%; border-radius: 6px; color: var(--color-warning); border-color: rgba(255, 183, 0, 0.4);">⏸ PAUSE</button>
+                </div>
+              </div>
+
+              <!-- Dedicated Mobile Touch Controls HUD -->
+              <div id="tetris-controls-hud">
+                <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.moveLeft()" style="flex:1; padding:0.75rem; font-size:1.1rem; font-weight:900;">◀</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.rotate(true)" style="flex:1; padding:0.75rem; font-size:1.1rem; font-weight:900; color:var(--color-primary); border-color:var(--color-primary);">↻</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.softDrop()" style="flex:1; padding:0.75rem; font-size:1.1rem; font-weight:900; color:var(--color-accent);">▼</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.hardDrop()" style="flex:1; padding:0.75rem; font-size:1.1rem; font-weight:900; color:var(--color-warning); border-color:var(--color-warning);">⚡</button>
+                <button type="button" class="btn-secondary" onclick="if(window.cyberTetrisGame) window.cyberTetrisGame.moveRight()" style="flex:1; padding:0.75rem; font-size:1.1rem; font-weight:900;">▶</button>
+              </div>
+            </div>
+
+            <!-- Panel L: Bubble Trouble Arena -->
+            <div id="panel-game-bubble" style="width: 100%; display: none; flex-direction: column; gap: 1rem; align-items: center;">
+              <div class="game-canvas-wrapper" id="container-bubble" style="position: relative; width: 100%; aspect-ratio: 16/10;">
+                <canvas id="bubble-canvas" width="640" height="400" style="background: #070618; border-radius: var(--border-radius-md); box-shadow: 0 0 22px rgba(255, 42, 133, 0.35); width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none;"></canvas>
+
+                <div class="game-overlay" id="bubble-ui-overlay">
+                  <div class="game-title" id="bubble-overlay-title" style="color: #ff2a85;">🫧 Cyber Bubble</div>
+                  <p class="game-desc" id="bubble-overlay-desc">Fire vertical harpoon arrows to split bouncing energy balls across 5 sizes! Dodge falling spheres and survive escalating swarms.</p>
+                  <button class="btn-play-game" id="btn-start-bubble" onclick="window.startBubbleGame()">Start Cyber Bubble</button>
+                  <div class="game-controls-hint">
+                    <span>Controls:</span>
+                    <span><span class="key-badge">A</span> / <span class="key-badge">◀</span> Left</span>
+                    <span><span class="key-badge">D</span> / <span class="key-badge">▶</span> Right</span>
+                    <span><span class="key-badge">SPACE</span> / Tap Shoot • Swipe Move</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="game-stats-hud" style="display: flex; justify-content: space-between; width: 100%; max-width: 640px; font-size: 0.85rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.02); padding: 0.75rem 1rem; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); flex-wrap: wrap; gap: 0.5rem;">
+                <span>Score: <strong id="bubble-live-score" style="color: var(--color-primary);">0</strong></span>
+                <span>Wave: <strong id="bubble-live-wave" style="color: var(--color-warning);">1</strong></span>
+                <span>Lives: <strong id="bubble-live-lives" style="color: var(--color-danger);">3</strong></span>
+                <span>Earned PGT: <strong id="bubble-live-earned" style="color: var(--color-success);">0.00</strong></span>
+                <span>Earn Multiplier: <strong id="bubble-nft-boost-label" style="color: var(--color-secondary);">1.0x</strong></span>
+              </div>
+            </div>
+
+            <!-- Panel D: Lucky Neon Spinner -->
+            <div id="panel-game-spinner" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+
+              <div class="card spinner-wheel-stage" style="background: rgba(4, 6, 12, 0.6); border-color: var(--border-cyan); text-align: center; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 280px; position: relative;">
+
+                <div class="spinner-wheel-wrapper">
+                  <!-- Pointer needle -->
+                  <div class="spinner-pointer"></div>
+
+                  <!-- SVG neon wheel -->
+                  <svg id="wheel-svg" viewBox="0 0 100 100" style="width: 100%; height: 100%; transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1); transform: rotate(0deg); filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.25));">
+                    <circle cx="50" cy="50" r="48" fill="#121620" stroke="var(--border-glass)" stroke-width="2"/>
+                    <!-- Segments (60 degrees each: Segment 0=0x, 1=1.2x, 2=0.5x, 3=2.0x, 4=5.0x, 5=10x) -->
+                    <!-- Segment 0: 0x Loss -->
+                    <path d="M50 50 L50 2 A48 48 0 0 1 91.5 26 Z" fill="#2d1d23" stroke="#ff0055" stroke-width="0.5"/>
+                    <text x="66" y="24" fill="#ff0055" font-size="5" font-weight="700" transform="rotate(30, 66, 24)">0x</text>
+
+                    <!-- Segment 1: 1.2x Win -->
+                    <path d="M50 50 L91.5 26 A48 48 0 0 1 91.5 74 Z" fill="#1b2d28" stroke="#00ff88" stroke-width="0.5"/>
+                    <text x="76" y="48" fill="#00ff88" font-size="5" font-weight="700" transform="rotate(90, 76, 48)">1.2x</text>
+
+                    <!-- Segment 2: 0.5x Partial -->
+                    <path d="M50 50 L91.5 74 A48 48 0 0 1 50 98 Z" fill="#2d251d" stroke="#ff8800" stroke-width="0.5"/>
+                    <text x="66" y="72" fill="#ff8800" font-size="5" font-weight="700" transform="rotate(150, 66, 72)">0.5x</text>
+
+                    <!-- Segment 3: 2.0x Double -->
+                    <path d="M50 50 L50 98 A48 48 0 0 1 8.5 74 Z" fill="#172b35" stroke="#00f0ff" stroke-width="0.5"/>
+                    <text x="36" y="72" fill="#00f0ff" font-size="5" font-weight="700" transform="rotate(210, 36, 72)">2.0x</text>
+
+                    <!-- Segment 4: 5.0x Big Win -->
+                    <path d="M50 50 L8.5 74 A48 48 0 0 1 8.5 26 Z" fill="#281a33" stroke="#bd00ff" stroke-width="0.5"/>
+                    <text x="24" y="48" fill="#bd00ff" font-size="5" font-weight="700" transform="rotate(270, 24, 48)">5.0x</text>
+
+                    <!-- Segment 5: 10x Mega Win -->
+                    <path d="M50 50 L8.5 26 A48 48 0 0 1 50 2 Z" fill="#2d281a" stroke="#ffb700" stroke-width="0.5"/>
+                    <text x="36" y="24" fill="#ffb700" font-size="5" font-weight="700" transform="rotate(330, 36, 24)">10x</text>
+
+                    <circle cx="50" cy="50" r="10" fill="#0c0e14" stroke="var(--border-cyan)" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="3" fill="#fff"/>
+                  </svg>
+                </div>
+
+                <div id="spinner-announcement" style="font-size: 1.1rem; font-weight: 800; color: var(--text-white); margin-top: 1rem; border-top: 1px dashed var(--border-glass); padding-top: 0.75rem; width: 100%;">
+                  Set wager and spin the wheel!
+                </div>
+              </div>
+
+              <!-- Bet Controller -->
+              <div class="card spinner-controls-card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Your Wager</span>
+                  <span>Available: <strong id="spinner-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="spinner-bet-input" value="50" min="10">
+                    <span>PGT</span>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setSpinnerWager('min')">MIN</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setSpinnerWager('half')">1/2</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setSpinnerWager('double')">2X</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setSpinnerWager('max')">MAX</button>
+                </div>
+
+                <button class="btn-primary" id="btn-spin-wheel" style="width: 100%; font-weight: 800; font-size: 1.1rem; background: linear-gradient(90deg, var(--color-primary), var(--color-secondary)); border:none; color:black; padding: 1rem; cursor: pointer;">
+                  SPIN THE WHEEL
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel B: Cyber-Roshambo RPS Betting -->
+            <div id="panel-game-roshambo" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+
+              <!-- Arena Screen -->
+              <div class="card" style="background: rgba(4, 6, 12, 0.6); border-color: var(--border-cyan); text-align: center; padding: 2rem;">
+                <div style="display: flex; justify-content: space-around; align-items: center; margin-bottom: 1.5rem;">
+                  <!-- Player Hand Card -->
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 120px;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">You</span>
+                    <div id="roshambo-hand-player" style="width: 80px; height: 80px; background: var(--bg-darker); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 3rem; transition: transform 0.1s;">❓</div>
+                  </div>
+
+                  <!-- VS Glow -->
+                  <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-secondary); text-shadow: var(--glow-purple);">VS</div>
+
+                  <!-- CPU Hand Card -->
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 120px;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">EVM Dealer</span>
+                    <div id="roshambo-hand-cpu" style="width: 80px; height: 80px; background: var(--bg-darker); border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 3rem; transition: transform 0.1s;">❓</div>
+                  </div>
+                </div>
+
+                <!-- Banner Announcement -->
+                <div id="roshambo-announcement" style="font-size: 1.25rem; font-weight: 800; color: var(--text-white); margin-top: 1rem; border-top: 1px dashed var(--border-glass); padding-top: 1rem;">
+                  Place your wager and choose weapon!
+                </div>
+              </div>
+
+              <!-- Bet Controller -->
+              <div class="card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Your Wager</span>
+                  <span>Wallet: <strong id="roshambo-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="roshambo-bet-input" value="50" min="10">
+                    <span>PGT</span>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setRoshamboWager('min')">MIN</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setRoshamboWager('half')">1/2</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setRoshamboWager('double')">2X</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setRoshamboWager('max')">MAX</button>
+                </div>
+
+                <!-- Weapons list -->
+                <span class="stat-label" style="display: block; margin-bottom: 0.5rem;">Choose Weapon to Play</span>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                  <button class="btn-secondary" id="btn-roshambo-rock" style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 1rem 0;" onclick="playRoshamboRound('rock')">
+                    <span style="font-size: 2rem;">✊</span>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--color-primary);">ROCK</span>
+                  </button>
+                  <button class="btn-secondary" id="btn-roshambo-paper" style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 1rem 0;" onclick="playRoshamboRound('paper')">
+                    <span style="font-size: 2rem;">🖐️</span>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--color-accent);">PAPER</span>
+                  </button>
+                  <button class="btn-secondary" id="btn-roshambo-scissors" style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 1rem 0;" onclick="playRoshamboRound('scissors')">
+                    <span style="font-size: 2rem;">✌️</span>
+                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--color-secondary);">SCISSORS</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- History Logs -->
+              <div class="card" style="padding: 1.25rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem;">Betting History Log</h4>
+                <div class="activity-feed-container" id="roshambo-history-feed" style="max-height: 120px;">
+                  <div style="text-align: center; padding: 1rem 0; color: var(--text-dim); font-size: 0.85rem;">No rounds played yet in this session.</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Panel C: Cyber-Crash -->
+            <div id="panel-game-crash" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+              <div class="card" style="background: #020308; border-color: var(--color-danger); text-align: center; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 320px; position: relative; overflow: hidden;">
+                <!-- Graph Canvas -->
+                <canvas id="crash-canvas" width="600" height="300" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;"></canvas>
+
+                <!-- Multiplier Display -->
+                <div id="crash-multiplier-display" style="font-size: 4rem; font-weight: 900; color: var(--text-white); text-shadow: 0 0 15px rgba(255, 255, 255, 0.5); z-index: 2; position: relative;">1.00x</div>
+                <div id="crash-status-display" style="font-size: 1rem; color: var(--color-accent); font-weight: 700; z-index: 2; position: relative;">WAITING TO START</div>
+              </div>
+
+              <!-- Bet Controller -->
+              <div class="card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Your Wager</span>
+                  <span>Wallet: <strong id="crash-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="crash-bet-input" value="50" min="10">
+                    <span>PGT</span>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setCrashWager('min')">MIN</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setCrashWager('half')">1/2</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setCrashWager('double')">2X</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setCrashWager('max')">MAX</button>
+                </div>
+
+                <span class="stat-label" style="display: flex; margin-bottom: 0.5rem;">
+                  <span>Auto Cash-Out Target</span>
+                </span>
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.25rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="crash-target-input" value="2.0" step="0.1" min="1.01">
+                    <span>x</span>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+                  <button class="btn-primary" id="btn-crash-start" onclick="startCrashGame()" style="font-weight: 800; font-size: 1.1rem; padding: 1rem; border:none; cursor: pointer;">
+                    PLACE BET
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel D: Neon Plinko -->
+            <div id="panel-game-plinko" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+              <div class="card" style="background: #020308; border-color: var(--color-accent); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+                <canvas id="plinko-canvas" width="600" height="420" style="background: #050a14; border-radius: 8px; width: 100%; max-width: 600px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);"></canvas>
+              </div>
+
+              <!-- Bet Controller -->
+              <div class="card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Drop Wager</span>
+                  <span>Wallet: <strong id="plinko-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="plinko-bet-input" value="50" min="10">
+                    <span>PGT</span>
+                  </div>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setPlinkoWager('min')">MIN</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setPlinkoWager('half')">1/2</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setPlinkoWager('double')">2X</button>
+                  <button class="btn-secondary" style="padding: 0.75rem 1rem;" onclick="setPlinkoWager('max')">MAX</button>
+                </div>
+
+                <button class="btn-primary" id="btn-plinko-drop" onclick="dropPlinkoBall()" style="width: 100%; font-weight: 800; font-size: 1.1rem; background: linear-gradient(90deg, var(--color-accent), var(--color-primary)); border:none; color:black; padding: 1rem; cursor: pointer;">
+                  DROP BALL
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel E: Cyber Mines (Neon Minesweeper) -->
+            <div id="panel-game-mines" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+              <!-- Mines Board Card -->
+              <div class="card" style="background: radial-gradient(circle at center, #091226 0%, #030611 100%); border-color: var(--color-primary); padding: 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);">
+                <!-- Mines HUD Top Bar -->
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid rgba(0, 240, 255, 0.15); padding-bottom: 0.75rem;">
+                  <div style="display: flex; gap: 1.25rem; align-items: center;">
+                    <div>
+                      <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Current Mult</div>
+                      <div id="mines-current-mult-display" style="font-size: 1.3rem; font-weight: 900; color: var(--color-accent); font-family: 'Outfit', sans-serif;">1.00x</div>
+                    </div>
+                    <div>
+                      <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Next Tile</div>
+                      <div id="mines-next-mult-display" style="font-size: 1.3rem; font-weight: 900; color: var(--color-primary); font-family: 'Outfit', sans-serif;">1.07x</div>
+                    </div>
+                  </div>
+                  <div style="display: flex; gap: 1.25rem; align-items: center; text-align: right;">
+                    <div>
+                      <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Safe Found</div>
+                      <div id="mines-safe-left-display" style="font-size: 1.1rem; font-weight: 800; color: #ffffff;">0 / 22 Safe</div>
+                    </div>
+                    <div>
+                      <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Current Profit</div>
+                      <div id="mines-profit-display" style="font-size: 1.1rem; font-weight: 800; color: var(--color-warning);">+0.00 PGT</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5x5 Interactive Grid -->
+                <div id="mines-grid-container" class="mines-grid-wrapper">
+                  <!-- 25 dynamically rendered buttons -->
+                </div>
+              </div>
+
+              <!-- Bet & Mines Configuration Controller -->
+              <div class="card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Your Wager</span>
+                  <span>Wallet: <strong id="mines-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.25rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="mines-bet-input" value="50" min="10">
+                    <span>PGT</span>
+                  </div>
+                  <button class="btn-secondary mines-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setMinesWager('min')">MIN</button>
+                  <button class="btn-secondary mines-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setMinesWager('half')">1/2</button>
+                  <button class="btn-secondary mines-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setMinesWager('double')">2X</button>
+                  <button class="btn-secondary mines-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setMinesWager('max')">MAX</button>
+                </div>
+
+                <!-- Mines Count Selection -->
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Select Hidden EMP Mines</span>
+                  <span style="color: var(--color-accent); font-size: 0.78rem; font-weight: 700;">Up to 1,000x Max Win</span>
+                </span>
+                <div style="display: flex; gap: 0.4rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap;">
+                  <button class="mines-pill-btn" data-mines="1" onclick="setMinesCount(1)">1</button>
+                  <button class="mines-pill-btn active" data-mines="3" onclick="setMinesCount(3)">3</button>
+                  <button class="mines-pill-btn" data-mines="5" onclick="setMinesCount(5)">5</button>
+                  <button class="mines-pill-btn" data-mines="10" onclick="setMinesCount(10)">10</button>
+                  <button class="mines-pill-btn" data-mines="15" onclick="setMinesCount(15)">15</button>
+                  <button class="mines-pill-btn" data-mines="20" onclick="setMinesCount(20)">20</button>
+                  <button class="mines-pill-btn" data-mines="24" onclick="setMinesCount(24)">24</button>
+                  <div style="display: flex; align-items: center; gap: 0.3rem; margin-left: auto;">
+                    <span style="font-size: 0.75rem; color: var(--text-dim);">Custom:</span>
+                    <input type="number" id="mines-count-input" min="1" max="24" value="3" onchange="setMinesCount(this.value)" style="width: 50px; padding: 0.35rem 0.5rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-cyan); border-radius: 4px; color: #fff; text-align: center; font-size: 0.85rem;">
+                  </div>
+                </div>
+
+                <!-- Main Action Button (Start Game <-> Cashout) -->
+                <button class="btn-primary" id="btn-mines-action" onclick="startMinesGame()" style="width: 100%; font-weight: 900; font-size: 1.15rem; background: linear-gradient(90deg, var(--color-primary), var(--color-secondary)); border:none; color:#ffffff; padding: 1rem; cursor: pointer; text-shadow: 0 0 10px rgba(0,0,0,0.5); letter-spacing: 0.5px; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);">
+                  START GAME
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel: Cyber Wordle (PLAN-020) -->
+            <div id="panel-game-wordle" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1rem 0;">
+              <div class="wordle-container">
+                <!-- Wordle Top Bar / Info -->
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-cyan); border-radius: 8px;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="font-size: 1.1rem;">🔠</span>
+                    <span style="font-weight: 800; font-size: 0.95rem; color: var(--color-primary); letter-spacing: 0.5px;">CYBER WORDLE</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span id="wordle-attempt-badge" style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim); background: rgba(0, 240, 255, 0.1); padding: 0.25rem 0.6rem; border-radius: 12px; border: 1px solid rgba(0, 240, 255, 0.2);">Attempt 1/6</span>
+                    <button type="button" class="btn-secondary" onclick="window.openWordleStatsModal()" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" title="View Wordle Statistics">
+                      📊 Stats
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Wordle 5x6 Board -->
+                <div id="wordle-grid" class="wordle-grid"></div>
+
+                <!-- Postgame Outcome Card (Hidden during play) -->
+                <div id="wordle-postgame-card" class="card" style="display: none; width: 100%; text-align: center; padding: 1.25rem; border: 1px solid var(--border-cyan); background: rgba(8, 14, 28, 0.95); margin-top: 0.5rem;">
+                  <div id="wordle-postgame-title" style="font-size: 1.25rem; font-weight: 900; margin-bottom: 0.4rem; color: #fff;"></div>
+                  <div id="wordle-postgame-payout" style="font-size: 1.1rem; font-weight: 800; color: var(--color-success); margin-bottom: 0.4rem;"></div>
+                  <div id="wordle-postgame-word" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></div>
+                  <div style="display: flex; gap: 0.75rem; justify-content: center;">
+                    <button type="button" class="btn-primary" onclick="window.shareWordleResult()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                      📋 Share Result
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="window.openWordleStatsModal()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                      📊 Stats
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Virtual On-Screen Keyboard -->
+                <div id="wordle-keyboard" class="wordle-keyboard"></div>
+              </div>
+            </div>
+
+            <!-- Panel: Cyber Sudoku (PLAN-020) -->
+            <div id="panel-game-sudoku" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1rem 0;">
+
+              <!-- Screen 1: Difficulty Selector Screen -->
+              <div id="sudoku-difficulty-screen" style="display: flex; flex-direction: column; align-items: center; gap: 1.5rem; width: 100%; max-width: 500px; padding: 1rem;">
+                <div style="text-align: center;">
+                  <div style="font-size: 2.2rem; margin-bottom: 0.3rem;">🔢</div>
+                  <h3 style="font-size: 1.4rem; font-weight: 900; color: var(--color-warning); margin: 0 0 0.5rem 0;">DAILY CYBER SUDOKU</h3>
+                  <p style="color: var(--text-dim); font-size: 0.9rem; margin: 0; max-width: 400px;">
+                    Select your difficulty level for today's daily puzzle. Once confirmed, your difficulty is locked for today!
+                  </p>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.85rem; width: 100%;">
+                  <!-- Easy Tier Card -->
+                  <div class="card" onclick="window.startDailySudokuGame('easy')" style="cursor: pointer; padding: 1rem 1.25rem; border: 1px solid rgba(0, 230, 118, 0.4); display: flex; justify-content: space-between; align-items: center; transition: transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.boxShadow='0 0 15px rgba(0,230,118,0.3)'" onmouseout="this.style.boxShadow='none'">
+                    <div>
+                      <div style="font-size: 1.1rem; font-weight: 800; color: #00e676;">🟢 EASY TIER</div>
+                      <div style="font-size: 0.8rem; color: var(--text-dim);">52 clues revealed • 5 mistakes buffer • Relaxed friendly</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-size: 1.2rem; font-weight: 900; color: #00e676;">+20 PGT</div>
+                      <div style="font-size: 0.72rem; color: var(--text-dim);">Base Reward</div>
+                    </div>
+                  </div>
+
+                  <!-- Medium Tier Card -->
+                  <div class="card" onclick="window.startDailySudokuGame('medium')" style="cursor: pointer; padding: 1rem 1.25rem; border: 1px solid rgba(0, 240, 255, 0.4); display: flex; justify-content: space-between; align-items: center; transition: transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.boxShadow='0 0 15px rgba(0,240,255,0.3)'" onmouseout="this.style.boxShadow='none'">
+                    <div>
+                      <div style="font-size: 1.1rem; font-weight: 800; color: var(--color-primary);">🟡 MEDIUM TIER</div>
+                      <div style="font-size: 0.8rem; color: var(--text-dim);">40 clues revealed • Balanced challenge</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-size: 1.2rem; font-weight: 900; color: var(--color-primary);">+40 PGT</div>
+                      <div style="font-size: 0.72rem; color: var(--text-dim);">Base Reward</div>
+                    </div>
+                  </div>
+
+                  <!-- Hard Tier Card -->
+                  <div class="card" onclick="window.startDailySudokuGame('hard')" style="cursor: pointer; padding: 1rem 1.25rem; border: 1px solid rgba(255, 51, 102, 0.4); display: flex; justify-content: space-between; align-items: center; transition: transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.boxShadow='0 0 15px rgba(255,51,102,0.3)'" onmouseout="this.style.boxShadow='none'">
+                    <div>
+                      <div style="font-size: 1.1rem; font-weight: 800; color: #ff3366;">🔴 HARD TIER</div>
+                      <div style="font-size: 0.8rem; color: var(--text-dim);">32 clues revealed • Advanced logic</div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-size: 1.2rem; font-weight: 900; color: #ff3366;">+60 PGT</div>
+                      <div style="font-size: 0.72rem; color: var(--text-dim);">Base Reward</div>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="button" class="btn-secondary" onclick="window.openSudokuStatsModal()" style="padding: 0.6rem 1.2rem; font-size: 0.85rem;">
+                  📊 View Sudoku Records &amp; Stats
+                </button>
+              </div>
+
+              <!-- Screen 2: Active Puzzle Gameplay Screen -->
+              <div id="sudoku-play-screen" class="sudoku-container" style="display: none;">
+                <!-- Sudoku HUD Bar -->
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-cyan); border-radius: 8px;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span id="sudoku-diff-pill" style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 6px; background: rgba(0,240,255,0.15); color: var(--color-primary); border: 1px solid var(--border-cyan);">MEDIUM</span>
+                    <span id="sudoku-timer-display" style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: #fff;">00:00</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <span id="sudoku-mistakes-badge" style="font-size: 0.8rem; font-weight: 700; color: var(--text-dim);">Mistakes: 0/3</span>
+                    <button type="button" class="btn-secondary" onclick="window.openSudokuStatsModal()" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;" title="View Sudoku Statistics">
+                      📊 Stats
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 9x9 Sudoku Grid -->
+                <div id="sudoku-grid" class="sudoku-grid"></div>
+
+                <!-- Postgame Outcome Card (Hidden during play) -->
+                <div id="sudoku-postgame-card" class="card" style="display: none; width: 100%; text-align: center; padding: 1.25rem; border: 1px solid var(--border-cyan); background: rgba(8, 14, 28, 0.95);">
+                  <div id="sudoku-postgame-title" style="font-size: 1.25rem; font-weight: 900; margin-bottom: 0.4rem; color: #fff;"></div>
+                  <div id="sudoku-postgame-payout" style="font-size: 1.1rem; font-weight: 800; color: var(--color-success); margin-bottom: 0.4rem;"></div>
+                  <div id="sudoku-postgame-time" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></div>
+                  <div style="display: flex; gap: 0.75rem; justify-content: center;">
+                    <button type="button" class="btn-primary" onclick="window.shareSudokuResult()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                      📋 Share Result
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="window.openSudokuStatsModal()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                      📊 Stats
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Control Buttons: Undo, Erase, Notes Mode, Hint -->
+                <div class="sudoku-controls">
+                  <button type="button" class="sudoku-ctrl-btn" onclick="window.undoSudokuMove()">
+                    <span style="font-size: 1.1rem;">↩️</span>
+                    <span>Undo</span>
+                  </button>
+                  <button type="button" class="sudoku-ctrl-btn" onclick="window.eraseSudokuCell()">
+                    <span style="font-size: 1.1rem;">🧹</span>
+                    <span>Erase</span>
+                  </button>
+                  <button type="button" class="sudoku-ctrl-btn" id="btn-sudoku-notes" onclick="window.toggleSudokuNotes()">
+                    <span style="font-size: 1.1rem;">✏️</span>
+                    <span id="label-sudoku-notes">Notes: OFF</span>
+                  </button>
+                  <button type="button" class="sudoku-ctrl-btn" id="btn-sudoku-hint" onclick="window.useSudokuHint()" title="Reveal 1 correct cell (3 hints available)">
+                    <span style="font-size: 1.1rem;">💡</span>
+                    <span id="label-sudoku-hint">Hint (3)</span>
+                  </button>
+                  <button type="button" class="sudoku-ctrl-btn" id="btn-sudoku-restart" onclick="window.restartSudokuPuzzle()" title="Restart puzzle fresh">
+                    <span style="font-size: 1.1rem;">🔄</span>
+                    <span>Restart</span>
+                  </button>
+                </div>
+
+                <!-- 1-9 Number Input Keypad -->
+                <div class="sudoku-keypad">
+                  <button type="button" class="sudoku-key" id="sudoku-key-1" onclick="window.inputSudokuNumber(1)">1</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-2" onclick="window.inputSudokuNumber(2)">2</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-3" onclick="window.inputSudokuNumber(3)">3</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-4" onclick="window.inputSudokuNumber(4)">4</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-5" onclick="window.inputSudokuNumber(5)">5</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-6" onclick="window.inputSudokuNumber(6)">6</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-7" onclick="window.inputSudokuNumber(7)">7</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-8" onclick="window.inputSudokuNumber(8)">8</button>
+                  <button type="button" class="sudoku-key" id="sudoku-key-9" onclick="window.inputSudokuNumber(9)">9</button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Leaderboard Column (Populated dynamically by initArcadeLeaderboardCards in games-registry.js) -->
+          <div class="card" id="leaderboard-col-arcade"></div>
+          <div class="card" id="leaderboard-col-invaders" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-drift" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-stacker" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-skeet" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-defense" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-runner" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-q2048" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-tetris" style="display: none;"></div>
+          <div class="card" id="leaderboard-col-bubble" style="display: none;"></div>
+
+        </div>
+      </section>
+

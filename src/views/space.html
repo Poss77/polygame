@@ -1,0 +1,328 @@
+      <!-- ==================== VIEW: POLYSPACE MINING (ADVENTURE) ==================== -->
+      <section class="view-panel" id="view-space">
+        <!-- Top Inventory Bar -->
+        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-glass);">
+          <div style="flex:1; min-width: 105px; text-align: center;">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">🪨 Iron Ore</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: #aaa;" id="space-val-iron">0</div>
+          </div>
+          <div style="flex:1; min-width: 105px; text-align: center;">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">💎 Titanium</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: #ff00ff;" id="space-val-titanium">0</div>
+          </div>
+          <div style="flex:1; min-width: 105px; text-align: center;">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">✨ Quantum</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: #ffaa00;" id="space-val-quantum">0</div>
+          </div>
+          <div style="flex:1; min-width: 105px; text-align: center;">
+            <div style="font-size: 0.78rem; color: #ffd700;" title="Rare PGT Ore (Extracted at Laser Lvl 35+ or Smelted)">🪙 PGT Ore</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: #ffd700;" id="space-val-pgtore">0</div>
+          </div>
+          <div style="flex:1; min-width: 105px; text-align: center;">
+            <div style="font-size: 0.78rem; color: var(--color-primary);" title="Cumulative Total PGT Mined Across PolySpace">💰 Mined PGT</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--color-primary);" id="space-val-pgtmined">0.00</div>
+          </div>
+          <div style="flex:1; min-width: 105px; text-align: center;">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">⚡ Fleet Power</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--color-accent);" id="space-val-power">100</div>
+          </div>
+        </div>
+
+        <!-- 3-Step New Pilot Starter Checklist (Rendered dynamically by space.js) -->
+        <div id="space-starter-checklist" style="display: none; margin-bottom: 1.25rem;"></div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;" class="space-layout-grid">
+          <!-- Left: Starship Hangar & Active Canvas -->
+          <div class="card" style="position: relative; padding: 1rem; border-color: var(--color-accent);">
+            <h3 style="color: var(--color-accent); margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span id="space-canvas-title">🌌 PolySpace Galaxy &amp; Radar</span>
+
+              <!-- Segmented Canvas Mode Selector: Galaxy / Hangar / Split -->
+              <div id="space-view-mode-selector" style="display: inline-flex; align-items: center; background: rgba(5, 12, 28, 0.85); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 20px; padding: 2px; gap: 2px; user-select: none;">
+                <button type="button" id="btn-mode-galaxy" onclick="window.setSpaceCanvasMode ? window.setSpaceCanvasMode('galaxy') : (window.polySpace && window.polySpace.setCanvasMode('galaxy'))" style="background: rgba(168, 85, 247, 0.35); border: none; color: #e9d5ff; border-radius: 14px; padding: 3px 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease;">🌌 Galaxy</button>
+                <button type="button" id="btn-mode-hangar" onclick="window.setSpaceCanvasMode ? window.setSpaceCanvasMode('hangar') : (window.polySpace && window.polySpace.setCanvasMode('hangar'))" style="background: transparent; border: none; color: #94a3b8; border-radius: 14px; padding: 3px 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease;">🚀 Hangar</button>
+                <button type="button" id="btn-mode-split" onclick="window.setSpaceCanvasMode ? window.setSpaceCanvasMode('split') : (window.polySpace && window.polySpace.setCanvasMode('split'))" style="background: transparent; border: none; color: #94a3b8; border-radius: 14px; padding: 3px 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease;">◫ Split</button>
+              </div>
+              <!-- PolySpace Background Soundtrack Toggle -->
+              <button type="button" id="btn-polyspace-audio-toggle" onclick="window.togglePolySpaceAudio ? window.togglePolySpaceAudio() : (window.sfx && window.sfx.togglePolySpaceAudio())" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(5, 12, 28, 0.85); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 20px; padding: 4px 12px; font-size: 0.72rem; font-weight: 800; color: #00f0ff; cursor: pointer; transition: all 0.2s ease; user-select: none;" title="Toggle PolySpace Soundtrack">
+                <span id="polyspace-audio-icon">🎵</span>
+                <span id="polyspace-audio-label">Theme: ON</span>
+              </button>
+              <!-- Auto-Fullscreen Galaxy on Open Toggle -->
+              <button type="button" id="btn-polyspace-autofull-toggle" onclick="window.togglePolySpaceAutoFullscreen ? window.togglePolySpaceAutoFullscreen() : (window.polySpace && window.polySpace.toggleAutoFullscreen())" style="display: inline-flex; align-items: center; gap: 5px; background: rgba(5, 12, 28, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 20px; padding: 4px 10px; font-size: 0.72rem; font-weight: 800; color: #94a3b8; cursor: pointer; transition: all 0.2s ease; user-select: none;" title="Automatically launch Fullscreen 2D Galaxy when opening PolySpace (Collapse anytime to return here)">
+                <span>⛶</span>
+                <span id="polyspace-autofull-label">Auto-Full: OFF</span>
+              </button>
+
+              <span style="font-size: 0.85rem; color: var(--color-warning); background: rgba(255, 170, 0, 0.1); border: 1px solid var(--color-warning); padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 800;">
+                ⚡ Fleet Power: <span id="space-hangar-power-val" style="color:#fff;">100</span>
+              </span>
+            </h3>
+
+            <div style="position: relative; width: 100%; height: 320px; background: #050a14; border-radius: 8px; overflow: hidden; margin-bottom: 1rem; border: 1px solid var(--border-cyan);">
+              <!-- Tactical Map Zoom & Ship Tracking HUD -->
+              <div id="space-map-zoom-hud" style="position: absolute; top: 8px; right: 8px; z-index: 10; display: flex; align-items: center; gap: 4px; background: rgba(5, 12, 28, 0.82); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 6px; padding: 3px 6px; backdrop-filter: blur(4px); box-shadow: 0 2px 10px rgba(0,0,0,0.5); user-select: none;">
+                <span style="font-size: 0.65rem; color: #38bdf8; font-weight: bold; letter-spacing: 0.5px; margin-right: 2px;">RADAR</span>
+                <button type="button" id="btn-map-zoom-out" onclick="window.zoomMapOut && window.zoomMapOut()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 4px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer; padding: 0;" title="Zoom Out (Mouse Wheel Down)">−</button>
+                <span id="map-zoom-display" style="font-family: monospace; font-size: 0.72rem; color: #fff; min-width: 32px; text-align: center;">1.0x</span>
+                <button type="button" id="btn-map-zoom-in" onclick="window.zoomMapIn && window.zoomMapIn()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; border-radius: 4px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer; padding: 0;" title="Zoom In (Mouse Wheel Up)">+</button>
+              </div>
+              <canvas id="space-canvas" width="600" height="320" style="width: 100%; height: 100%;"></canvas>
+              <div id="space-galaxy-host" style="display: none; position: absolute; inset: 0; z-index: 15;"></div>
+            </div>
+            <!-- PolySpace Tactical Radar PGT Harvest Hub (PLAN-RADAR-PGT) -->
+            <div id="radar-harvest-container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: rgba(5, 12, 28, 0.9); border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 8px; padding: 0.65rem 1rem; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);">
+              <!-- Left Info -->
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="font-size: 1.25rem; color: #00f0ff;">📡</div>
+                <div>
+                  <div style="font-size: 0.82rem; font-weight: 800; color: #fff; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    RADAR PGT ANOMALY HARVEST
+                    <span id="radar-harvest-status-indicator" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 8px #00ff88;"></span>
+                    <span id="radar-laser-badge" style="font-size: 0.68rem; background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; padding: 2px 7px; border-radius: 4px; font-weight: 700;">🔬 Laser: Lvl 1 (+0% Yield)</span>
+                  </div>
+                  <div id="radar-harvest-subtitle" style="font-size: 0.72rem; color: var(--text-muted);">
+                    Cosmic PGT tokens drift across tactical radar • Click token to harvest (0.5 – 10 PGT)
+                  </div>
+                </div>
+              </div>
+              <!-- Right: Daily Counter Badge -->
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span id="radar-harvest-badge" style="font-size: 0.72rem; font-weight: 800; background: rgba(0, 240, 255, 0.15); border: 1px solid rgba(0, 240, 255, 0.4); color: #00f0ff; padding: 4px 10px; border-radius: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
+                  🪙 Radar Harvest: <span id="radar-harvest-count" style="color: #fff;">0</span> / 10 Today
+                </span>
+              </div>
+            </div>
+            <!-- Fleet Command Center Panel -->
+            <div id="space-expedition-status-box" style="width: 100%; background: rgba(10, 15, 30, 0.7); border: 1px solid var(--border-glass); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+              <!-- Rendered dynamically by space.js -->
+            </div>
+
+            <!-- Ship & Base Upgrades -->
+            <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-glass); padding-top: 1rem;">
+              <h4 style="color: var(--color-primary); margin-bottom: 0.75rem;">⚙️ Hangar & Defense Upgrade Station</h4>
+
+              <div style="font-size: 0.78rem; font-weight: 800; color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 0.5rem;">⛏️ Mining Upgrades</div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-glass);">
+                  <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                    <strong>Warp Drive</strong>
+                    <span id="space-lvl-warp" style="color:var(--color-accent);">Lvl 1</span>
+                  </div>
+                  <p style="font-size:0.75rem; color:var(--text-dim); margin: 0.25rem 0 0.25rem;" id="space-bonus-warp">Current: Unlocks Asteroids (15m)</p>
+                  <div style="font-size:0.75rem; color:var(--color-warning); font-weight:700; margin-bottom:0.5rem;" id="space-cost-warp">Cost: 40 Iron | 10 Tit | 50 PGT</div>
+                  <button class="btn-secondary" onclick="upgradeSpacePart('warp')" style="width:100%; font-size:0.75rem; padding:0.4rem;">Upgrade Warp Drive</button>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-glass);">
+                  <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                    <strong>Mining Laser</strong>
+                    <span id="space-lvl-laser" style="color:var(--color-primary);">Lvl 1</span>
+                  </div>
+                  <p style="font-size:0.75rem; color:var(--text-dim); margin: 0.25rem 0 0.25rem;" id="space-bonus-laser">Current: +0% Laser Yield</p>
+                  <div style="font-size:0.75rem; color:var(--color-warning); font-weight:700; margin-bottom:0.5rem;" id="space-cost-laser">Cost: 40 Iron | 10 Tit | 50 PGT</div>
+                  <button class="btn-secondary" onclick="upgradeSpacePart('laser')" style="width:100%; font-size:0.75rem; padding:0.4rem;">Upgrade Laser</button>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-glass);">
+                  <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                    <strong>Cargo Hold</strong>
+                    <span id="space-lvl-cargo" style="color:var(--color-warning);">Lvl 1</span>
+                  </div>
+                  <p style="font-size:0.75rem; color:var(--text-dim); margin: 0.25rem 0 0.25rem;" id="space-bonus-cargo">Current: +0% Ore Boost</p>
+                  <div style="font-size:0.75rem; color:var(--color-warning); font-weight:700; margin-bottom:0.5rem;" id="space-cost-cargo">Cost: 80 Iron | 30 Tit | 50 PGT</div>
+                  <button class="btn-secondary" onclick="upgradeSpacePart('cargo')" style="width:100%; font-size:0.75rem; padding:0.4rem;">Upgrade Cargo</button>
+                </div>
+              </div>
+
+              <div style="font-size: 0.78rem; font-weight: 800; color: #ff4d79; text-transform: uppercase; letter-spacing: 0.6px; margin: 1rem 0 0.5rem;">⚔️ 3D Attack Upgrades</div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.35);">
+                  <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                    <strong>🛡️ Quantum Shield</strong>
+                    <span id="space-lvl-shield" style="color:#38bdf8;">Lvl 1</span>
+                  </div>
+                  <p style="font-size:0.75rem; color:var(--text-dim); margin: 0.25rem 0 0.25rem;" id="space-bonus-shield">Current: 520 Shield HP • 560 Hull</p>
+                  <div style="font-size:0.75rem; color:var(--color-warning); font-weight:700; margin-bottom:0.5rem;" id="space-cost-shield">Cost: 60 Iron | 25 Tit | 40 PGT</div>
+                  <button class="btn-secondary" onclick="upgradeSpacePart('shield')" style="width:100%; font-size:0.75rem; padding:0.4rem; border-color:rgba(56, 189, 248, 0.5); color:#38bdf8;">Upgrade Shield</button>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.2); padding: 0.75rem; border-radius: 6px; border: 1px solid rgba(255, 77, 121, 0.35);">
+                  <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                    <strong>☄️ Plasma Turrets</strong>
+                    <span id="space-lvl-turret" style="color:#ff4d79;">Lvl 1</span>
+                  </div>
+                  <p style="font-size:0.75rem; color:var(--text-dim); margin: 0.25rem 0 0.25rem;" id="space-bonus-turret">Current: 19 DMG (Twin Plasma)</p>
+                  <div style="font-size:0.75rem; color:var(--color-warning); font-weight:700; margin-bottom:0.5rem;" id="space-cost-turret">Cost: 60 Iron | 25 Tit | 40 PGT</div>
+                  <button class="btn-secondary" onclick="upgradeSpacePart('turret')" style="width:100%; font-size:0.75rem; padding:0.4rem; border-color:rgba(255, 77, 121, 0.5); color:#ff4d79;">Upgrade Turrets</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: World Boss, Refinery, Operations & Leaderboards -->
+          <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+            <!-- Weekly Cosmic World Boss Raid: Quantum Leviathan -->
+            <div class="card" style="border-color: #ff0077; background: radial-gradient(circle at top right, rgba(255, 0, 119, 0.12) 0%, rgba(10, 14, 28, 0.9) 100%); position: relative; overflow: hidden; box-shadow: 0 0 25px rgba(255, 0, 119, 0.2);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.4rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="font-size: 1.4rem; animation: pulse 2s infinite;">👾</span>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 0.4rem;">
+                      <h4 style="color: #ff2d78; margin: 0; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.5px;">Quantum Leviathan</h4>
+                      <span id="boss-level-badge" style="background: rgba(255, 0, 119, 0.25); border: 1px solid #ff0077; color: #ff2d78; padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;">LVL 1</span>
+                    </div>
+                    <span style="font-size: 0.72rem; color: var(--text-muted);">Weekly Cosmic World Boss Raid</span>
+                  </div>
+                </div>
+                <span id="boss-weekly-pool-badge" style="font-size: 0.78rem; color: #ffd700; font-weight: 800; background: rgba(255, 215, 0, 0.15); padding: 0.25rem 0.6rem; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.4);">
+                  🏆 <span id="boss-weekly-pool-text">10,000 PGT</span> Pool
+                </span>
+              </div>
+
+              <!-- Leviathan Status & Progression Banner -->
+              <div id="boss-record-banner" style="background: linear-gradient(90deg, rgba(255, 215, 0, 0.12) 0%, rgba(255, 0, 119, 0.08) 100%); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 6px; padding: 0.35rem 0.6rem; margin-bottom: 0.55rem; font-size: 0.72rem; color: #ffd700; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;">
+                <div style="display: flex; align-items: center; gap: 0.35rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <span>👑</span>
+                  <span id="boss-record-text" style="font-weight: 700;">All-Time Record: <strong style="color: #fff;">LVL 8 Slain</strong> (99.7M DMG • 35,832 PGT)</span>
+                </div>
+                <span id="boss-record-date" style="font-size: 0.68rem; color: var(--text-dim); white-space: nowrap;">17 Hunters</span>
+              </div>
+              <div id="boss-status-banner" style="background: rgba(255, 0, 119, 0.08); border: 1px dashed rgba(255, 0, 119, 0.3); border-radius: 6px; padding: 0.4rem 0.6rem; margin-bottom: 0.75rem; font-size: 0.72rem; color: #ff94b4; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;">
+                <span id="boss-status-text">⚔️ Reduce HP to 0 for 100% PGT Pool (+50% HP & +20% Pool next LVL). Unslain = 25% Pool awarded & reset to LVL 1.</span>
+              </div>
+
+              <!-- Boss Health Bar -->
+              <div style="margin-bottom: 0.85rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.25rem; font-weight: 700;">
+                  <span style="color: #ff7597;">Boss Vitality</span>
+                  <span id="boss-hp-text" style="color: #fff; font-family: monospace;">5,000,000 / 5,000,000 HP (100%)</span>
+                </div>
+                <div style="width: 100%; height: 10px; background: rgba(0,0,0,0.5); border-radius: 5px; overflow: hidden; border: 1px solid rgba(255, 0, 119, 0.3);">
+                  <div id="boss-hp-bar" style="width: 100%; height: 100%; background: linear-gradient(90deg, #ff0055 0%, #ff00aa 50%, #bd00ff 100%); transition: width 0.4s ease; box-shadow: 0 0 10px rgba(255, 0, 85, 0.8);"></div>
+                </div>
+              </div>
+
+              <!-- Player Boss Stats HUD -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 0.6rem; margin-bottom: 0.85rem; font-size: 0.75rem;">
+                <div>
+                  <span style="color: var(--text-muted); display: block;">💎 Quantum Crystals:</span>
+                  <strong id="boss-player-crystals" style="color: var(--color-accent); font-size: 0.85rem;">0</strong>
+                </div>
+                <div>
+                  <span style="color: var(--text-muted); display: block;">💥 Your Weekly Damage:</span>
+                  <strong id="boss-player-damage" style="color: #ff2d78; font-size: 0.85rem;">0</strong>
+                </div>
+                <div style="grid-column: span 2; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.35rem; margin-top: 0.2rem;">
+                  <span style="color: var(--text-muted);">💰 Estimated PGT Share:</span>
+                  <strong id="boss-player-share" style="color: #ffd700; margin-left: 4px;">0.00 PGT (0.0%)</strong>
+                </div>
+              </div>
+
+              <!-- Attack Actions -->
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button class="btn-primary" id="btn-boss-attack-single" onclick="attackWorldBoss(1)" style="background: linear-gradient(135deg, #ff0055 0%, #bd00ff 100%); color: #fff; font-weight: 900; padding: 0.65rem; width: 100%; border: none; cursor: pointer; border-radius: 4px; font-size: 0.82rem; box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                  💥 Strike Boss (Cost: 1,000 Quantum Crystals)
+                </button>
+                <button class="btn-secondary" id="btn-boss-attack-10x" onclick="attackWorldBoss(10)" style="font-size: 0.75rem; padding: 0.45rem; border-color: rgba(255, 0, 119, 0.4); color: #ff7597; width: 100%; font-weight: 700; cursor: pointer;">
+                  🚀 Strike Boss 10x (Cost: 10k Quantum Crystals)
+                </button>
+              </div>
+
+              <!-- Top Boss Hunters Mini-Leaderboard -->
+              <div style="margin-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.6rem;">
+                <div style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.4rem; display: flex; justify-content: space-between;">
+                  <span>🎯 Top Boss Hunters (This Week)</span>
+                  <span style="color: var(--color-warning);">Reset: Sun 00:00 UTC</span>
+                </div>
+                <div id="boss-top-hunters" style="font-size: 0.75rem; color: var(--text-dim); display: flex; flex-direction: column; gap: 0.25rem;">
+                  <div>1. — (0 DMG)</div>
+                  <div>2. — (0 DMG)</div>
+                  <div>3. — (0 DMG)</div>
+                  <div>4. — (0 DMG)</div>
+                  <div>5. — (0 DMG)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Planetary Ore Refinery / Smelter -->
+            <div class="card" style="border-color: var(--color-primary); background: rgba(0, 255, 102, 0.05);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h4 style="color: var(--color-primary); margin: 0; font-size: 1rem;">🏭 Planetary Ore Refinery</h4>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.75rem;">Smelt raw ores into rare high-tier minerals & Quantum Crystals:</p>
+
+              <!-- Smelting Recipes (In Value Order: Iron -> Titanium -> Quantum -> Rare PGT) -->
+              <div style="display: flex; flex-direction: column; gap: 0.45rem;">
+                <!-- Row 1: Iron -> Titanium (Base on Left, 10x Higher Value on Right) -->
+                <div style="display: flex; gap: 0.45rem;">
+                  <button type="button" class="btn-primary" onclick="smeltSpaceOre('titanium_10x')" title="Smelt 1,500 Iron ➔ +400 Titanium Ore" style="flex: 1.15; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #ffd700, #ff8800); color: #000; font-weight: 900; padding: 0.35rem 0.25rem; font-size: 0.74rem; border: none; border-radius: 4px; box-shadow: 0 0 8px rgba(255,215,0,0.2); cursor: pointer; line-height: 1.25;">
+                    <span>⚙️ 1,500 Iron</span>
+                    <span style="font-size: 0.67rem; font-weight: 800; opacity: 0.9;">➔ +400 Titanium</span>
+                  </button>
+                  <button type="button" class="btn-primary" onclick="smeltSpaceOre('titanium_100x')" title="10x Bulk Smelt: 15,000 Iron ➔ +4,000 Titanium Ore" style="flex: 0.85; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #ff9900, #ff4400); color: #000; font-weight: 900; padding: 0.35rem 0.25rem; font-size: 0.74rem; border: none; border-radius: 4px; box-shadow: 0 0 8px rgba(255,153,0,0.25); cursor: pointer; line-height: 1.25;">
+                    <span>⚡ 10x Refinery</span>
+                    <span style="font-size: 0.64rem; font-weight: 800; opacity: 0.9;">(15k ➔ +4k)</span>
+                  </button>
+                </div>
+
+                <!-- Row 2: Titanium -> Quantum (Base on Left, 10x Higher Value on Right) -->
+                <div style="display: flex; gap: 0.45rem;">
+                  <button type="button" class="btn-primary" onclick="smeltSpaceOre('quantum_10x')" title="Smelt 1,000 Titanium ➔ +300 Quantum Ore" style="flex: 1.15; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--color-primary), #00aa44); color: #000; font-weight: 900; padding: 0.35rem 0.25rem; font-size: 0.74rem; border: none; border-radius: 4px; box-shadow: 0 0 8px rgba(0,255,102,0.2); cursor: pointer; line-height: 1.25;">
+                    <span>🔥 1,000 Titanium</span>
+                    <span style="font-size: 0.67rem; font-weight: 800; opacity: 0.9;">➔ +300 Quantum</span>
+                  </button>
+                  <button type="button" class="btn-primary" onclick="smeltSpaceOre('quantum_100x')" title="10x Bulk Smelt: 10,000 Titanium ➔ +3,000 Quantum Ore" style="flex: 0.85; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #00f2fe, #0088ff); color: #000; font-weight: 900; padding: 0.35rem 0.25rem; font-size: 0.74rem; border: none; border-radius: 4px; box-shadow: 0 0 8px rgba(0,242,254,0.25); cursor: pointer; line-height: 1.25;">
+                    <span>⚡ 10x Refinery</span>
+                    <span style="font-size: 0.64rem; font-weight: 800; opacity: 0.9;">(10k ➔ +3k)</span>
+                  </button>
+                </div>
+
+                <!-- Row 3: Quantum Crystals -> Rare PGT Ore -->
+                <button type="button" class="btn-primary" onclick="smeltSpaceOre('pgt_ore')" title="Smelt 5,000 Quantum Crystals ➔ +2 Rare PGT Ore" style="background: linear-gradient(135deg, #ffd700, #ff00ff); color: #000; font-weight: 900; padding: 0.5rem; width:100%; font-size: 0.76rem; border: none; border-radius: 4px; box-shadow: 0 0 10px rgba(255,215,0,0.25); margin-top: 0.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                  <span>💎 5,000 Quantum ➔ +2 Rare PGT Ore</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Consolidated Deep-Space Operations & Outpost Station -->
+            <div class="card" style="border-color: var(--color-warning); background: rgba(255, 170, 0, 0.05);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="color: var(--color-warning); margin: 0; font-size: 1rem;">📡 Deep-Space Operations & Outpost Hub</h4>
+                <span style="font-size: 0.72rem; color: var(--color-accent); font-weight: 700; background: rgba(0,240,255,0.1); padding: 0.2rem 0.5rem; border-radius: 10px;">Daily Ops</span>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+                <button class="btn-primary" id="btn-space-poke" onclick="pokeFriendlyBase()" style="background: var(--color-primary); color:#000; font-weight: 800; padding: 0.65rem; width:100%; border:none; cursor:pointer; font-size: 0.78rem; border-radius: 4px;">
+                  🤝 Poke Allied Outpost (+Shield & Bonus Loot)
+                </button>
+
+                <button class="btn-primary" id="btn-space-raid" onclick="launchSpaceRaid()" style="background: linear-gradient(135deg, var(--color-danger), #ff5500); color:#fff; font-weight: 800; padding: 0.65rem; width:100%; border:none; cursor:pointer; font-size: 0.78rem; border-radius: 4px; box-shadow: 0 0 10px rgba(255,0,85,0.3);">
+                  🛰️ Sector Tactical Radar (Raid Outpost)
+                </button>
+
+                <button class="btn-primary" id="btn-space-anomaly" onclick="scanSpaceAnomaly()" style="background: linear-gradient(135deg, var(--color-accent), #0055ff); color: #fff; font-weight: 800; padding: 0.65rem; width:100%; font-size: 0.78rem; border: none; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(0,240,255,0.25);">
+                  🌌 Pulse-Scan Deep-Space Anomaly (Ready)
+                </button>
+              </div>
+            </div>
+
+            <!-- Top 10 Sector Leaderboards -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h4 id="space-lb-title" style="color: var(--color-accent); margin: 0;">🏆 Top Fleet Power Leaderboard</h4>
+                <div style="display: inline-flex; flex-wrap: wrap; gap: 0.25rem; background: rgba(0,0,0,0.35); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                  <button type="button" id="btn-space-lb-power" onclick="if(window.polySpace) window.polySpace.switchFleetLeaderboardMode('power')" style="padding: 0.3rem 0.6rem; font-size: 0.73rem; font-weight: 800; border-radius: 6px; border: none; background: rgba(0,240,255,0.2); color: #00f0ff; cursor: pointer;">⚡ Power</button>
+                  <button type="button" id="btn-space-lb-mined" onclick="if(window.polySpace) window.polySpace.switchFleetLeaderboardMode('mined')" style="padding: 0.3rem 0.6rem; font-size: 0.73rem; font-weight: 700; border-radius: 6px; border: none; background: transparent; color: var(--text-dim); cursor: pointer;">💎 PGT Earned</button>
+                  <button type="button" id="btn-space-lb-minerals" onclick="if(window.polySpace) window.polySpace.switchFleetLeaderboardMode('minerals')" style="padding: 0.3rem 0.6rem; font-size: 0.73rem; font-weight: 700; border-radius: 6px; border: none; background: transparent; color: var(--text-dim); cursor: pointer;">🪨 Minerals</button>
+                </div>
+              </div>
+              <div id="space-leaderboard-power" style="display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.85rem;">
+                <div style="text-align:center; padding:1rem; color:var(--text-dim);">Loading fleet rankings...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+

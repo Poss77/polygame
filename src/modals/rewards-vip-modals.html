@@ -1,0 +1,339 @@
+  <!-- Faucet Claim Success & Game Exploration Modal -->
+  <div class="modal-overlay" id="modal-faucet-success" style="display: none; pointer-events: none;">
+    <div class="modal-content" style="max-width: 500px; text-align: center; border: 1px solid rgba(0, 240, 255, 0.4); box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);">
+      <div class="modal-header" style="justify-content: flex-end; padding-bottom: 0;">
+        <button class="btn-modal-close" onclick="closeModal('faucet-success')">&times;</button>
+      </div>
+
+      <div style="width: 68px; height: 68px; margin: -10px auto 0.75rem; border-radius: 50%; background: radial-gradient(circle, rgba(0,240,255,0.3) 0%, rgba(255,0,127,0.15) 100%); border: 2px solid var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);">
+        ⚡
+      </div>
+
+      <h3 style="font-size: 1.5rem; font-weight: 900; color: #fff; margin-bottom: 0.25rem; letter-spacing: 0.5px;">
+        <span id="faucet-success-amount-text" style="color: var(--color-primary); text-shadow: 0 0 12px rgba(0,240,255,0.6);">+50.00 PGT</span> Claimed!
+      </h3>
+      <div style="margin: 0.35rem 0 0.85rem;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 255, 136, 0.12); border: 1px solid rgba(0, 255, 136, 0.4); color: #e6fff2; font-size: 0.88rem; font-weight: 700; padding: 0.35rem 0.95rem; border-radius: 50px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 15px rgba(0,255,136,0.2);" onclick="launchFromFaucetModal('nft')" title="Equip Faucet Boost NFTs to multiply rewards">
+          ⚡ <span>Boost to earn up to <strong style="color: #00ff88; font-size: 1.15rem; font-weight: 900; text-shadow: 0 0 12px rgba(0,255,136,0.7); letter-spacing: 0.5px;">2,500 PGT</strong> per claim!</span> ↗
+        </span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.45;">
+        Your tokens are in your balance. Don't let them sit idle — put them to work and multiply your PGT:
+      </p>
+
+      <!-- 3 Recommended Game Cards -->
+      <div style="display: flex; flex-direction: column; gap: 0.75rem; text-align: left; margin-bottom: 1.25rem;">
+
+        <!-- Option 1: Astro-Dodge (Arcade) -->
+        <div style="background: rgba(7, 21, 38, 0.7); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 10px; padding: 0.75rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="font-size: 1.8rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(0, 240, 255, 0.15); border-radius: 8px;">🚀</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 800; font-size: 0.95rem; color: #fff;">Astro-Dodge</span>
+                <span style="background: rgba(0,255,136,0.15); border: 1px solid #00ff88; color: #00ff88; font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; text-transform: uppercase;">100% Free</span>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Dodge cosmic asteroids, earn fuel PGT & climb the weekly board</div>
+            </div>
+          </div>
+          <button class="btn-primary" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap;" onclick="launchFromFaucetModal('arcade')">
+            Play Now
+          </button>
+        </div>
+
+        <!-- Option 2: Cyber Mines (Betting) -->
+        <div style="background: rgba(7, 21, 38, 0.7); border: 1px solid rgba(255, 0, 127, 0.25); border-radius: 10px; padding: 0.75rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="font-size: 1.8rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(255, 0, 127, 0.15); border-radius: 8px;">💣</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 800; font-size: 0.95rem; color: #fff;">Cyber Mines</span>
+                <span style="background: rgba(255,0,127,0.15); border: 1px solid #ff007f; color: #ff007f; font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; text-transform: uppercase;">Fast Bets</span>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Pick diamonds & cash out anytime. Turn 5 PGT into 25+ PGT!</div>
+            </div>
+          </div>
+          <button class="btn-primary" style="background: linear-gradient(135deg, #ff007f, #aa00ff); border-color: #ff007f; padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap;" onclick="launchFromFaucetModal('mines')">
+            Play Now
+          </button>
+        </div>
+
+        <!-- Option 3: Utility NFTs (Boost Your Claims) -->
+        <div style="background: rgba(7, 21, 38, 0.7); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 10px; padding: 0.75rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="font-size: 1.8rem; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(255, 215, 0, 0.15); border-radius: 8px;">🎨</div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-weight: 800; font-size: 0.95rem; color: #fff;">Utility NFTs</span>
+                <span style="background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; text-transform: uppercase;">Boost Claims</span>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; margin-top: 2px;">Equip Faucet Boost NFTs & stack bonuses to earn up to <strong style="color: #00ff88; font-size: 1.05rem; font-weight: 900; text-shadow: 0 0 10px rgba(0,255,136,0.6); letter-spacing: 0.5px;">2,500 PGT</strong> per claim!</div>
+            </div>
+          </div>
+          <button class="btn-primary" style="background: linear-gradient(135deg, #ffd700, #ff8800); border-color: #ffd700; color: #000; padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 800; white-space: nowrap;" onclick="launchFromFaucetModal('nft')">
+            Get NFTs
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Reminder CTA -->
+      <div style="background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(0, 240, 255, 0.3); border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+        <div style="text-align: left;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: #fff;">🔔 Remind me tomorrow</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Get an alert when your next faucet is ready</div>
+        </div>
+        <button id="btn-modal-faucet-reminder" class="btn-secondary" style="font-size: 0.78rem; padding: 0.4rem 0.75rem; border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; white-space: nowrap;" onclick="triggerFaucetReminderFromUI(this)">
+          🔔 Enable Alert
+        </button>
+      </div>
+
+      <button class="btn-secondary" style="width: 100%; font-size: 0.85rem; padding: 0.5rem;" onclick="closeModal('faucet-success')">
+        Stay on Faucet Page
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Cloudflare Turnstile Faucet Verification Modal -->
+  <div class="modal-overlay" id="modal-captcha" style="display: none; pointer-events: none;">
+    <div class="modal-content" style="max-width: 440px; background: #0c101d !important; border: 1px solid var(--border-cyan) !important; box-shadow: 0 0 40px rgba(0, 240, 255, 0.3); text-align: center; border-radius: 14px;">
+      <div class="modal-header" style="justify-content: center; position: relative; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem;">
+        <h3 class="modal-title" style="color: var(--color-primary); display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+          🛡️ Human Verification
+        </h3>
+        <button class="btn-modal-close" onclick="closeModal('captcha')" style="position: absolute; right: 0; top: 0;">&times;</button>
+      </div>
+
+      <p style="color: var(--text-dim); font-size: 0.88rem; text-align: center; margin: 1rem 0 1.15rem 0; line-height: 1.45;">
+        Complete the Cloudflare security check below to claim your Daily Faucet PGT. (👑 VIP Members bypass this check.)
+      </p>
+
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; background: #050814 !important; border: 1px solid rgba(0, 240, 255, 0.35); border-radius: 10px; padding: 1rem 0.5rem; min-height: 85px; margin-bottom: 1rem;">
+        <div id="turnstile-faucet-widget" style="min-height: 65px; display: flex; align-items: center; justify-content: center;"></div>
+        <span id="turnstile-faucet-status" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; display: block;">
+          Loading security check...
+        </span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 1rem; padding: 0 0.25rem;">
+        <span>Max 2 accounts per IP • 24h cooldown</span>
+        <span style="color: var(--color-primary); font-weight: 700;">Cloudflare Turnstile</span>
+      </div>
+
+      <button class="btn-secondary" style="width: 100%;" onclick="closeModal('captcha')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- 7-Day Quest Streak Special Wheel Modal -->
+  <div class="modal-overlay" id="modal-streak-wheel" style="display: none; pointer-events: none; z-index: 10000000;">
+    <div class="modal-card" style="max-width: 420px; width: 92%; max-height: 90vh; max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; text-align: center; background: radial-gradient(circle at center, #160a2b 0%, #06020c 100%); border: 1px solid #ff007a; box-shadow: 0 0 35px rgba(255,0,122,0.4); border-radius: 16px; padding: 1.25rem 1rem; padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 24px)); position: relative; margin: auto; box-sizing: border-box;">
+      <button class="modal-close-btn" onclick="closeStreakWheelResult()">&times;</button>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+        <span style="font-size: 1.5rem;">🎡</span>
+        <h3 id="streak-wheel-modal-title" style="color: #fff; margin: 0; font-size: 1.25rem; font-weight: 900; background: linear-gradient(135deg, #ff007a, #00f0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">7-Day Streak Special Wheel</h3>
+      </div>
+      <p id="streak-wheel-modal-subtitle" style="color: var(--text-dim); font-size: 0.8rem; margin: 0 0 0.75rem 0;">
+        You completed 7 consecutive days of Daily Quests! Spin to claim your exclusive milestone reward!
+      </p>
+      <div id="streak-wheel-spins-badge" style="display: none; align-items: center; justify-content: center; gap: 0.4rem; margin: 0 auto 0.85rem auto; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: rgba(255, 0, 122, 0.16); border: 1px solid rgba(255, 0, 122, 0.5); color: #ff85c1; width: fit-content;"></div>
+      <!-- Wheel Visual Container -->
+      <div id="streak-wheel-visual-container" style="position: relative; width: min(290px, 68vw); height: min(290px, 68vw); margin: 0 auto 0.85rem auto;">
+        <!-- Top Pointer Needle -->
+        <div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid #ff007a; filter: drop-shadow(0 0 8px #ff007a); z-index: 10;"></div>
+        <canvas id="streak-wheel-canvas" width="340" height="340" style="width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 25px rgba(121, 40, 202, 0.5), inset 0 0 15px rgba(0, 0, 0, 0.8); transition: transform 6s cubic-bezier(0.15, 0.95, 0.35, 1);"></canvas>
+        <!-- Center Hub with Crown -->
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; background: radial-gradient(circle, #2d124d, #0d0417); border: 3px solid #ff007a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 12px rgba(255, 0, 122, 0.6); pointer-events: none;">
+          👑
+        </div>
+      </div>
+      <!-- Action Button -->
+      <div id="streak-wheel-action-section">
+        <button id="btn-spin-streak-wheel" class="btn-primary" onclick="spinStreakWheelAction()" style="width: 100%; padding: 0.85rem; font-size: 1rem; font-weight: 900; background: linear-gradient(135deg, #ff007a 0%, #7928ca 100%); color: #fff; border: 1px solid #ff66b2; border-radius: 10px; cursor: pointer; box-shadow: 0 0 20px rgba(255,0,122,0.6); text-transform: uppercase; letter-spacing: 1px;">
+          ⚡ SPIN THE WHEEL!
+        </button>
+      </div>
+      <!-- Result Reveal Display -->
+      <div id="streak-wheel-result-section" style="display: none; padding: 0.5rem 0;">
+        <div id="streak-wheel-result-icon" style="font-size: 3.2rem; margin-bottom: 0.25rem; filter: drop-shadow(0 0 15px rgba(255, 0, 122, 0.7));">🎉</div>
+        <div id="streak-wheel-prize-amount" style="font-size: 2.3rem; font-weight: 900; color: #00ff88; text-shadow: 0 0 25px rgba(0, 255, 136, 0.8); margin: 0.2rem 0; letter-spacing: 1px;">+500 PGT</div>
+        <h4 id="streak-wheel-result-title" style="margin: 0 0 0.35rem 0; font-size: 1.15rem; color: #00f0ff; font-weight: 900;"></h4>
+        <p id="streak-wheel-result-desc" style="margin: 0 0 1.25rem 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.4;"></p>
+        <button id="btn-streak-wheel-claim-close" class="btn-primary" onclick="closeStreakWheelResult()" style="width: 100%; min-height: 48px; padding: 0.85rem; font-size: 1rem; font-weight: 900; background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%); color: #02200f; border: 1px solid #66ffb3; border-radius: 10px; cursor: pointer; box-shadow: 0 0 20px rgba(0, 255, 136, 0.6); text-transform: uppercase; letter-spacing: 0.5px;">
+          Awesome! Collect Reward
+        </button>
+        <button id="btn-streak-wheel-save-later" class="btn-secondary" onclick="closeStreakWheelResult()" style="display: none; width: 100%; margin-top: 0.55rem; padding: 0.65rem; font-size: 0.85rem; font-weight: 700; border-radius: 10px;">
+          Keep Remaining Spins for Later
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Mystery Crate Unboxing Modal -->
+  <div class="modal-overlay" id="modal-mystery-box" style="display: none; pointer-events: none;">
+    <div class="modal-card" style="max-width: 480px; text-align: center; background: radial-gradient(circle at center, #1a0f30 0%, #080312 100%); border: 1px solid var(--color-primary); box-shadow: 0 0 30px rgba(0,240,255,0.3);">
+      <button class="modal-close-btn" onclick="closeModal('mystery-box')">&times;</button>
+      <h3 style="color: var(--color-primary); margin-bottom: 0.5rem;" id="mystery-modal-title">🎁 Unboxing Cyber Crate</h3>
+
+      <div id="mystery-box-anim-container" style="padding: 2rem 0; position: relative;">
+        <div id="mystery-box-graphic" style="font-size: 5rem; animation: cratePulse 1.2s ease-in-out infinite alternate; display: inline-block;">🎁</div>
+
+        <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 1rem;" id="mystery-anim-label">Decrypting quantum loot data...</div>
+      </div>
+
+      <div id="mystery-box-result-content" style="display: none; padding: 1rem 0;">
+        <div id="mystery-reward-icon" style="font-size: 4rem; margin-bottom: 0.5rem;">🎉</div>
+        <h2 id="mystery-reward-title" style="color: var(--color-accent); margin-bottom: 0.5rem;">CONGRATULATIONS!</h2>
+        <div id="mystery-reward-desc" style="font-size: 1.1rem; color: #fff; margin-bottom: 1.5rem;"></div>
+        <button class="btn-primary" style="width: 100%; padding: 0.75rem;" onclick="closeModal('mystery-box')">Collect Loot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master Notification stack container -->
+  <div class="notification-container" id="notification-stack">
+    <!-- Notifications appear here dynamically -->
+  </div>
+
+  <!-- VIP Exclusive Access Lock Modal -->
+  <div class="modal-overlay" id="modal-vip-lock" onclick="if(event.target === this) closeModal('vip-lock');" style="display: none; pointer-events: none;">
+    <div class="modal-content" style="max-width: 480px; width: 92%; padding: 2rem; background: radial-gradient(circle at center, #1f1400 0%, #0a0600 100%); border: 1.5px solid var(--color-warning); border-radius: 16px; text-align: center; box-shadow: 0 0 35px rgba(255, 170, 0, 0.3); position: relative; pointer-events: auto;">
+      <button class="btn-modal-close" onclick="closeModal('vip-lock')" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; line-height: 1;" title="Close">&times;</button>
+      <div style="font-size: 3.5rem; margin-bottom: 0.5rem; animation: pulse 1.5s infinite;">👑</div>
+      <h3 style="color: var(--color-warning); font-size: 1.6rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 0.5rem;">VIP PASS REQUIRED</h3>
+      <p style="color: #fff; font-size: 1rem; margin-bottom: 0.5rem; font-weight: 700;">
+        <span id="vip-lock-game-name">Cyber Stacker</span> is an Exclusive VIP Game!
+      </p>
+      <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 1.5rem;">
+        Upgrade your account to VIP status to unlock access to exclusive VIP games, <strong>2.0x Payouts</strong> on all arcade games, daily perks, and zero captcha requirements.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <button class="btn btn-primary" onclick="closeModal('vip-lock'); if(typeof window.unlockVipPass === 'function') { window.unlockVipPass(); } else if(window.switchTab) { window.switchTab('nft'); }" style="background: linear-gradient(135deg, #ffaa00 0%, #ff5500 100%); color: #000; font-weight: 900; font-size: 1rem; padding: 0.85rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 0 15px rgba(255, 170, 0, 0.4); pointer-events: auto;">
+          ⭐ Unlock VIP Pass in NFT Market
+        </button>
+        <button class="btn btn-secondary" onclick="closeModal('vip-lock')" style="background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border-glass); padding: 0.65rem; border-radius: 8px; cursor: pointer; pointer-events: auto;">
+          Maybe Later
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP Silver-to-Gold Conversion & Confirmation Modal -->
+  <div class="modal-overlay" id="modal-vip-upgrade" style="display: none; pointer-events: none;">
+    <div class="modal-content" style="max-width: 500px; width: 92%; padding: 2rem; background: radial-gradient(circle at top center, #261700 0%, #0c0800 100%); border: 1.5px solid #ffaa00; border-radius: 16px; text-align: center; box-shadow: 0 0 40px rgba(255, 170, 0, 0.35); position: relative; pointer-events: auto;">
+      <button class="btn-modal-close" id="btn-close-vip-upgrade" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; line-height: 1;" title="Close">&times;</button>
+      <div style="font-size: 3rem; margin-bottom: 0.25rem;">👑</div>
+      <h3 style="color: #ffcc00; font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 0.3rem; text-transform: uppercase;">Upgrade to VIP Gold</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4; margin-bottom: 1.25rem;">
+        You currently have active <strong style="color: #c0c0c0;">Silver VIP (1.25x)</strong>. Activating Gold VIP will convert your remaining Silver time into Gold VIP at a <strong>1:5 ratio</strong>!
+      </p>
+
+      <!-- Conversion Stats Breakdown Card -->
+      <div style="background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 170, 0, 0.25); border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem; text-align: left; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.65rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+          <span style="color: var(--text-dim);">🥈 Active Silver Remaining:</span>
+          <strong id="vip-upgrade-silver-days" style="color: #c0c0c0; font-family: monospace; font-size: 0.95rem;">-- Days</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+          <span style="color: var(--text-dim);">🔄 Conversion Rate:</span>
+          <strong style="color: #00f0ff; font-family: monospace; font-size: 0.95rem;">1 Gold per 5 Silver (1:5)</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+          <span style="color: var(--text-dim);">✨ Converted Gold Bonus:</span>
+          <strong id="vip-upgrade-converted-days" style="color: #00ff88; font-family: monospace; font-size: 0.95rem;">+-- Days</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 0.5rem;">
+          <span style="color: var(--text-dim);">🎫 New Pass Added:</span>
+          <strong id="vip-upgrade-pass-days" style="color: #ffaa00; font-family: monospace; font-size: 0.95rem;">+-- Days</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.25rem;">
+          <span style="color: #fff; font-weight: 700;">⭐ New Total Gold VIP:</span>
+          <strong id="vip-upgrade-total-days" style="color: #ffea00; font-family: monospace; font-size: 1.15rem; text-shadow: 0 0 10px rgba(255, 234, 0, 0.4);">-- Days (2.0x Perks)</strong>
+        </div>
+      </div>
+
+      <p style="color: rgba(255,255,255,0.7); font-size: 0.8rem; line-height: 1.4; margin-bottom: 1.25rem;">
+        ⚡ <em>All arcade payouts immediately upgrade to <strong>2.0x</strong>, plus captcha bypass and VIP Faucet access.</em>
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <button class="btn btn-primary" id="btn-confirm-vip-upgrade" style="background: linear-gradient(135deg, #ffcc00 0%, #ff6600 100%); color: #000; font-weight: 900; font-size: 1rem; padding: 0.85rem; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 0 18px rgba(255, 170, 0, 0.5); pointer-events: auto;">
+          👑 Confirm & Upgrade to Gold VIP
+        </button>
+        <button class="btn btn-secondary" id="btn-cancel-vip-upgrade" style="background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--border-glass); padding: 0.65rem; border-radius: 8px; cursor: pointer; pointer-events: auto;">
+          Keep Silver VIP (Cancel)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Grand Prix Rules Modal -->
+  <div class="modal-overlay" id="modal-grandprix-rules" onclick="if(event.target === this) closeModal('grandprix-rules');" style="display: none; pointer-events: none;">
+    <div class="modal-content" style="max-width: 480px; width: 92%; padding: 1.8rem; background: radial-gradient(circle at top center, #0f192e 0%, #060913 100%); border: 1.5px solid var(--color-primary); border-radius: 16px; text-align: left; box-shadow: 0 0 35px rgba(0, 240, 255, 0.25); position: relative; pointer-events: auto;">
+      <button class="btn-modal-close" onclick="closeModal('grandprix-rules')" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; line-height: 1;" title="Close">&times;</button>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <span style="font-size: 2.2rem; filter: drop-shadow(0 0 10px rgba(255, 170, 0, 0.5));">🏆</span>
+        <div>
+          <h3 style="color: var(--color-primary); font-size: 1.35rem; font-weight: 900; margin: 0; letter-spacing: 0.5px;">Weekly Grand Prix</h3>
+          <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0.2rem 0 0 0;">Arcade Championship Point System</p>
+        </div>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 1rem;">
+        Compete across all active weekly arcade games. Your final ranking on each individual game leaderboard awards championship points toward the Weekly Grand Prix:
+      </p>
+      <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.25rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; font-size: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 0.4rem; color: #ffaa00; font-weight: 800;">
+            <span>🥇 1st Place</span>
+            <span style="margin-left: auto; background: rgba(255, 170, 0, 0.2); padding: 0.15rem 0.5rem; border-radius: 6px; border: 1px solid rgba(255, 170, 0, 0.35);">5 PTS</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.4rem; color: #00f0ff; font-weight: 800;">
+            <span>🥈 2nd Place</span>
+            <span style="margin-left: auto; background: rgba(0, 240, 255, 0.2); padding: 0.15rem 0.5rem; border-radius: 6px; border: 1px solid rgba(0, 240, 255, 0.35);">4 PTS</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.4rem; color: #ff7700; font-weight: 800;">
+            <span>🥉 3rd Place</span>
+            <span style="margin-left: auto; background: rgba(255, 119, 0, 0.2); padding: 0.15rem 0.5rem; border-radius: 6px; border: 1px solid rgba(255, 119, 0, 0.35);">3 PTS</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.4rem; color: #00ff87; font-weight: 800;">
+            <span>🎖️ 4th Place</span>
+            <span style="margin-left: auto; background: rgba(0, 255, 135, 0.2); padding: 0.15rem 0.5rem; border-radius: 6px; border: 1px solid rgba(0, 255, 135, 0.35);">2 PTS</span>
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; color: var(--text-muted); font-weight: 700;">
+            <span>🏅 5th - 10th Place</span>
+            <span style="margin-left: auto; background: rgba(255, 255, 255, 0.08); padding: 0.15rem 0.5rem; border-radius: 6px; border: 1px solid var(--border-glass);">1 PT each</span>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 0.78rem; color: var(--text-dim); line-height: 1.4; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.75rem; margin-bottom: 1.25rem;">
+        🧪 <em>Note: Games currently in private test mode are not counted until officially released. Tied points are broken by highest number of 1st place finishes.</em>
+      </div>
+      <button class="btn btn-primary" onclick="closeModal('grandprix-rules')" style="width: 100%; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: #000; font-weight: 800; font-size: 0.9rem; padding: 0.75rem; border: none; border-radius: 8px; cursor: pointer; pointer-events: auto;">
+        Got it, Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- My Weekly Standing & Payout Modal -->
+  <div class="modal-overlay" id="modal-my-weekly-standing" onclick="if(event.target === this) closeModal('my-weekly-standing');" style="display: none; pointer-events: none;">
+    <div class="modal-content modal-my-weekly-standing-content">
+      <button class="btn-modal-close" onclick="closeModal('my-weekly-standing')" style="position: absolute; top: 0.85rem; right: 0.85rem; background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; line-height: 1; z-index: 10;" title="Close">&times;</button>
+
+      <!-- Modal Header -->
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; flex-shrink: 0;">
+        <span style="font-size: 2.2rem; filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5));">📊</span>
+        <div>
+          <h3 style="color: var(--color-primary); font-size: 1.3rem; font-weight: 900; margin: 0; letter-spacing: 0.5px; display: flex; align-items: center; gap: 0.45rem;">
+            <span>My Weekly Standing</span>
+            <span class="champions-live-badge" style="font-size: 0.58rem; padding: 0.08rem 0.4rem;">LIVE</span>
+          </h3>
+          <p style="color: var(--text-muted); font-size: 0.78rem; margin: 0.15rem 0 0 0;">Rankings, Grand Prix Points & Projected Sunday Payouts</p>
+        </div>
+      </div>
+
+      <!-- Modal Body (Filled dynamically by openMyWeeklyStandingModal()) -->
+      <div id="my-weekly-standing-body" style="overflow-y: auto; overflow-x: hidden; padding-right: 0.25rem; display: flex; flex-direction: column; gap: 0.85rem;">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </div>
+

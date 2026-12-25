@@ -1,0 +1,327 @@
+      <!-- ==================== VIEW: FAUCET ==================== -->
+      <section class="view-panel" id="view-faucet">
+        <div class="faucet-container">
+
+          <!-- Seasonal Holiday Banner (Halloween, Christmas, Easter, etc.) -->
+          <div class="faucet-seasonal-banner" id="faucet-seasonal-banner" style="display: none;">
+            <div class="seasonal-banner-inner">
+              <div class="seasonal-banner-left">
+                <span class="seasonal-icon-left" id="seasonal-banner-icon-left">🎃</span>
+                <div class="seasonal-banner-text">
+                  <span class="seasonal-banner-title" id="seasonal-banner-title">HALLOWEEN SPOOKTACULAR</span>
+                  <span class="seasonal-banner-sub" id="seasonal-banner-sub">Trick or Treat! Enjoy an exclusive <strong>+10% Faucet Boost</strong> on all claims until Oct 31st! 🍬</span>
+                </div>
+              </div>
+              <div class="seasonal-countdown-wrap">
+                <span class="seasonal-countdown-label">Event Ends In</span>
+                <span class="seasonal-countdown-val" id="faucet-seasonal-countdown">--d --h --m --s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Left Column: Both Faucets (PGT on top, POL below) -->
+          <div class="faucet-left-col" style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+            <!-- Top Card: PGT Faucet Portal -->
+            <div class="card claim-center" id="card-claim-pgt">
+              <h3 class="card-title" style="margin-bottom: 0.5rem; font-size: 1.3rem;">PGT Faucet Portal</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">Claim free PGT tokens once every 24 hours. Solve the prompt verification to unlock your rewards.</p>
+              <div id="faucet-seasonal-badge" style="display:none; color: #ff7700; font-weight: bold; margin-bottom: 1rem; text-align: center; background: rgba(255, 119, 0, 0.1); border: 1px solid rgba(255, 119, 0, 0.3); padding: 0.35rem 0.85rem; border-radius: 20px;">🎃 +10% Spooky Bonus Active!</div>
+              <div id="faucet-vip-badge" style="display:none; color: var(--color-warning); font-weight: bold; margin-bottom: 1.5rem; text-align: center;">👑 VIP 2x Faucet Multiplier Active!</div>
+
+              <div class="radial-timer-container">
+                <svg width="200" height="200" viewBox="0 0 200 200">
+                  <circle class="radial-bg-circle" cx="100" cy="100" r="90" />
+                  <circle class="radial-progress-circle" id="faucet-progress-ring" cx="100" cy="100" r="90" />
+                  <defs>
+                    <linearGradient id="faucet-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="var(--color-primary)" />
+                      <stop offset="100%" stop-color="var(--color-secondary)" />
+                    </linearGradient>
+                    <linearGradient id="faucet-halloween-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ff7700" />
+                      <stop offset="50%" stop-color="#ff3b00" />
+                      <stop offset="100%" stop-color="#9d4edd" />
+                    </linearGradient>
+                    <linearGradient id="faucet-christmas-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#00b894" />
+                      <stop offset="50%" stop-color="#ffd700" />
+                      <stop offset="100%" stop-color="#ff3838" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="timer-content">
+                  <!-- Clock Icon -->
+                  <svg class="timer-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="timer-countdown" id="faucet-timer-text">READY</div>
+                  <div class="timer-status" id="faucet-status-subtext">Claim Now</div>
+                </div>
+              </div>
+
+              <button class="btn-claim" id="btn-claim-faucet">Claim 50 PGT</button>
+              <button id="btn-faucet-reminder" class="btn-secondary" style="width: 100%; margin-top: 0.75rem; font-size: 0.85rem; padding: 0.55rem; display: none; align-items: center; justify-content: center; gap: 0.5rem; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.35); color: var(--color-primary); font-weight: 800; cursor: pointer; border-radius: 8px;" onclick="triggerFaucetReminderFromUI(this)">
+                🔔 Remind Me When Ready
+              </button>
+              <button class="btn-secondary" style="width: 100%; margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: rgba(246, 133, 27, 0.1); border: 1px solid rgba(246, 133, 27, 0.3); color: #f6851b; font-weight: 700; cursor: pointer;" onclick="addPgtToMetaMask()">
+                🦊 Add PGT to MetaMask
+              </button>
+            </div>
+
+            <!-- Bottom Card: VIP POL Faucet Portal (POL Below) -->
+            <div class="card" id="card-claim-vip-pol" style="border: 1px solid rgba(245, 185, 66, 0.35); padding: 1.75rem 1.5rem; text-align: center; position: relative;">
+
+              <!-- Active Station for VIP Members -->
+              <div id="vip-faucet-active-station" style="display: none;">
+                <h3 class="card-title" style="margin-bottom: 0.5rem; font-size: 1.3rem; color: var(--gold);">👑 VIP POL Faucet Portal</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">Claim native POL with up to 2.5x multiplier and faster cooldown. Captcha is automatically bypassed for VIP members.</p>
+                <div id="vip-faucet-tier-badge" style="color: var(--gold); font-weight: bold; margin-bottom: 1.5rem; text-align: center; font-size: 0.82rem; background: var(--gold-soft); border: 1px solid rgba(245, 185, 66, 0.3); padding: 0.35rem 0.75rem; border-radius: 6px; display: inline-block;">👑 VIP Multiplier Active</div>
+
+                <div class="radial-timer-container" style="margin: 0 auto 1.5rem;">
+                  <svg width="200" height="200" viewBox="0 0 200 200">
+                    <circle class="radial-bg-circle" cx="100" cy="100" r="90" />
+                    <circle class="radial-progress-circle" id="vip-faucet-progress-ring" cx="100" cy="100" r="90" style="stroke: url(#vip-faucet-gradient);" />
+                    <defs>
+                      <linearGradient id="vip-faucet-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f5b942" />
+                        <stop offset="100%" stop-color="#e59428" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="timer-content">
+                    <svg class="timer-icon" viewBox="0 0 24 24" style="stroke: var(--gold);"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <div class="timer-countdown" id="vip-faucet-timer-text" style="color: var(--gold);">READY</div>
+                    <div class="timer-status" id="vip-faucet-status-subtext" style="color: var(--gold);">👑 VIP Ready</div>
+                  </div>
+                </div>
+
+                <button class="btn-claim" id="btn-claim-vip-faucet" style="background: var(--gold); color: var(--accent-ink); font-weight: 700; width: 100%;">
+                  👑 Claim 0.0100 POL
+                </button>
+              </div>
+
+              <!-- Locked Station for Non-VIP Members -->
+              <div id="vip-faucet-locked-station" style="display: block; text-align: center; padding: 0.75rem 0.25rem;">
+                <div style="width: 56px; height: 56px; margin: 0 auto 1rem; border-radius: 50%; background: var(--gold-soft); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.65rem;">
+                  👑
+                </div>
+                <h3 style="color: var(--gold); font-size: 1.3rem; font-weight: 700; margin-bottom: 0.4rem;">VIP-Exclusive POL Faucet</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1.25rem; line-height: 1.5;">
+                  Claim daily native <strong style="color: var(--text);">POL gas token rewards</strong> with identical multipliers. Accumulate on-site and request on-chain payouts once you reach 5.0 POL!
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; text-align: left;">
+                  <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.92rem; margin-bottom: 0.2rem;">⚡ 0.010 Base</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.3;">Multiplied up to 0.10+ POL daily based on boosts.</div>
+                  </div>
+                  <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.92rem; margin-bottom: 0.2rem;">💎 5.0 POL</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.3;">Accumulate on-site &amp; request direct Web3 payout.</div>
+                  </div>
+                  <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--gold); font-size: 0.92rem; margin-bottom: 0.2rem;">🚀 1-Click</div>
+                    <div style="font-size: 0.75rem; color: var(--text-dim); line-height: 1.3;">No captcha &amp; 10% faster cooldown for VIPs.</div>
+                  </div>
+                </div>
+
+                <button class="btn-primary" id="btn-unlock-vip-faucet" onclick="unlockVipPass()" style="background: var(--gold); color: var(--accent-ink); font-weight: 700; font-size: 0.92rem; padding: 0.75rem 1.75rem; border-radius: var(--radius-sm); cursor: pointer; width: 100%;">
+                  👑 Unlock VIP Pass (Starts at 20 POL / 30 Days)
+                </button>
+              </div>
+
+              <!-- Accumulated VIP Balance & Payout Request Box (Common for Active & Expired VIPs) -->
+              <div id="vip-faucet-payout-section" style="background: rgba(255, 215, 0, 0.03); border: 1px solid rgba(255, 215, 0, 0.25); border-radius: var(--border-radius-md); padding: 1.25rem; margin-top: 1.5rem; text-align: left; display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Accumulated POL Balance</span>
+                    <span id="vip-faucet-payout-status-badge" style="display: none; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; background: rgba(255, 174, 0, 0.15); border: 1px solid rgba(255, 174, 0, 0.35); color: #ffd700; font-weight: 600;">VIP Expired (Withdrawals Allowed)</span>
+                  </div>
+                  <span style="font-size: 1.3rem; font-weight: 800; color: #ffd700;" id="vip-faucet-accumulated-balance">0.0000 POL</span>
+                </div>
+
+                <div style="margin-bottom: 0.75rem;">
+                  <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.35rem;">
+                    <span>Payout Progress</span>
+                    <span id="vip-faucet-payout-progress-label">0.0000 / 5.0000 POL (0%)</span>
+                  </div>
+                  <div style="width: 100%; height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden;">
+                    <div id="vip-faucet-payout-progress-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #ffd700, #ff8800); border-radius: 4px; transition: width 0.4s ease;"></div>
+                  </div>
+                </div>
+
+                <div id="vip-faucet-payout-destination" style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.75rem; word-break: break-all;">
+                  Destination Wallet: <span style="color:var(--text-muted);">Checking linked wallet...</span>
+                </div>
+
+                <!-- Payout Amount Selector (Visible when balance >= 5.00 POL) -->
+                <div id="vip-faucet-amount-container" style="display: none; margin-bottom: 0.85rem;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.75rem; color: var(--text-dim);">
+                    <span style="font-weight: 700;">Payout Amount</span>
+                    <span style="font-size: 0.72rem; color: #ffd700;">Min 5.00 POL</span>
+                  </div>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <div style="position: relative; flex: 1;">
+                      <input type="number" id="vip-faucet-payout-amount-input" step="0.0001" min="5" style="width: 100%; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 6px; padding: 0.5rem 2.8rem 0.5rem 0.75rem; color: #ffd700; font-weight: 700; font-size: 0.95rem; outline: none; box-sizing: border-box;" placeholder="5.0000">
+                      <span style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">POL</span>
+                    </div>
+                    <button type="button" id="btn-vip-payout-min" class="btn-secondary" style="padding: 0.5rem 0.75rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.1); color: #ffd700; cursor: pointer; white-space: nowrap;">5 POL</button>
+                    <button type="button" id="btn-vip-payout-max" class="btn-secondary" style="padding: 0.5rem 0.75rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid rgba(255, 215, 0, 0.3); background: rgba(255, 215, 0, 0.1); color: #ffd700; cursor: pointer; white-space: nowrap;">MAX</button>
+                  </div>
+                </div>
+
+                <button class="btn-primary" id="btn-request-vip-payout" style="width: 100%; padding: 0.75rem; font-size: 0.85rem; font-weight: 800; border-radius: 6px; border: none; cursor: pointer; transition: all 0.2s;" disabled>
+                  Request Payout (Need 5.00 POL)
+                </button>
+                <p style="font-size: 0.72rem; color: var(--text-dim); text-align: center; margin-top: 0.5rem; margin-bottom: 0;">Payouts are reviewed and sent on-chain to your linked Web3 wallet by the Master Admin. Network gas fees are covered by admin.</p>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Right Column: Unified Payout Multipliers -->
+          <div class="faucet-right-col" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="card faucet-multiplier-card" id="card-faucet-multipliers">
+              <h3 class="card-title" style="border-bottom: 1px solid var(--border-glass); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between;">
+                <span>Payout Multipliers</span>
+                <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-dim); letter-spacing: 0.5px; text-transform: uppercase;">Shared PGT &amp; POL</span>
+              </h3>
+
+              <div class="multiplier-item">
+                <span class="multiplier-name">Base Payout</span>
+                <span class="multiplier-value" id="faucet-base-payout-display" style="display: flex; align-items: center; gap: 0.4rem;">
+                  <span style="color: var(--color-primary); font-weight: 700;">50 PGT</span>
+                  <span style="color: var(--text-dim);">|</span>
+                  <span style="color: #ffd700; font-weight: 700;">0.0100 POL</span>
+                </span>
+              </div>
+
+              <div class="multiplier-item" id="faucet-multiplier-seasonal-row" style="display: none; background: rgba(255, 119, 0, 0.08); border: 1px solid rgba(255, 119, 0, 0.35);">
+                <span class="multiplier-name" id="faucet-multiplier-seasonal-name" style="color: #ff8800; font-weight: 700;">
+                  🎃 Spooky Halloween Bonus
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-seasonal-val" style="color: #ffaa00; font-weight: 800;">+10%</span>
+              </div>
+
+              <div class="multiplier-item">
+                <span class="multiplier-name">
+                  👑 NFT Claim Booster
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-nft">+0%</span>
+              </div>
+
+              <div class="multiplier-item has-progress" id="faucet-multiplier-referral-item">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                  <span class="multiplier-name">
+                    👥 Tier 1 Referral Bonus
+                  </span>
+                  <span class="multiplier-value" id="faucet-multiplier-referral">+0%</span>
+                </div>
+                <div class="faucet-ref-progress-wrap" style="width: 100%; margin-top: 0.35rem;">
+                  <div class="faucet-ref-progress-track" style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden; position: relative;">
+                    <div id="faucet-ref-progress-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #00f2fe, #4facfe); border-radius: 4px; transition: width 0.4s ease;"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.3rem; font-size: 0.7rem; color: var(--text-dim);">
+                    <span id="faucet-ref-progress-count">0 / 20 Tier 1 Referrals</span>
+                    <span id="faucet-ref-progress-next">Next: +1%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="multiplier-item">
+                <span class="multiplier-name">
+                  🔥 Consecutive Day Streak
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-streak">+0%</span>
+              </div>
+
+              <div class="multiplier-item" id="faucet-multiplier-relics-row" style="flex-wrap: wrap; gap: 0.2rem 0.5rem;">
+                <span class="multiplier-name">
+                  🏺 Relics Boost
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-relics" style="color: var(--text-muted);">+0% (S1: 0/17 • S2: 0/18)</span>
+                <div style="width: 100%; font-size: 0.7rem; color: var(--text-dim); line-height: 1.35;">
+                  Complete 1 Relic Set (Serie 1 or Serie 2) for <strong style="color: #ffd700;">1.5x</strong>, 2 Sets for <strong style="color: #00ff88;">1.75x</strong>, or 3 Sets for <strong style="color: #00f0ff;">2.0x</strong> Faucet rewards.
+                </div>
+              </div>
+
+              <div class="multiplier-item" id="faucet-multiplier-vip-row" title="Active VIP members receive a 1.5x (Silver) or 2.5x (Gold) multiplier boost on both PGT and POL faucets">
+                <span class="multiplier-name">
+                  👑 VIP Bonus
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-vip" style="color: var(--text-muted); font-weight: 600;">+0% <span style="font-size: 0.8em; opacity: 0.75;">(x2 possible)</span></span>
+              </div>
+
+              <div class="multiplier-item" id="faucet-multiplier-ambassador-row" title="Official Ambassadors receive a 2x (+100%) multiplier boost on both PGT and POL faucets">
+                <span class="multiplier-name">
+                  🎖️ Official Ambassador
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-ambassador" style="color: var(--text-muted); font-weight: 600;">+0% <span style="font-size: 0.8em; opacity: 0.75;">(x2 possible)</span></span>
+              </div>
+
+              <div class="multiplier-item has-progress" id="faucet-multiplier-lp-row" title="Provide DEX liquidity on QuickSwap or Uniswap (Polygon): $50 = 1.1x, $100 = 1.2x, $150 = 1.3x Faucet Multiplier">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                  <span class="multiplier-name">
+                    💧 DEX Liquidity Bonus
+                    <a href="https://dapp.quickswap.exchange/pool?version=v3&from=0x701100D19b1a93672cfe7291EA455b4220631209&to=ETH&chainId=137" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); text-decoration: none; font-size: 0.72rem; margin-left: 0.35rem; font-weight: 700;" title="Add Liquidity on QuickSwap V3 (Polygon)">↗ Add LP</a>
+                  </span>
+                  <span class="multiplier-value" id="faucet-multiplier-lp" style="color: var(--text-muted);">+0% <span style="font-size: 0.8em; opacity: 0.75;">(1.1x–1.3x)</span></span>
+                </div>
+                <div class="faucet-lp-progress-wrap" style="width: 100%; margin-top: 0.35rem;">
+                  <div class="faucet-lp-progress-track" style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden; position: relative;">
+                    <div id="faucet-lp-progress-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #00f2fe, #38bdf8); border-radius: 4px; transition: width 0.4s ease;"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.3rem; font-size: 0.7rem; color: var(--text-dim);">
+                    <span id="faucet-lp-progress-count">$0.00 / $150 Liquidity</span>
+                    <span id="faucet-lp-progress-next">Next: +10% (1.1x at $50)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="multiplier-item has-progress" id="faucet-multiplier-pgt-row" title="Stake PGT in the 1-Year Vault: 500k = +10% (1.1x), 1M = +15% (1.15x), 1.5M = +20% (1.2x), 2M = +25% (1.25x), 2.5M = +30% (1.3x)">
+                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                  <span class="multiplier-name">
+                    🐋 1Y PGT Staker Bonus
+                    <a href="javascript:void(0)" onclick="if(window.switchTab) window.switchTab('staking');" style="color: var(--color-primary); text-decoration: none; font-size: 0.72rem; margin-left: 0.35rem; font-weight: 700;" title="Open Staking Vault">↗ Stake 1Y</a>
+                  </span>
+                  <span class="multiplier-value" id="faucet-multiplier-pgt" style="color: var(--text-muted);">+0% <span style="font-size: 0.8em; opacity: 0.75;">(1.1x–1.3x)</span></span>
+                </div>
+                <div class="faucet-pgt-progress-wrap" style="width: 100%; margin-top: 0.35rem;">
+                  <div class="faucet-pgt-progress-track" style="width: 100%; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 4px; overflow: hidden; position: relative;">
+                    <div id="faucet-pgt-progress-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #00f2fe, #38bdf8); border-radius: 4px; transition: width 0.4s ease;"></div>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.3rem; font-size: 0.7rem; color: var(--text-dim);">
+                    <span id="faucet-pgt-progress-count">0 / 2.5M 1Y Staked</span>
+                    <span id="faucet-pgt-progress-next">Next: +10% (1.1x at 500k)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="multiplier-item">
+                <span class="multiplier-name">
+                  🌐 1M PGT On-Chain Holder
+                </span>
+                <span class="multiplier-value" id="faucet-multiplier-pgt-onchain">+0%</span>
+              </div>
+
+              <div class="multiplier-total" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--border-glass);">
+                <div>
+                  <div style="font-size: 0.95rem; font-weight: 800;">Estimated Next Claim</div>
+                  <div style="font-size: 0.72rem; color: var(--text-dim); font-weight: normal;">Based on your active multipliers</div>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem;">
+                  <span id="faucet-estimated-claim" style="font-size: 1.15rem; font-weight: 800; color: var(--color-primary);">50.00 PGT</span>
+                  <span id="faucet-estimated-claim-pol" style="font-size: 0.92rem; font-weight: 800; color: #ffd700;">👑 0.0100 POL</span>
+                </div>
+              </div>
+
+              <div style="background: rgba(0, 240, 255, 0.03); border: 1px solid var(--border-cyan); border-radius: var(--border-radius-md); padding: 0.85rem 1rem; margin-top: 0.5rem; font-size: 0.82rem; line-height: 1.4;">
+                <span style="color: var(--color-primary); font-weight: 700; display: block; margin-bottom: 0.2rem;">💡 Multiplier Synergy</span>
+                All boosts (NFTs, referrals, streaks, relics, and whale tiers) apply equally to both PGT and VIP POL faucets! Day streaks are shared across both.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+

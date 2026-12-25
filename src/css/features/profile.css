@@ -135,6 +135,30 @@
   transform: translateY(-1px) scale(1.06);
 }
 
+.pub-profile-game-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.pub-profile-game-icon.arcade-card-icon-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  margin-bottom: 0;
+  border-width: 1px;
+  flex-shrink: 0;
+}
+
+.pub-profile-game-icon.arcade-card-icon-badge svg {
+  width: 18px;
+  height: 18px;
+}
+
 .profile-game-title {
   font-family: var(--font-display);
   font-size: 0.92rem;

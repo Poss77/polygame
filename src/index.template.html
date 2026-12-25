@@ -1,0 +1,815 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polygon Gaming | #1 Web3 Arcade, PolySpace Mining & PGT Faucet on Polygon</title>
+
+  <!-- Disable aggressive disk caching on mobile WebViews (MetaMask, Coinbase Wallet) -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- Automatically unregister legacy Service Workers & suppress extension chunk errors -->
+  <script>
+    // Performance Diagnostic Sentinel (opt-in via window.POLY_DEBUG, ?debug=true, or localStorage.POLY_DEBUG=1)
+    (function() {
+      try {
+        const qs = (typeof location !== 'undefined' && location.search) || '';
+        const debugOn = Boolean(
+          window.POLY_DEBUG ||
+          /[?&]debug=(1|true)\b/i.test(qs) ||
+          (typeof localStorage !== 'undefined' && localStorage.getItem('POLY_DEBUG') === '1')
+        );
+        if (!debugOn) return;
+        const _origSetTimeout = window.setTimeout;
+        const _origSetInterval = window.setInterval;
+        window.setTimeout = function(fn, delay, ...args) {
+          if (typeof fn !== 'function') return _origSetTimeout.apply(this, [fn, delay, ...args]);
+          const captureErr = new Error();
+          const wrapped = function() {
+            const t0 = performance.now();
+            try {
+              return fn.apply(this, arguments);
+            } finally {
+              const dur = performance.now() - t0;
+              if (dur >= 40) {
+                console.warn(`⚠️ [LAG SPIKE DIAGNOSTIC] setTimeout handler took ${dur.toFixed(1)}ms!\nOrigin stack:\n${captureErr.stack}`);
+              }
+            }
+          };
+          return _origSetTimeout.apply(this, [wrapped, delay, ...args]);
+        };
+        window.setInterval = function(fn, delay, ...args) {
+          if (typeof fn !== 'function') return _origSetInterval.apply(this, [fn, delay, ...args]);
+          const captureErr = new Error();
+          const wrapped = function() {
+            const t0 = performance.now();
+            try {
+              return fn.apply(this, arguments);
+            } finally {
+              const dur = performance.now() - t0;
+              if (dur >= 40) {
+                console.warn(`⚠️ [LAG SPIKE DIAGNOSTIC] setInterval handler took ${dur.toFixed(1)}ms!\nOrigin stack:\n${captureErr.stack}`);
+              }
+            }
+          };
+          return _origSetInterval.apply(this, [wrapped, delay, ...args]);
+        };
+      } catch (e) {}
+    })();
+    // Anti-Framing Clickjacking Defense: Prevent embedding in malicious iframes/phishing wrappers
+    try {
+      if (window.top !== window.self) {
+        window.top.location = window.self.location;
+      }
+    } catch (e) {
+      document.documentElement.style.display = 'none';
+      window.location = "about:blank";
+    }
+
+    // Universal Canvas roundRect polyfill (iOS Safari <16.1, macOS Safari <16.1, legacy WebKit/Blink)
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+        if (!radii) radii = 0;
+        var r = Array.isArray(radii) ? radii[0] : (typeof radii === 'number' ? radii : 0);
+        r = Math.min(Math.max(0, r), Math.min(Math.abs(w) / 2, Math.abs(h) / 2));
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
+
+    // Early Fallback Router so navigation works instantly before ES modules load
+    if (typeof window.switchTab !== 'function') {
+      window.switchTab = function(tabId) {
+        var validTabs = ['dashboard', 'faucet', 'games', 'arcade', 'space', 'nft', 'vault', 'staking', 'referrals', 'buy-referrals', 'referral-shop', 'profile', 'holders', 'links', 'admin'];
+        var clean = (typeof tabId === 'string' ? tabId.replace(/^#/, '').toLowerCase().trim() : '');
+        if (clean === 'vault') clean = 'staking';
+        if (clean === 'arcade') clean = 'games';
+        if (clean === 'referral-shop') clean = 'buy-referrals';
+        if (!clean || clean.indexOf('=') !== -1 || clean.indexOf('&') !== -1 || validTabs.indexOf(clean) === -1) {
+          clean = 'dashboard';
+        }
+        tabId = clean;
+        if (tabId === 'admin') {
+          tabId = 'dashboard';
+        }
+        if (tabId === 'space') {
+          if (typeof window.launchPolySpace === 'function') window.launchPolySpace();
+          return;
+        }
+        document.querySelectorAll('.nav-link').forEach(function(l) { l.classList.remove('active'); });
+        document.querySelectorAll('.view-panel').forEach(function(p) { p.classList.remove('active'); });
+        var link = document.querySelector('.nav-link[data-tab="' + tabId + '"]') || document.querySelector('.nav-link[data-tab="dashboard"]');
+        if (link) link.classList.add('active');
+        var panel = document.getElementById('view-' + tabId) || document.getElementById('view-dashboard');
+        if (panel) panel.classList.add('active');
+        var title = document.getElementById('view-title');
+        if (title) {
+          var desktopLabel = link ? link.querySelector('.nav-label-desktop') : null;
+          title.innerText = desktopLabel ? desktopLabel.textContent.trim() : (link ? link.innerText.trim() : (tabId === 'holders' ? 'Top Token Holders' : (tabId === 'buy-referrals' ? 'Referral Marketplace' : 'Home')));
+        }
+      };
+    }
+
+    window.addEventListener('error', function(e) {
+      const msg = (e.message || '').toLowerCase();
+      const fn = (e.filename || '').toLowerCase();
+      if (fn.includes('header') || fn.includes('index.jc') || fn.includes('date.helpers') || fn.includes('extension') || msg.includes('cannot read properties of null')) {
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        if (e.preventDefault) e.preventDefault();
+        return true;
+      }
+    }, true);
+
+    // Suppress browser extension message channel / port disconnect errors (MetaMask, Phantom, Coinbase, etc.)
+    window.addEventListener('unhandledrejection', function(event) {
+      var reason = event.reason;
+      var reasonStr = (typeof reason === 'object' && reason !== null)
+        ? (reason.message || reason.details || reason.stack || JSON.stringify(reason) || '')
+        : String(reason || '');
+      var lowerMsg = reasonStr.toLowerCase();
+      if (
+        lowerMsg.includes('message channel closed') ||
+        lowerMsg.includes('listener indicated an asynchronous response') ||
+        lowerMsg.includes('message port closed') ||
+        lowerMsg.includes('could not establish connection') ||
+        lowerMsg.includes('user rejected') ||
+        lowerMsg.includes('user denied') ||
+        lowerMsg.includes('chrome-extension://') ||
+        lowerMsg.includes('moz-extension://')
+      ) {
+        if (event.preventDefault) event.preventDefault();
+        return;
+      }
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js?v=2').then(function(reg) {
+        reg.unregister();
+      }).catch(function() {});
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (let registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
+    if ('caches' in window) {
+      caches.keys().then(function(names) {
+        for (let name of names) {
+          caches.delete(name);
+        }
+      });
+    }
+    // Early PolySpace Safety Stubs to prevent pre-load click ReferenceErrors on mobile WebKit/Safari
+    var spaceMethods = [
+      ['pokeFriendlyBase', 'pokeFriendlyBase'],
+      ['launchSpaceRaid', 'launchRaid'],
+      ['scanSpaceAnomaly', 'scanAnomaly'],
+      ['upgradeSpacePart', 'upgrade'],
+      ['smeltSpaceOre', 'smeltOre'],
+      ['attackWorldBoss', 'attackWorldBoss'],
+      ['startOfflineExpedition', 'startOfflineExpedition'],
+      ['claimExpeditionLoot', 'claimExpeditionLoot'],
+      ['claimAllExpeditions', 'claimAllExpeditions'],
+      ['clearMissionLogs', 'clearMissionLogs'],
+      ['initPolySpace', 'init']
+    ];
+    spaceMethods.forEach(function(pair) {
+      var globalName = pair[0];
+      var methodName = pair[1];
+      if (typeof window[globalName] !== 'function') {
+        window[globalName] = function() {
+          var args = arguments;
+          if (window.polySpace && typeof window.polySpace[methodName] === 'function') {
+            return window.polySpace[methodName].apply(window.polySpace, args);
+          } else if (window.triggerToast) {
+            window.triggerToast('PolySpace Fleet Command initializing, please wait a moment...', 'warning');
+          }
+        };
+      }
+    });
+
+    // Early Arcade Host Safety Stubs (Mute & Multiplier Breakdown)
+    if (typeof window.toggleArcadeHostMute !== 'function') {
+      window.toggleArcadeHostMute = function() {
+        if (window.PolyArcadeHost && typeof window.PolyArcadeHost.toggleMute === 'function') {
+          return window.PolyArcadeHost.toggleMute();
+        }
+        if (window.sfx && typeof window.sfx.toggle === 'function') {
+          var enabled = window.sfx.toggle();
+          ['arcade-host-mute-btn', 'btn-fullscreen-mute'].forEach(function(id) {
+            var btn = document.getElementById(id);
+            if (btn) {
+              btn.innerHTML = enabled ? '🔊' : '🔇';
+              btn.classList.toggle('is-muted', !enabled);
+            }
+          });
+          if (window.triggerToast) {
+            window.triggerToast(enabled ? '🔊 Game Audio Enabled' : '🔇 Game Audio Muted', 'info');
+          }
+          return enabled;
+        }
+      };
+    }
+    if (typeof window.showArcadeMultiplierInfo !== 'function') {
+      window.showArcadeMultiplierInfo = function() {
+        if (window.PolyArcadeHost && typeof window.PolyArcadeHost.showMultiplierBreakdownToast === 'function') {
+          return window.PolyArcadeHost.showMultiplierBreakdownToast();
+        }
+        var pill = document.getElementById('arcade-host-mult-pill');
+        var msg = (pill && pill.getAttribute('data-mult-breakdown')) || '⚡ Active Earn Multiplier Boost';
+        if (window.triggerToast) window.triggerToast(msg, 'info');
+      };
+    }
+  </script>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Polygon Gaming (polygongaming.io) is the ultimate Web3 Play-to-Earn gaming portal on Polygon. Play 60 FPS arcade games, command PolySpace space mining fleets, claim free daily PGT faucets, stake tokens, and earn 4-tier referral commissions.">
+  <meta name="keywords" content="Polygon Gaming, Polygon, Web3 Gaming, Play to Earn, PGT, PolyGame Token, Staking Vault, Crypto Faucet, Arcade Games, PolySpace, NFT Multipliers, Astro Dodge, Cyber Drift">
+  <meta name="author" content="Polygon Gaming Team">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://polygongaming.io/">
+  <link rel="alternate" type="text/plain" title="Polygon Gaming AI Knowledge Base" href="/llms.txt">
+
+  <!-- Progressive Web App (PWA) Manifest & Standalone iOS Support -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Polygon Gaming">
+  <link rel="apple-touch-icon" href="pgt-token-icon.jpg">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Open Graph / Facebook / Discord preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://polygongaming.io/">
+  <meta property="og:title" content="Polygon Gaming | Web3 Play-to-Earn Arcade & PolySpace Mining">
+  <meta property="og:description" content="Play Web3 arcade games on Polygon, command PolySpace space mining fleets, claim free daily PGT token faucets, and earn 4-tier referral commissions.">
+  <meta property="og:image" content="https://polygongaming.io/polygon_gaming_banner.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Polygon Gaming Web3 Play-to-Earn Portal Banner">
+  <meta property="og:site_name" content="Polygon Gaming">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@PossCrypto">
+  <meta name="twitter:creator" content="@PossCrypto">
+  <meta name="twitter:url" content="https://polygongaming.io/">
+  <meta name="twitter:title" content="Polygon Gaming | Web3 Play-to-Earn Gaming Portal">
+  <meta name="twitter:description" content="Play Web3 arcade games on Polygon, command space mining fleets, claim free daily PGT faucets, and earn 4-tier referral commissions.">
+  <meta name="twitter:image" content="https://polygongaming.io/polygon_gaming_banner.jpg">
+  <meta name="twitter:image:alt" content="Polygon Gaming Token Banner">
+
+  <!-- Favicon & Token Icon -->
+  <link rel="icon" type="image/svg+xml" href="src/assets/logo.svg">
+  <link rel="alternate icon" type="image/jpeg" href="pgt-token-icon.jpg">
+
+  <!-- Schema.org JSON-LD Structured Data (Google Rich Results & FAQ Schema) -->
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Polygon Gaming",
+      "url": "https://polygongaming.io/",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Polygon Web3 Play-to-Earn Gaming Portal featuring 10 skill-based retro arcade games with Weekly Featured +10% PGT bonuses, PolySpace 2D/3D planetary mining, Daily Wordle & Sudoku, Quantum Relics S1/S2, NFT multipliers, 24h PGT faucets, and staking vaults.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Polygon Gaming",
+      "url": "https://polygongaming.io/",
+      "logo": "https://polygongaming.io/pgt-token-icon.jpg",
+      "sameAs": [
+        "https://x.com/PossCrypto",
+        "https://discord.com/invite/bdeK7Kv8Y2",
+        "https://polygonscan.com/token/0x701100D19b1a93672cfe7291EA455b4220631209",
+        "https://opensea.io/collection/polygame-starship-fleet",
+        "https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137",
+        "https://dexscreener.com/polygon/0xD29d804Ea2728e779243e842Ea2BfefC6f250A80"
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Polygon Gaming and PGT token?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Polygon Gaming is a Web3 Play-to-Earn gaming portal built on Polygon. Players earn PGT (Polygon Gaming Token) through 60 FPS arcade games, PolySpace planetary space mining, daily crypto faucets, and high-yield staking vaults."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I claim free PGT tokens from the Faucet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Navigate to the Faucet tab, solve the simple captcha verification, and click Claim. Standard players can claim once every 24 hours. VIP Pass holders receive 2x multipliers and 10% faster cooldowns (21.6 hours)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the 4-tier referral program work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Polygon Gaming features a 4-tier referral program giving 10% on Tier 1, 5% on Tier 2, 2% on Tier 3, and 1% on Tier 4 across all downline faucet claims, arcade earnings, and staking harvests. Rates double with VIP status."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do Utility NFTs boost PGT earnings?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Utility NFTs purchased in the NFT Marketplace grant permanent passive multipliers on Faucet claims (+10% to +100%), Arcade Game high scores, and referral rewards."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Polygon Gaming legit and how can I verify payouts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Polygon Gaming (polygongaming.io) is non-custodial, uses 4 deployed smart contracts on Polygon PoS (Chain ID 137), maintains a public QuickSwap PGT/WPOL liquidity pool, and publishes an anonymized live Transaction History ledger on the homepage with direct PolygonScan links for every completed payout."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to deposit money or own crypto to play Polygon Gaming?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No deposit is required. Players can sign in with Google or a Web3 wallet, claim the free 24h PGT faucet, play all 10 Earn Arcade games, Daily Wordle/Sudoku, and PolySpace mining missions completely free, and withdraw earned PGT straight to Polygon."
+          }
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Astro-Dodge",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "High-octane 60 FPS sci-fi arcade survival game. Pilot a starship, dodge accelerating asteroid fields and laser defense grids, and compete for weekly PGT tournament prize pools.",
+      "genre": ["Arcade", "Survival", "Sci-Fi"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Invaders",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Retro arcade neon space shooter. Command your interceptor, blast waves of descending alien fleets, grab weapon powerups, and earn PGT token bounties.",
+      "genre": ["Arcade", "Shooter", "Retro"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Drift",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Synthwave neon arcade racing game. Drift through sharp corners at blistering speeds, avoid obstacles, and climb the leaderboard.",
+      "genre": ["Racing", "Arcade", "Synthwave"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Stacker",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Precision physics-based neon tower stacking game. Drop vibrating blocks perfectly to stack towers into the stratosphere.",
+      "genre": ["Physics", "Puzzle", "Arcade"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "PolySpace Mining",
+      "url": "https://polygongaming.io/#view-space",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "2D Galaxy & 3D Solar System planetary exploration, fleet mining strategy, Vault Citadel ore staking, and Quantum Leviathan boss raids on Polygon.",
+      "genre": ["Strategy", "Idle Game", "Sci-Fi"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Mines",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Provably fair 5x5 cyber grid minefield cashout game with customizable mine counts and multipliers up to 1,000x.",
+      "genre": ["Puzzle", "Strategy", "Grid"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Bubble",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Retro neon bubble-splitting arcade game with 5 rotating shelf arenas, sticky harpoons, fever combos, and Season 2 Quantum Relic drops.",
+      "genre": ["Arcade", "Action", "Retro"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Runner",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "High-velocity 3-lane synthwave parkour runner with vault and slide combos, data shards, and weekly PGT tournament rewards.",
+      "genre": ["Runner", "Arcade", "Action"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber 2048",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Quantum cyberpunk number-merging puzzle game with skill-weighted PGT earnings and Season 2 Relic drops.",
+      "genre": ["Puzzle", "Strategy", "Arcade"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Tetris",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Classic falling-block neon matrix arcade puzzle with combo line clears, rare coins, and weekly PGT leaderboards.",
+      "genre": ["Puzzle", "Arcade", "Retro"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Cyber Skeet",
+      "url": "https://polygongaming.io/#view-games",
+      "image": "https://polygongaming.io/polygon_gaming_banner.jpg",
+      "description": "Twin-barrel neon laser clay shooter with up to 10x combo multipliers and weekly sharpshooter prize pools.",
+      "genre": ["Shooter", "Arcade", "Action"],
+      "gamePlatform": ["Web Browser", "Mobile Browser"],
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  ]
+  </script>
+
+  <!-- Preconnect to critical API & CDN origins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://jgtfnsufemvqkyytscgl.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.148">
+  <!-- Web3 and DB SDKs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous" defer></script>
+  <!-- Cloudflare Turnstile Anti-Bot Security SDK -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<!-- X conversion tracking base code -->
+<script>
+!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);
+},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',
+a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');
+twq('config','ri5fg');
+</script>
+<!-- End X conversion tracking base code -->
+</head>
+<body>
+  <!-- @include views/partials/game-icons-sprite.html -->
+
+  <!-- --- Core Application Layout --- -->
+  <div class="app-container">
+
+    <!-- --- Sidebar Navigation --- -->
+    <aside class="sidebar">
+      <div class="logo-container" onclick="switchTab('dashboard')">
+        <img src="src/assets/pgt-token-icon.jpg" alt="Polygon Gaming Logo" class="brand-logo-img">
+        <div class="logo-text">
+          <span class="brand-top logo-highlight">Polygon Gaming</span>
+          <span class="brand-bottom">PGT · POLYGON POS</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <li class="nav-group-label">Play</li>
+        <li class="nav-item">
+          <a class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+              <span class="nav-label-desktop">Home</span>
+              <span class="nav-label-mobile">Home</span>
+            </span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="games" onclick="switchTab('games')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"></rect><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"></path></svg>
+              <span class="nav-label-desktop">Arcade Games</span>
+              <span class="nav-label-mobile">Games</span>
+            </span>
+            <span class="nav-tag live">10</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="space" onclick="switchTab('space')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18"></path></svg>
+              <span class="nav-label-desktop">PolySpace</span>
+              <span class="nav-label-mobile">Space</span>
+            </span>
+            <span class="nav-badge-counter" id="space-nav-badge" style="display: none;">0</span>
+          </a>
+        </li>
+
+        <li class="nav-group-label">Economy</li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="faucet" onclick="switchTab('faucet')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              <span class="nav-label-desktop">24h Faucet</span>
+              <span class="nav-label-mobile">Faucet</span>
+            </span>
+            <span class="nav-badge-counter" id="faucet-nav-badge" style="display: none;">1</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="staking" onclick="switchTab('staking')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+              <span class="nav-label-desktop">Staking Vault</span>
+              <span class="nav-label-mobile">Stake</span>
+            </span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="nft" onclick="switchTab('nft')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.5 5.8 21 7 14 2 9.3 9 8.5 12 2"></polygon></svg>
+              <span class="nav-label-desktop">Relics &amp; NFTs</span>
+              <span class="nav-label-mobile">NFTs</span>
+            </span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="referrals" onclick="switchTab('referrals')">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span class="nav-label-desktop">Referrals</span>
+              <span class="nav-label-mobile">Refs</span>
+            </span>
+          </a>
+        </li>
+
+        <li class="nav-group-label">Account</li>
+        <li class="nav-item">
+          <a class="nav-link" data-tab="profile" onclick="switchTab('profile')" style="position: relative;">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span class="nav-label-desktop">My Profile</span>
+              <span class="nav-label-mobile">Profile</span>
+            </span>
+            <span id="nav-profile-unread-dot" style="display: none; position: absolute; top: 8px; right: 10px; width: 7px; height: 7px; background: var(--danger); border-radius: 50%;"></span>
+          </a>
+        </li>
+        <li id="new-update-badge" style="display: none; opacity: 0; transition: opacity 0.5s ease; padding: 0.45rem 0.65rem; text-align: center;">
+          <span class="nav-tag live">NEW UPDATE</span>
+        </li>
+        <li class="nav-item" id="nav-item-admin" style="display: none !important;">
+          <a class="nav-link" data-tab="admin" onclick="switchTab('admin')" style="color: var(--danger);">
+            <span class="nav-left">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+              <span class="nav-label-desktop">Admin Panel</span>
+              <span class="nav-label-mobile">Admin</span>
+            </span>
+          </a>
+        </li>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sound-toggle-btn" id="sound-toggle-btn">
+          <span>Sound FX</span>
+          <span id="sound-status-label" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700;">ON</span>
+        </button>
+        <a class="token-mini" href="https://dapp.quickswap.exchange/swap?type=best&from=ETH&to=0x701100D19b1a93672cfe7291EA455b4220631209&chainId=137" target="_blank" rel="noopener noreferrer">
+          <span>PGT / POL</span>
+          <strong>QuickSwap ↗</strong>
+        </a>
+      </div>
+    </aside>
+
+    <!-- --- Main Content Container --- -->
+    <main class="main-content">
+
+      <!-- Global Site Announcement Banner -->
+      <div id="site-announcement-banner" style="display: none; background: rgba(0, 240, 255, 0.1); border-bottom: 1px solid var(--color-accent); padding: 0.75rem 1.5rem; color: var(--color-accent); text-align: center; font-weight: 700; width: 100%; z-index: 100;">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" style="vertical-align: middle; margin-right: 0.5rem;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span id="site-announcement-text"></span>
+      </div>
+
+      <!-- Black Friday 2026 BOGO NFT Deal Top Banner -->
+      <div id="black-friday-top-banner" style="display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.65rem; background: linear-gradient(90deg, #1a0624 0%, #3b0a2a 35%, #5c1900 70%, #1a0624 100%); border-bottom: 1px solid rgba(255, 215, 0, 0.55); padding: 0.55rem 1.25rem; color: #fff; text-align: center; width: 100%; z-index: 99; box-shadow: 0 2px 18px rgba(255, 107, 0, 0.25);">
+        <span style="background: linear-gradient(135deg, #ffd700, #ff6b00); color: #000; font-weight: 900; font-size: 0.7rem; padding: 0.2rem 0.55rem; border-radius: 999px; letter-spacing: 0.8px; text-transform: uppercase;">🔥 BLACK FRIDAY BOGO</span>
+        <span style="font-size: 0.84rem; font-weight: 700;">
+          Buy <strong style="color: #ffd700;">1 Utility NFT</strong>, Get <strong style="color: #00ff88;">1 FREE</strong> (Equal or Cheaper)!
+        </span>
+        <span id="bf-banner-countdown" style="font-size: 0.75rem; font-weight: 800; color: #00f0ff; background: rgba(0,0,0,0.45); border: 1px solid rgba(0,240,255,0.3); padding: 0.18rem 0.55rem; border-radius: 6px; font-variant-numeric: tabular-nums;">Ends Cyber Monday</span>
+        <button type="button" onclick="switchTab('nft'); if(window.switchNftView) window.switchNftView('market');" style="background: linear-gradient(135deg, #ffd700, #ff9500); color: #000; font-weight: 900; font-size: 0.76rem; padding: 0.28rem 0.75rem; border: none; border-radius: 999px; cursor: pointer; white-space: nowrap;">
+          🛒 Shop NFTs →
+        </button>
+        <button type="button" id="btn-bf-resume-bogo" onclick="window.resumePendingBlackFridayBogo && window.resumePendingBlackFridayBogo()" style="display: none; background: linear-gradient(135deg, #00ff88, #00f0ff); color: #000; font-weight: 900; font-size: 0.76rem; padding: 0.28rem 0.75rem; border: none; border-radius: 999px; cursor: pointer; white-space: nowrap;">
+          🎁 Claim Your Free NFT
+        </button>
+        <button type="button" onclick="document.getElementById('black-friday-top-banner').style.display='none'; try{sessionStorage.setItem('bf_banner_dismissed','1');}catch(e){}" title="Dismiss banner" style="background: transparent; border: none; color: rgba(255,255,255,0.65); font-size: 0.9rem; cursor: pointer; padding: 0 0.25rem; line-height: 1;">✕</button>
+      </div>
+
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-title-container">
+          <div id="view-title" role="heading" aria-level="2">Home</div>
+          <div id="header-utc-clock" class="live-pill" title="Current Universal Time (UTC) — Daily resets &amp; events follow UTC">
+            <span class="live-dot"></span>
+            <span id="header-utc-clock-text">--:--:-- UTC</span>
+          </div>
+          <div id="new-update-badge-mobile" style="display: none; opacity: 0; transition: opacity 0.5s ease;">
+            <span class="nav-tag live">NEW UPDATE</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="wallet-badge">
+            <div class="wallet-balance-pills">
+              <div class="token-pill pgt" title="Click to view Top Token Holders &amp; Wealth Leaderboard" onclick="if (!event.target.closest('button')) switchTab('holders')">
+                <span id="balance-pgt" onclick="switchTab('holders')">0.00</span> <span class="unit" onclick="switchTab('holders')">PGT</span>
+                <button id="btn-header-deposit" class="token-pill-action deposit" onclick="event.stopPropagation(); openModal('deposit')">Deposit</button>
+                <button id="btn-header-withdraw" class="token-pill-action withdraw" onclick="event.stopPropagation(); openModal('withdraw')">Withdraw</button>
+              </div>
+              <div class="token-pill pgt-onchain" id="token-pill-pgt-onchain" title="PolyGame Onchain Tokens" style="display: none;">
+                <span id="balance-pgt-onchain">0.00</span> <span class="unit">ON-CHAIN</span>
+              </div>
+              <div class="token-pill matic" title="Polygon Wallet Balance (POL)">
+                <span id="balance-matic">0.00</span> <span class="unit">POL</span>
+              </div>
+            </div>
+            <button class="btn-vip" id="btn-header-join-vip" onclick="switchTab('profile')">Join VIP</button>
+            <span class="wallet-address" id="wallet-address-display" onclick="openModal('wallet')" style="display: none;">0x71C...8976</span>
+            <button class="btn-secondary btn-account-logout" id="btn-header-logout" style="display: none; padding: 6px 12px; font-size: 12.5px; white-space: nowrap;" title="Log Out Account">Log Out</button>
+            <button class="btn-connect" id="btn-wallet-connect" onclick="openModal('wallet')">
+              <span>Sign In</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+<!-- @include views/dashboard.html -->
+<!-- @include views/faucet.html -->
+<!-- @include views/games.html -->
+<!-- @include views/space.html -->
+<!-- @include views/nft.html -->
+<!-- @include views/staking.html -->
+<!-- @include views/referrals.html -->
+<!-- @include views/buy-referrals.html -->
+<!-- @include views/profile.html -->
+<!-- @include views/holders.html -->
+<!-- @include views/links.html -->
+<!-- @include views/contact.html -->
+      <!-- Global Footer -->
+      <footer class="site-footer">
+        <div class="site-footer-links">
+          <a href="#" onclick="switchTab('links'); return false;">Official Links &amp; DEX</a>
+          <a href="#" onclick="switchTab('contact'); return false;">Contact &amp; Support</a>
+          <a href="faucet.html">24h PGT Faucet</a>
+          <a href="arcade-games.html">Play-to-Earn Arcade</a>
+          <a href="polyspace.html">PolySpace Strategy</a>
+          <a href="faq.html">FAQ &amp; Proof</a>
+          <a href="whitepaper.html" target="_blank">Whitepaper</a>
+          <a href="privacy.html" target="_blank">Privacy Policy</a>
+          <a href="terms.html" target="_blank">Terms of Service</a>
+          <a href="#" onclick="openInfoModal('tokenomics')">Tokenomics</a>
+          <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            Discord
+          </a>
+          <a href="https://x.com/PossCrypto" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            @PossCrypto
+          </a>
+        </div>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.148</span> · All rights reserved.</p>
+        <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- --- MODAL OVERLAYS --- -->
+
+<!-- @include modals/core-modals.html -->
+<!-- @include modals/rewards-vip-modals.html -->
+  <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
+  <script type="module" src="src/js/app.js?v=1.6.148"></script>
+
+<!-- @include modals/public-profile.html -->
+<!-- @include modals/space-and-economy-modals.html -->
+</body>
+</html>
+

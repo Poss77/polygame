@@ -1,0 +1,451 @@
+      <!-- ==================== VIEW: DASHBOARD ==================== -->
+      <section class="view-panel active" id="view-dashboard">
+        <!-- Split Editorial Hero -->
+        <div class="obsidian-hero">
+          <div>
+            <span class="hero-eyebrow">Free-to-play on Polygon</span>
+            <div class="hero-headline-row">
+              <h1>Arcade games that pay real PGT. Zero deposit.</h1>
+              <button type="button" id="btn-homepage-tx-history" class="hero-tx-history-link" onclick="window.openPayoutHistoryModal && window.openPayoutHistoryModal()" title="View verified on-chain POL &amp; PGT withdrawal history on PolygonScan">
+                <span class="live-dot"></span>
+                <span id="homepage-tx-history-label">🧾 Transaction History</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+            <p class="obsidian-hero-sub">
+              Jump into 10 skill-based retro games, claim the 24h faucet, collect Quantum Relics, and withdraw straight to Polygon.
+            </p>
+            <div id="dashboard-welcome-spins-promo" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; background: linear-gradient(135deg, rgba(255, 0, 122, 0.14), rgba(0, 240, 255, 0.1)); border: 1px solid rgba(255, 0, 122, 0.45); border-radius: 10px; padding: 0.65rem 0.95rem; margin: 0 0 1.05rem 0; font-size: 0.85rem; line-height: 1.4; color: #f8fafc; max-width: 640px;">
+              <div style="display: flex; align-items: center; gap: 0.65rem; flex: 1 1 260px;">
+                <span style="font-size: 1.35rem; flex-shrink: 0;">🎁</span>
+                <span><strong style="color: #ff66b2;">New Player Welcome Bonus:</strong> Sign in free to unlock <strong style="color: #00ff88;">5 Free Bonus Wheel Spins</strong> immediately — win up to <strong style="color: var(--gold);">10,000 PGT</strong>, Mystery Crates, Ores &amp; Silver VIP!</span>
+              </div>
+              <button type="button" onclick="openModal('wallet')" style="flex-shrink: 0; white-space: nowrap; background: linear-gradient(135deg, #ff007a 0%, #7928ca 100%); color: #fff; border: 1px solid #ff66b2; padding: 0.5rem 0.95rem; border-radius: 8px; font-weight: 800; font-size: 0.82rem; cursor: pointer; box-shadow: 0 0 14px rgba(255, 0, 122, 0.35);">Join Now</button>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-primary" id="btn-banner-action" onclick="if(window.launchInstantDemo){ window.launchInstantDemo(); } else { switchTab('games', 'earn'); }">Play Free Now</button>
+              <button class="btn-primary" id="btn-banner-bonus-spins" onclick="openStreakWheelModal()" style="display: none; background: linear-gradient(135deg, #ff007a 0%, #7928ca 100%); color: #fff; border: 1px solid #ff66b2; box-shadow: 0 0 16px rgba(255, 0, 122, 0.35);">🎡 Bonus Wheel (5 Free)</button>
+              <button class="btn-primary" id="btn-banner-signin" onclick="openModal('wallet')" style="background: var(--bg-card-solid); color: var(--text); border: 1px solid var(--border-strong);">🎁 Sign In — 5 Free Spins</button>
+              <button class="btn-secondary" id="btn-banner-faucet" onclick="switchTab('faucet')">24h Faucet</button>
+              <button class="btn-secondary" onclick="switchTab('games', 'daily')" style="display: inline-flex; align-items: center;">Daily Puzzles<span id="hero-daily-puzzles-badge" class="hero-btn-badge" style="display: none;"></span></button>
+              <button type="button" class="btn-secondary" id="btn-hero-copy-ref" onclick="window.copyReferralShareLink && window.copyReferralShareLink()" style="display: none;" title="Copy your personal 4-tier referral link">🔗 Copy Ref Link</button>
+            </div>
+            <div class="hero-metrics">
+              <div title="Total Arcade Plays across all players">
+                <div class="metric-val" id="sitewide-stat-arcade-plays">--</div>
+                <div class="metric-label">Arcade runs played</div>
+              </div>
+              <div title="Total Quantum Relics Discovered across all players (Serie 1 &amp; Serie 2)">
+                <div class="metric-val" id="sitewide-stat-relics-found">--</div>
+                <div class="metric-label">Quantum Relics found</div>
+                <div class="metric-sub" id="sitewide-stat-relics-split">(S1: -- • S2: --)</div>
+              </div>
+              <div title="Total Faucet Claims completed across all players">
+                <div class="metric-val" id="sitewide-stat-faucet-claims">--</div>
+                <div class="metric-label">Faucet claims</div>
+              </div>
+              <div title="Total PGT permanently burned across the ecosystem">
+                <div class="metric-val" id="sitewide-stat-pgt-burned" style="color: var(--gold);">--</div>
+                <div class="metric-label">PGT burned</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="obsidian-spotlight" id="dashboard-featured-spotlight">
+            <div class="spotlight-head">
+              <span style="color: var(--text-muted); font-weight: 600;">Featured this week</span>
+              <span class="spotlight-tag" id="spotlight-tag">+10% PGT BONUS</span>
+            </div>
+            <div class="spotlight-art" id="spotlight-art">
+              <div class="spotlight-art-icon" id="spotlight-art-icon" aria-hidden="true"></div>
+              <div class="spotlight-art-title" id="spotlight-art-title">Cyber Bubble</div>
+              <div class="spotlight-art-sub" id="spotlight-art-sub">5 rotating arenas · Sticky Wire &amp; 2x Harpoon</div>
+            </div>
+            <div class="spotlight-row">
+              <span>Current #1 Leader</span>
+              <strong id="spotlight-leader-val" style="color: var(--color-primary);">Loading...</strong>
+            </div>
+            <div class="spotlight-row">
+              <span>Weekly Prize Pool</span>
+              <strong id="spotlight-pool-val">50,000 PGT</strong>
+            </div>
+            <div class="spotlight-row">
+              <span>Spotlight Boost</span>
+              <strong id="spotlight-bonus-val" style="color: #00ff88;">+10% PGT (1.10x)</strong>
+            </div>
+            <div class="spotlight-row">
+              <span>Weekly Reset</span>
+              <strong id="spotlight-reset-val" style="color: var(--gold);">--d --h</strong>
+            </div>
+            <button class="btn-secondary" id="spotlight-launch-btn" onclick="switchGameModeView('bubble')" style="width: 100%;">Launch Cyber Bubble →</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Quick Start Onboarding Strip (New Players) -->
+        <div id="dashboard-quickstart-strip" class="quickstart-strip" style="display: none;">
+          <div class="quickstart-head">
+            <div class="quickstart-title-wrap">
+              <h4 class="quickstart-title">🚀 Quick Start Checklist</h4>
+              <span id="quickstart-progress-pill" class="quickstart-progress-pill">0 / 4 Done</span>
+            </div>
+            <button type="button" class="quickstart-dismiss" onclick="window.dismissQuickStartStrip && window.dismissQuickStartStrip()" title="Dismiss Quick Start checklist">Dismiss ✕</button>
+          </div>
+          <div class="quickstart-bar">
+            <div id="quickstart-progress-fill" class="quickstart-bar-fill"></div>
+          </div>
+          <div class="quickstart-steps">
+            <button type="button" id="qs-step-faucet" class="quickstart-step" onclick="switchTab('faucet')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Claim 24h Faucet</span>
+            </button>
+            <button type="button" id="qs-step-arcade" class="quickstart-step" onclick="switchTab('games', 'earn')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Play 1 Arcade Game</span>
+            </button>
+            <button type="button" id="qs-step-daily" class="quickstart-step" onclick="switchTab('games', 'daily')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Solve 1 Daily Puzzle</span>
+            </button>
+            <button type="button" id="qs-step-wallet" class="quickstart-step" onclick="switchTab('profile')">
+              <span class="quickstart-step-check" aria-hidden="true">○</span>
+              <span class="quickstart-step-text">Link Wallet or Copy Ref</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Featured Games Grid -->
+        <div>
+          <div class="obsidian-section-head">
+            <h3>Play-to-Earn Arcade</h3>
+            <button type="button" class="obsidian-section-link" onclick="switchTab('games')">Browse all 10 games →</button>
+          </div>
+          <div class="obsidian-games-grid">
+            <article class="obsidian-game-card" onclick="if(window.launchAstroDodge){ window.launchAstroDodge(); } else { switchTab('games'); }">
+              <div class="obsidian-game-thumb thumb-astro">
+                <div class="obsidian-game-icon" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+                    <!-- Flanking asteroids / shards -->
+                    <polygon points="10,19 16,15 21,20 17,26 11,24" fill="rgba(148,163,184,0.2)" stroke="#94a3b8" stroke-width="1.5" stroke-linejoin="round"/>
+                    <polygon points="46,16 53,14 57,21 51,26 45,22" fill="rgba(0,240,255,0.16)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>
+                    <polygon points="49,42 54,40 56,45 51,48 47,45" fill="rgba(148,163,184,0.18)" stroke="#64748b" stroke-width="1.4" stroke-linejoin="round"/>
+                    <!-- Thruster plumes -->
+                    <path d="M27 44 L32 58 L37 44 Z" fill="rgba(0,240,255,0.35)" stroke="#00f0ff" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M30 44 L32 52 L34 44 Z" fill="#2ee59d"/>
+                    <!-- Wing sweep -->
+                    <path d="M32 11 L49 44 L38 40 L32 45 L26 40 L15 44 Z" fill="rgba(14,34,62,0.9)" stroke="#00f0ff" stroke-width="2" stroke-linejoin="round"/>
+                    <!-- Fuselage spine -->
+                    <path d="M32 11 L37 32 L32 44 L27 32 Z" fill="rgba(0,240,255,0.22)" stroke="#7dd3fc" stroke-width="1.4" stroke-linejoin="round"/>
+                    <!-- Cockpit canopy -->
+                    <ellipse cx="32" cy="27" rx="3.4" ry="6.2" fill="rgba(46,229,157,0.72)" stroke="#e0f2fe" stroke-width="1.2"/>
+                    <!-- Wingtip beacons -->
+                    <circle cx="15" cy="44" r="2" fill="#00f0ff"/>
+                    <circle cx="49" cy="44" r="2" fill="#2ee59d"/>
+                  </svg>
+                </div>
+                <span class="obsidian-game-badge">SHOOTER</span>
+                <span class="obsidian-game-badge pool">150K POOL</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">Astro-Dodge</div>
+                <div class="obsidian-game-desc">Dodge asteroid fields, defeat sector bosses, and fly upgraded NFT starships.</div>
+                <div class="obsidian-game-foot">
+                  <span>60 FPS · Bosses</span>
+                  <span class="play-link">Play →</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="obsidian-game-card" onclick="switchGameModeView('runner')">
+              <div class="obsidian-game-thumb thumb-runner">
+                <div class="obsidian-game-icon" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+                    <!-- Synthwave 3-lane track -->
+                    <path d="M6 52 L24 38 M58 52 L40 38" stroke="rgba(244,114,182,0.5)" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M32 54 L32 39" stroke="rgba(0,240,255,0.45)" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+                    <line x1="12" y1="47" x2="52" y2="47" stroke="rgba(244,114,182,0.28)" stroke-width="1.2"/>
+                    <!-- Speed lines -->
+                    <path d="M9 22 H21 M6 29 H17 M12 36 H20" stroke="#00f0ff" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                    <!-- Laser hurdle -->
+                    <rect x="38" y="34" width="17" height="4" rx="2" fill="rgba(244,63,94,0.35)" stroke="#fb7185" stroke-width="1.5"/>
+                    <path d="M40 38 V49 M53 38 V49" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- Neon runner vaulting -->
+                    <circle cx="33" cy="14" r="4.2" fill="rgba(0,240,255,0.28)" stroke="#00f0ff" stroke-width="2"/>
+                    <path d="M32 19 L27 29 L36 30 L42 24" stroke="#f472b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M27 29 L20 35 L16 32" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M30 22 L38 19" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Coin glint -->
+                    <circle cx="49" cy="17" r="4" fill="rgba(245,185,66,0.25)" stroke="#f5b942" stroke-width="1.6"/>
+                  </svg>
+                </div>
+                <span class="obsidian-game-badge">RUNNER</span>
+                <span class="obsidian-game-badge pool">S2 RELICS</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">Cyber Runner</div>
+                <div class="obsidian-game-desc">3-lane high-velocity synthwave sprint with vault/slide streaks and rare PGT coins.</div>
+                <div class="obsidian-game-foot">
+                  <span>Keyboard / Swipe</span>
+                  <span class="play-link">Play →</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="obsidian-game-card" onclick="switchGameModeView('bubble')">
+              <div class="obsidian-game-thumb thumb-bubble">
+                <div class="obsidian-game-icon" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+                    <!-- Large plasma bubble -->
+                    <circle cx="24" cy="24" r="12.5" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2.2"/>
+                    <path d="M18 19 A7 7 0 0 1 25 15" stroke="#ffe4e6" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+                    <!-- Medium split bubble -->
+                    <circle cx="46" cy="29" r="8.5" fill="rgba(0,240,255,0.2)" stroke="#00f0ff" stroke-width="2"/>
+                    <path d="M42 25 A4.5 4.5 0 0 1 47 22.5" stroke="#cffafe" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+                    <!-- Small bouncy orb -->
+                    <circle cx="15" cy="44" r="5" fill="rgba(168,85,247,0.25)" stroke="#c084fc" stroke-width="1.8"/>
+                    <!-- Harpoon beam arrow -->
+                    <path d="M35 55 V16" stroke="#2ee59d" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 3"/>
+                    <path d="M35 55 V26" stroke="#2ee59d" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M29 22 L35 12 L41 22" fill="rgba(46,229,157,0.25)" stroke="#2ee59d" stroke-width="2.2" stroke-linejoin="round"/>
+                    <!-- Pop sparks -->
+                    <path d="M35 7 V9.5 M27 11 L29 13 M43 11 L41 13" stroke="#f5b942" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="obsidian-game-badge">ARCADE</span>
+                <span class="obsidian-game-badge pool">NEW</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">Cyber Bubble</div>
+                <div class="obsidian-game-desc">Split neon orbs with vertical harpoons, build Fever combos, and keep boosts until hit.</div>
+                <div class="obsidian-game-foot">
+                  <span>5 Arenas</span>
+                  <span class="play-link">Play →</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="obsidian-game-card" onclick="launchPolySpace()">
+              <div class="obsidian-game-thumb thumb-space">
+                <div class="obsidian-game-icon" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+                    <!-- Orbital radar rings -->
+                    <circle cx="32" cy="34" r="21" stroke="rgba(46,229,157,0.28)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                    <!-- Back ring half -->
+                    <path d="M11 40 C16 33 48 23 55 26" stroke="rgba(167,139,250,0.4)" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Planet core -->
+                    <circle cx="32" cy="34" r="13.5" fill="rgba(109,40,217,0.38)" stroke="#a78bfa" stroke-width="2"/>
+                    <path d="M21 31 Q32 25 43 31" stroke="rgba(196,181,253,0.45)" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M20 38 Q32 43 44 37" stroke="rgba(46,229,157,0.35)" stroke-width="1.4" stroke-linecap="round"/>
+                    <!-- Front ring half -->
+                    <path d="M9 41 C13 48 51 36 56 27" stroke="#c4b5fd" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Orbiting fleet ship -->
+                    <polygon points="48,14 55,10 51,18 49,15.5" fill="#00f0ff" stroke="#e0f2fe" stroke-width="0.9" stroke-linejoin="round"/>
+                    <!-- Anomaly ping beacon -->
+                    <circle cx="15" cy="21" r="2.8" fill="#2ee59d"/>
+                    <circle cx="15" cy="21" r="5.5" stroke="rgba(46,229,157,0.5)" stroke-width="1.2"/>
+                    <!-- Distant star -->
+                    <path d="M47 47 L48.2 49.8 L51 51 L48.2 52.2 L47 55 L45.8 52.2 L43 51 L45.8 49.8 Z" fill="#f5b942"/>
+                  </svg>
+                </div>
+                <span class="obsidian-game-badge">STRATEGY</span>
+                <span class="obsidian-game-badge pool">RADAR PGT</span>
+              </div>
+              <div class="obsidian-game-body">
+                <div class="obsidian-game-title">PolySpace Fleet</div>
+                <div class="obsidian-game-desc">Send expeditions across deep space, upgrade mining lasers, and harvest radar anomalies.</div>
+                <div class="obsidian-game-foot">
+                  <span>Passive Yield</span>
+                  <span class="play-link">Open →</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Invite & Earn 4-Tier Commissions -->
+        <div class="obsidian-ref-strip">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <div>
+              <h3 style="font-size: 16px; color: var(--text); margin: 0; font-weight: 700;">Invite &amp; Earn 4-Tier Commissions</h3>
+              <p style="font-size: 13px; color: var(--text-muted); margin: 3px 0 0 0;">
+                Earn lifelong passive PGT on every arcade game, faucet claim, and staking harvest across 4 downline levels.
+              </p>
+            </div>
+            <div class="obsidian-tier-pill">10% Tier 1 · 5% Tier 2 · 2% Tier 3 · 1% Tier 4</div>
+          </div>
+
+          <!-- Referral Tools: Authenticated (Logged In) -->
+          <div id="dashboard-ref-auth-row" style="display: none; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.75rem;">
+            <div style="flex: 1; min-width: 240px; position: relative;">
+              <input type="text" id="dashboard-ref-link" readonly value="https://polygongaming.io/" style="width: 100%; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; color: var(--accent); font-family: var(--font-mono); font-size: 12.5px;" onclick="this.select()">
+            </div>
+            <button type="button" class="btn-primary" onclick="window.copyReferralShareLink()" style="white-space: nowrap;">Copy Link</button>
+            <button type="button" class="btn-secondary" onclick="window.shareDashboardInvite('twitter')" style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Post Invite
+            </button>
+            <button type="button" class="btn-secondary" onclick="window.shareDashboardInvite('telegram')" style="white-space: nowrap;">Telegram</button>
+            <button type="button" class="btn-secondary" onclick="switchTab('referrals')" style="white-space: nowrap;" title="Open Downline Network &amp; Referral Shop">Downline Network ↗</button>
+          </div>
+          <!-- Referral Tools: Guest (Not Logged In) -->
+          <div id="dashboard-ref-guest-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.75rem; padding: 12px 14px; background: var(--bg-subtle); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);">
+            <p style="margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.4;">
+              <strong style="color: var(--text);">Sign in or connect your wallet</strong> to generate your personal 4-tier referral link and earn lifetime PGT commissions.
+            </p>
+            <button type="button" class="btn-primary" onclick="openModal('wallet')" style="white-space: nowrap;">Sign In / Connect</button>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Main Left Column -->
+          <div class="main-column">
+            <!-- Daily Quests & Streak Rewards Card -->
+            <div class="card" id="dashboard-quests-card" style="margin-bottom: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 class="card-title" style="margin: 0; cursor: pointer;" onclick="switchTab('games')">Daily Quests</h3>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <div style="background: var(--bg-card-solid); padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 11.5px; color: var(--gold); font-weight: 600;" id="quest-reset-timer">
+                    Resets in: --h --m --s
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 6px; background: var(--bg-card-solid); padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 12px;">
+                    <span style="color: var(--text-muted);">Master Bonus:</span>
+                    <strong style="color: var(--accent); font-family: var(--font-mono);" id="quest-master-reward">+25 PGT</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7-Day Quest Streak & Special Wheel Stepper -->
+              <div id="quest-streak-container" style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                  <div>
+                    <strong style="color: var(--text); font-size: 13.5px;">7-Day Quest Streak</strong>
+                    <div style="font-size: 12px; color: var(--text-muted);" id="quest-streak-subtext">Complete daily quests 7 days in a row to earn a Special Wheel Spin!</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.35); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 4px;" id="quest-streak-badge">Streak: 0 Days</span>
+                    <button class="btn-primary" id="btn-open-streak-wheel" onclick="openStreakWheelModal()" style="display: none; background: var(--gold); color: var(--accent-ink); font-weight: 700; font-size: 12px; padding: 6px 12px;">Spin Special Wheel</button>
+                  </div>
+                </div>
+                <!-- 7 Stepper Nodes -->
+                <div id="quest-streak-stepper" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;">
+                  <!-- Injected via renderDailyQuestsUI() -->
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                <!-- Quest 1: Play 3 Mini-Games -->
+                <div class="obsidian-quest-card">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="switchTab('games')" title="Click to go to Arcade Games">Play 3 Arcade Games ↗</span>
+                      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Play &amp; finish 3 games in Astro-Dodge, Invaders, or Drift today.</p>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;" id="quest-games-status">0 / 3 Games</span>
+                    <button class="btn-secondary" id="btn-claim-quest-games" onclick="claimQuestReward('games')" style="padding: 5px 10px; font-size: 12px;">Play Games</button>
+                  </div>
+                </div>
+
+                <!-- Quest 2: PolySpace Mining -->
+                <div class="obsidian-quest-card">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="launchPolySpace()" title="Click to go to PolySpace">Space Miner ↗</span>
+                      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Mine at least 3 Ore Shards in PolySpace Mining today.</p>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--brand); font-weight: 700;" id="quest-mining-status">0 / 3 Ores</span>
+                    <button class="btn-secondary" id="btn-claim-quest-mining" onclick="claimQuestReward('mining')" style="padding: 5px 10px; font-size: 12px;">Mine Ores</button>
+                  </div>
+                </div>
+
+                <!-- Quest 3: Win 3 Wager Rounds -->
+                <div class="obsidian-quest-card">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="switchTab('games', 'bet')" title="Click to go to Betting Games">Win 3 Wager Rounds ↗</span>
+                      <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Win at least 3 rounds in Roshambo, Lucky Spinner, or Plinko today.</p>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--gold); font-weight: 700;" id="quest-wins-status">0 / 3 Wins</span>
+                    <button class="btn-secondary" id="btn-claim-quest-wins" onclick="claimQuestReward('wins')" style="padding: 5px 10px; font-size: 12px;">Play Games</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Daily Mastery Claim Bar -->
+              <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-card-solid); padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <span style="font-size: 13px; color: var(--text); font-weight: 600;">Daily Mastery Reward:</span>
+                  <span style="font-size: 12.5px; color: var(--text-muted);" id="quest-mastery-progress">Complete all 3 quests (0/3)</span>
+                </div>
+                <button class="btn-primary" id="btn-claim-quest-master" onclick="claimQuestReward('master')" style="padding: 6px 14px; font-size: 12.5px;">Claim +25 PGT Mastery</button>
+              </div>
+            </div>
+
+            <!-- Tokenomics & Transparency Bar -->
+            <div class="card" style="margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h4 style="margin: 0 0 4px 0; font-size: 15px; color: var(--text);">Tokenomics &amp; Transparency</h4>
+                <p style="margin: 0; font-size: 12.5px; color: var(--text-muted);">
+                  Fixed 1 Billion PGT total supply, 10-year distribution schedule, smart contracts, and wealth rankings.
+                </p>
+              </div>
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <button class="btn-secondary" onclick="openModal('tokenomics')">PGT Tokenomics Specs ↗</button>
+                <button class="btn-secondary" onclick="switchTab('holders')">Top Token Holders ↗</button>
+              </div>
+            </div>
+          </div><!-- End of main-column -->
+
+          <div class="side-column">
+            <!-- Live Activity feed -->
+            <div class="card" style="flex-grow: 1;">
+              <h3 class="card-title" style="margin-bottom: 1rem;">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                Network Activity Feed
+              </h3>
+              <div class="activity-feed-container" id="activity-feed">
+                <!-- Dynamically populated activity rows -->
+              </div>
+            </div>
+          </div><!-- End of side-column -->
+        </div><!-- End of dashboard-grid -->
+
+        <!-- Ambassador Program Promotional Card -->
+        <div class="obsidian-ambassador-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div style="flex: 1; min-width: 280px;">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px;">
+                <h3 style="color: var(--gold); margin: 0; font-size: 17px;">Ambassador Program</h3>
+                <span class="spotlight-tag">PARTNER PERKS</span>
+              </div>
+              <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 12px;">
+                Active on <strong style="color: var(--text);">Discord</strong> and <strong style="color: var(--text);">X / Social Media</strong>? Promote Polygon Gaming to unlock Ambassador Status and private channel access.
+              </p>
+
+              <div style="background: var(--bg-card-solid); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--text-muted);">
+                <strong style="color: var(--text);">Requirements:</strong> Active on social media, Active <strong style="color: var(--gold);">VIP</strong>, and more than <strong style="color: var(--text);">5 active referrals</strong> (&gt;5).
+              </div>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                <div class="obsidian-perk-pill" style="color: var(--gold);">2x Faucet Rewards</div>
+                <div class="obsidian-perk-pill" style="color: var(--accent);">2x Arcade Game Earns</div>
+                <div class="obsidian-perk-pill" style="color: var(--gold);">1.1x Vault Staking APY (+10%)</div>
+                <div class="obsidian-perk-pill" style="color: var(--accent);">1.5x PGT Referrals</div>
+                <div class="obsidian-perk-pill">Private Ambassador Discord Channel</div>
+              </div>
+
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <a href="https://discord.gg/bdeK7Kv8Y2" target="_blank" class="btn-primary" style="background: var(--gold); color: var(--accent-ink); text-decoration: none;">Join Discord &amp; Apply</a>
+                <button class="btn-secondary" onclick="switchTab('profile')">View Status in Profile</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
