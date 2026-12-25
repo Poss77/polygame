@@ -16,3 +16,14 @@ supabase/archive/
 .git/
 .vscode/
 .idea/
+supabase/master_rpcs.sql
+src/css/bundle.min.css
+scratch/
+scripts/archive/
+scripts/popular_polygon_addresses.json
+scripts/popular_polygon_addresses.txt
+scripts/airdrop_pgt_progress.json
+mockup_redesign.html
+src/assets/banners/
+__pycache__/
+*.pyc
