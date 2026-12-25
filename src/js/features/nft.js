@@ -1695,6 +1695,13 @@ export async function activateVipPass(passType) {
         return;
       }
 
+      const hasSession = await ensureValidSupabaseSession(true);
+      if (!hasSession) {
+        triggerToast("Session expired. Please sign in or reconnect your wallet before burning your VIP Pass.", "error");
+        renderNftInventory();
+        return;
+      }
+
       const nftContract = new window.ethers.Contract(NFT_CONTRACT_ADDRESS, [
         "function burn(uint256 tokenId) external"
       ], activeSigner);
@@ -1752,6 +1759,7 @@ export async function activateVipPass(passType) {
       } else {
         // On-chain burn: verify cryptographically via verify-vip-burn Edge Function
         triggerToast("Verifying on-chain burn with Polygon...", "info");
+        try { await ensureValidSupabaseSession(false); } catch (_) {}
         const { data: verifyRes, error: verifyErr } = await client.functions.invoke('verify-vip-burn', {
           body: {
             txHash: burnTxHash,
@@ -1933,6 +1941,12 @@ export async function buyPolMysteryBox() {
     return;
   }
 
+  const hasSession = await ensureValidSupabaseSession(true);
+  if (!hasSession) {
+    triggerToast("Session expired. Please sign in or reconnect your wallet before opening a POL Crate.", "error");
+    return;
+  }
+
   try {
     triggerToast("Confirming 50 POL transaction in wallet...", "success");
 
@@ -1956,6 +1970,7 @@ export async function buyPolMysteryBox() {
       const activeUser = (appState.state.playerId || appState.state.walletAddress || appState.state.linkedWalletAddress || '').toLowerCase();
       triggerToast("Verifying on-chain 50 POL payment...", "info");
 
+      try { await ensureValidSupabaseSession(false); } catch (_) {}
       const { data, error } = await client.functions.invoke('open-pol-crate', {
         body: {
           txHash: tx.hash,
@@ -2089,48 +2104,35 @@ export async function buyOnsiteNft(nftId) {
   const client = supabase || window.supabaseClient;
   const activeUser = (appState.state.playerId || appState.state.walletAddress || appState.state.linkedWalletAddress || '').toLowerCase();
 
+  if (!client || !activeUser || !appState.isPlayerConnected()) {
+    triggerToast("Please sign in or connect your account to purchase NFTs!", "error");
+    if (typeof openModal === 'function') openModal('wallet');
+    return;
+  }
+
   try {
-    if (client && activeUser) {
-      const { data, error } = await executeAuthenticatedRpc('buy_onsite_nft', {
-        p_wallet: activeUser,
-        p_nft_id: nftId
-      });
+    const { data, error } = await executeAuthenticatedRpc('buy_onsite_nft', {
+      p_wallet: activeUser,
+      p_nft_id: nftId
+    });
 
-      if (!error && data && data.success) {
-        if (data.new_balance !== undefined) {
-          appState.state.balancePgt = Number(data.new_balance);
-        }
-        if (Array.isArray(data.crate_nfts)) {
-          appState.state.crateNfts = data.crate_nfts;
-        } else {
-          const crates = [...(appState.state.crateNfts || [])];
-          if (!crates.includes(nftId)) crates.push(nftId);
-          appState.state.crateNfts = crates;
-        }
-        appState.syncUI();
-        appState.saveToDB();
-
-        sfx.playPowerUp();
-        triggerToast(`🎉 ${nft.name} acquired! Quantum Relic spawn probability is now 2x!`, 'success');
-        appState.addActivity('You', `purchased ${nft.name}`, `-${cost.toLocaleString()} PGT`);
-        renderNftInventory();
-        renderNftMarketplace();
-        return;
-      } else if (error && error.message && !error.message.includes('function buy_onsite_nft') && !error.message.includes('does not exist')) {
-        triggerToast("Purchase failed: " + (data?.error || error.message), "error");
-        return;
-      }
+    if (error || !data || !data.success) {
+      triggerToast("Purchase failed: " + (data?.error || error?.message || "Purchase rejected by server"), "error");
+      return;
     }
 
-    // Client fallback if RPC is not yet registered in database
-    const newBal = Math.max(0, (appState.state.balancePgt || 0) - cost);
-    const crates = [...(appState.state.crateNfts || [])];
-    if (!crates.includes(nftId)) crates.push(nftId);
-
-    appState.update({
-      balancePgt: newBal,
-      crateNfts: crates
-    });
+    if (data.new_balance !== undefined) {
+      appState.state.balancePgt = Number(data.new_balance);
+    }
+    if (Array.isArray(data.crate_nfts)) {
+      appState.state.crateNfts = data.crate_nfts;
+    } else {
+      const crates = [...(appState.state.crateNfts || [])];
+      if (!crates.includes(nftId)) crates.push(nftId);
+      appState.state.crateNfts = crates;
+    }
+    appState.syncUI();
+    appState.saveToDB();
 
     sfx.playPowerUp();
     triggerToast(`🎉 ${nft.name} acquired! Quantum Relic spawn probability is now 2x!`, 'success');

@@ -4,7 +4,7 @@ import { getSecureNow } from './faucet.js';
 import { cyb53, CHECKSUM_SALT } from '../utils/crypto.js';
 import { appState } from '../core/state.js';
 import { triggerToast } from '../core/ui.js';
-import { executeAuthenticatedRpc } from '../core/auth-web3.js';
+import { executeAuthenticatedRpc, ensureValidSupabaseSession } from '../core/auth-web3.js';
 
 // --- Staking Yield Accumulation Cycle ---
 
@@ -891,8 +891,30 @@ export async function executePgtDeposit() {
       return;
     }
 
+    const expectedWallet = (appState.state.linkedWalletAddress || appState.state.walletAddress || '').trim().toLowerCase();
+    if (!/^0x[a-f0-9]{40}$/.test(expectedWallet) || expectedWallet.startsWith('0xpgt') || expectedWallet.startsWith('0xg')) {
+      triggerToast("Please link a real Web3 wallet to your account before depositing PGT.", "error");
+      if (typeof window.openModal === 'function') window.openModal('wallet');
+      return;
+    }
+
     if (!TOKEN_CONTRACT_ADDRESS || TOKEN_CONTRACT_ADDRESS.length !== 42) {
       triggerToast("On-chain PGT contract address is not configured.", "error");
+      return;
+    }
+
+    let signerAddr = '';
+    try {
+      signerAddr = (await activeSigner.getAddress()).toLowerCase();
+    } catch (addrErr) {
+      console.warn("[Deposit] Could not read active signer address:", addrErr);
+      triggerToast("Wallet session expired or locked. Please unlock MetaMask and reconnect to deposit.", "error");
+      if (typeof window.openModal === 'function') window.openModal('wallet');
+      return;
+    }
+
+    if (signerAddr !== expectedWallet) {
+      triggerToast(`Wrong MetaMask account active (${signerAddr.slice(0, 6)}...${signerAddr.slice(-4)}). Please switch to your linked wallet (${expectedWallet.slice(0, 6)}...${expectedWallet.slice(-4)}) to deposit.`, "error");
       return;
     }
 
@@ -900,13 +922,31 @@ export async function executePgtDeposit() {
       TOKEN_CONTRACT_ADDRESS,
       [
         "function transfer(address to, uint256 amount) public returns (bool)",
-        "function decimals() view returns (uint8)"
+        "function decimals() view returns (uint8)",
+        "function balanceOf(address owner) view returns (uint256)"
       ],
       activeSigner
     );
 
     const parseFn = ethers.parseUnits || (ethers.utils && ethers.utils.parseUnits);
     const parsedAmt = parseFn ? parseFn(amt.toString(), 18) : (amt * 1e18);
+
+    try {
+      const onChainBal = await pgtContract.balanceOf(expectedWallet);
+      if (BigInt(onChainBal) < BigInt(parsedAmt)) {
+        const humanBal = ethers.formatUnits ? Number(ethers.formatUnits(onChainBal, 18)).toFixed(2) : (Number(onChainBal) / 1e18).toFixed(2);
+        triggerToast(`Insufficient on-chain PGT in your wallet (${humanBal} PGT available, ${amt} PGT required).`, "error");
+        return;
+      }
+    } catch (balErr) {
+      console.warn("[Deposit] Could not pre-check PGT balanceOf:", balErr);
+    }
+
+    const hasSession = await ensureValidSupabaseSession(true);
+    if (!hasSession) {
+      triggerToast("Session expired. Please sign in or reconnect your wallet before depositing PGT.", "error");
+      return;
+    }
 
     const adminAddress = VAULT_RECEIVER_ADDRESS || "0x10B9993990c9EF8a212c9557cB02aD94da9a654d";
 
@@ -934,6 +974,7 @@ export async function executePgtDeposit() {
 
     if (supabase) {
       try {
+        try { await ensureValidSupabaseSession(false); } catch (_) {}
         const playerId = appState.getPlayerId() || appState.state.walletAddress || '';
         let { data: res, error } = await supabase.functions.invoke('deposit-pgt', {
           body: {
@@ -999,6 +1040,11 @@ export async function verifyDepositByTxHash(manualTxHash = null) {
     }
 
     triggerToast("🔍 Verifying on-chain transaction receipt on Polygon Bor...", "info");
+    const hasSession = await ensureValidSupabaseSession(true);
+    if (!hasSession) {
+      triggerToast("Session expired. Please sign in or reconnect your wallet to verify your deposit.", "error");
+      return;
+    }
     const { data: res, error } = await supabase.functions.invoke('deposit-pgt', {
       body: {
         txHash: hashInput,

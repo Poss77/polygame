@@ -8,7 +8,7 @@ import { triggerToast, closeModal } from '../core/ui.js';
 import { sfx } from '../core/audio.js';
 import { TOKEN_CONTRACT_ADDRESS, SUPABASE_URL, realSigner, setRealSigner, setWeb3Provider, supabase, TURNSTILE_SITE_KEY } from '../core/config.js';
 import { sendAdminAlert } from '../utils/discord.js';
-import { executeAuthenticatedRpc } from '../core/auth-web3.js';
+import { executeAuthenticatedRpc, ensureValidSupabaseSession } from '../core/auth-web3.js';
 
 // Synchronize Withdraw Modal UI with dynamic limits and weekly 5-tx quota
 export async function syncWithdrawModalUI() {
@@ -127,6 +127,7 @@ export async function syncWithdrawModalUI() {
           const isUsed = await checkContract.usedNonces(lastWithdrawal.nonce);
           if (!isUsed) {
             if (window.POLY_DEBUG) console.log(`[Withdraw] Found unconsumed withdrawal for nonce ${lastWithdrawal.nonce} (${lastWithdrawal.amount} PGT). Auto-refunding...`);
+            try { await ensureValidSupabaseSession(false); } catch (_) {}
             const { data: refData } = await supabase.functions.invoke('withdraw-pgt', {
               body: {
                 action: 'refund',
@@ -285,6 +286,7 @@ export async function executeWithdrawPGT() {
   let activeNonce = null;
   let withdrawAmount = 0;
   let activeSigner = realSigner;
+  let recipient = '';
 
   try {
     const amountInput = document.getElementById('withdraw-input-amount');
@@ -345,7 +347,7 @@ export async function executeWithdrawPGT() {
       return;
     }
 
-    const recipient = targetWallet.toLowerCase();
+    recipient = targetWallet.toLowerCase();
 
     if ((!activeSigner || !appState.state.walletConnected) && window.ethereum && window.ethers) {
       try {
@@ -531,6 +533,7 @@ export async function executeWithdrawPGT() {
         }
 
         if (!isClaimedOnChain) {
+          try { await ensureValidSupabaseSession(false); } catch (_) {}
           const { data: refundRes, error: refundErr } = await supabase.functions.invoke('withdraw-pgt', {
             body: {
               action: 'refund',
