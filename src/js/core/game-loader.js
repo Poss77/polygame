@@ -19,7 +19,7 @@ const GAME_SCRIPT_MAP = {
   q2048: { file: 'q2048.js', type: 'module' },
   tetris: { file: 'tetris.js', type: 'classic' },
   bubble: { file: 'bubble.js', type: 'classic' },
-  space: { file: 'space.js', type: 'classic' },
+  space: { file: 'space.js', type: 'module' },
   'wordle-words': { file: 'src/js/features/wordle-words.js', type: 'module' }
 };
 
