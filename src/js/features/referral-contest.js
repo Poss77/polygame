@@ -221,7 +221,10 @@ function updateShortcuts(board) {
   if (refMin) refMin.textContent = String(minPts);
   if (refMine) {
     const ms = board.my_standing;
-    if (ms) {
+    if (ms && ms.is_excluded_staff) {
+      refMine.textContent = 'Excluded (Admin/Founder)';
+      refMine.style.color = '#94a3b8';
+    } else if (ms) {
       const rTxt = ms.rank ? `Rank #${ms.rank}` : 'Unranked';
       refMine.textContent = `Your Score: ${ms.contest_points || 0} pts · ${rTxt}`;
       refMine.style.color = ms.qualifies_for_prize ? '#00ff88' : '#ffd700';
@@ -328,12 +331,15 @@ function renderMyStanding(contest, myStanding) {
     return;
   }
 
-  if (rankEl) rankEl.textContent = myStanding.is_disqualified ? 'DQ' : (myStanding.rank ? `#${myStanding.rank}` : 'Unranked');
+  if (rankEl) rankEl.textContent = myStanding.is_excluded_staff ? '--' : (myStanding.is_disqualified ? 'DQ' : (myStanding.rank ? `#${myStanding.rank}` : 'Unranked'));
   if (ptsEl) ptsEl.textContent = `${myStanding.contest_points || 0} pts`;
   if (recEl) recEl.textContent = String(myStanding.recruits_count || 0);
 
   if (qualEl) {
-    if (myStanding.is_disqualified) {
+    if (myStanding.is_excluded_staff) {
+      qualEl.textContent = 'Excluded (Admin/Founder)';
+      qualEl.style.color = '#94a3b8';
+    } else if (myStanding.is_disqualified) {
       qualEl.textContent = 'Disqualified';
       qualEl.style.color = '#ef4444';
     } else if (myStanding.qualifies_for_prize) {
