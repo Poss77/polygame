@@ -1,0 +1,190 @@
+      <!-- ==================== VIEW: MONTHLY REFERRAL CONTEST ==================== -->
+      <section class="view-panel" id="view-referral-contest">
+        <div class="contest-topbar">
+          <button type="button" class="btn-secondary contest-back-btn" onclick="switchTab('referrals')">
+            ← Back to Referrals
+          </button>
+          <div class="contest-subtabs">
+            <button type="button" class="btn-secondary active" id="btn-contest-tab-current" onclick="window.switchReferralContestSubtab('current')">
+              🏆 Current Contest
+            </button>
+            <button type="button" class="btn-secondary" id="btn-contest-tab-settlement" style="display: none;" onclick="window.switchReferralContestSubtab('settlement')">
+              ⏳ Settlement Week
+            </button>
+            <button type="button" class="btn-secondary" id="btn-contest-tab-winners" onclick="window.switchReferralContestSubtab('winners')">
+              📜 Past Winners
+            </button>
+          </div>
+          <button type="button" class="btn-secondary contest-refresh-btn" onclick="window.initReferralContestView(true)">
+            🔄 Refresh
+          </button>
+        </div>
+
+        <!-- Hero Banner -->
+        <div class="card contest-hero-card">
+          <div class="contest-hero-top">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.45rem;">
+                <span id="contest-phase-badge" class="contest-phase-badge phase-upcoming">⏳ Launching Soon</span>
+                <span id="contest-currency-badge" class="contest-meta-pill">USDC / POL on Polygon</span>
+                <span id="contest-min-pts-pill" class="contest-meta-pill accent">Min 3 pts to win</span>
+              </div>
+              <h2 id="contest-hero-title" class="contest-hero-title">January 2027 Referral Contest</h2>
+              <p id="contest-hero-sub" class="contest-hero-sub">
+                Invite real players with your personal link before the last Sunday of the month. Points are evaluated by referral level at payout time — 1 week after the contest ends.
+              </p>
+            </div>
+            <div class="contest-countdown-box">
+              <div id="contest-countdown-label" class="contest-countdown-label">Starts in</div>
+              <div id="contest-countdown-timer" class="contest-countdown-timer">--d --h --m --s</div>
+              <div id="contest-schedule-dates" class="contest-schedule-dates">Ends Last Sunday · Paid +7 days</div>
+            </div>
+          </div>
+
+          <!-- Dynamic Prize Podium -->
+          <div id="contest-podium-grid" class="contest-podium-grid">
+            <div class="contest-prize-card rank-1">
+              <span class="prize-medal">🥇 1st Place</span>
+              <strong class="prize-amount">$10</strong>
+              <span class="prize-unit">USDC / POL</span>
+            </div>
+            <div class="contest-prize-card rank-2">
+              <span class="prize-medal">🥈 2nd Place</span>
+              <strong class="prize-amount">$5</strong>
+              <span class="prize-unit">USDC / POL</span>
+            </div>
+            <div class="contest-prize-card rank-3">
+              <span class="prize-medal">🥉 3rd Place</span>
+              <strong class="prize-amount">$2</strong>
+              <span class="prize-unit">USDC / POL</span>
+            </div>
+          </div>
+
+          <!-- Rules & Points Per Level Legend -->
+          <div class="contest-rules-strip">
+            <div class="contest-rules-line">
+              <span><strong>Rules:</strong> Organic direct (Tier 1) invites only (Referral Shop purchases excluded). Ends on the <strong>last Sunday of the month</strong> (UTC). Payout is sent <strong>1 week after the end</strong> so new recruits have 7 extra days to level up. Minimum <strong id="contest-min-points-inline">3 pts</strong> required to qualify for a prize.</span>
+            </div>
+            <div id="contest-level-legend" class="contest-level-legend">
+              <span class="contest-lvl-chip lvl-0">⚪ Dormant (L0): <strong>1 pt</strong></span>
+              <span class="contest-lvl-chip lvl-1">🥉 L1 Scout: <strong>2 pts</strong></span>
+              <span class="contest-lvl-chip lvl-2">🥈 L2 Contender: <strong>3 pts</strong></span>
+              <span class="contest-lvl-chip lvl-3">🥇 L3 Veteran: <strong>4 pts</strong></span>
+              <span class="contest-lvl-chip lvl-4">💎 L4 Elite: <strong>5 pts</strong></span>
+              <span class="contest-lvl-chip lvl-5">👑 L5 Apex: <strong>6 pts</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Current / Settlement Panel -->
+        <div id="contest-active-panel">
+          <!-- Your Contest Standing Card -->
+          <div class="card contest-standing-card">
+            <div class="contest-standing-head">
+              <div>
+                <h3 class="card-title" style="margin: 0 0 0.2rem 0; color: var(--color-accent);">👤 Your Contest Standing</h3>
+                <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">
+                  Help your new recruits play daily — each referral level adds extra points before payout day!
+                </p>
+              </div>
+              <div id="contest-wallet-status" class="contest-wallet-status">
+                <button type="button" class="btn-secondary" style="font-size: 0.78rem; padding: 0.35rem 0.75rem;" onclick="openModal('wallet')">Sign In to Track</button>
+              </div>
+            </div>
+
+            <div class="contest-kpis">
+              <div class="contest-kpi">
+                <span class="contest-kpi-label">Your Rank</span>
+                <strong class="contest-kpi-val" id="contest-my-rank">--</strong>
+              </div>
+              <div class="contest-kpi">
+                <span class="contest-kpi-label">Contest Points</span>
+                <strong class="contest-kpi-val" id="contest-my-points" style="color: var(--color-accent);">0 pts</strong>
+              </div>
+              <div class="contest-kpi">
+                <span class="contest-kpi-label">Organic Recruits</span>
+                <strong class="contest-kpi-val" id="contest-my-recruits">0</strong>
+              </div>
+              <div class="contest-kpi">
+                <span class="contest-kpi-label">Prize Status</span>
+                <strong class="contest-kpi-val" id="contest-my-qual" style="font-size: 0.92rem;">Need 3 pts</strong>
+              </div>
+            </div>
+
+            <div class="contest-invite-bar">
+              <input type="text" id="contest-invite-link" readonly value="https://polygongaming.io/" aria-label="Your referral contest invite link">
+              <button type="button" class="btn-primary" onclick="window.copyContestInviteLink()">🔗 Copy Invite Link</button>
+              <button type="button" class="btn-secondary" onclick="window.shareContestOnX()">𝕏 Share</button>
+            </div>
+
+            <details id="contest-my-recruits-details" class="contest-recruits-details">
+              <summary>📋 My Contest Recruits (<span id="contest-my-recruits-count-label">0</span>) — Live level &amp; points preview</summary>
+              <div id="contest-my-recruits-list" class="contest-my-recruits-list">
+                <div style="color: var(--text-dim); font-size: 0.82rem; padding: 0.6rem 0;">Sign in and share your invite link to see your contest recruits here.</div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Rankings Table -->
+          <div class="card contest-board-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+              <div>
+                <h3 class="card-title" style="margin: 0 0 0.15rem 0;">🏆 Live Contest Rankings</h3>
+                <p id="contest-board-subtitle" style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">
+                  Top 50 referrers ranked by live referral-level points. Final snapshot is taken at payout time.
+                </p>
+              </div>
+              <span id="contest-pool-total-badge" class="contest-pool-pill">Total Pool: $17 USD</span>
+            </div>
+
+            <div class="contest-table-wrap">
+              <table class="contest-rankings-table">
+                <thead>
+                  <tr>
+                    <th style="width: 68px;">Rank</th>
+                    <th>Player</th>
+                    <th style="width: 90px; text-align: center;">Recruits</th>
+                    <th>Level Breakdown (L0–L5)</th>
+                    <th style="width: 95px; text-align: right;">Points</th>
+                    <th style="width: 145px; text-align: right;">Prize / Status</th>
+                  </tr>
+                </thead>
+                <tbody id="contest-rankings-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading contest rankings...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Past Winners Archive Panel -->
+        <div id="contest-past-winners-panel" style="display: none;">
+          <div class="card contest-board-card">
+            <h3 class="card-title" style="margin: 0 0 0.25rem 0; color: var(--gold);">📜 Past Monthly Contest Winners</h3>
+            <p style="margin: 0 0 1rem 0; font-size: 0.82rem; color: var(--text-muted);">
+              Verified on-chain USDC / POL payouts with PolygonScan transaction links.
+            </p>
+            <div class="contest-table-wrap">
+              <table class="contest-rankings-table">
+                <thead>
+                  <tr>
+                    <th>Contest</th>
+                    <th style="width: 68px;">Rank</th>
+                    <th>Winner</th>
+                    <th style="width: 90px; text-align: right;">Points</th>
+                    <th style="width: 120px; text-align: right;">Prize</th>
+                    <th style="width: 140px; text-align: right;">Tx Proof</th>
+                  </tr>
+                </thead>
+                <tbody id="contest-past-winners-tbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">No completed contests yet — be the first winner!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>

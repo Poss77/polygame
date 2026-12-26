@@ -2,6 +2,26 @@
       <section class="view-panel" id="view-referrals">
         <div class="referral-grid">
 
+          <!-- Monthly Referral Contest Shortcut Card -->
+          <div id="referrals-contest-shortcut-card" class="contest-shortcut-banner" style="grid-column: 1 / -1;">
+            <div class="contest-shortcut-main">
+              <div class="contest-shortcut-badges">
+                <span class="contest-meta-pill gold">🏆 Monthly Contest</span>
+                <span id="ref-contest-phase-pill" class="contest-phase-badge phase-upcoming">⏳ Launching Soon</span>
+                <span id="ref-contest-my-badge" class="contest-meta-pill" style="color: var(--text-muted);">Invite friends to score 3+ pts!</span>
+              </div>
+              <div class="contest-shortcut-headline">
+                <strong id="ref-contest-title">January 2027 Referral Contest</strong> — Prizes: <strong id="ref-contest-prizes-label" style="color: var(--gold);">$10 · $5 · $2</strong> (USDC / POL)
+              </div>
+              <div class="contest-shortcut-sub">
+                Ends last Sunday of the month · Paid 1 week later · 1 pt Dormant → 6 pts L5 at payout · Min <span id="ref-contest-min-pts">3</span> pts · <span id="ref-contest-countdown" style="color: var(--color-accent); font-weight: 700;">Loading schedule...</span>
+              </div>
+            </div>
+            <div class="contest-shortcut-actions">
+              <button type="button" class="btn-primary" onclick="switchTab('referral-contest')">🏆 Open Contest Rankings →</button>
+            </div>
+          </div>
+
           <!-- Main link details -->
           <div class="card ref-link-card">
             <h3 class="card-title">Affiliate & Referral Network</h3>

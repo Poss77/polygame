@@ -27,6 +27,7 @@ import './features/mines.js';
 import './features/withdraw.js';
 import './features/referrals.js';
 import './features/referral-shop.js';
+import './features/referral-contest.js';
 import './features/relics.js';
 import './features/hangar.js';
 import './utils/confetti.js';
@@ -85,12 +86,13 @@ export function switchTab(tabId, subcategory = null) {
   document.body.classList.remove('game-fullscreen-open');
   const sidebarEl = document.querySelector('.sidebar');
   if (sidebarEl) sidebarEl.style.display = '';
-  const VALID_TABS = ['dashboard', 'faucet', 'games', 'arcade', 'space', 'nft', 'vault', 'staking', 'referrals', 'buy-referrals', 'referral-shop', 'profile', 'holders', 'links', 'contact', 'admin', 'daily', 'daily-games', 'puzzles', 'bet', 'betting'];
+  const VALID_TABS = ['dashboard', 'faucet', 'games', 'arcade', 'space', 'nft', 'vault', 'staking', 'referrals', 'buy-referrals', 'referral-shop', 'referral-contest', 'contest', 'profile', 'holders', 'links', 'contact', 'admin', 'daily', 'daily-games', 'puzzles', 'bet', 'betting'];
 
   let cleanTab = (typeof tabId === 'string' ? tabId.replace(/^#/, '').toLowerCase().trim() : '');
   if (cleanTab === 'vault') cleanTab = 'staking';
   if (cleanTab === 'arcade') cleanTab = 'games';
   if (cleanTab === 'referral-shop') cleanTab = 'buy-referrals';
+  if (cleanTab === 'contest') cleanTab = 'referral-contest';
   if (cleanTab === 'daily' || cleanTab === 'daily-games' || cleanTab === 'puzzles') {
     cleanTab = 'games';
     if (!subcategory) subcategory = 'daily';
@@ -169,7 +171,12 @@ export function switchTab(tabId, subcategory = null) {
     targetLink = document.querySelector('.nav-link[data-tab="dashboard"]');
   }
 
-  if (targetLink) targetLink.classList.add('active');
+  if (targetLink) {
+    targetLink.classList.add('active');
+  } else if (tabId === 'referral-contest' || tabId === 'buy-referrals') {
+    const refNav = document.querySelector('.nav-link[data-tab="referrals"]');
+    if (refNav) refNav.classList.add('active');
+  }
   if (targetPanel) {
     targetPanel.classList.add('active');
     if (tabId === 'admin' && isAdmin) {
@@ -181,7 +188,7 @@ export function switchTab(tabId, subcategory = null) {
   const viewTitle = document.getElementById('view-title');
   if (viewTitle) {
     const desktopLabelEl = targetLink ? targetLink.querySelector('.nav-label-desktop') : null;
-    viewTitle.innerText = desktopLabelEl ? desktopLabelEl.textContent.trim() : (targetLink ? targetLink.innerText.trim() : (tabId === 'holders' ? 'Top Token Holders' : (tabId === 'contact' ? 'Contact & Support' : (tabId === 'faq' ? 'FAQ' : (tabId === 'links' ? 'Links' : (tabId === 'buy-referrals' ? 'Referral Marketplace' : 'Home'))))));
+    viewTitle.innerText = desktopLabelEl ? desktopLabelEl.textContent.trim() : (targetLink ? targetLink.innerText.trim() : (tabId === 'holders' ? 'Top Token Holders' : (tabId === 'contact' ? 'Contact & Support' : (tabId === 'faq' ? 'FAQ' : (tabId === 'links' ? 'Links' : (tabId === 'buy-referrals' ? 'Referral Marketplace' : (tabId === 'referral-contest' ? 'Monthly Referral Contest' : 'Home')))))));
   }
 
   // Update document title & meta description dynamically for SEO
@@ -213,6 +220,10 @@ export function switchTab(tabId, subcategory = null) {
     'buy-referrals': {
       title: "Referral Adoption Marketplace | Expand Downline - Polygon Gaming",
       desc: "Adopt active unreferred players sorted by weekly activity tiers to expand your 4-tier affiliate network and earn passive lifetime commissions."
+    },
+    'referral-contest': {
+      title: "Monthly Referral Contest | Win USDC & POL Prizes - Polygon Gaming",
+      desc: "Compete in Polygon Gaming's Monthly Referral Contest. Invite organic players, earn 1–6 points per referral level at payout, and win USDC or POL rewards."
     },
     referrals: {
       title: "4-Tier Referral Program | Earn Downline PGT Commissions - Polygon Gaming",
@@ -309,6 +320,7 @@ export function switchTab(tabId, subcategory = null) {
     if (typeof renderDailyQuestsUI === 'function') renderDailyQuestsUI();
     if (typeof loadSitewideStats === 'function') loadSitewideStats();
     if (typeof window.renderDashboardSpotlight === 'function') window.renderDashboardSpotlight();
+    if (typeof window.refreshReferralContestShortcuts === 'function') window.refreshReferralContestShortcuts();
   }
   if (tabId === 'games') {
     if (subcategory && typeof window.switchGameCategory === 'function') {
@@ -323,11 +335,15 @@ export function switchTab(tabId, subcategory = null) {
   if (tabId === 'buy-referrals') {
     if (typeof window.initReferralShop === 'function') window.initReferralShop();
   }
+  if (tabId === 'referral-contest') {
+    if (typeof window.initReferralContestView === 'function') window.initReferralContestView();
+  }
   if (tabId === 'referrals') {
     if (typeof window.loadTopReferrersLeaderboard === 'function') window.loadTopReferrersLeaderboard();
     if (typeof window.updateReferralUiStats === 'function') window.updateReferralUiStats();
     if (typeof window.loadMyDownlineNetwork === 'function') window.loadMyDownlineNetwork();
     if (window.syncReferralData) window.syncReferralData();
+    if (typeof window.refreshReferralContestShortcuts === 'function') window.refreshReferralContestShortcuts();
   }
   if (tabId === 'profile') {
     if (typeof window.syncAmbassadorProfileBadge === 'function') window.syncAmbassadorProfileBadge();
