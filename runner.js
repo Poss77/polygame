@@ -673,52 +673,20 @@ class CyberRunnerGame {
 
   addFloatingText(text, x, y, color = '#ffd700', scale = 1.0) {
     if (!this.floatingTexts) this.floatingTexts = [];
-    const fontSize = Math.round(18 * scale);
-    let textWidth = text.length * fontSize * 0.6;
-    if (this.ctx) {
-      this.ctx.save();
-      this.ctx.font = `800 ${fontSize}px "Outfit", "Segoe UI", sans-serif`;
-      textWidth = this.ctx.measureText(text).width;
-      this.ctx.restore();
-    }
-
-    const halfW = textWidth / 2 + 10;
-    const clampedX = Math.max(halfW, Math.min(this.renderWidth - halfW, x));
-    let clampedY = Math.max(48, Math.min(this.renderHeight - 24, y));
-
-    for (let iter = 0; iter < 8; iter++) {
-      let collided = null;
-      for (let i = 0; i < this.floatingTexts.length; i++) {
-        const ft = this.floatingTexts[i];
-        const minDX = ((ft.width || 50) + textWidth) * 0.5 + 8;
-        const minDY = Math.max(ft.fontSize || 18, fontSize) + 6;
-        if (Math.abs(ft.x - clampedX) < minDX && Math.abs(ft.y - clampedY) < minDY) {
-          collided = ft;
-          break;
-        }
-      }
-      if (!collided) break;
-      const step = Math.max(collided.fontSize || 18, fontSize) + 7;
-      if (clampedY - step >= 48) {
-        clampedY -= step;
-      } else {
-        clampedY += step;
-      }
-      clampedY = Math.max(42, Math.min(this.renderHeight - 20, clampedY));
-    }
+    const fontSize = scale > 1.05 ? 12 : 11;
 
     this.floatingTexts.push({
       text,
-      x: clampedX,
-      y: clampedY,
-      vy: -48,
       color,
       scale,
       fontSize,
-      width: textWidth,
-      life: 1.1,
-      maxLife: 1.1
+      life: 0.95,
+      maxLife: 0.95,
+      y: null
     });
+    if (this.floatingTexts.length > 3) {
+      this.floatingTexts.shift();
+    }
   }
 
   stop() {
@@ -816,18 +784,17 @@ class CyberRunnerGame {
       }
     }
 
-    // Floating Text FX Update
+    // Floating Text FX Update (compact top-right feed)
+    if (!this.floatingTexts) this.floatingTexts = [];
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
-      ft.y += ft.vy * dt;
-      ft.vy *= 0.96;
       ft.life -= dt;
       if (ft.life <= 0) {
         this.floatingTexts.splice(i, 1);
       }
     }
 
-    // Stacked Top Notification Banners Update (non-overlapping vertical slots)
+    // Stacked Top-Right Notification Banners Update (non-overlapping vertical slots)
     if (!this.notifications) this.notifications = [];
     for (let i = this.notifications.length - 1; i >= 0; i--) {
       const n = this.notifications[i];
@@ -836,9 +803,18 @@ class CyberRunnerGame {
     }
     for (let idx = 0; idx < this.notifications.length; idx++) {
       const n = this.notifications[idx];
-      const targetY = 24 + idx * 31;
-      if (n.y === null) n.y = targetY - 8;
-      n.y += (targetY - n.y) * Math.min(1, 16 * dt);
+      const targetY = 22 + idx * 25;
+      if (n.y === null) n.y = targetY - 6;
+      n.y += (targetY - n.y) * Math.min(1, 18 * dt);
+    }
+
+    const notifCount = this.notifications.length;
+    const ftBaseY = notifCount > 0 ? (22 + notifCount * 25 + 2) : 20;
+    for (let idx = 0; idx < this.floatingTexts.length; idx++) {
+      const ft = this.floatingTexts[idx];
+      const targetY = ftBaseY + idx * 18;
+      if (ft.y === null || ft.y === undefined) ft.y = targetY - 6;
+      ft.y += (targetY - ft.y) * Math.min(1, 18 * dt);
     }
 
     // Cyber-Ghost Afterimage Update & Overdrive Spawning
@@ -3183,21 +3159,26 @@ class CyberRunnerGame {
 
   renderFloatingTexts(ctx) {
     if (!this.floatingTexts || this.floatingTexts.length === 0) return;
+    const rightX = this.renderWidth - 14;
+    const notifCount = this.notifications ? this.notifications.length : 0;
+    const fallbackBaseY = notifCount > 0 ? (22 + notifCount * 25 + 2) : 20;
     ctx.save();
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     for (let i = 0; i < this.floatingTexts.length; i++) {
       const ft = this.floatingTexts[i];
-      const alpha = Math.max(0, Math.min(1, ft.life / (ft.maxLife * 0.45)));
+      const elapsed = ft.maxLife - ft.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 0.08, ft.life / 0.32));
       if (alpha <= 0) continue;
+      const fy = (ft.y !== null && ft.y !== undefined) ? ft.y : (fallbackBaseY + i * 18);
       ctx.globalAlpha = alpha;
-      ctx.font = `800 ${ft.fontSize || Math.round(18 * ft.scale)}px "Outfit", "Segoe UI", sans-serif`;
-      ctx.lineWidth = 4;
+      ctx.font = `800 ${ft.fontSize || 11}px "Outfit", "Segoe UI", sans-serif`;
+      ctx.lineWidth = 2.8;
       ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
-      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.strokeText(ft.text, rightX, fy);
       ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.fillText(ft.text, rightX, fy);
     }
     ctx.restore();
   }
@@ -3205,34 +3186,35 @@ class CyberRunnerGame {
   renderNotifications(ctx) {
     if (!this.notifications || this.notifications.length === 0) return;
     const w = this.renderWidth;
+    const rightX = w - 14;
     ctx.save();
-    ctx.font = '800 15px "Outfit", "Segoe UI", sans-serif';
+    ctx.font = '800 11px "Outfit", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < this.notifications.length; i++) {
       const n = this.notifications[i];
       const elapsed = n.maxLife - n.life;
-      const alpha = Math.max(0, Math.min(1, elapsed / 0.12, n.life / 0.35));
+      const alpha = Math.max(0, Math.min(1, elapsed / 0.1, n.life / 0.32));
       if (alpha <= 0) continue;
       const tw = ctx.measureText(n.text).width;
-      const pillW = Math.min(w - 24, tw + 26);
-      const pillH = 26;
-      const px = (w - pillW) / 2;
-      const cy = n.y !== null ? n.y : (24 + i * 31);
+      const pillW = Math.min(w * 0.45, tw + 18);
+      const pillH = 21;
+      const px = rightX - pillW;
+      const cy = n.y !== null ? n.y : (22 + i * 25);
       const py = cy - pillH / 2;
 
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       this.drawRoundRect(ctx, px, py, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.78)';
       ctx.fill();
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.2;
       ctx.strokeStyle = n.color;
       ctx.stroke();
 
       ctx.fillStyle = n.color;
-      ctx.fillText(n.text, w / 2, cy + 0.5);
+      ctx.fillText(n.text, px + pillW / 2, cy + 0.5);
       ctx.restore();
     }
     ctx.restore();
