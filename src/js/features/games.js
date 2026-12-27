@@ -781,6 +781,9 @@ export async function loadTopWeeklyArcadePlayers(forceRefresh = false) {
   const container = document.getElementById('weekly-champions-podium');
   if (!container) return;
 
+  const gamesView = document.getElementById('view-games');
+  if (!forceRefresh && gamesView && !gamesView.classList.contains('active')) return;
+
   const now = Date.now();
   if (!forceRefresh && cachedGrandPrixTop3 && (now - lastGrandPrixFetchTime < GRAND_PRIX_CACHE_TTL_MS)) {
     renderGrandPrixPodium(cachedGrandPrixTop3, container);
@@ -813,24 +816,32 @@ export async function loadTopWeeklyArcadePlayers(forceRefresh = false) {
   inFlightGrandPrixPromise = (async () => {
     const POINTS_LOOKUP = GRAND_PRIX_POINTS_LOOKUP; // 1st: 5pts, 2nd: 4pts, 3rd: 3pts, 4th: 2pts, 5th-10th: 1pt
 
-    // Fetch top 10 for all eligible games concurrently
-    const gameResults = await Promise.all(eligibleGames.map(async (g) => {
+    // Fetch all eligible games in 1 single batched users query (cuts 10 HTTP/log calls down to 1)
+    const scoreCols = Array.from(new Set(eligibleGames.map(g => g.scoreField)));
+    let allRows = [];
+    if (scoreCols.length > 0) {
       try {
+        const orClause = scoreCols.map(c => `${c}.gt.0`).join(',');
         const { data, error } = await client.from('users')
-          .select(`player_id, linked_wallet_address, ${g.scoreField}, username`)
-          .gt(g.scoreField, 0)
-          .order(g.scoreField, { ascending: false })
-          .limit(10);
+          .select(`player_id, linked_wallet_address, username, is_banned, ${scoreCols.join(', ')}`)
+          .or(orClause)
+          .limit(500);
         if (error) {
-          console.warn(`[loadTopWeeklyArcadePlayers] Query error for ${g.key}:`, error);
-          return { game: g, rows: [] };
+          console.warn('[loadTopWeeklyArcadePlayers] Batched query error:', error);
+        } else if (Array.isArray(data)) {
+          allRows = data.filter(r => !r.is_banned);
         }
-        return { game: g, rows: data || [] };
       } catch (err) {
-        console.warn(`[loadTopWeeklyArcadePlayers] Fetch failed for ${g.key}:`, err);
-        return { game: g, rows: [] };
+        console.warn('[loadTopWeeklyArcadePlayers] Batched fetch failed:', err);
       }
-    }));
+    }
+    const gameResults = eligibleGames.map((g) => {
+      const rows = allRows
+        .filter(r => Number(r[g.scoreField] || 0) > 0)
+        .sort((a, b) => Number(b[g.scoreField] || 0) - Number(a[g.scoreField] || 0))
+        .slice(0, 10);
+      return { game: g, rows };
+    });
 
     // Aggregate points by unique player
     const playerScores = {};
@@ -1036,34 +1047,46 @@ export async function openMyWeeklyStandingModal(forceRefresh = false) {
     if (!forceRefresh && cachedStandingGameResults && (now - lastStandingFetchTime < STANDING_CACHE_TTL_MS)) {
       gameResults = cachedStandingGameResults;
     } else {
-      const [poolsRes, perGameResults] = await Promise.all([
+      const scoreCols = Array.from(new Set(eligibleGames.map(g => g.scoreField)));
+      const orClause = scoreCols.map(c => `${c}.gt.0`).join(',');
+      const [poolsRes, allUsersRes, wtResults] = await Promise.all([
         Promise.resolve(
           client.from('arcade_weekly_total_pools').select('game_key, pool_pgt')
         ).catch(() => ({ data: [], error: null })),
+        scoreCols.length > 0
+          ? Promise.resolve(
+              client.from('users')
+                .select(`player_id, linked_wallet_address, username, is_banned, ${scoreCols.join(', ')}`)
+                .or(orClause)
+                .limit(500)
+            ).catch(() => ({ data: [], error: null }))
+          : Promise.resolve({ data: [], error: null }),
         Promise.all(eligibleGames.map(async (g) => {
           try {
-            const [hsRes, wtRes] = await Promise.all([
-              client.from('users')
-                .select(`player_id, linked_wallet_address, ${g.scoreField}, username`)
-                .gt(g.scoreField, 0)
-                .order(g.scoreField, { ascending: false })
-                .limit(100),
-              Promise.resolve(
-                client.rpc('get_arcade_weekly_points_leaderboard', {
-                  p_game_key: g.key,
-                  p_limit: 100
-                })
-              ).catch(() => ({ data: [], error: null }))
-            ]);
-            const rows = (hsRes && !hsRes.error && hsRes.data) ? hsRes.data : [];
-            const wtRows = (wtRes && !wtRes.error && wtRes.data) ? wtRes.data.filter(u => !u.is_banned) : [];
-            return { game: g, rows, wtRows };
+            const wtRes = await Promise.resolve(
+              client.rpc('get_arcade_weekly_points_leaderboard', {
+                p_game_key: g.key,
+                p_limit: 100
+              })
+            ).catch(() => ({ data: [], error: null }));
+            return (wtRes && !wtRes.error && wtRes.data) ? wtRes.data.filter(u => !u.is_banned) : [];
           } catch (err) {
-            console.warn(`[openMyWeeklyStandingModal] Fetch failed for ${g.key}:`, err);
-            return { game: g, rows: [], wtRows: [] };
+            console.warn(`[openMyWeeklyStandingModal] Weekly total fetch failed for ${g.key}:`, err);
+            return [];
           }
         }))
       ]);
+      const allStandingUsers = (allUsersRes && !allUsersRes.error && Array.isArray(allUsersRes.data))
+        ? allUsersRes.data.filter(u => !u.is_banned)
+        : [];
+      const perGameResults = eligibleGames.map((g, idx) => ({
+        game: g,
+        rows: allStandingUsers
+          .filter(u => Number(u[g.scoreField] || 0) > 0)
+          .sort((a, b) => Number(b[g.scoreField] || 0) - Number(a[g.scoreField] || 0))
+          .slice(0, 100),
+        wtRows: wtResults[idx] || []
+      }));
       const wtPoolMap = {};
       ((poolsRes && !poolsRes.error && poolsRes.data) || []).forEach(r => {
         if (r && r.game_key) wtPoolMap[r.game_key] = Number(r.pool_pgt || 0);

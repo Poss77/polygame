@@ -561,11 +561,17 @@ export function syncProfileView() {
 }
 
 let _profileWeeklyHistoryCache = { key: null, ts: 0, html: '', totalText: '' };
+let _profileWeeklyHistoryPromise = null;
 
 export async function loadProfileWeeklyPayoutHistory(forceRefresh = false) {
   const listEl = document.getElementById('profile-weekly-payout-list');
   const totalEl = document.getElementById('profile-weekly-payout-total');
   if (!listEl) return;
+
+  const profileView = document.getElementById('view-profile');
+  if (!forceRefresh && profileView && !profileView.classList.contains('active')) {
+    return;
+  }
 
   const isConnected = !!(appState && typeof appState.isPlayerConnected === 'function' && appState.isPlayerConnected());
   if (!isConnected) {
@@ -578,7 +584,7 @@ export async function loadProfileWeeklyPayoutHistory(forceRefresh = false) {
   const linked = ((appState.state && appState.state.linkedWalletAddress) || '').toLowerCase();
   const cacheKey = `${pid}|${linked}`;
   const now = Date.now();
-  if (!forceRefresh && _profileWeeklyHistoryCache.key === cacheKey && (now - _profileWeeklyHistoryCache.ts < 60000)) {
+  if (!forceRefresh && _profileWeeklyHistoryCache.key === cacheKey && (now - _profileWeeklyHistoryCache.ts < 900000)) {
     if (totalEl && _profileWeeklyHistoryCache.totalText) totalEl.textContent = _profileWeeklyHistoryCache.totalText;
     if (_profileWeeklyHistoryCache.html) listEl.innerHTML = _profileWeeklyHistoryCache.html;
     return;
@@ -589,6 +595,11 @@ export async function loadProfileWeeklyPayoutHistory(forceRefresh = false) {
     return;
   }
 
+  if (!forceRefresh && _profileWeeklyHistoryPromise) {
+    return _profileWeeklyHistoryPromise;
+  }
+
+  _profileWeeklyHistoryPromise = (async () => {
   try {
     let query = supabase
       .from('weekly_leaderboard_history')
@@ -684,7 +695,12 @@ export async function loadProfileWeeklyPayoutHistory(forceRefresh = false) {
   } catch (err) {
     console.warn('[loadProfileWeeklyPayoutHistory] Error:', err);
     listEl.innerHTML = '<div style="text-align:center; padding:0.75rem; color:var(--color-danger);">Unable to load weekly payout history right now.</div>';
+  } finally {
+    _profileWeeklyHistoryPromise = null;
   }
+  })();
+
+  return _profileWeeklyHistoryPromise;
 }
 
 // Profile Save button listener

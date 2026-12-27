@@ -320,6 +320,9 @@ export class PolyState {
     if (typeof window !== 'undefined' && typeof window.isAnyArcadeGamePlaying === 'function' && window.isAnyArcadeGamePlaying()) {
       return;
     }
+    if (!forceImmediate && typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
     
     if (this._dbSaveTimer) {
       clearTimeout(this._dbSaveTimer);
@@ -338,6 +341,9 @@ export class PolyState {
   async _executeSaveToDB(forceImmediate = false) {
     if (!this.isPlayerConnected() || !supabase || this.isSyncingWithDB) return;
     if (typeof window !== 'undefined' && typeof window.isAnyArcadeGamePlaying === 'function' && window.isAnyArcadeGamePlaying()) {
+      return;
+    }
+    if (!forceImmediate && typeof document !== 'undefined' && document.hidden) {
       return;
     }
 
@@ -468,7 +474,7 @@ export class PolyState {
       // If payload is identical to last saved state and heartbeat interval has not elapsed, skip network request.
       const now = Date.now();
       const payloadSignature = JSON.stringify(dbPayload);
-      const isHeartbeatDue = !this._lastSavedTimestamp || (now - this._lastSavedTimestamp > 10 * 60 * 1000);
+      const isHeartbeatDue = !this._lastSavedTimestamp || (now - this._lastSavedTimestamp > 30 * 60 * 1000);
       if (!forceImmediate && this._lastSavedPayloadSignature === payloadSignature && !isHeartbeatDue) {
         return; // Zero delta; redundant network PATCH skipped
       }
