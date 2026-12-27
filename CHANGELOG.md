@@ -5,6 +5,10 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Colosseum Prime — Up to 5 Active Open Duels (`v1.6.168`)**:
+  - Raised the active 24h Open Arena duel limit per player from `1` to **`5`** ([`supabase/update_open_duel_limit_5.sql`](supabase/update_open_duel_limit_5.sql), [`supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql`](supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql)).
+  - Updated Colosseum Prime modal ([`src/js/features/polyspace/galaxy-stations.js`](src/js/features/polyspace/galaxy-stations.js), [`src/js/features/polyspace/galaxy-data.js`](src/js/features/polyspace/galaxy-data.js)) to display live `Active Open Duels: N / 5` counter and keep the **Post 24h Open Duel** button available until all 5 slots are filled.
+
 - **PolySpace Colosseum Prime — 24h Open Duel Arena & Equalized Duels (`v1.6.167`)**:
   - **New Galaxy Planet: Colosseum Prime (`-1220, 1020`)** ([`src/js/features/polyspace/galaxy-stations.js`](src/js/features/polyspace/galaxy-stations.js), [`src/js/features/polyspace/galaxy-assets.js`](src/js/features/polyspace/galaxy-assets.js)): Dedicated Open Duel Arena planet with HUD shortcut (`Arena` badge showing live open count), minimap marker, Coordinate Bookmarks preset, **Open Board (24h)**, **My History (last 15 replays)**, and **Arena Feed (last 10 public replays with spectator mode)**.
   - **Equalized Combat Stats for ALL Duels** ([`supabase/add_polyspace_open_arena_duels.sql`](supabase/add_polyspace_open_arena_duels.sql), [`supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql`](supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql)): 60s direct duels, 24h Open Arena duels, and Sparring Bot all use equal **`1,000 HP` / `340 Base ATK` (`70%` block = `102`)** so pure strategy wins.

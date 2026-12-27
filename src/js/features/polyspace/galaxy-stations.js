@@ -2150,7 +2150,8 @@ class GalaxyStationsMixin {
       this.arenaFeed = Array.isArray(data.arena_feed) ? data.arena_feed : [];
       this.duelHistory = Array.isArray(data.my_history) ? data.my_history : [];
       this.openDuelCount = this.openDuels.length;
-      this.myOpenDuel = this.openDuels.find(d => d.is_mine) || null;
+      this.myOpenDuels = this.openDuels.filter(d => d.is_mine);
+      this.myOpenDuel = this.myOpenDuels[0] || null;
       if (data.my_stats) {
         this.duelWins = Number(data.my_stats.wins || 0);
         this.duelLosses = Number(data.my_stats.losses || 0);
@@ -2180,26 +2181,18 @@ class GalaxyStationsMixin {
     const feedList = Array.isArray(this.arenaFeed) ? this.arenaFeed : [];
     const tab = this._duelArenaTab || 'open';
 
-    const myOpen = this.myOpenDuel || openList.find(x => x.is_mine) || null;
-    const postBarHtml = myOpen
-      ? `
-        <div style="background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.45); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:11px;">
-          <div>
-            <div style="font-size:0.74rem; font-weight:900; color:#7dd3fc;">⏳ YOUR ACTIVE 24H OPEN DUEL</div>
-            <div style="font-size:0.72rem; color:#e2e8f0; margin-top:2px;">Wager: <strong style="color:#fde047;">${Number(myOpen.wager_pgt || 0)} PGT</strong> • Expires in <strong style="color:#00ff88;">${this._formatDuelRemaining(myOpen.expires_at)}</strong></div>
-          </div>
-          <button type="button" onclick="window.PolySpaceGalaxy.instance.cancelOpenDuel('${this._escapeHtml(myOpen.id)}')" style="background:rgba(255,0,85,0.22); border:1px solid #ff0055; color:#ff94b4; border-radius:8px; padding:6px 12px; font-size:0.74rem; font-weight:800; cursor:pointer;">❌ Cancel &amp; Refund</button>
+    const myOpenList = openList.filter(x => x.is_mine);
+    const myOpenCnt = myOpenList.length > 0 ? myOpenList.length : (Array.isArray(this.myOpenDuels) ? this.myOpenDuels.length : 0);
+    const isMaxOpen = myOpenCnt >= 5;
+    const postBarHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(255,0,85,0.08); border:1px solid rgba(255,77,121,0.3); border-radius:10px; padding:9px 12px; margin-bottom:11px;">
+        <div style="font-size:0.72rem; color:#cbd5e1;">
+          Record: <strong style="color:#00ff88;">${w}W</strong> / <strong style="color:#ff4d79;">${l}L</strong> / <strong style="color:#ffd700;">${d}D</strong>${total > 0 ? ` <span style="color:#38bdf8;">(${winPct}%)</span>` : ''}
+          <br/><span style="color:#94a3b8;">Wallet: <strong style="color:#fde047;">${bal.toLocaleString(undefined, { maximumFractionDigits: 2 })} PGT</strong> • Active Open Duels: <strong style="color:${isMaxOpen ? '#ff4d79' : '#00ff88'};">${myOpenCnt} / 5</strong></span>
         </div>
-      `
-      : `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(255,0,85,0.08); border:1px solid rgba(255,77,121,0.3); border-radius:10px; padding:9px 12px; margin-bottom:11px;">
-          <div style="font-size:0.72rem; color:#cbd5e1;">
-            Record: <strong style="color:#00ff88;">${w}W</strong> / <strong style="color:#ff4d79;">${l}L</strong> / <strong style="color:#ffd700;">${d}D</strong>${total > 0 ? ` <span style="color:#38bdf8;">(${winPct}%)</span>` : ''}
-            <br/><span style="color:#94a3b8;">Wallet: <strong style="color:#fde047;">${bal.toLocaleString(undefined, { maximumFractionDigits: 2 })} PGT</strong></span>
-          </div>
-          <button type="button" onclick="window.PolySpaceGalaxy.instance.openPostOpenDuelSetup()" style="background:linear-gradient(135deg,#ff0055,#e11d48); border:1px solid #fda4af; color:#fff; border-radius:9px; padding:8px 14px; font-size:0.78rem; font-weight:900; cursor:pointer; box-shadow:0 0 18px rgba(255,0,85,0.35);">⚔️ Post 24h Open Duel</button>
-        </div>
-      `;
+        <button type="button" ${isMaxOpen ? 'disabled' : ''} onclick="window.PolySpaceGalaxy.instance.openPostOpenDuelSetup()" style="background:${isMaxOpen ? 'rgba(100,116,139,0.28)' : 'linear-gradient(135deg,#ff0055,#e11d48)'}; border:1px solid ${isMaxOpen ? 'rgba(148,163,184,0.35)' : '#fda4af'}; color:${isMaxOpen ? '#94a3b8' : '#fff'}; border-radius:9px; padding:8px 14px; font-size:0.78rem; font-weight:900; cursor:${isMaxOpen ? 'not-allowed' : 'pointer'}; ${isMaxOpen ? '' : 'box-shadow:0 0 18px rgba(255,0,85,0.35);'}">${isMaxOpen ? '🔒 Max 5/5 Active' : `⚔️ Post 24h Open Duel (${myOpenCnt}/5)`}</button>
+      </div>
+    `;
 
     const tabBtn = (id, label) => {
       const act = tab === id;
@@ -2309,6 +2302,11 @@ class GalaxyStationsMixin {
   }
 
   openPostOpenDuelSetup() {
+    const myCnt = (this.openDuels || []).filter(d => d.is_mine).length;
+    if (myCnt >= 5) {
+      this._showDuelArenaStatus('You already have 5 active 24h Open Arena duels (max 5). Cancel one first.', 'error');
+      return;
+    }
     this._postingOpenDuel = true;
     this.acceptingDuelId = null;
     this.selectedPilot = { id: 'OPEN', playerId: 'OPEN', isBot: false, name: 'Open Arena', shield: 12, turret: 12 };

@@ -207,6 +207,7 @@ class GalaxyDataMixin {
     this.openDuels = [];
     this.openDuelCount = 0;
     this.myOpenDuel = null;
+    this.myOpenDuels = [];
     this.duelHistory = [];
     this.arenaFeed = [];
     this._postingOpenDuel = false;
@@ -638,7 +639,10 @@ class GalaxyDataMixin {
         this.duelDraws = Number(data.stats.draws || 0);
       }
       this.openDuelCount = Number(data.open_duel_count || 0);
-      this.myOpenDuel = data.my_open_duel || null;
+      this.myOpenDuels = Array.isArray(data.my_open_duels)
+        ? data.my_open_duels
+        : (data.my_open_duel ? [data.my_open_duel] : []);
+      this.myOpenDuel = this.myOpenDuels[0] || null;
 
       // 1. Incoming 60s challenge banner
       const inc = Array.isArray(data.incoming) && data.incoming.length > 0 ? data.incoming[0] : null;
