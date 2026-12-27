@@ -366,10 +366,19 @@ class GalaxyDataMixin {
   _rebuildOtherPilotsList() {
     const now = Date.now();
     this._remotePilotMap = this._remotePilotMap || new Map();
+    const presenceKeys = new Set();
+    if (this.livePresenceChannel && typeof this.livePresenceChannel.presenceState === 'function') {
+      try {
+        const pState = this.livePresenceChannel.presenceState() || {};
+        Object.keys(pState).forEach((pk) => {
+          if (pk) presenceKeys.add(String(pk).trim().toLowerCase());
+        });
+      } catch (_) {}
+    }
     const liveList = [this.sparringBot];
     const onlineNames = [];
     for (const [k, pl] of this._remotePilotMap.entries()) {
-      if (now - (pl.lastSeenAt || 0) > 18000) {
+      if (!presenceKeys.has(k) && (now - (pl.lastSeenAt || 0) > 55000)) {
         this._remotePilotMap.delete(k);
         continue;
       }
@@ -430,6 +439,13 @@ class GalaxyDataMixin {
         this._upsertRemotePilot({ ...p, player_id: p.player_id || key }, true);
       });
       this._rebuildOtherPilotsList();
+    });
+
+    ch.on('presence', { event: 'leave' }, ({ key }) => {
+      if (key && this._remotePilotMap) {
+        this._remotePilotMap.delete(String(key).trim().toLowerCase());
+        this._rebuildOtherPilotsList();
+      }
     });
 
     ch.on('broadcast', { event: 'pilot_pos' }, (msg) => {
@@ -510,27 +526,58 @@ class GalaxyDataMixin {
 
     if (!this._presenceHeartbeatTimer) {
       this._presenceHeartbeatTimer = setInterval(() => {
-        if (!this.paused && this._realtimeSubscribed && this.livePresenceChannel) {
+        const isHidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+        if (!isHidden && !this.paused && this._realtimeSubscribed && this.livePresenceChannel) {
           const payload = this._buildMyPilotPayload();
           this.livePresenceChannel.send({ type: 'broadcast', event: 'pilot_pos', payload }).catch(() => {});
           this._rebuildOtherPilotsList();
         }
-      }, 4000);
+      }, 20000);
     }
 
     if (!this._socialPollTimer) {
       this._socialPollTimer = setInterval(() => {
-        if (!this.paused && this.mode === 'galaxy') {
+        if (this.paused || this.mode !== 'galaxy') return;
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        const nowMs = Date.now();
+        const hasActiveDuel = Boolean(this._waitingDuelId || this.pendingIncomingDuel);
+        const isAfk = (nowMs - (this._lastOwnActivityAt || nowMs)) > 180000;
+        if (hasActiveDuel) {
+          this._lastDuelPollAt = nowMs;
+          this.pollMyDuels();
+        } else if (!isAfk && (nowMs - (this._lastDuelPollAt || 0) >= 45000)) {
+          this._lastDuelPollAt = nowMs;
           this.pollMyDuels();
         }
-      }, 5000);
+      }, 15000);
     }
     if (!this._beaconPollTimer) {
       this._beaconPollTimer = setInterval(() => {
-        if (!this.paused && this.mode === 'galaxy') {
+        if (this.paused || this.mode !== 'galaxy') return;
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+        if ((Date.now() - (this._lastOwnActivityAt || Date.now())) > 180000) return;
+        this.loadTradeBeaconsFromDB();
+      }, 90000);
+    }
+
+    if (!this._visibilityListenerBound && typeof document !== 'undefined') {
+      this._visibilityListenerBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || this.paused || this.mode !== 'galaxy') return;
+        this._markOwnActivity();
+        const nowMs = Date.now();
+        if ((nowMs - (this._lastVisRefreshAt || 0)) > 5000) {
+          this._lastVisRefreshAt = nowMs;
+          if (this._realtimeSubscribed && this.livePresenceChannel) {
+            const payload = this._buildMyPilotPayload();
+            this.livePresenceChannel.send({ type: 'broadcast', event: 'pilot_pos', payload }).catch(() => {});
+            this._rebuildOtherPilotsList();
+          }
+          this._lastDuelPollAt = nowMs;
+          this.pollMyDuels();
           this.loadTradeBeaconsFromDB();
         }
-      }, 20000);
+      });
     }
   }
 
