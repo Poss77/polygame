@@ -1275,14 +1275,14 @@ class CyberDriftGame {
       const px = (roadTopX + p * (roadBottomX - roadTopX)) + item.x * (pwEnt * 0.45);
 
       if (entry.kind === 'orb') {
-        const size = Math.max(this.isMobile ? 12 : 7, pwEnt * (this.isMobile ? 0.058 : 0.042));
-        const bob = Math.sin(this.gameTime * 6 + item.x * 5) * Math.max(1.5, size * 0.26);
+        const size = Math.max(this.isMobile ? 6 : 3.5, pwEnt * (this.isMobile ? 0.029 : 0.021));
+        const bob = Math.sin(this.gameTime * 6 + item.x * 5) * Math.max(1, size * 0.26);
         const cy = py - size - bob;
 
         // Ground Contact Shadow & Colored Asphalt Reflection
         this.ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
         this.ctx.beginPath();
-        this.ctx.ellipse(px, py + 1, size * 0.9, Math.max(2, size * 0.28), 0, 0, Math.PI * 2);
+        this.ctx.ellipse(px, py + 1, size * 0.9, Math.max(1.5, size * 0.28), 0, 0, Math.PI * 2);
         this.ctx.fill();
 
         let reflColor = 'rgba(0, 240, 255, 0.22)';
@@ -1291,7 +1291,7 @@ class CyberDriftGame {
         else if (item.type === 'nitro_refill') reflColor = 'rgba(255, 238, 0, 0.22)';
         this.ctx.fillStyle = reflColor;
         this.ctx.beginPath();
-        this.ctx.ellipse(px, py + 1, size * 1.25, Math.max(2.5, size * 0.36), 0, 0, Math.PI * 2);
+        this.ctx.ellipse(px, py + 1, size * 1.25, Math.max(2, size * 0.36), 0, 0, Math.PI * 2);
         this.ctx.fill();
 
         if (item.type === 'quantum_relic') {
@@ -1309,7 +1309,7 @@ class CyberDriftGame {
           this.ctx.stroke();
 
           this.ctx.fillStyle = '#000000';
-          this.ctx.font = `bold ${Math.max(this.isMobile ? 14 : 10, Math.floor(size * 1.05))}px sans-serif`;
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 9 : 7, Math.floor(size * 1.2))}px sans-serif`;
           this.ctx.textAlign = 'center';
           this.ctx.textBaseline = 'middle';
           this.ctx.fillText('🏺', px, cy - size * 0.2);
@@ -1319,7 +1319,7 @@ class CyberDriftGame {
           this.ctx.fillStyle = '#00ff66';
           this.ctx.fillRect(px - size * 0.8, cy - size * 0.7, size * 1.6, size * 1.4);
           this.ctx.fillStyle = '#ffffff';
-          this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 8 : 6, Math.floor(size * 1.15))}px sans-serif`;
           this.ctx.textAlign = 'center';
           this.ctx.textBaseline = 'middle';
           this.ctx.fillText('🛡️', px, cy);
@@ -1333,7 +1333,7 @@ class CyberDriftGame {
           this.ctx.arc(px, cy, size * 1.05, 0, Math.PI * 2);
           this.ctx.fill();
           this.ctx.fillStyle = '#000000';
-          this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 8 : 6, Math.floor(size * 1.15))}px sans-serif`;
           this.ctx.textAlign = 'center';
           this.ctx.textBaseline = 'middle';
           this.ctx.fillText('🪙', px, cy);
@@ -1347,7 +1347,7 @@ class CyberDriftGame {
           this.ctx.arc(px, cy, size, 0, Math.PI * 2);
           this.ctx.fill();
           this.ctx.fillStyle = '#000000';
-          this.ctx.font = `bold ${Math.max(this.isMobile ? 13 : 9, Math.floor(size))}px sans-serif`;
+          this.ctx.font = `bold ${Math.max(this.isMobile ? 8 : 6, Math.floor(size * 1.15))}px sans-serif`;
           this.ctx.textAlign = 'center';
           this.ctx.textBaseline = 'middle';
           this.ctx.fillText('⚡', px, cy);
