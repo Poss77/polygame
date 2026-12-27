@@ -680,8 +680,10 @@ export function syncStateUI() {
   // Profile updates sync
   syncProfileView();
 
-  // Roshambo sync
+  // Roshambo, Blackjack & Slots sync
   updateRoshamboWagerLabels();
+  if (typeof window.updateBlackjackWagerLabels === 'function') window.updateBlackjackWagerLabels();
+  if (typeof window.updateSlotsWagerLabels === 'function') window.updateSlotsWagerLabels();
 
   // Live Arcade HUD boost labels sync
   const nftMult = 1 + ((multis.nftGameMultiplier || 0) / 100);

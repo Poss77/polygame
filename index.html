@@ -558,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.161">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.165">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -1162,7 +1162,7 @@ twq('config','ri5fg');
                       <span style="font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;" onclick="switchTab('games', 'bet')" title="Click to go to Betting Games">Win 3 Wager Rounds ↗</span>
                       <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); font-weight: 700;">+10 PGT</span>
                     </div>
-                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Win at least 3 rounds in Roshambo, Lucky Spinner, or Plinko today.</p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Win at least 3 rounds in Blackjack, Slots, Mines, Plinko, or Spinner today.</p>
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                     <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--gold); font-weight: 700;" id="quest-wins-status">0 / 3 Wins</span>
@@ -1825,6 +1825,20 @@ twq('config','ri5fg');
                 <h3 style="color:var(--color-primary); margin-bottom:0.3rem;">Cyber Mines</h3>
                 <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">5x5 Cyber Grid Cashout</p>
                 <span style="font-size:0.72rem; color:var(--color-accent); font-weight:700;">💎 Up to 1,000x Multiplier</span>
+              </div>
+              <div class="card nft-card" data-game-key="blackjack" onclick="switchGameModeView('blackjack')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(46, 229, 157, 0.35);">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-blackjack" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><g transform="rotate(-11 26 34)"><rect x="13" y="13" width="24" height="34" rx="4" fill="#101829" stroke="#f5b942" stroke-width="2"/><text x="17" y="23" fill="#f5b942" font-size="9" font-weight="900" font-family="monospace">K</text><polygon points="25,26 30,32 25,38 20,32" fill="#f5b942" opacity="0.85"/></g><g transform="rotate(9 39 32)"><rect x="27" y="12" width="24" height="35" rx="4" fill="#f8fafc" stroke="#2ee59d" stroke-width="2.2"/><text x="31" y="22" fill="#0f172a" font-size="9" font-weight="900" font-family="monospace">A</text><path d="M39 24 C39 24 33 30 33 34 C33 36.2 34.8 37.5 36.6 37.5 C37.5 37.5 38.2 37.1 38.6 36.5 L37.3 40 H40.7 L39.4 36.5 C39.8 37.1 40.5 37.5 41.4 37.5 C43.2 37.5 45 36.2 45 34 C45 30 39 24 39 24 Z" fill="#0f172a"/></g></svg></div>
+                <h3 style="color:var(--accent); margin-bottom:0.3rem;">Cyber Blackjack</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">Beat the Dealer to 21 • Hit, Double &amp; Split</p>
+                <span style="font-size:0.72rem; color:var(--gold); font-weight:700;">🃏 3:2 Blackjack • ~95% RTP</span>
+              </div>
+              <div class="card nft-card" data-game-key="slots" onclick="switchGameModeView('slots')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; text-align:center; padding: 1.75rem; position: relative; border-color: rgba(244, 114, 182, 0.38);">
+                <div class="game-tile-badges" style="position:absolute; top: 12px; right: 12px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; z-index:5;"></div>
+                <div class="arcade-card-icon-badge icon-slots" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="10" y="16" width="38" height="36" rx="6" fill="rgba(18,12,34,0.92)" stroke="#f472b6" stroke-width="2.2"/><rect x="15" y="23" width="8.5" height="19" rx="2" fill="#0b1222" stroke="#00f0ff" stroke-width="1.4"/><rect x="24.8" y="23" width="8.5" height="19" rx="2" fill="#0b1222" stroke="#00f0ff" stroke-width="1.4"/><rect x="34.5" y="23" width="8.5" height="19" rx="2" fill="#0b1222" stroke="#00f0ff" stroke-width="1.4"/><text x="19.2" y="36" text-anchor="middle" fill="#f5b942" font-size="11" font-weight="900" font-family="monospace">7</text><text x="29" y="36" text-anchor="middle" fill="#f5b942" font-size="11" font-weight="900" font-family="monospace">7</text><text x="38.8" y="36" text-anchor="middle" fill="#f5b942" font-size="11" font-weight="900" font-family="monospace">7</text><rect x="18" y="11" width="22" height="5" rx="2.5" fill="rgba(245,185,66,0.35)" stroke="#f5b942" stroke-width="1.4"/><path d="M48 30 H53 V20" stroke="#94a3b8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="17" r="4" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.2"/><rect x="18" y="46" width="22" height="3" rx="1.5" fill="#2ee59d" opacity="0.8"/></svg></div>
+                <h3 style="color:#f472b6; margin-bottom:0.3rem;">Cyber Slots</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom: 0.4rem;">3×3 Neon Reel Matrix • 5 Paylines + Wilds</p>
+                <span style="font-size:0.72rem; color:var(--color-primary); font-weight:700;">🎰 Up to 100x Line + Jackpot</span>
               </div>
             </div>
 
@@ -2843,6 +2857,145 @@ twq('config','ri5fg');
                 <button class="btn-primary" id="btn-mines-action" onclick="startMinesGame()" style="width: 100%; font-weight: 900; font-size: 1.15rem; background: linear-gradient(90deg, var(--color-primary), var(--color-secondary)); border:none; color:#ffffff; padding: 1rem; cursor: pointer; text-shadow: 0 0 10px rgba(0,0,0,0.5); letter-spacing: 0.5px; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);">
                   START GAME
                 </button>
+              </div>
+            </div>
+
+            <!-- Panel F: Cyber Blackjack -->
+            <div id="panel-game-blackjack" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+              <div class="card bj-table-stage">
+                <div class="bj-rules-ribbon">
+                  BLACKJACK PAYS 2.5X &bull; WIN PAYS 1.9X &bull; DEALER HITS SOFT 17 &bull; PUSH 1.0X
+                </div>
+
+                <!-- Dealer Zone -->
+                <div class="bj-zone bj-dealer-zone">
+                  <div class="bj-zone-header">
+                    <span class="bj-zone-label">EVM DEALER</span>
+                    <span class="bj-score-pill" id="bj-dealer-score-pill">—</span>
+                  </div>
+                  <div class="bj-cards-row" id="bj-dealer-cards"></div>
+                </div>
+
+                <!-- Center Status & History -->
+                <div class="bj-center-bar">
+                  <div class="bj-status-banner" id="bj-status-banner">Place your wager and deal a hand!</div>
+                  <div class="bj-history-strip" id="bj-history-strip"></div>
+                </div>
+
+                <!-- Player Hands Zone (1 hand centered, 2 hands side-by-side on split) -->
+                <div class="bj-player-hands" id="bj-player-hands"></div>
+
+                <!-- In-Hand Action Bar -->
+                <div class="bj-action-bar" id="bj-action-bar" style="display: none;">
+                  <button type="button" class="bj-act-btn bj-btn-hit" id="btn-bj-hit" onclick="blackjackAction('hit')">HIT</button>
+                  <button type="button" class="bj-act-btn bj-btn-stand" id="btn-bj-stand" onclick="blackjackAction('stand')">STAND</button>
+                  <button type="button" class="bj-act-btn bj-btn-double" id="btn-bj-double" onclick="blackjackAction('double')">DOUBLE 2X</button>
+                  <button type="button" class="bj-act-btn bj-btn-split" id="btn-bj-split" onclick="blackjackAction('split')">SPLIT</button>
+                </div>
+              </div>
+
+              <!-- Bet Controller -->
+              <div class="card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Your Hand Wager</span>
+                  <span>Wallet: <strong id="blackjack-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="blackjack-bet-input" value="50" min="10" max="5000">
+                    <span>PGT</span>
+                  </div>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('min')">MIN</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('half')">1/2</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('double')">2X</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('max')">MAX</button>
+                </div>
+
+                <button type="button" class="btn-primary" id="btn-bj-deal" onclick="startBlackjackHand()" style="width: 100%; font-weight: 900; font-size: 1.15rem; background: linear-gradient(90deg, #10b981, #00f0ff); border: none; color: #041016; padding: 1rem; cursor: pointer; letter-spacing: 0.6px; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(46, 229, 157, 0.28);">
+                  🃏 DEAL HAND
+                </button>
+              </div>
+            </div>
+
+            <!-- Panel G: Cyber Slots (3x3 5-Payline Neon Slot Machine) -->
+            <div id="panel-game-slots" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
+              <div class="card slots-cabinet-stage">
+                <div class="slots-cabinet-header">
+                  <div class="slots-paylines-badge">5 PAYLINES ACTIVE &bull; ~88% RTP</div>
+                  <div class="slots-last-win-pill" id="slots-last-win-pill">LAST WIN: <strong>0.00 PGT</strong></div>
+                  <button type="button" class="btn-secondary slots-paytable-btn" id="btn-slots-paytable" onclick="toggleSlotsPaytable()">📖 Paytable</button>
+                </div>
+
+                <!-- Reel Machine Viewport -->
+                <div class="slots-machine-frame">
+                  <div class="slots-side-markers" aria-hidden="true">
+                    <span class="slots-marker m-top">2</span>
+                    <span class="slots-marker m-diag1">4</span>
+                    <span class="slots-marker m-mid">1</span>
+                    <span class="slots-marker m-diag2">5</span>
+                    <span class="slots-marker m-bot">3</span>
+                  </div>
+
+                  <div class="slots-viewport" id="slots-viewport">
+                    <div class="slots-reel-col" id="slots-reel-0"><div class="slots-reel-strip" id="slots-strip-0"></div></div>
+                    <div class="slots-reel-col" id="slots-reel-1"><div class="slots-reel-strip" id="slots-strip-1"></div></div>
+                    <div class="slots-reel-col" id="slots-reel-2"><div class="slots-reel-strip" id="slots-strip-2"></div></div>
+                    <svg class="slots-payline-svg" id="slots-payline-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  </div>
+
+                  <div class="slots-side-markers" aria-hidden="true">
+                    <span class="slots-marker m-top">2</span>
+                    <span class="slots-marker m-diag1">5</span>
+                    <span class="slots-marker m-mid">1</span>
+                    <span class="slots-marker m-diag2">4</span>
+                    <span class="slots-marker m-bot">3</span>
+                  </div>
+                </div>
+
+                <div class="slots-announcement" id="slots-announcement">Set your bet and pull the spin!</div>
+
+                <!-- Collapsible Paytable Drawer -->
+                <div class="slots-paytable-drawer" id="slots-paytable-drawer" style="display: none;">
+                  <div class="slots-paytable-title">Symbol Payouts (3-of-a-kind per line, scaled to your bet)</div>
+                  <div class="slots-paytable-grid" id="slots-paytable-grid"></div>
+                  <div class="slots-paytable-notes">
+                    <span>⚡ <strong>WILD (W)</strong> substitutes for all regular symbols (except Scatter).</span>
+                    <span>🌀 <strong>SCATTER (S)</strong> pays anywhere on the 3×3 grid: <strong>2x = 1.0×</strong> &bull; <strong>3+ = 12.0×</strong>.</span>
+                    <span>🎯 <strong>5 Lines</strong>: Center, Top, Bottom &amp; both Diagonals. Multiple lines stack!</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wager & Spin Controller -->
+              <div class="card" style="padding: 1.25rem;">
+                <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                  <span>Set Spin Wager</span>
+                  <span>Wallet: <strong id="slots-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
+                </span>
+
+                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                  <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
+                    <input type="number" id="slots-bet-input" value="50" min="10" max="5000">
+                    <span>PGT</span>
+                  </div>
+                  <button type="button" class="btn-secondary slots-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setSlotsWager('min')">MIN</button>
+                  <button type="button" class="btn-secondary slots-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setSlotsWager('half')">1/2</button>
+                  <button type="button" class="btn-secondary slots-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setSlotsWager('double')">2X</button>
+                  <button type="button" class="btn-secondary slots-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setSlotsWager('max')">MAX</button>
+                </div>
+
+                <div class="slots-controls-row">
+                  <button type="button" class="btn-primary slots-spin-btn" id="btn-slots-spin" onclick="spinCyberSlots()">
+                    🎰 SPIN REELS
+                  </button>
+                  <button type="button" class="btn-secondary slots-toggle-btn" id="btn-slots-turbo" onclick="toggleSlotsTurbo()">
+                    ⚡ TURBO
+                  </button>
+                  <button type="button" class="btn-secondary slots-toggle-btn" id="btn-slots-auto" onclick="toggleSlotsAuto()">
+                    🔁 AUTO (10)
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -5483,7 +5636,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.161</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.165</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -6196,7 +6349,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.161"></script>
+  <script type="module" src="src/js/app.js?v=1.6.165"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

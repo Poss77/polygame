@@ -1191,6 +1191,132 @@ export class RetroSynth {
       osc.stop(t + offset + 0.08);
     });
   }
+
+  // Crisp card deal snap for Cyber Blackjack
+  playCardDeal() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.09, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    gain.connect(this.ctx.destination);
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, t);
+    osc.frequency.exponentialRampToValueAtTime(260, t + 0.055);
+    osc.connect(gain);
+    osc.start(t);
+    osc.stop(t + 0.06);
+  }
+
+  // Dual-tone card flip reveal for dealer hole card
+  playCardFlip() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.10, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    gain.connect(this.ctx.destination);
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, t);
+    osc.frequency.exponentialRampToValueAtTime(760, t + 0.075);
+    osc.connect(gain);
+    osc.start(t);
+    osc.stop(t + 0.085);
+  }
+
+  // Subtle mechanical reel click for Cyber Slots
+  playSlotSpinTick(step = 0) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.035, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+    gain.connect(this.ctx.destination);
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(210 + (step % 6) * 28, t);
+    osc.connect(gain);
+    osc.start(t);
+    osc.stop(t + 0.026);
+  }
+
+  // Tactile reel lock thunk (bright chime accent on anticipation tease)
+  playSlotReelStop(reelIndex = 0, isTease = false) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    gain.connect(this.ctx.destination);
+
+    const osc = this.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(145 + reelIndex * 18, t);
+    osc.frequency.exponentialRampToValueAtTime(56, t + 0.09);
+    osc.connect(gain);
+    osc.start(t);
+    osc.stop(t + 0.11);
+
+    if (isTease) {
+      const chimeGain = this.ctx.createGain();
+      chimeGain.gain.setValueAtTime(0.08, t);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      chimeGain.connect(this.ctx.destination);
+
+      const chime = this.ctx.createOscillator();
+      chime.type = 'sine';
+      chime.frequency.setValueAtTime(520 + reelIndex * 120, t);
+      chime.frequency.exponentialRampToValueAtTime(780 + reelIndex * 140, t + 0.14);
+      chime.connect(chimeGain);
+      chime.start(t);
+      chime.stop(t + 0.20);
+    }
+  }
+
+  // Ascending coin arpeggio / big win sparkle for Cyber Slots
+  playSlotWinFanfare(mult = 1.5) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const isBig = mult >= 5;
+    const notes = isBig
+      ? [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51, 1567.98]
+      : [523.25, 659.25, 783.99, 1046.50];
+    const spacing = isBig ? 0.065 : 0.055;
+
+    notes.forEach((freq, idx) => {
+      const gain = this.ctx.createGain();
+      const start = t + idx * spacing;
+      gain.gain.setValueAtTime(isBig ? 0.10 : 0.075, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+      gain.connect(this.ctx.destination);
+
+      const osc = this.ctx.createOscillator();
+      osc.type = isBig && idx >= 4 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.connect(gain);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+  }
 }
 
 export const sfx = new RetroSynth();

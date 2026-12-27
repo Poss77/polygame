@@ -284,11 +284,11 @@ export async function processBetJackpot(betAmount, gameName = 'Casino Game') {
 }
 window.processBetJackpot = processBetJackpot;
 
-export async function recordGameMetrics(game, wager, payout, playtimeSeconds = 0) {
+export async function recordGameMetrics(game, wager, payout, playtimeSeconds = 0, skipServerRpc = false) {
   if (typeof window.trackQuestProgress === 'function') {
     const gName = (game || '').trim().toLowerCase();
     const isEarnGame = ['astro', 'dodge', 'invader', 'drift', 'stacker', 'skeet'].some(k => gName.includes(k));
-    const isBetGame = ['roshambo', 'spinner', 'plinko', 'crash', 'mines'].some(k => gName.includes(k));
+    const isBetGame = ['roshambo', 'spinner', 'plinko', 'crash', 'mines', 'blackjack', 'slot'].some(k => gName.includes(k));
 
     if (isEarnGame) {
       window.trackQuestProgress('arcade', 1);
@@ -298,7 +298,7 @@ export async function recordGameMetrics(game, wager, payout, playtimeSeconds = 0
       }
     }
   }
-  if (!supabase) return;
+  if (skipServerRpc || !supabase) return;
   
   try {
     // Call the RPC function to atomically increment global game metrics
@@ -313,7 +313,7 @@ export async function recordGameMetrics(game, wager, payout, playtimeSeconds = 0
   }
 }
 
-export async function logBetWin(game, betAmount, payout, multiplier) {
+export async function logBetWin(game, betAmount, payout, multiplier, skipDbInsert = false) {
   const bet = parseFloat(betAmount || 0);
   const pay = parseFloat(payout || 0);
   const mult = parseFloat(multiplier !== undefined && multiplier !== null ? multiplier : (bet > 0 ? pay / bet : 1.0));
@@ -326,34 +326,37 @@ export async function logBetWin(game, betAmount, payout, multiplier) {
   const targetId = appState.getPlayerId() || appState.state.walletAddress || '';
   if (!targetId) return;
 
-  try {
-    const payload = {
-      wallet_address: targetId.toLowerCase(),
-      player_id: (appState.getPlayerId() || targetId).toLowerCase(),
-      game: game,
-      bet_amount: bet,
-      payout: pay,
-      multiplier: mult,
-      outcome: outcome,
-      profit_loss: profitLoss
-    };
-    const { error } = await supabase.from('bet_wins').insert(payload);
-    if (error) {
-      // Fallback in case outcome or profit_loss columns do not exist yet
-      await supabase.from('bet_wins').insert({
+  if (!skipDbInsert) {
+    try {
+      const payload = {
         wallet_address: targetId.toLowerCase(),
         player_id: (appState.getPlayerId() || targetId).toLowerCase(),
         game: game,
         bet_amount: bet,
         payout: pay,
-        multiplier: mult
-      });
+        multiplier: mult,
+        outcome: outcome,
+        profit_loss: profitLoss
+      };
+      const { error } = await supabase.from('bet_wins').insert(payload);
+      if (error) {
+        // Fallback in case outcome or profit_loss columns do not exist yet
+        await supabase.from('bet_wins').insert({
+          wallet_address: targetId.toLowerCase(),
+          player_id: (appState.getPlayerId() || targetId).toLowerCase(),
+          game: game,
+          bet_amount: bet,
+          payout: pay,
+          multiplier: mult
+        });
+      }
+    } catch (e) {
+      // Non-blocking log catch
     }
-    if (pay > 0 && typeof window.loadWeeklyWinsLeaderboard === 'function') {
-      window.loadWeeklyWinsLeaderboard(true);
-    }
-  } catch (e) {
-    // Non-blocking log catch
+  }
+
+  if (pay > 0 && typeof window.loadWeeklyWinsLeaderboard === 'function') {
+    window.loadWeeklyWinsLeaderboard(true);
   }
 
   // Trigger Discord Webhook Notification ONLY for actual Big Bet Wins (Profit > 100 PGT threshold)

@@ -24,6 +24,8 @@ import './features/roshambo.js';
 import './features/crash.js';
 import './features/plinko.js';
 import './features/mines.js';
+import './features/blackjack.js';
+import './features/slots.js';
 import './features/withdraw.js';
 import './features/referrals.js';
 import './features/referral-shop.js';

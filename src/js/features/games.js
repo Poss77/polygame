@@ -86,6 +86,7 @@ export function closeGameView() {
       } catch (e) {}
     }
     try { if (typeof window.stopPlinkoLoop === 'function') window.stopPlinkoLoop(); } catch (e) {}
+    try { if (typeof window.stopSlotsAutoSpin === 'function') window.stopSlotsAutoSpin(); } catch (e) {}
     if (window.skeetEngine && typeof window.skeetEngine.stop === 'function') {
       try { window.skeetEngine.stop(); } catch (e) {}
     }
@@ -133,7 +134,7 @@ export function closeGameView() {
     const panelIds = [
       'panel-game-arcade', 'panel-game-invaders', 'panel-game-drift', 'panel-game-stacker', 'panel-game-skeet', 'panel-game-defense',
       'panel-game-runner', 'panel-game-q2048', 'panel-game-tetris', 'panel-game-bubble',
-      'panel-game-roshambo', 'panel-game-spinner', 'panel-game-crash', 'panel-game-plinko', 'panel-game-mines',
+      'panel-game-roshambo', 'panel-game-spinner', 'panel-game-crash', 'panel-game-plinko', 'panel-game-mines', 'panel-game-blackjack', 'panel-game-slots',
       'panel-game-wordle', 'panel-game-sudoku'
     ];
     panelIds.forEach(id => {
@@ -281,7 +282,7 @@ export function updateGameTileBadges(settings) {
     }
 
     // 2. No PGT Earned (In-Game Harvest disabled) Badge
-    if (conf.harvest_enabled === false && key !== 'boss' && key !== 'space' && key !== 'roshambo' && key !== 'spinner' && key !== 'crash' && key !== 'plinko' && key !== 'mines') {
+    if (conf.harvest_enabled === false && key !== 'boss' && key !== 'space' && key !== 'roshambo' && key !== 'spinner' && key !== 'crash' && key !== 'plinko' && key !== 'mines' && key !== 'blackjack' && key !== 'slots') {
       badgesHtml += `
         <div class="badge-no-harvest" style="background: rgba(255, 0, 85, 0.2); color: #ff0055; border: 1px solid #ff0055; font-size: 0.65rem; font-weight: 800; padding: 0.2rem 0.55rem; border-radius: 12px; letter-spacing: 0.5px; box-shadow: 0 0 10px rgba(255, 0, 85, 0.25);">🚫 NO PGT EARNED</div>
       `;
@@ -314,7 +315,7 @@ export function switchGameModeView(mode) {
   const isAdmin = window.appState && window.appState.state && window.appState.state.isAdmin;
 
   const settings = (window.appState && window.appState.state && window.appState.state.gamePayoutSettings) || {};
-  const gameKeyMap = { 'arcade': 'astrododge', 'invaders': 'invaders', 'drift': 'drift', 'catcher': 'stacker', 'stacker': 'stacker', 'skeet': 'skeet', 'defense': 'defense', 'runner': 'runner', 'q2048': 'q2048', 'tetris': 'tetris', 'bubble': 'bubble', 'roshambo': 'roshambo', 'spinner': 'spinner', 'plinko': 'plinko', 'crash': 'crash', 'mines': 'mines', 'wordle': 'wordle', 'sudoku': 'sudoku' };
+  const gameKeyMap = { 'arcade': 'astrododge', 'invaders': 'invaders', 'drift': 'drift', 'catcher': 'stacker', 'stacker': 'stacker', 'skeet': 'skeet', 'defense': 'defense', 'runner': 'runner', 'q2048': 'q2048', 'tetris': 'tetris', 'bubble': 'bubble', 'roshambo': 'roshambo', 'spinner': 'spinner', 'plinko': 'plinko', 'crash': 'crash', 'mines': 'mines', 'blackjack': 'blackjack', 'slots': 'slots', 'wordle': 'wordle', 'sudoku': 'sudoku' };
   const gKey = gameKeyMap[mode] || mode;
 
   // Test Mode Whitelist Guard (Blocks non-testers from launching test_mode games)
@@ -380,6 +381,8 @@ export function switchGameModeView(mode) {
   const panelCrash = document.getElementById('panel-game-crash');
   const panelPlinko = document.getElementById('panel-game-plinko');
   const panelMines = document.getElementById('panel-game-mines');
+  const panelBlackjack = document.getElementById('panel-game-blackjack');
+  const panelSlots = document.getElementById('panel-game-slots');
   const panelWordle = document.getElementById('panel-game-wordle');
   const panelSudoku = document.getElementById('panel-game-sudoku');
 
@@ -410,6 +413,8 @@ export function switchGameModeView(mode) {
     { el: panelCrash, key: 'crash' },
     { el: panelPlinko, key: 'plinko' },
     { el: panelMines, key: 'mines' },
+    { el: panelBlackjack, key: 'blackjack' },
+    { el: panelSlots, key: 'slots' },
     { el: panelWordle, key: 'wordle' },
     { el: panelSudoku, key: 'sudoku' }
   ];
@@ -452,6 +457,11 @@ export function switchGameModeView(mode) {
   if (mode !== 'plinko') {
     if (typeof window.stopPlinkoLoop === 'function') {
       try { window.stopPlinkoLoop(); } catch (e) {}
+    }
+  }
+  if (mode !== 'slots') {
+    if (typeof window.stopSlotsAutoSpin === 'function') {
+      try { window.stopSlotsAutoSpin(); } catch (e) {}
     }
   }
 
@@ -670,6 +680,18 @@ export function switchGameModeView(mode) {
     }
     if (window.updateMinesWagerLabels) window.updateMinesWagerLabels();
     if (window.renderMinesBoard) window.renderMinesBoard();
+  } else if (mode === 'blackjack') {
+    if (panelBlackjack) {
+      panelBlackjack.style.removeProperty('display');
+      panelBlackjack.style.display = 'flex';
+    }
+    if (typeof window.initBlackjackGame === 'function') window.initBlackjackGame();
+  } else if (mode === 'slots') {
+    if (panelSlots) {
+      panelSlots.style.removeProperty('display');
+      panelSlots.style.display = 'flex';
+    }
+    if (typeof window.initSlotsGame === 'function') window.initSlotsGame();
   } else if (mode === 'wordle') {
     if (panelWordle) {
       panelWordle.style.removeProperty('display');

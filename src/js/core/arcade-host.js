@@ -15,6 +15,8 @@ const EXTRA_GAME_META = {
   plinko:   { key: 'plinko',   title: 'Neon Plinko',    icon: '🟣', category: 'bet', frameMaxWidth: '640px', aspectPreset: 'classic' },
   crash:    { key: 'crash',    title: 'Cyber-Crash',    icon: '🚀', category: 'bet', frameMaxWidth: '640px', aspectPreset: 'landscape' },
   mines:    { key: 'mines',    title: 'Cyber Mines',    icon: '💣', category: 'bet', frameMaxWidth: '640px', aspectPreset: 'portrait' },
+  blackjack:{ key: 'blackjack',title: 'Cyber Blackjack',icon: '🃏', category: 'bet', frameMaxWidth: '640px', aspectPreset: 'landscape' },
+  slots:    { key: 'slots',    title: 'Cyber Slots',    icon: '🎰', category: 'bet', frameMaxWidth: '640px', aspectPreset: 'landscape' },
   wordle:   { key: 'wordle',   title: 'Cyber Wordle',   icon: '🔤', category: 'daily', frameMaxWidth: '560px', aspectPreset: 'portrait' },
   sudoku:   { key: 'sudoku',   title: 'Cyber Sudoku',   icon: '🔢', category: 'daily', frameMaxWidth: '560px', aspectPreset: 'portrait' }
 };

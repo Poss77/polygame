@@ -494,3 +494,13 @@
   border-color: rgba(0, 240, 255, 0.42);
   filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.32));
 }
+.arcade-card-icon-badge.icon-blackjack {
+  background: radial-gradient(circle at 50% 55%, rgba(46, 229, 157, 0.24), rgba(8, 22, 18, 0.92) 75%);
+  border-color: rgba(245, 185, 66, 0.46);
+  filter: drop-shadow(0 0 10px rgba(46, 229, 157, 0.32));
+}
+.arcade-card-icon-badge.icon-slots {
+  background: radial-gradient(circle at 50% 55%, rgba(244, 114, 182, 0.26), rgba(20, 10, 32, 0.92) 75%);
+  border-color: rgba(244, 114, 182, 0.46);
+  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.34));
+}
