@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **PolySpace Submodule Cache-Bust & Open Arena Retry Fix (`v1.6.170`)**: Added `?v=` cache-busters to all `polyspace/galaxy-*.js` and `engine-*.js` ES imports (auto-synced by `scripts/dev_check.py`) so browsers never serve stale cached Colosseum Prime / duel modules, and hardened `_postingOpenDuel` retry & double-click guards in [`src/js/features/polyspace/galaxy-fleet-relay.js`](src/js/features/polyspace/galaxy-fleet-relay.js).
+
 - **PolySpace Duel Replay Fix (`v1.6.169`)**: Persisted played duel IDs in `localStorage` (`psg_played_duel_ids`, capped to 50) so completed duels never auto-replay again on page refresh ([`src/js/features/polyspace/galaxy-data.js`](src/js/features/polyspace/galaxy-data.js), [`src/js/features/polyspace/galaxy-fleet-relay.js`](src/js/features/polyspace/galaxy-fleet-relay.js)).
 
 - **Colosseum Prime — Up to 5 Active Open Duels (`v1.6.168`)**:

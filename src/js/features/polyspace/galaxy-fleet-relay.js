@@ -867,6 +867,8 @@ class GalaxyFleetRelayMixin {
   }
 
   closeTacticalDuel() {
+    this._postingOpenDuel = false;
+    this._duelSubmitInFlight = false;
     if (this.duelAnimId) {
       cancelAnimationFrame(this.duelAnimId);
       this.duelAnimId = null;
@@ -938,41 +940,50 @@ class GalaxyFleetRelayMixin {
   async startTacticalDuelPlayback() {
     // 0. Open Arena (24h public challenge at Colosseum Prime)
     if (this._postingOpenDuel) {
-      this._postingOpenDuel = false;
-      const { sb, pid } = this._getSupabaseAndPlayerId();
-      if (!(await this._hasAuthenticatedSession(sb, pid))) {
-        this.showToast('⚠️ Sign in to post an Open Arena duel.');
-        return;
-      }
-      const wager = parseInt(document.getElementById('duel-wager').value, 10) || 0;
-      const { data, error } = await sb.rpc('create_polyspace_open_duel', {
-        p_player_id: pid,
-        p_wager_pgt: wager,
-        p_attacks: this.duelMyAttacks,
-        p_defenses: this.duelMyDefenses
-      });
-      if (error || !data || !data.success) {
-        this.showToast(`❌ ${(data && data.error) || (error && error.message) || 'Could not post Open Arena duel.'}`);
-        if (typeof this._showDuelArenaStatus === 'function') {
-          this._showDuelArenaStatus((data && data.error) || (error && error.message) || 'Could not post Open Arena duel.', 'error');
+      if (this._duelSubmitInFlight) return;
+      this._duelSubmitInFlight = true;
+      try {
+        const { sb, pid } = this._getSupabaseAndPlayerId();
+        if (!(await this._hasAuthenticatedSession(sb, pid))) {
+          this.showToast('⚠️ Sign in to post an Open Arena duel.');
+          return;
         }
-        return;
-      }
-      if (data.new_balance !== undefined && window.appState) {
-        window.appState.update({ balancePgt: parseFloat(parseFloat(data.new_balance).toFixed(2)) });
-        if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
-      }
-      this.myOpenDuel = { id: data.duel_id, wager_pgt: wager, expires_at: data.expires_at };
-      if (this.livePresenceChannel) {
-        this.livePresenceChannel.send({ type: 'broadcast', event: 'open_duel_update', payload: { duel_id: data.duel_id } });
-      }
-      this.closeTacticalDuel();
-      this.showToast(`⚔️ 24h Open Arena duel posted (${wager} PGT)! Anyone can accept it at Colosseum Prime.`);
-      if (typeof this.openDuelArenaModal === 'function') {
-        await this.openDuelArenaModal('open');
-        if (typeof this._showDuelArenaStatus === 'function') {
-          this._showDuelArenaStatus(`✅ Posted! Waiting up to 24h for a challenger (${wager} PGT escrowed).`, 'success');
+        const wager = parseInt(document.getElementById('duel-wager').value, 10) || 0;
+        const { data, error } = await sb.rpc('create_polyspace_open_duel', {
+          p_player_id: pid,
+          p_wager_pgt: wager,
+          p_attacks: this.duelMyAttacks,
+          p_defenses: this.duelMyDefenses
+        });
+        if (error || !data || !data.success) {
+          this.showToast(`❌ ${(data && data.error) || (error && error.message) || 'Could not post Open Arena duel.'}`);
+          if (typeof this._showDuelArenaStatus === 'function') {
+            this._showDuelArenaStatus((data && data.error) || (error && error.message) || 'Could not post Open Arena duel.', 'error');
+          }
+          return;
         }
+        this._postingOpenDuel = false;
+        if (data.new_balance !== undefined && window.appState) {
+          window.appState.update({ balancePgt: parseFloat(parseFloat(data.new_balance).toFixed(2)) });
+          if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
+        }
+        const postedEntry = { id: data.duel_id, wager_pgt: wager, expires_at: data.expires_at };
+        this.myOpenDuel = postedEntry;
+        if (!Array.isArray(this.myOpenDuels)) this.myOpenDuels = [];
+        this.myOpenDuels.unshift(postedEntry);
+        if (this.livePresenceChannel) {
+          this.livePresenceChannel.send({ type: 'broadcast', event: 'open_duel_update', payload: { duel_id: data.duel_id } });
+        }
+        this.closeTacticalDuel();
+        this.showToast(`⚔️ 24h Open Arena duel posted (${wager} PGT)! Anyone can accept it at Colosseum Prime.`);
+        if (typeof this.openDuelArenaModal === 'function') {
+          await this.openDuelArenaModal('open');
+          if (typeof this._showDuelArenaStatus === 'function') {
+            this._showDuelArenaStatus(`✅ Posted! Waiting up to 24h for a challenger (${wager} PGT escrowed).`, 'success');
+          }
+        }
+      } finally {
+        this._duelSubmitInFlight = false;
       }
       return;
     }
