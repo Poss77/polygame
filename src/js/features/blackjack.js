@@ -1,7 +1,7 @@
 // ============================================================
-// POLYGAME: CYBER BLACKJACK (SERVER-AUTHORITATIVE, ~95% RTP)
-// Rules: Natural Blackjack 2.5x (3:2) | Win 1.9x | Push 1.0x
-//        Dealer Hits Soft 17 | 6-Deck Shoe | Double & Split
+// POLYGAME: CYBER BLACKJACK (SERVER-AUTHORITATIVE)
+// Rules: Natural Blackjack 2.2x (6:5) | Win 2.0x | Dealer Wins 17 Ties
+//        Push 1.0x (18–21) | Dealer Hits Soft 17 | 6-Deck Shoe | Double & Split
 // ============================================================
 
 import { appState } from '../core/state.js';
@@ -187,11 +187,11 @@ function renderPlayerHands(hands, activeHandIdx, isPlaying, animAllDeal = false)
     let outcomeBadge = '';
     if (h.outcome) {
       let label = h.outcome.toUpperCase();
-      if (h.outcome === 'blackjack') label = 'BLACKJACK 2.5X (+' + parseFloat(h.payout || 0).toFixed(2) + ')';
-      else if (h.outcome === 'win') label = 'WIN 1.9X (+' + parseFloat(h.payout || 0).toFixed(2) + ')';
+      if (h.outcome === 'blackjack') label = 'BLACKJACK 2.2X (+' + parseFloat(h.payout || 0).toFixed(2) + ')';
+      else if (h.outcome === 'win') label = 'WIN 2.0X (+' + parseFloat(h.payout || 0).toFixed(2) + ')';
       else if (h.outcome === 'push') label = 'PUSH (' + parseFloat(h.payout || 0).toFixed(2) + ')';
       else if (h.outcome === 'bust') label = 'BUST';
-      else label = 'DEALER WINS';
+      else label = h.tie_17_loss ? '17 TIE • DEALER WINS' : 'DEALER WINS';
       outcomeBadge = `<span class="bj-outcome-tag ${h.outcome}">${label}</span>`;
     }
 
@@ -327,8 +327,8 @@ async function handleRoundCompleted(result, isNaturalDeal = false) {
   } else if (outcome === 'blackjack') {
     if (sfx && typeof sfx.playSuccess === 'function') sfx.playSuccess();
     triggerConfetti();
-    setStatusBanner(`🃏 NATURAL BLACKJACK! Paid 2.5x (+${payout.toFixed(2)} PGT)`, '#f5b942');
-    appState.addActivity('You', 'hit Blackjack (2.5x)', `+${payout.toFixed(2)} PGT`);
+    setStatusBanner(`🃏 NATURAL BLACKJACK! Paid 2.2x (+${payout.toFixed(2)} PGT)`, '#f5b942');
+    appState.addActivity('You', 'hit Blackjack (2.2x)', `+${payout.toFixed(2)} PGT`);
   } else if (outcome === 'win') {
     if (sfx && typeof sfx.playSuccess === 'function') sfx.playSuccess();
     setStatusBanner(`🎉 YOU WIN! +${payout.toFixed(2)} PGT (Net +${net.toFixed(2)} PGT)`, '#2ee59d');
@@ -338,7 +338,12 @@ async function handleRoundCompleted(result, isNaturalDeal = false) {
     setStatusBanner(`🤝 PUSH! Wager refunded (+${payout.toFixed(2)} PGT)`, '#cbd5e1');
   } else {
     if (sfx && typeof sfx.playError === 'function') sfx.playError();
-    setStatusBanner(`❌ Dealer wins! -${Math.abs(net).toFixed(2)} PGT`, '#fb7185');
+    setStatusBanner(
+      result.dealer_wins_tie_17
+        ? `❌ 17 Tie — Dealer wins! -${Math.abs(net).toFixed(2)} PGT`
+        : `❌ Dealer wins! -${Math.abs(net).toFixed(2)} PGT`,
+      '#fb7185'
+    );
     appState.addActivity('You', 'lost Cyber Blackjack hand', `-${totalBet.toFixed(2)} PGT`);
   }
 
