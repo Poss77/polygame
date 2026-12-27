@@ -480,6 +480,7 @@ class GalaxyInputChatMixin {
     const presets = [
       { icon: '🌍', name: 'Terra Command', sub: 'Home Base & Codex', x: 0, y: 0, color: '#34d399' },
       { icon: '🏦', name: 'Vault Citadel', sub: 'PGT & Ore Staking', x: Math.round(this.stakingStation?.x ?? 1220), y: Math.round(this.stakingStation?.y ?? -1020), color: '#fde047' },
+      { icon: '⚔️', name: 'Colosseum Prime', sub: 'Open Duel Arena (24h)', x: Math.round(this.duelArena?.x ?? -1220), y: Math.round(this.duelArena?.y ?? 1020), color: '#ff4d79' },
       { icon: '🌀', name: bh?.name || 'Weekly Black Hole Rift', sub: 'Weekly Rift Event', x: Math.round(bh?.x ?? -4800), y: Math.round(bh?.y ?? 4800), color: '#c084fc' }
     ];
 

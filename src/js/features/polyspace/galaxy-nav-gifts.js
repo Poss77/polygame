@@ -160,6 +160,14 @@ class GalaxyNavGiftsMixin {
       }
     }
 
+    // Check if clicked on Colosseum Prime (Open Duel Arena — 24h Equalized PvP Challenges)
+    if (this.duelArena) {
+      if (Math.hypot(world.x - this.duelArena.x, world.y - this.duelArena.y) <= Math.max(this.duelArena.planetRadius + 18, 48 / this.camZoom)) {
+        this.openDuelArenaModal();
+        return;
+      }
+    }
+
     // Check if clicked on the Weekly Black Hole Rift
     if (this.weeklyBlackHole) {
       const bh = this.weeklyBlackHole;
@@ -235,6 +243,7 @@ class GalaxyNavGiftsMixin {
     if (this.opsHub && Math.hypot(wx - this.opsHub.x, wy - this.opsHub.y) <= Math.max(this.opsHub.radius + 18, 48 / z)) return true;
     if (this.homePlanet && Math.hypot(wx - this.homePlanet.x, wy - this.homePlanet.y) <= Math.max(this.homePlanet.planetRadius + 18, 48 / z)) return true;
     if (this.stakingStation && Math.hypot(wx - this.stakingStation.x, wy - this.stakingStation.y) <= Math.max(this.stakingStation.planetRadius + 18, 48 / z)) return true;
+    if (this.duelArena && Math.hypot(wx - this.duelArena.x, wy - this.duelArena.y) <= Math.max(this.duelArena.planetRadius + 18, 48 / z)) return true;
     if (this.weeklyBlackHole && Math.hypot(wx - this.weeklyBlackHole.x, wy - this.weeklyBlackHole.y) <= Math.max(this.weeklyBlackHole.radius + 24, 54 / z)) return true;
     if (Math.hypot(wx, wy) <= Math.max(58, 44 / z)) return true;
     if (this.miningPlanets) {

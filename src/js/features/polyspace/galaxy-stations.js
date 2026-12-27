@@ -747,7 +747,8 @@ class GalaxyStationsMixin {
       this.hangarStation ? { x: this.hangarStation.x, y: this.hangarStation.y, c: '#38bdf8', sz: 2.2 } : null,
       this.opsHub ? { x: this.opsHub.x, y: this.opsHub.y, c: '#fb923c', sz: 2.2 } : null,
       this.homePlanet ? { x: this.homePlanet.x, y: this.homePlanet.y, c: '#2dd4bf', sz: 2.2 } : null,
-      this.stakingStation ? { x: this.stakingStation.x, y: this.stakingStation.y, c: '#ffd700', sz: 2.4 } : null
+      this.stakingStation ? { x: this.stakingStation.x, y: this.stakingStation.y, c: '#ffd700', sz: 2.4 } : null,
+      this.duelArena ? { x: this.duelArena.x, y: this.duelArena.y, c: '#ff0055', sz: 2.4 } : null
     ].filter(Boolean);
     for (const h of hubs) {
       const p = toMap(h.x, h.y);
@@ -1932,6 +1933,469 @@ class GalaxyStationsMixin {
     } catch (err) {
       this._showVaultStatus(err?.message || 'Unstake failed', 'error');
     }
+  }
+
+  // --------------------------------------------------------------------------
+  // 3D3. COLOSSEUM PRIME — OPEN DUEL ARENA (24H EQUALIZED PVP CHALLENGES)
+  // --------------------------------------------------------------------------
+  flyToDuelArena(openModalNow = false) {
+    if (this.mode !== 'galaxy') this.switchMode('galaxy');
+    const da = this.duelArena || { x: -1220, y: 1020, planetRadius: 62 };
+    const ang = Math.atan2(this.ship2D.y - da.y, this.ship2D.x - da.x);
+    this.ship2D.targetX = Math.round(da.x + Math.cos(ang) * 145);
+    this.ship2D.targetY = Math.round(da.y + Math.sin(ang) * 145);
+    this.followShip2D = true;
+    if (openModalNow) {
+      this.openDuelArenaModal();
+    } else {
+      this.showToast(`⚔️ Autopilot locked onto Colosseum Prime (${da.x}, ${da.y})!`);
+    }
+  }
+
+  drawDuelArena2D(ctx, zoom = 1) {
+    const da = this.duelArena;
+    if (!da) return;
+    const t = performance.now() / 1000;
+    const uiScale = Math.max(0.85, 1.0 / Math.sqrt(Math.max(0.2, zoom)));
+    const openCnt = Number(this.openDuelCount || 0);
+
+    ctx.save();
+
+    // 1. Crimson & Cyan Gladiatorial Aura
+    const aura = ctx.createRadialGradient(da.x, da.y, da.planetRadius * 0.25, da.x, da.y, da.planetRadius * 2.2);
+    aura.addColorStop(0, 'rgba(255, 0, 85, 0.34)');
+    aura.addColorStop(0.52, 'rgba(0, 240, 255, 0.14)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(da.x, da.y, da.planetRadius * 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Rotating Hexagonal Arena Ring with Alternating Crimson/Cyan Beacons
+    ctx.save();
+    ctx.translate(da.x, da.y);
+    ctx.rotate(-t * 0.22);
+    const ringR = da.planetRadius * 1.46;
+    ctx.strokeStyle = openCnt > 0 ? 'rgba(255, 77, 121, 0.85)' : 'rgba(255, 0, 85, 0.5)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const px = Math.cos(a) * ringR;
+      const py = Math.sin(a) * ringR;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.fillStyle = i % 2 === 0 ? '#ff0055' : '#00f0ff';
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * ringR, Math.sin(a) * ringR, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Obsidian-Crimson Colosseum Planet Core
+    ctx.save();
+    ctx.translate(da.x, da.y);
+    const pGrad = ctx.createRadialGradient(-da.planetRadius * 0.3, -da.planetRadius * 0.3, da.planetRadius * 0.1, 0, 0, da.planetRadius);
+    pGrad.addColorStop(0, '#fda4af');
+    pGrad.addColorStop(0.28, '#e11d48');
+    pGrad.addColorStop(0.68, '#4c0519');
+    pGrad.addColorStop(1, '#0f0714');
+    ctx.fillStyle = pGrad;
+    ctx.strokeStyle = openCnt > 0 ? '#fde047' : '#ff4d79';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, da.planetRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, da.planetRadius * 1.28, da.planetRadius * 0.28, -0.28, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (openCnt > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.0);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.35 + pulse * 0.55})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, da.planetRadius + 7 + pulse * 5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.font = `bold ${Math.round(da.planetRadius * 0.62)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('⚔️', 0, 1);
+    ctx.restore();
+
+    // 4. Label with Live Open Duel Count
+    ctx.fillStyle = openCnt > 0 ? '#fde047' : '#fda4af';
+    ctx.font = `900 ${Math.round(11.5 * uiScale)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`⚔️ Colosseum Prime (${openCnt} open)`, da.x, da.y - da.planetRadius - 14 * uiScale);
+
+    ctx.restore();
+  }
+
+  _formatDuelRemaining(expiresAt) {
+    const ms = Math.max(0, new Date(expiresAt).getTime() - Date.now());
+    if (ms <= 0) return 'Expired';
+    const totalSec = Math.floor(ms / 1000);
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return `${hrs}h ${mins}m`;
+    if (mins > 0) return `${mins}m ${secs}s`;
+    return `${secs}s`;
+  }
+
+  _formatDuelAgo(isoStr) {
+    if (!isoStr) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+    if (sec < 60) return `${sec}s ago`;
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    return `${Math.floor(hr / 24)}d ago`;
+  }
+
+  _showDuelArenaStatus(msg, kind = 'info') {
+    const el = document.getElementById('duel-arena-status');
+    if (!el) return;
+    if (!msg) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    const col = kind === 'error' ? '#ff94b4' : (kind === 'success' ? '#6ee7b7' : '#7dd3fc');
+    const bg = kind === 'error' ? 'rgba(255,0,85,0.16)' : (kind === 'success' ? 'rgba(0,255,136,0.14)' : 'rgba(56,189,248,0.14)');
+    const brd = kind === 'error' ? 'rgba(255,0,85,0.45)' : (kind === 'success' ? 'rgba(0,255,136,0.45)' : 'rgba(56,189,248,0.45)');
+    el.style.color = col;
+    el.style.background = bg;
+    el.style.border = `1px solid ${brd}`;
+    el.textContent = msg;
+  }
+
+  async openDuelArenaModal(tab = null) {
+    if (tab) this._duelArenaTab = tab;
+    if (!this._duelArenaTab) this._duelArenaTab = 'open';
+
+    let modal = document.getElementById('duel-arena-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'duel-arena-modal';
+      modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,18,0.85); backdrop-filter:blur(6px); z-index:100000018; display:none; align-items:center; justify-content:center; padding:12px;';
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) this.closeDuelArenaModal();
+      });
+      modal.innerHTML = `
+        <div style="width:min(610px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(28,8,22,0.98), rgba(6,8,22,0.98)); border:1.5px solid rgba(255,77,121,0.65); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 42px rgba(255,0,85,0.28);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.65rem; font-weight:900; color:#fda4af; letter-spacing:1px; text-transform:uppercase;">⚔️ COLOSSEUM PRIME • OPEN DUEL ARENA</div>
+              <h3 style="margin:2px 0 0 0; font-size:1.05rem; color:#fff;">24h Equalized PvP Challenges</h3>
+              <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Equal Stats (<strong>1,000 HP • 340 ATK</strong>) • Block absorbs <strong>70%</strong> • 5% fee on wins • 24h auto-refund</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.loadOpenDuelsFromDB(true)" style="background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; border-radius:8px; padding:4px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;" title="Refresh Arena">🔄</button>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeDuelArenaModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
+            </div>
+          </div>
+          <div id="duel-arena-status" style="display:none; margin-bottom:8px; padding:7px 10px; border-radius:8px; font-size:0.74rem; font-weight:700;"></div>
+          <div id="duel-arena-body"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    modal.style.display = 'flex';
+    this._showDuelArenaStatus('', 'info');
+    this.renderDuelArenaModal();
+    await this.loadOpenDuelsFromDB(false);
+  }
+
+  closeDuelArenaModal() {
+    const modal = document.getElementById('duel-arena-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  switchDuelArenaTab(tab) {
+    this._duelArenaTab = tab;
+    this.renderDuelArenaModal();
+  }
+
+  async loadOpenDuelsFromDB(showToastOnDone = false) {
+    const { sb, pid } = this._getSupabaseAndPlayerId();
+    if (!sb) return;
+    if (!(await this._hasAuthenticatedSession(sb, pid))) {
+      this._showDuelArenaStatus('Sign in with your wallet or Google account to join Open Arena duels.', 'error');
+      this.renderDuelArenaModal();
+      return;
+    }
+    try {
+      const { data, error } = await sb.rpc('list_polyspace_open_duels', { p_player_id: pid });
+      if (error || !data || !data.success) {
+        this._showDuelArenaStatus((data && data.error) || (error && error.message) || 'Could not load Open Arena.', 'error');
+        return;
+      }
+      this.openDuels = Array.isArray(data.open_duels) ? data.open_duels : [];
+      this.arenaFeed = Array.isArray(data.arena_feed) ? data.arena_feed : [];
+      this.duelHistory = Array.isArray(data.my_history) ? data.my_history : [];
+      this.openDuelCount = this.openDuels.length;
+      this.myOpenDuel = this.openDuels.find(d => d.is_mine) || null;
+      if (data.my_stats) {
+        this.duelWins = Number(data.my_stats.wins || 0);
+        this.duelLosses = Number(data.my_stats.losses || 0);
+        this.duelDraws = Number(data.my_stats.draws || 0);
+      }
+      this.renderDuelArenaModal();
+      if (showToastOnDone) this.showToast(`🔄 Colosseum Prime refreshed (${this.openDuelCount} open).`);
+    } catch (err) {
+      this._showDuelArenaStatus(err?.message || 'Network error loading Open Arena.', 'error');
+    }
+  }
+
+  renderDuelArenaModal() {
+    const body = document.getElementById('duel-arena-body');
+    if (!body) return;
+    const { pid } = this._getSupabaseAndPlayerId();
+    const pidLow = String(pid || '').toLowerCase();
+    const bal = Number((window.appState && window.appState.state && window.appState.state.balancePgt) || 0);
+    const w = Number(this.duelWins || 0);
+    const l = Number(this.duelLosses || 0);
+    const d = Number(this.duelDraws || 0);
+    const total = w + l + d;
+    const winPct = total > 0 ? Math.round((w / total) * 100) : 0;
+
+    const openList = Array.isArray(this.openDuels) ? this.openDuels : [];
+    const histList = Array.isArray(this.duelHistory) ? this.duelHistory : [];
+    const feedList = Array.isArray(this.arenaFeed) ? this.arenaFeed : [];
+    const tab = this._duelArenaTab || 'open';
+
+    const myOpen = this.myOpenDuel || openList.find(x => x.is_mine) || null;
+    const postBarHtml = myOpen
+      ? `
+        <div style="background:rgba(0,240,255,0.1); border:1px solid rgba(0,240,255,0.45); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:11px;">
+          <div>
+            <div style="font-size:0.74rem; font-weight:900; color:#7dd3fc;">⏳ YOUR ACTIVE 24H OPEN DUEL</div>
+            <div style="font-size:0.72rem; color:#e2e8f0; margin-top:2px;">Wager: <strong style="color:#fde047;">${Number(myOpen.wager_pgt || 0)} PGT</strong> • Expires in <strong style="color:#00ff88;">${this._formatDuelRemaining(myOpen.expires_at)}</strong></div>
+          </div>
+          <button type="button" onclick="window.PolySpaceGalaxy.instance.cancelOpenDuel('${this._escapeHtml(myOpen.id)}')" style="background:rgba(255,0,85,0.22); border:1px solid #ff0055; color:#ff94b4; border-radius:8px; padding:6px 12px; font-size:0.74rem; font-weight:800; cursor:pointer;">❌ Cancel &amp; Refund</button>
+        </div>
+      `
+      : `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(255,0,85,0.08); border:1px solid rgba(255,77,121,0.3); border-radius:10px; padding:9px 12px; margin-bottom:11px;">
+          <div style="font-size:0.72rem; color:#cbd5e1;">
+            Record: <strong style="color:#00ff88;">${w}W</strong> / <strong style="color:#ff4d79;">${l}L</strong> / <strong style="color:#ffd700;">${d}D</strong>${total > 0 ? ` <span style="color:#38bdf8;">(${winPct}%)</span>` : ''}
+            <br/><span style="color:#94a3b8;">Wallet: <strong style="color:#fde047;">${bal.toLocaleString(undefined, { maximumFractionDigits: 2 })} PGT</strong></span>
+          </div>
+          <button type="button" onclick="window.PolySpaceGalaxy.instance.openPostOpenDuelSetup()" style="background:linear-gradient(135deg,#ff0055,#e11d48); border:1px solid #fda4af; color:#fff; border-radius:9px; padding:8px 14px; font-size:0.78rem; font-weight:900; cursor:pointer; box-shadow:0 0 18px rgba(255,0,85,0.35);">⚔️ Post 24h Open Duel</button>
+        </div>
+      `;
+
+    const tabBtn = (id, label) => {
+      const act = tab === id;
+      return `<button type="button" onclick="window.PolySpaceGalaxy.instance.switchDuelArenaTab('${id}')" style="flex:1; padding:7px 8px; border-radius:8px; cursor:pointer; font-size:0.74rem; font-weight:800; border:1px solid ${act ? '#ff4d79' : 'rgba(255,255,255,0.12)'}; background:${act ? 'rgba(255,0,85,0.24)' : 'rgba(15,23,42,0.72)'}; color:${act ? '#fff' : '#94a3b8'};">${label}</button>`;
+    };
+
+    let contentHtml = '';
+    if (tab === 'open') {
+      if (openList.length === 0) {
+        contentHtml = `<div style="text-align:center; padding:24px 12px; color:#94a3b8; font-size:0.78rem; background:rgba(15,23,42,0.55); border-radius:10px; border:1px dashed rgba(255,255,255,0.14);">🏟️ No open duels waiting right now.<br/><span style="color:#fda4af; font-size:0.72rem;">Click <strong>Post 24h Open Duel</strong> above to set the first challenge!</span></div>`;
+      } else {
+        contentHtml = openList.map((od) => {
+          const safeId = this._escapeHtml(od.id);
+          const safeName = this._escapeHtml(od.challenger_name || 'Pilot');
+          const wager = Number(od.wager_pgt || 0);
+          const winPay = wager > 0 ? Math.round((wager * 2 * 0.95) * 100) / 100 : 0;
+          const remTxt = this._formatDuelRemaining(od.expires_at);
+          const btnHtml = od.is_mine
+            ? `<button type="button" onclick="window.PolySpaceGalaxy.instance.cancelOpenDuel('${safeId}')" style="padding:6px 11px; border-radius:8px; border:1px solid #ff0055; background:rgba(255,0,85,0.2); color:#ff94b4; font-size:0.72rem; font-weight:800; cursor:pointer;">❌ Cancel</button>`
+            : `<button type="button" onclick="window.PolySpaceGalaxy.instance.openAcceptOpenDuel('${safeId}')" style="padding:6px 13px; border-radius:8px; border:none; background:linear-gradient(135deg,#00ff88,#059669); color:#000; font-size:0.74rem; font-weight:900; cursor:pointer;">⚔️ ACCEPT</button>`;
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(15,23,42,0.82); border:1px solid ${od.is_mine ? 'rgba(0,240,255,0.4)' : 'rgba(255,77,121,0.34)'}; border-radius:10px; padding:10px 12px;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:0.8rem; font-weight:800; color:#fff;">🛸 ${safeName}${od.is_mine ? ' <span style="color:#38bdf8; font-size:0.7rem;">(You)</span>' : ''}</div>
+                <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">
+                  ${wager > 0 ? `Stake: <strong style="color:#fde047;">${wager} PGT</strong> • Winner takes <strong style="color:#00ff88;">${winPay} PGT</strong>` : '<strong style="color:#7dd3fc;">Friendly (0 PGT)</strong>'}
+                  • ⏱️ ${remTxt}
+                </div>
+              </div>
+              <div>${btnHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    } else if (tab === 'history') {
+      if (histList.length === 0) {
+        contentHtml = `<div style="text-align:center; padding:24px 12px; color:#94a3b8; font-size:0.78rem; background:rgba(15,23,42,0.55); border-radius:10px;">No completed duels yet. Fight in the Open Arena or challenge a pilot directly!</div>`;
+      } else {
+        contentHtml = histList.map((hd) => {
+          const safeId = this._escapeHtml(hd.id);
+          const cLow = String(hd.challenger_id || '').toLowerCase();
+          const wLow = String(hd.winner_id || '').toLowerCase();
+          const oppName = this._escapeHtml(cLow === pidLow ? (hd.opponent_name || 'Pilot') : (hd.challenger_name || 'Pilot'));
+          const isDraw = !hd.winner_id;
+          const isWin = !isDraw && wLow === pidLow;
+          const badgeCol = isDraw ? '#ffd700' : (isWin ? '#00ff88' : '#ff4d79');
+          const badgeTxt = isDraw ? '🤝 DRAW' : (isWin ? '🏆 WIN' : '💀 LOSS');
+          const modeTag = hd.is_open ? '24H ARENA' : '60S DIRECT';
+          const wager = Number(hd.wager_pgt || 0);
+          const payout = Number(hd.payout_pgt || 0);
+          const amtTxt = wager > 0
+            ? (isDraw ? `Refunded ${wager} PGT` : (isWin ? `+${payout} PGT` : `-${wager} PGT`))
+            : '0 PGT';
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(15,23,42,0.82); border:1px solid ${badgeCol}44; border-radius:10px; padding:9px 12px;">
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span style="font-size:0.68rem; font-weight:900; color:${badgeCol};">${badgeTxt}</span>
+                  <span style="font-size:0.78rem; font-weight:800; color:#fff;">vs ${oppName}</span>
+                  <span style="font-size:0.6rem; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,0.08); color:#cbd5e1; font-weight:700;">${modeTag}</span>
+                </div>
+                <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;"><strong style="color:${badgeCol};">${amtTxt}</strong> • ${this._formatDuelAgo(hd.resolved_at)}</div>
+              </div>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.watchArenaDuelReplay('${safeId}', 'history')" style="padding:5px 10px; border-radius:7px; border:1px solid rgba(0,240,255,0.45); background:rgba(0,240,255,0.14); color:#7dd3fc; font-size:0.7rem; font-weight:800; cursor:pointer;">🎬 Replay</button>
+            </div>
+          `;
+        }).join('');
+      }
+    } else {
+      if (feedList.length === 0) {
+        contentHtml = `<div style="text-align:center; padding:24px 12px; color:#94a3b8; font-size:0.78rem; background:rgba(15,23,42,0.55); border-radius:10px;">No public Open Arena battles completed yet.</div>`;
+      } else {
+        contentHtml = feedList.map((fd) => {
+          const safeId = this._escapeHtml(fd.id);
+          const p1 = this._escapeHtml(fd.challenger_name || 'Pilot');
+          const p2 = this._escapeHtml(fd.opponent_name || 'Pilot');
+          const isDraw = !fd.winner_id;
+          const winnerName = isDraw
+            ? 'Draw'
+            : this._escapeHtml(String(fd.winner_id).toLowerCase() === String(fd.challenger_id || '').toLowerCase() ? (fd.challenger_name || 'Pilot') : (fd.opponent_name || 'Pilot'));
+          const wager = Number(fd.wager_pgt || 0);
+          const potTxt = wager > 0 ? `${wager * 2} PGT pot` : 'Friendly';
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(15,23,42,0.82); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:9px 12px;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:0.78rem; font-weight:800; color:#fff;">${p1} <span style="color:#64748b;">vs</span> ${p2}</div>
+                <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">${isDraw ? '🤝 Draw' : `🏆 <strong style="color:#00ff88;">${winnerName}</strong>`} • <strong style="color:#fde047;">${potTxt}</strong> • ${this._formatDuelAgo(fd.resolved_at)}</div>
+              </div>
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.watchArenaDuelReplay('${safeId}', 'feed')" style="padding:5px 10px; border-radius:7px; border:1px solid rgba(253,224,71,0.45); background:rgba(253,224,71,0.14); color:#fde047; font-size:0.7rem; font-weight:800; cursor:pointer;">🎬 Watch</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    body.innerHTML = `
+      ${postBarHtml}
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        ${tabBtn('open', `🔥 Open Board (${openList.length})`)}
+        ${tabBtn('history', `📜 My History (${histList.length})`)}
+        ${tabBtn('feed', `🏟️ Arena Feed (${feedList.length})`)}
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        ${contentHtml}
+      </div>
+    `;
+  }
+
+  openPostOpenDuelSetup() {
+    this._postingOpenDuel = true;
+    this.acceptingDuelId = null;
+    this.selectedPilot = { id: 'OPEN', playerId: 'OPEN', isBot: false, name: 'Open Arena', shield: 12, turret: 12 };
+    if (this.duelAnimId) {
+      cancelAnimationFrame(this.duelAnimId);
+      this.duelAnimId = null;
+    }
+    document.getElementById('duel-title').innerText = '⚔️ POST 24H OPEN ARENA DUEL (Equal 1,000 HP)';
+    const wagerSel = document.getElementById('duel-wager');
+    if (wagerSel) wagerSel.disabled = false;
+    const submitBtn = document.getElementById('btn-duel-submit');
+    if (submitBtn) submitBtn.innerText = '🔥 LOCK & POST 24H DUEL';
+    document.getElementById('duel-setup-phase').style.display = 'block';
+    document.getElementById('duel-playback-phase').style.display = 'none';
+    document.getElementById('tactical-duel-modal').style.display = 'flex';
+    this.renderDuelSelector();
+  }
+
+  openAcceptOpenDuel(duelId) {
+    const od = (this.openDuels || []).find(d => String(d.id) === String(duelId));
+    if (!od) return;
+    this._postingOpenDuel = false;
+    this.acceptingDuelId = od.id;
+    this.selectedPilot = {
+      id: od.challenger_id,
+      playerId: od.challenger_id,
+      isBot: false,
+      name: od.challenger_name || 'Pilot',
+      rarity: 'Open Arena',
+      shield: 12,
+      turret: 12
+    };
+    if (this.duelAnimId) {
+      cancelAnimationFrame(this.duelAnimId);
+      this.duelAnimId = null;
+    }
+    document.getElementById('duel-title').innerText = `⚔️ ACCEPT OPEN DUEL vs. ${String(od.challenger_name || 'PILOT').toUpperCase()} (${Number(od.wager_pgt || 0)} PGT)`;
+    const wagerSel = document.getElementById('duel-wager');
+    if (wagerSel) {
+      wagerSel.value = String(Number(od.wager_pgt || 0));
+      wagerSel.disabled = true;
+    }
+    const submitBtn = document.getElementById('btn-duel-submit');
+    if (submitBtn) submitBtn.innerText = '🔥 LOCK & FIGHT NOW';
+    document.getElementById('duel-setup-phase').style.display = 'block';
+    document.getElementById('duel-playback-phase').style.display = 'none';
+    document.getElementById('tactical-duel-modal').style.display = 'flex';
+    this.renderDuelSelector();
+  }
+
+  async cancelOpenDuel(duelId) {
+    const { sb, pid } = this._getSupabaseAndPlayerId();
+    if (!sb || !pid || !duelId) return;
+    try {
+      const { data, error } = await sb.rpc('cancel_or_decline_polyspace_duel', {
+        p_player_id: pid,
+        p_duel_id: duelId
+      });
+      if (error || !data || !data.success) {
+        this._showDuelArenaStatus((data && data.error) || (error && error.message) || 'Could not cancel open duel.', 'error');
+        await this.loadOpenDuelsFromDB(false);
+        return;
+      }
+      if (data.new_balance !== null && data.new_balance !== undefined && window.appState) {
+        window.appState.update({ balancePgt: parseFloat(parseFloat(data.new_balance).toFixed(2)) });
+        if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
+      }
+      const ref = Number(data.refunded_pgt || 0);
+      this.myOpenDuel = null;
+      if (this.livePresenceChannel) {
+        this.livePresenceChannel.send({ type: 'broadcast', event: 'open_duel_update', payload: {} });
+      }
+      this._showDuelArenaStatus(ref > 0 ? `↩️ Open duel cancelled — ${ref} PGT refunded!` : '↩️ Open duel cancelled.', 'success');
+      await this.loadOpenDuelsFromDB(false);
+    } catch (err) {
+      this._showDuelArenaStatus(err?.message || 'Error cancelling open duel.', 'error');
+    }
+  }
+
+  watchArenaDuelReplay(duelId, source = 'history') {
+    const list = source === 'feed' ? (this.arenaFeed || []) : (this.duelHistory || []);
+    const item = list.find(d => String(d.id) === String(duelId));
+    if (!item || !item.battle_log) {
+      this.showToast('⚠️ Replay data unavailable for this duel.');
+      return;
+    }
+    this.playServerDuelLog(item.battle_log, true);
   }
 
 }

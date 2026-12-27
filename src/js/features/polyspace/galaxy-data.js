@@ -198,6 +198,20 @@ class GalaxyDataMixin {
       planetRadius: 60
     };
 
+    // Colosseum Prime (Open Duel Arena Planet — 24h Open Challenges & Equalized Stats)
+    this.duelArena = {
+      x: -1220,
+      y: 1020,
+      planetRadius: 62
+    };
+    this.openDuels = [];
+    this.openDuelCount = 0;
+    this.myOpenDuel = null;
+    this.duelHistory = [];
+    this.arenaFeed = [];
+    this._postingOpenDuel = false;
+    this._duelArenaTab = 'open';
+
     // Auto-Generated Weekly Black Hole Rift (rotates every Monday 00:00 UTC)
     this.weeklyBlackHole = this.generateWeeklyBlackHole();
 
@@ -499,6 +513,13 @@ class GalaxyDataMixin {
         this.pollMyDuels();
       }
     });
+    ch.on('broadcast', { event: 'open_duel_update' }, () => {
+      this.pollMyDuels();
+      const arenaModal = document.getElementById('duel-arena-modal');
+      if (arenaModal && arenaModal.style.display === 'flex' && typeof this.loadOpenDuelsFromDB === 'function') {
+        this.loadOpenDuelsFromDB(false);
+      }
+    });
 
     ch.subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
@@ -616,6 +637,8 @@ class GalaxyDataMixin {
         this.duelLosses = Number(data.stats.losses || 0);
         this.duelDraws = Number(data.stats.draws || 0);
       }
+      this.openDuelCount = Number(data.open_duel_count || 0);
+      this.myOpenDuel = data.my_open_duel || null;
 
       // 1. Incoming 60s challenge banner
       const inc = Array.isArray(data.incoming) && data.incoming.length > 0 ? data.incoming[0] : null;
@@ -653,7 +676,11 @@ class GalaxyDataMixin {
               this._waitingDuelId = null;
               this._stopWaitingDuelTimer();
             }
-            this.playServerDuelLog(d.battle_log);
+            this.playServerDuelLog(d.battle_log, false);
+            const arenaModal = document.getElementById('duel-arena-modal');
+            if (arenaModal && arenaModal.style.display === 'flex' && typeof this.loadOpenDuelsFromDB === 'function') {
+              this.loadOpenDuelsFromDB(false);
+            }
             if (window.appState && typeof window.appState.syncUI === 'function') window.appState.syncUI();
             break;
           } else if ((d.status === 'declined' || d.status === 'expired') && this._waitingDuelId === d.id) {
@@ -710,6 +737,7 @@ class GalaxyDataMixin {
   openAcceptIncomingDuel() {
     const inc = this.pendingIncomingDuel;
     if (!inc) return;
+    this._postingOpenDuel = false;
     this.acceptingDuelId = inc.id;
     this.selectedPilot = {
       id: inc.challenger_id,
@@ -722,12 +750,14 @@ class GalaxyDataMixin {
     };
     const banner = document.getElementById('psg-incoming-duel-banner');
     if (banner) banner.style.display = 'none';
-    document.getElementById('duel-title').innerText = `⚔️ ACCEPT DUEL vs. ${inc.challenger_name.toUpperCase()} (${Number(inc.wager_pgt || 0)} PGT)`;
+    document.getElementById('duel-title').innerText = `⚔️ ACCEPT DUEL vs. ${inc.challenger_name.toUpperCase()} (${Number(inc.wager_pgt || 0)} PGT • Equal 1,000 HP)`;
     const wagerSel = document.getElementById('duel-wager');
     if (wagerSel) {
       wagerSel.value = String(Number(inc.wager_pgt || 0));
       wagerSel.disabled = true;
     }
+    const submitBtn = document.getElementById('btn-duel-submit');
+    if (submitBtn) submitBtn.innerText = '🔥 LOCK & ACCEPT DUEL';
     document.getElementById('duel-setup-phase').style.display = 'block';
     document.getElementById('duel-playback-phase').style.display = 'none';
     document.getElementById('tactical-duel-modal').style.display = 'flex';
@@ -853,13 +883,20 @@ class GalaxyDataMixin {
     this.showToast('❌ Duel declined.');
   }
 
-  playServerDuelLog(log) {
+  playServerDuelLog(log, isReplay = false) {
     if (!log || !Array.isArray(log.rounds)) return;
     const { pid } = this._getSupabaseAndPlayerId();
-    const iAmP1 = String(log.p1Id || '').toLowerCase() === pid;
+    const p1IdLow = String(log.p1Id || '').toLowerCase();
+    const p2IdLow = String(log.p2Id || '').toLowerCase();
+    const pidLow = String(pid || '').toLowerCase();
+    const isSpectator = Boolean(pidLow !== p1IdLow && pidLow !== p2IdLow);
+    const iAmP1 = isSpectator ? true : (p1IdLow === pidLow);
+
+    const p1Display = String((iAmP1 ? log.p1Name : log.p2Name) || 'PILOT 1').toUpperCase();
+    const p2Display = String((iAmP1 ? log.p2Name : log.p1Name) || 'PILOT 2').toUpperCase();
+    const leftLabel = isSpectator ? p1Display : 'YOUR FLAGSHIP';
     const myMaxHp = Math.max(1, Number((iAmP1 ? log.p1MaxHp : log.p2MaxHp) || 1000));
     const rivalMaxHp = Math.max(1, Number((iAmP1 ? log.p2MaxHp : log.p1MaxHp) || 1000));
-    const rivalName = (iAmP1 ? log.p2Name : log.p1Name) || 'RIVAL';
 
     let curP1 = myMaxHp;
     let curP2 = rivalMaxHp;
@@ -884,25 +921,35 @@ class GalaxyDataMixin {
       };
     });
 
-    const winner = !log.winnerId ? 'draw' : (String(log.winnerId).toLowerCase() === pid ? 'p1' : 'p2');
-    document.getElementById('duel-title').innerText = `⚔️ YOU vs. ${String(rivalName || 'RIVAL').toUpperCase()}`;
+    const winnerLow = String(log.winnerId || '').toLowerCase();
+    const winner = !log.winnerId ? 'draw' : (isSpectator ? (winnerLow === p1IdLow ? 'p1' : 'p2') : (winnerLow === pidLow ? 'p1' : 'p2'));
+    const titlePrefix = isReplay ? '🎬 REPLAY: ' : '⚔️ ';
+    document.getElementById('duel-title').innerText = isSpectator
+      ? `${titlePrefix}${p1Display} vs. ${p2Display}`
+      : `${titlePrefix}YOU vs. ${p2Display}`;
     document.getElementById('duel-setup-phase').style.display = 'none';
     document.getElementById('duel-playback-phase').style.display = 'block';
     document.getElementById('duel-result-actions').style.display = 'none';
-    document.getElementById('duel-p2-name').innerText = String(rivalName || 'RIVAL').toUpperCase();
+    const p1NameEl = document.getElementById('duel-p1-name');
+    if (p1NameEl) p1NameEl.innerText = leftLabel;
+    document.getElementById('duel-p2-name').innerText = p2Display;
     document.getElementById('duel-log-box').innerHTML = `⚡ Server-verified 3-round battle (Pot: ${Number(log.wager || 0) * 2} PGT • 5% fee: ${Number(log.fee || 0)} PGT)...`;
     document.getElementById('tactical-duel-modal').style.display = 'flex';
 
-    const estRivalLvl = Math.max(1, Math.round((rivalMaxHp - 200) / 40));
     this.duelSim = {
-      rival: { name: rivalName || 'RIVAL', color: '#ff2d78', shield: estRivalLvl, turret: estRivalLvl },
+      rival: { name: p2Display, color: '#ff2d78', shield: 12, turret: 12 },
+      p1Name: isSpectator ? p1Display : 'You',
+      p2Name: p2Display,
+      isSpectator,
+      isServerDuel: true,
+      isReplay: Boolean(isReplay),
       rounds, myMaxHp, rivalMaxHp,
       wager: Number(log.wager || 0),
       fee: Number(log.fee || 0),
       payout: Number(log.payout || 0),
       winner,
       startTime: performance.now(),
-      roundDuration: 3200, // 3 rounds × 3.2s = ~9.6s clear tactical playback
+      roundDuration: 3200,
       lastLoggedRound: -1,
       finished: false
     };

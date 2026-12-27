@@ -607,6 +607,20 @@ class GalaxyFleetRelayMixin {
           opsBtn.classList.remove('psg-shortcut-ready-amber');
         }
       }
+      const arenaBtn = document.getElementById('btn-hud-duel-arena');
+      if (arenaBtn) {
+        const arenaIcon = arenaBtn.querySelector('.psg-sc-icon');
+        const openCnt = Number(this.openDuelCount || 0);
+        if (openCnt > 0) {
+          if (arenaIcon) arenaIcon.textContent = `⚔️${openCnt}`;
+          else arenaBtn.innerHTML = `⚔️${openCnt}`;
+          arenaBtn.classList.add('psg-shortcut-ready-amber');
+        } else {
+          if (arenaIcon) arenaIcon.textContent = '⚔️';
+          else arenaBtn.innerHTML = '⚔️';
+          arenaBtn.classList.remove('psg-shortcut-ready-amber');
+        }
+      }
     }
 
     ctx.save();
@@ -825,6 +839,7 @@ class GalaxyFleetRelayMixin {
 
   openTacticalDuel() {
     if (!this.selectedPilot) return;
+    this._postingOpenDuel = false;
     this.acceptingDuelId = null;
     if (this.duelAnimId) {
       cancelAnimationFrame(this.duelAnimId);
@@ -832,8 +847,8 @@ class GalaxyFleetRelayMixin {
     }
     const isBot = Boolean(this.selectedPilot.isBot);
     document.getElementById('duel-title').innerText = isBot
-      ? `🤖 SPARRING vs. ${this.selectedPilot.name.toUpperCase()} (0 PGT Friendly)`
-      : `⚔️ CHALLENGE ${this.selectedPilot.name.toUpperCase()} (60s Accept • 5% Fee)`;
+      ? `🤖 SPARRING vs. ${this.selectedPilot.name.toUpperCase()} (0 PGT • Equal 1,000 HP)`
+      : `⚔️ CHALLENGE ${this.selectedPilot.name.toUpperCase()} (60s • Equal 1,000 HP • 5% Fee)`;
     const wagerSel = document.getElementById('duel-wager');
     if (wagerSel) {
       if (isBot) {
@@ -843,6 +858,8 @@ class GalaxyFleetRelayMixin {
         wagerSel.disabled = false;
       }
     }
+    const submitBtn = document.getElementById('btn-duel-submit');
+    if (submitBtn) submitBtn.innerText = isBot ? '🔥 LOCK & FIGHT BOT' : '🔥 LOCK & SEND 60s DUEL';
     document.getElementById('duel-setup-phase').style.display = 'block';
     document.getElementById('duel-playback-phase').style.display = 'none';
     document.getElementById('tactical-duel-modal').style.display = 'flex';
@@ -919,10 +936,51 @@ class GalaxyFleetRelayMixin {
   }
 
   async startTacticalDuelPlayback() {
+    // 0. Open Arena (24h public challenge at Colosseum Prime)
+    if (this._postingOpenDuel) {
+      this._postingOpenDuel = false;
+      const { sb, pid } = this._getSupabaseAndPlayerId();
+      if (!(await this._hasAuthenticatedSession(sb, pid))) {
+        this.showToast('⚠️ Sign in to post an Open Arena duel.');
+        return;
+      }
+      const wager = parseInt(document.getElementById('duel-wager').value, 10) || 0;
+      const { data, error } = await sb.rpc('create_polyspace_open_duel', {
+        p_player_id: pid,
+        p_wager_pgt: wager,
+        p_attacks: this.duelMyAttacks,
+        p_defenses: this.duelMyDefenses
+      });
+      if (error || !data || !data.success) {
+        this.showToast(`❌ ${(data && data.error) || (error && error.message) || 'Could not post Open Arena duel.'}`);
+        if (typeof this._showDuelArenaStatus === 'function') {
+          this._showDuelArenaStatus((data && data.error) || (error && error.message) || 'Could not post Open Arena duel.', 'error');
+        }
+        return;
+      }
+      if (data.new_balance !== undefined && window.appState) {
+        window.appState.update({ balancePgt: parseFloat(parseFloat(data.new_balance).toFixed(2)) });
+        if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
+      }
+      this.myOpenDuel = { id: data.duel_id, wager_pgt: wager, expires_at: data.expires_at };
+      if (this.livePresenceChannel) {
+        this.livePresenceChannel.send({ type: 'broadcast', event: 'open_duel_update', payload: { duel_id: data.duel_id } });
+      }
+      this.closeTacticalDuel();
+      this.showToast(`⚔️ 24h Open Arena duel posted (${wager} PGT)! Anyone can accept it at Colosseum Prime.`);
+      if (typeof this.openDuelArenaModal === 'function') {
+        await this.openDuelArenaModal('open');
+        if (typeof this._showDuelArenaStatus === 'function') {
+          this._showDuelArenaStatus(`✅ Posted! Waiting up to 24h for a challenger (${wager} PGT escrowed).`, 'success');
+        }
+      }
+      return;
+    }
+
     const rival = this.selectedPilot;
     if (!rival) return;
 
-    // 1. Live PvP: Accepting an incoming 60s challenge
+    // 1. Live PvP: Accepting an incoming 60s challenge OR a 24h Open Arena challenge
     if (this.acceptingDuelId) {
       const duelId = this.acceptingDuelId;
       this.acceptingDuelId = null;
@@ -936,6 +994,10 @@ class GalaxyFleetRelayMixin {
       if (error || !data || !data.success) {
         this.showToast(`❌ ${(data && data.error) || (error && error.message) || 'Could not accept duel.'}`);
         this.closeTacticalDuel();
+        if (typeof this.loadOpenDuelsFromDB === 'function') {
+          const arenaModal = document.getElementById('duel-arena-modal');
+          if (arenaModal && arenaModal.style.display === 'flex') this.loadOpenDuelsFromDB(false);
+        }
         return;
       }
       if (data.new_balance !== undefined && window.appState) {
@@ -945,8 +1007,15 @@ class GalaxyFleetRelayMixin {
       this._playedDuelIds.add(duelId);
       if (this.livePresenceChannel && data.battle_log) {
         this.livePresenceChannel.send({ type: 'broadcast', event: 'duel_resolved', payload: { p1Id: data.battle_log.p1Id, p2Id: data.battle_log.p2Id } });
+        if (data.battle_log.isOpen) {
+          this.livePresenceChannel.send({ type: 'broadcast', event: 'open_duel_update', payload: { duel_id: duelId } });
+        }
       }
-      this.playServerDuelLog(data.battle_log);
+      const arenaModal = document.getElementById('duel-arena-modal');
+      if (arenaModal && arenaModal.style.display === 'flex' && typeof this.loadOpenDuelsFromDB === 'function') {
+        this.loadOpenDuelsFromDB(false);
+      }
+      this.playServerDuelLog(data.battle_log, false);
       return;
     }
 
@@ -1000,10 +1069,10 @@ class GalaxyFleetRelayMixin {
     const rivalAtks = [0, 1, 2].map(() => dirs[Math.floor(Math.random() * 3)]);
     const rivalDefs = [0, 1, 2].map(() => dirs[Math.floor(Math.random() * 3)]);
 
-    const myMaxHp = 500 + this.shieldLevel * 45;
-    const rivalMaxHp = 500 + rival.shield * 45;
-    const myBaseDmg = 140 + this.turretLevel * 14;
-    const rivalBaseDmg = 140 + rival.turret * 14;
+    const myMaxHp = 1000;
+    const rivalMaxHp = 1000;
+    const myBaseDmg = 340;
+    const rivalBaseDmg = 340;
 
     const rounds = [];
     let p1Hp = myMaxHp;
@@ -1041,6 +1110,8 @@ class GalaxyFleetRelayMixin {
     document.getElementById('duel-setup-phase').style.display = 'none';
     document.getElementById('duel-playback-phase').style.display = 'block';
     document.getElementById('duel-result-actions').style.display = 'none';
+    const p1NameEl = document.getElementById('duel-p1-name');
+    if (p1NameEl) p1NameEl.innerText = 'YOUR FLAGSHIP';
     document.getElementById('duel-p2-name').innerText = rival.name.toUpperCase();
     document.getElementById('duel-log-box').innerHTML = '⚡ Initializing tactical battle simulation...';
 
@@ -1094,18 +1165,24 @@ class GalaxyFleetRelayMixin {
     document.getElementById('duel-p2-hp-txt').innerText = `${curP2} / ${sim.rivalMaxHp}`;
     document.getElementById('duel-p2-hp-bar').style.width = `${(curP2 / sim.rivalMaxHp) * 100}%`;
     document.getElementById('duel-round-badge').innerText = elapsed >= totalDur
-      ? (sim.winner === 'p1' ? '🏆 VICTORY' : sim.winner === 'p2' ? '💀 DEFEAT' : '🤝 DRAW')
+      ? (sim.isSpectator
+          ? (sim.winner === 'p1' ? `🏆 ${sim.p1Name || 'P1'} WINS` : sim.winner === 'p2' ? `🏆 ${sim.p2Name || 'P2'} WINS` : '🤝 DRAW')
+          : (sim.winner === 'p1' ? '🏆 VICTORY' : sim.winner === 'p2' ? '💀 DEFEAT' : '🤝 DRAW'))
       : `ROUND ${rd.num} / 3`;
 
     // Update round text log once per round impact
     if (rProg >= 0.58 && sim.lastLoggedRound < rIdx) {
       sim.lastLoggedRound = rIdx;
       const lines = [];
+      const p1Lbl = sim.isSpectator ? this._escapeHtml(sim.p1Name || 'P1') : 'You';
+      const p2Lbl = sim.isSpectator ? this._escapeHtml(sim.p2Name || 'P2') : 'Rival';
+      const p2DefLbl = sim.isSpectator ? `${p2Lbl} DEF` : 'DEF';
+      const p1DefLbl = sim.isSpectator ? `${p1Lbl} DEF` : 'your DEF';
       for (let k = 0; k <= rIdx; k++) {
         const rk = sim.rounds[k];
         const myRes = rk.p1BlockedByP2 ? `🛡️ Blocked (-${rk.dmgToP2})` : `💥 DIRECT HIT (-${rk.dmgToP2})`;
         const rvRes = rk.p2BlockedByP1 ? `🛡️ Blocked (-${rk.dmgToP1})` : `💥 HIT (-${rk.dmgToP1})`;
-        lines.push(`<strong>R${rk.num}:</strong> You ATK <b>${rk.p1Atk}</b> vs DEF <b>${rk.p2Def}</b> → ${myRes} | Rival ATK <b>${rk.p2Atk}</b> vs your DEF <b>${rk.p1Def}</b> → ${rvRes}`);
+        lines.push(`<strong>R${rk.num}:</strong> ${p1Lbl} ATK <b>${rk.p1Atk}</b> vs ${p2DefLbl} <b>${rk.p2Def}</b> → ${myRes} | ${p2Lbl} ATK <b>${rk.p2Atk}</b> vs ${p1DefLbl} <b>${rk.p1Def}</b> → ${rvRes}`);
       }
       document.getElementById('duel-log-box').innerHTML = lines.join('<br/>');
     }
@@ -1314,12 +1391,10 @@ class GalaxyFleetRelayMixin {
 
     // Final Victory / Defeat Banner Overlay
     if (elapsed >= totalDur) {
-      if (!sim.finished) {
+      if (!sim.finished && !sim.isServerDuel && !sim.isReplay) {
         if (sim.winner === 'p1') {
           this.duelWins += 1;
-          const rSh = Number((sim.rival && sim.rival.shield) || 10);
-          const rTu = Number((sim.rival && sim.rival.turret) || 10);
-          const duelXp = Math.round(25 * ((rSh + rTu) / 2));
+          const duelXp = 150;
           this.awardCombatXp(duelXp, false);
         } else if (sim.winner === 'p2') {
           this.duelLosses += 1;
@@ -1330,13 +1405,19 @@ class GalaxyFleetRelayMixin {
       sim.finished = true;
       ctx.fillStyle = 'rgba(2, 6, 18, 0.72)';
       ctx.fillRect(0, h / 2 - 36, w, 72);
-      ctx.fillStyle = sim.winner === 'p1' ? '#00ff88' : (sim.winner === 'p2' ? '#ff4d79' : '#ffd700');
+      ctx.fillStyle = sim.isSpectator
+        ? (sim.winner === 'draw' ? '#ffd700' : '#00ff88')
+        : (sim.winner === 'p1' ? '#00ff88' : (sim.winner === 'p2' ? '#ff4d79' : '#ffd700'));
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
       const potWin = sim.payout ? Number(sim.payout) : Math.round(sim.wager * 1.9);
-      const msg = sim.winner === 'p1'
-        ? `🏆 VICTORY! ${sim.wager > 0 ? `+${potWin} PGT Won (5% Burned)` : 'Honor Earned!'}`
-        : (sim.winner === 'p2' ? `💀 DEFEAT! ${sim.rival.name} outmaneuvered your fleet` : '🤝 TACTICAL DRAW! Stakes Refunded');
+      const msg = sim.isSpectator
+        ? (sim.winner === 'draw'
+            ? '🤝 TACTICAL DRAW! Stakes Refunded'
+            : `🏆 ${sim.winner === 'p1' ? (sim.p1Name || 'P1') : (sim.p2Name || 'P2')} WINS!${sim.wager > 0 ? ` (+${potWin} PGT)` : ''}`)
+        : (sim.winner === 'p1'
+            ? `🏆 VICTORY! ${sim.wager > 0 ? `+${potWin} PGT Won (5% Fee)` : 'Honor Earned!'}`
+            : (sim.winner === 'p2' ? `💀 DEFEAT! ${sim.rival.name} outmaneuvered your fleet` : '🤝 TACTICAL DRAW! Stakes Refunded'));
       ctx.fillText(msg, w / 2, h / 2 + 7);
       document.getElementById('duel-result-actions').style.display = 'flex';
     }
@@ -2155,6 +2236,7 @@ class GalaxyFleetRelayMixin {
     this.drawHangarStation2D(ctx, this.camZoom);
     this.drawHomePlanet2D(ctx, this.camZoom);
     this.drawStakingStation2D(ctx, this.camZoom);
+    this.drawDuelArena2D(ctx, this.camZoom);
     this.drawOpsHub2D(ctx, this.camZoom);
     this.drawMiningFleet2D(ctx, this.camZoom);
     this.drawFloatingRadarPgtToken2D(ctx);
