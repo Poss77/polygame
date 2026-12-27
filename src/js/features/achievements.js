@@ -78,9 +78,10 @@ export const ACHIEVEMENT_TIERS = [
       { id: 't3_claims_100', label: 'Century Claimer', desc: '100 total lifetime Faucet claims', target: 100, metric: (m) => m.total_claims },
       { id: 't3_plays_1500', label: 'Arcade Master', desc: 'Complete 1,500 Arcade game sessions', target: 1500, metric: (m) => m.total_arcade_plays },
       { id: 't3_exp_500', label: 'Exoplanet Tycoon', desc: 'Complete 500 PolySpace expeditions', target: 500, metric: (m) => m.expeditions_completed },
-      { id: 't3_boss_30m', label: 'Titan Slayer', desc: 'Deal 30,000,000 lifetime World Boss damage', target: 30000000, metric: (m) => m.alltime_boss_damage },
+      { id: 't3_boss_100m', label: 'Titan Slayer', desc: 'Deal 100,000,000 lifetime World Boss damage', target: 100000000, metric: (m) => m.alltime_boss_damage },
       { id: 't3_stake_200k_1y', label: 'Diamond Vault Holder', desc: '200,000+ PGT actively staked (1-year lock)', target: 200000, suffix: ' PGT', metric: (m) => m.staked_pgt_1y },
-      { id: 't3_relic_12', label: 'Relic Custodian', desc: 'Hold 12+ unique relics in either Serie 1 or Serie 2', target: 12, metric: (m) => Math.max(m.relics_s1 || 0, m.relics_s2 || 0) }
+      { id: 't3_relic_12', label: 'Relic Custodian', desc: 'Hold 12+ unique relics in either Serie 1 or Serie 2', target: 12, metric: (m) => Math.max(m.relics_s1 || 0, m.relics_s2 || 0) },
+      { id: 't3_refs_3', label: 'Squad Leader', desc: 'Have 3 direct referrals (Tier 1)', target: 3, metric: (m) => m.direct_referrals }
     ]
   },
   {
@@ -118,7 +119,8 @@ export const ACHIEVEMENT_TIERS = [
           };
         }
       },
-      { id: 't4_earned_25k', label: 'PGT Veteran', desc: 'Accumulate 25,000+ PGT lifetime earned', target: 25000, suffix: ' PGT', metric: (m) => m.total_earned }
+      { id: 't4_earned_100k', label: 'PGT Centurion', desc: 'Accumulate 100,000+ PGT lifetime earned', target: 100000, suffix: ' PGT', metric: (m) => m.total_earned },
+      { id: 't4_refs_7', label: 'Network Commander', desc: 'Have 7 direct referrals (Tier 1)', target: 7, metric: (m) => m.direct_referrals }
     ]
   }
 ];
@@ -187,6 +189,7 @@ function getLocalFallbackStatus() {
       expeditions_completed: Number(space.missionsCompleted || 0),
       alltime_boss_damage: Number(st.alltimeBossDamage || 0),
       staked_pgt_1y: staked1y,
+      direct_referrals: Number(st.referralsL1 || 0),
       total_earned: Number(st.totalEarned || 0),
       relics_s1: s1Count,
       relics_s2: s2Count,
