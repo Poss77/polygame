@@ -1004,7 +1004,8 @@ class GalaxyFleetRelayMixin {
         window.appState.update({ balancePgt: parseFloat(parseFloat(data.new_balance).toFixed(2)) });
         if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
       }
-      this._playedDuelIds.add(duelId);
+      if (typeof this._markDuelPlayed === 'function') this._markDuelPlayed(duelId);
+      else this._playedDuelIds.add(String(duelId));
       if (this.livePresenceChannel && data.battle_log) {
         this.livePresenceChannel.send({ type: 'broadcast', event: 'duel_resolved', payload: { p1Id: data.battle_log.p1Id, p2Id: data.battle_log.p2Id } });
         if (data.battle_log.isOpen) {

@@ -129,7 +129,15 @@ class GalaxyDataMixin {
     this._waitingDuelOpponent = '';
     this._waitingDuelWager = 0;
     this._waitingDuelTimer = null;
-    this._playedDuelIds = new Set();
+    this._playedDuelIds = (() => {
+      try {
+        const raw = localStorage.getItem('psg_played_duel_ids');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed.slice(-50).map(String) : []);
+      } catch (e) {
+        return new Set();
+      }
+    })();
     this.initOtherPilots();
 
     // Live Open Map Trade Beacons (loaded from Supabase)
@@ -626,6 +634,18 @@ class GalaxyDataMixin {
     }
   }
 
+  _markDuelPlayed(duelId) {
+    if (!duelId) return;
+    const key = String(duelId);
+    if (!this._playedDuelIds) this._playedDuelIds = new Set();
+    this._playedDuelIds.add(key);
+    try {
+      const list = Array.from(this._playedDuelIds).slice(-50);
+      this._playedDuelIds = new Set(list);
+      localStorage.setItem('psg_played_duel_ids', JSON.stringify(list));
+    } catch (e) {}
+  }
+
   async pollMyDuels() {
     const { sb, pid } = this._getSupabaseAndPlayerId();
     if (!(await this._hasAuthenticatedSession(sb, pid))) return;
@@ -674,8 +694,8 @@ class GalaxyDataMixin {
       // 3. Recently completed duel -> trigger synchronized 5s playback if not yet played
       if (Array.isArray(data.recent)) {
         for (const d of data.recent) {
-          if (d.status === 'completed' && d.battle_log && !this._playedDuelIds.has(d.id)) {
-            this._playedDuelIds.add(d.id);
+          if (d.status === 'completed' && d.battle_log && !this._playedDuelIds.has(String(d.id))) {
+            this._markDuelPlayed(d.id);
             if (this._waitingDuelId === d.id) {
               this._waitingDuelId = null;
               this._stopWaitingDuelTimer();

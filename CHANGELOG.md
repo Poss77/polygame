@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **PolySpace Duel Replay Fix (`v1.6.169`)**: Persisted played duel IDs in `localStorage` (`psg_played_duel_ids`, capped to 50) so completed duels never auto-replay again on page refresh ([`src/js/features/polyspace/galaxy-data.js`](src/js/features/polyspace/galaxy-data.js), [`src/js/features/polyspace/galaxy-fleet-relay.js`](src/js/features/polyspace/galaxy-fleet-relay.js)).
+
 - **Colosseum Prime — Up to 5 Active Open Duels (`v1.6.168`)**:
   - Raised the active 24h Open Arena duel limit per player from `1` to **`5`** ([`supabase/update_open_duel_limit_5.sql`](supabase/update_open_duel_limit_5.sql), [`supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql`](supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql)).
   - Updated Colosseum Prime modal ([`src/js/features/polyspace/galaxy-stations.js`](src/js/features/polyspace/galaxy-stations.js), [`src/js/features/polyspace/galaxy-data.js`](src/js/features/polyspace/galaxy-data.js)) to display live `Active Open Duels: N / 5` counter and keep the **Post 24h Open Duel** button available until all 5 slots are filled.
