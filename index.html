@@ -558,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.157">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.158">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -4186,6 +4186,9 @@ twq('config','ri5fg');
           <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); color: var(--accent); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             👤 Account Overview &amp; Career
           </button>
+          <button id="tab-btn-profile-achievements" onclick="switchProfileSubTab('achievements')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
+            🏆 Achievements <span id="profile-achievements-badge" style="display: none; background: #ffd700; color: #000; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 900;">0</span>
+          </button>
           <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             📬 Message Center <span id="profile-messages-badge" style="display: none; background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">0</span>
           </button>
@@ -4265,9 +4268,12 @@ twq('config','ri5fg');
             <!-- Left Side: Web3 Wallet & User Account Control Hub -->
             <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
               <div>
-                <h3 class="card-title" style="color: var(--color-primary); margin-bottom: 0.5rem;">
-                  🔐 Web3 Wallet &amp; Authentication Hub
-                </h3>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                  <h3 class="card-title" style="color: var(--color-primary); margin-bottom: 0;">
+                    🔐 Web3 Wallet &amp; Authentication Hub
+                  </h3>
+                  <span id="profile-pg-rank-badge" style="display: none;"></span>
+                </div>
                 <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
                   Manage your display name, linked Polygon wallet for instant withdrawals, and on-chain asset configurations.
                 </p>
@@ -4893,6 +4899,13 @@ twq('config','ri5fg');
           </div>
         </div>
 
+        <!-- Section 3: Player Career Achievements (PG Recruit -> PG Expert) -->
+        <div id="profile-achievements-section" style="display: none;">
+          <div id="player-achievements-container">
+            <!-- Dynamically populated by renderPlayerAchievements() -->
+          </div>
+        </div>
+
       </section>
       <!-- ==================== VIEW: HOLDERS ==================== -->
       <section class="view-panel" id="view-holders">
@@ -5470,7 +5483,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.157</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.158</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -6183,7 +6196,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.157"></script>
+  <script type="module" src="src/js/app.js?v=1.6.158"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

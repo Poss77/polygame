@@ -419,6 +419,7 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
         activeAppState.state.activities = mergedActivities.slice(0, 20);
 
         activeAppState.state.referralsList = data.referrals_list || [];
+        activeAppState.state.claimedAchievementTiers = Array.isArray(data.claimed_achievement_tiers) ? data.claimed_achievement_tiers : [];
         activeAppState.state.relics = mergeRelicsObjects(data.relics, activeAppState.state.relics);
         if (typeof activeAppState.save === 'function') activeAppState.save();
         if (typeof window.hydrateAndRenderRelicsVault === 'function') {
@@ -757,6 +758,7 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
       weeklyActiveTier: parseInt(dbUserRecord?.weekly_active_tier || 0, 10),
       lastWeeklyActiveTier: parseInt(dbUserRecord?.last_weekly_active_tier || 0, 10),
       totalArcadePlays: parseInt(dbUserRecord?.total_arcade_plays || 0, 10),
+      claimedAchievementTiers: Array.isArray(dbUserRecord?.claimed_achievement_tiers) ? dbUserRecord.claimed_achievement_tiers : (activeAppState.state.claimedAchievementTiers || []),
       createdAt: dbUserRecord?.created_at || activeAppState.state.createdAt || null,
       vipUntil: dbUserRecord?.vip_until || activeAppState.state.vipUntil || null,
       vipLevel: Number(dbUserRecord?.vip_level != null ? dbUserRecord.vip_level : (activeAppState.state.vipLevel || (dbUserRecord?.vip_until ? 2 : 0))),

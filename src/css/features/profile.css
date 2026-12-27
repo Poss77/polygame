@@ -343,6 +343,307 @@
   color: #fff;
 }
 
+/* Player Profile Achievements (PG Recruit -> PG Expert) */
+.ach-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ach-rank-pill.unranked {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.ach-summary-card {
+  margin-bottom: 1.25rem;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.07), rgba(17, 21, 32, 0.96));
+  border: 1px solid rgba(255, 215, 0, 0.35);
+}
+
+.ach-summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ach-current-rank-box {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+  text-align: center;
+  min-width: 130px;
+}
+
+.ach-master-progress {
+  margin-bottom: 0.9rem;
+}
+
+.ach-master-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin-bottom: 0.4rem;
+}
+
+.ach-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ach-progress-track.lg {
+  height: 10px;
+}
+
+.ach-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.ach-rank-chain {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ach-rank-step {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+}
+
+.ach-rank-arrow {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.ach-tiers-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ach-tier-card {
+  margin-bottom: 0;
+  background: var(--bg-card-solid);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ach-tier-card.is-ready {
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.16);
+}
+
+.ach-tier-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ach-tier-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.ach-tier-badge {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.ach-tier-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.ach-tier-sub {
+  margin: 0.3rem 0 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ach-tier-reward-box {
+  background: rgba(255, 215, 0, 0.08);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.85rem;
+  text-align: right;
+}
+
+.ach-reward-label {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.ach-reward-val {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffd700;
+  font-family: var(--font-mono);
+}
+
+.ach-goals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.ach-goal-row {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ach-goal-row.done {
+  border-color: rgba(0, 255, 136, 0.35);
+  background: rgba(0, 255, 136, 0.05);
+}
+
+.ach-goal-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.ach-goal-check {
+  font-size: 0.9rem;
+  line-height: 1.2;
+}
+
+.ach-goal-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-goal-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ach-goal-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.ach-goal-pct {
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+.ach-goal-meta {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.ach-tier-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ach-tier-progress-txt {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.ach-claim-btn {
+  background: linear-gradient(135deg, #ffd700, #f59e0b);
+  color: #000;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.05rem;
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.ach-claim-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ach-claim-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ach-status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+}
+
+.ach-status-pill.claimed {
+  background: rgba(0, 255, 136, 0.12);
+  color: #00ff88;
+  border: 1px solid rgba(0, 255, 136, 0.4);
+}
+
+.ach-status-pill.waiting {
+  background: rgba(255, 170, 0, 0.12);
+  color: #ffaa00;
+  border: 1px solid rgba(255, 170, 0, 0.4);
+}
+
+.ach-status-pill.locked {
+  background: rgba(148, 163, 184, 0.1);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 900px) {
   .profile-top-layout {
@@ -351,6 +652,12 @@
 }
 
 @media (max-width: 768px) {
+  .ach-goals-grid {
+    grid-template-columns: 1fr;
+  }
+  .ach-tier-reward-box {
+    text-align: left;
+  }
   .profile-wealth-container {
     grid-template-columns: repeat(2, 1fr);
   }

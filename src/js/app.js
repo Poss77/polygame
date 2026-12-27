@@ -34,6 +34,7 @@ import './utils/confetti.js';
 import './core/anti-bot.js';
 import './features/arcade-security.js';
 import './features/messages.js';
+import './features/achievements.js';
 import './features/payout-history.js';
 import './features/daily-hub.js';
 import './features/wordle.js';
@@ -265,6 +266,9 @@ export function switchTab(tabId, subcategory = null) {
   }
   if (tabId === 'profile') {
     syncProfileView();
+    if (typeof window.loadPlayerAchievements === 'function') {
+      window.loadPlayerAchievements();
+    }
     if (typeof window.loadPlayerMessages === 'function') {
       window.loadPlayerMessages().then(() => {
         if (typeof window.renderPlayerMessageCenter === 'function') {

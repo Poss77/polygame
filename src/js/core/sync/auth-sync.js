@@ -413,6 +413,7 @@ async function syncAuthenticatedUser(user, force = false) {
         activeAppState.state.ownedNfts = userRow.owned_nfts;
       }
       activeAppState.state.crateNfts = userRow.crate_nfts || [];
+      activeAppState.state.claimedAchievementTiers = Array.isArray(userRow.claimed_achievement_tiers) ? userRow.claimed_achievement_tiers : [];
       activeAppState.state.relics = mergeRelicsObjects(userRow.relics, activeAppState.state.relics);
       activeAppState.state.equippedNft = userRow.equipped_nft || null;
       activeAppState.state.stakes = stakesData;

@@ -368,6 +368,28 @@ export const NFT_REGISTRY = [
     description: 'Awarded exclusively to Ace Pilots who defeat the Singularity Leviathan Mothership in Solar System #50 (Aethelgard Singularity). Non-purchasable.',
     svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="sc-core" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#050014"/><stop offset="55%" stop-color="#4c0099"/><stop offset="82%" stop-color="#00f0ff" stop-opacity="0.85"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="52" r="40" fill="url(#sc-core)"/><ellipse cx="50" cy="52" rx="42" ry="13" fill="none" stroke="#00f0ff" stroke-width="2.5" transform="rotate(-18 50 52)" opacity="0.9"/><ellipse cx="50" cy="52" rx="34" ry="10" fill="none" stroke="#ff007f" stroke-width="2" transform="rotate(20 50 52)" opacity="0.85"/><circle cx="50" cy="52" r="15" fill="#050014" stroke="#ffd700" stroke-width="2.5"/><path d="M35 28 L41 16 L50 23 L59 16 L65 28 Z" fill="#ffd700" stroke="#fff6b8" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="52" r="4" fill="#00f0ff"/><circle cx="22" cy="30" r="1.5" fill="#fff"/><circle cx="80" cy="34" r="1.8" fill="#ffd700"/><circle cx="76" cy="76" r="1.5" fill="#00f0ff"/><circle cx="25" cy="74" r="1.5" fill="#ff007f"/></svg>`
   },
+  {
+    id: 'nft_pg_expert',
+    name: 'PG Expert Crest',
+    rarity: 'legendary',
+    group: 'trophy',
+    price: 0,
+    earnOnly: true,
+    mintable: false,
+    useSvgArt: true,
+    unlockHint: '🔒 Complete Tier 4 Achievements (PG Expert)',
+    icon: '👑',
+    faucetBoost: 0,
+    gameMultiplier: 0,
+    stakingBoost: 0,
+    referralMultiplier: 1.0,
+    customBonuses: [
+      'Tier 4 Career Achievements Grand Trophy',
+      'PG Expert Golden Halo & Public Profile Showcase'
+    ],
+    description: 'Awarded exclusively to Polygon Gaming legends who complete all Tier 4 (PG Expert) career achievements alongside 50,000 PGT. Non-purchasable.',
+    svg: `<svg viewBox="0 0 100 100"><defs><radialGradient id="pge-halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd700" stop-opacity="0.45"/><stop offset="65%" stop-color="#ff007f" stop-opacity="0.18"/><stop offset="100%" stop-color="#050014" stop-opacity="0"/></radialGradient><linearGradient id="pge-gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff6b8"/><stop offset="50%" stop-color="#ffd700"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="url(#pge-halo)"/><polygon points="50,8 84,26 84,66 50,92 16,66 16,26" fill="#0a0d16" stroke="url(#pge-gold)" stroke-width="3.5" stroke-linejoin="round"/><polygon points="50,15 77,30 77,62 50,84 23,62 23,30" fill="none" stroke="#00f0ff" stroke-width="1.5" opacity="0.8"/><path d="M32 39 L40 24 L50 33 L60 24 L68 39 L63 45 L37 45 Z" fill="url(#pge-gold)" stroke="#fff6b8" stroke-width="1.2" stroke-linejoin="round"/><text x="50" y="65" font-family="monospace" font-size="14" font-weight="900" fill="#ffd700" text-anchor="middle" letter-spacing="1">PG</text><text x="50" y="76" font-family="monospace" font-size="7.5" font-weight="800" fill="#00f0ff" text-anchor="middle" letter-spacing="1.2">EXPERT</text><circle cx="24" cy="24" r="1.6" fill="#fff"/><circle cx="76" cy="24" r="1.6" fill="#ffd700"/><circle cx="50" cy="95" r="2" fill="#ff007f"/></svg>`
+  },
   // --- LOYALTY MEMBERSHIP NFTS (ACCOUNT AGE EARN-ONLY) ---
   {
     id: 'nft_member_1y',

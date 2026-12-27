@@ -160,6 +160,24 @@ export function syncProfileView() {
     bannedBanner.style.display = isBanned ? 'block' : 'none';
   }
 
+  // Update Career Achievement PG Rank Badge & Claim Dot
+  const pgRankBadgeEl = document.getElementById('profile-pg-rank-badge');
+  if (pgRankBadgeEl) {
+    const rankHtml = (typeof window.getAchievementBadgeHtml === 'function')
+      ? window.getAchievementBadgeHtml(appState.state.claimedAchievementTiers || [])
+      : '';
+    if (rankHtml) {
+      pgRankBadgeEl.innerHTML = rankHtml;
+      pgRankBadgeEl.style.display = 'inline-flex';
+    } else {
+      pgRankBadgeEl.innerHTML = '';
+      pgRankBadgeEl.style.display = 'none';
+    }
+  }
+  if (typeof window.refreshAchievementClaimBadge === 'function') {
+    window.refreshAchievementClaimBadge();
+  }
+
   const profileNameInput = document.getElementById('profile-name-input');
   if (profileNameInput && document.activeElement !== profileNameInput) {
     profileNameInput.value = getActiveUsername();
@@ -881,6 +899,10 @@ export async function openPublicProfile(walletAddress) {
   const s1CountEl = document.getElementById('pub-profile-s1-count');
 
   if (usernameEl) usernameEl.innerText = "Loading Player...";
+  if (avatarEl) {
+    avatarEl.style.border = '';
+    avatarEl.style.boxShadow = '';
+  }
   if (tierBadgeEl) tierBadgeEl.style.display = 'none';
   if (s1CountEl) s1CountEl.innerText = "0 / 17 Relics";
   if (activeRefEl) activeRefEl.innerText = "0 Active";
@@ -946,6 +968,17 @@ export async function openPublicProfile(walletAddress) {
 
     // Badges & Showcase NFT
     let badgesHtml = '';
+    const pubClaimedTiers = Array.isArray(user.claimed_achievement_tiers) ? user.claimed_achievement_tiers : [];
+    const pubHighestAch = (typeof window.getHighestAchievementRank === 'function')
+      ? window.getHighestAchievementRank(pubClaimedTiers)
+      : null;
+    if (pubHighestAch && typeof window.getAchievementBadgeHtml === 'function') {
+      badgesHtml += `${window.getAchievementBadgeHtml(pubClaimedTiers)} `;
+      if (pubHighestAch.tier === 4 && avatarEl) {
+        avatarEl.style.border = '2.5px solid #ffd700';
+        avatarEl.style.boxShadow = '0 0 16px rgba(255, 215, 0, 0.7), 0 0 28px rgba(255, 0, 127, 0.35)';
+      }
+    }
     const equippedId = user.equipped_nft || user.equippedNft || null;
     let showcaseNftObj = equippedId ? NFT_REGISTRY.find(n => n.id === equippedId) : null;
     if (showcaseNftObj) {
@@ -1306,20 +1339,30 @@ export function switchProfileSubTab(subTab) {
   }
 
   const careerSection = document.getElementById('profile-career-section');
+  const achievementsSection = document.getElementById('profile-achievements-section');
   const messagesSection = document.getElementById('profile-messages-section');
   const tabCareerBtn = document.getElementById('tab-btn-profile-career');
+  const tabAchievementsBtn = document.getElementById('tab-btn-profile-achievements');
   const tabMessagesBtn = document.getElementById('tab-btn-profile-messages');
 
-  if (subTab === 'messages') {
-    if (careerSection) careerSection.style.display = 'none';
-    if (messagesSection) messagesSection.style.display = 'block';
+  const resetTabBtn = (btn) => {
+    if (!btn) return;
+    btn.classList.remove('active');
+    btn.style.background = 'var(--bg-card-solid)';
+    btn.style.color = 'var(--text-muted)';
+    btn.style.borderColor = 'var(--border)';
+  };
 
-    if (tabCareerBtn) {
-      tabCareerBtn.classList.remove('active');
-      tabCareerBtn.style.background = 'var(--bg-card-solid)';
-      tabCareerBtn.style.color = 'var(--text-muted)';
-      tabCareerBtn.style.borderColor = 'var(--border)';
-    }
+  resetTabBtn(tabCareerBtn);
+  resetTabBtn(tabAchievementsBtn);
+  resetTabBtn(tabMessagesBtn);
+
+  if (careerSection) careerSection.style.display = 'none';
+  if (achievementsSection) achievementsSection.style.display = 'none';
+  if (messagesSection) messagesSection.style.display = 'none';
+
+  if (subTab === 'messages') {
+    if (messagesSection) messagesSection.style.display = 'block';
     if (tabMessagesBtn) {
       tabMessagesBtn.classList.add('active');
       tabMessagesBtn.style.background = 'rgba(244, 63, 94, 0.14)';
@@ -1336,22 +1379,28 @@ export function switchProfileSubTab(subTab) {
     } else if (typeof window.renderPlayerMessageCenter === 'function') {
       window.renderPlayerMessageCenter();
     }
+  } else if (subTab === 'achievements') {
+    if (achievementsSection) achievementsSection.style.display = 'block';
+    if (tabAchievementsBtn) {
+      tabAchievementsBtn.classList.add('active');
+      tabAchievementsBtn.style.background = 'rgba(255, 215, 0, 0.14)';
+      tabAchievementsBtn.style.color = '#ffd700';
+      tabAchievementsBtn.style.borderColor = 'rgba(255, 215, 0, 0.45)';
+    }
+
+    if (typeof window.loadPlayerAchievements === 'function') {
+      window.loadPlayerAchievements(false);
+    } else if (typeof window.renderPlayerAchievements === 'function') {
+      window.renderPlayerAchievements();
+    }
   } else {
     // Default: career
     if (careerSection) careerSection.style.display = 'block';
-    if (messagesSection) messagesSection.style.display = 'none';
-
     if (tabCareerBtn) {
       tabCareerBtn.classList.add('active');
       tabCareerBtn.style.background = 'rgba(46, 229, 157, 0.12)';
       tabCareerBtn.style.color = 'var(--accent)';
       tabCareerBtn.style.borderColor = 'rgba(46, 229, 157, 0.35)';
-    }
-    if (tabMessagesBtn) {
-      tabMessagesBtn.classList.remove('active');
-      tabMessagesBtn.style.background = 'var(--bg-card-solid)';
-      tabMessagesBtn.style.color = 'var(--text-muted)';
-      tabMessagesBtn.style.borderColor = 'var(--border)';
     }
   }
 }

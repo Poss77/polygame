@@ -22,6 +22,9 @@
           <button id="tab-btn-profile-career" onclick="switchProfileSubTab('career')" style="background: rgba(46, 229, 157, 0.12); border: 1px solid rgba(46, 229, 157, 0.35); color: var(--accent); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             👤 Account Overview &amp; Career
           </button>
+          <button id="tab-btn-profile-achievements" onclick="switchProfileSubTab('achievements')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
+            🏆 Achievements <span id="profile-achievements-badge" style="display: none; background: #ffd700; color: #000; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 900;">0</span>
+          </button>
           <button id="tab-btn-profile-messages" onclick="switchProfileSubTab('messages')" style="background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-muted); font-weight: 700; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: all 0.15s;">
             📬 Message Center <span id="profile-messages-badge" style="display: none; background: var(--danger); color: #fff; font-family: var(--font-mono); font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700;">0</span>
           </button>
@@ -101,9 +104,12 @@
             <!-- Left Side: Web3 Wallet & User Account Control Hub -->
             <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
               <div>
-                <h3 class="card-title" style="color: var(--color-primary); margin-bottom: 0.5rem;">
-                  🔐 Web3 Wallet &amp; Authentication Hub
-                </h3>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                  <h3 class="card-title" style="color: var(--color-primary); margin-bottom: 0;">
+                    🔐 Web3 Wallet &amp; Authentication Hub
+                  </h3>
+                  <span id="profile-pg-rank-badge" style="display: none;"></span>
+                </div>
                 <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
                   Manage your display name, linked Polygon wallet for instant withdrawals, and on-chain asset configurations.
                 </p>
@@ -726,6 +732,13 @@
         <div id="profile-messages-section" style="display: none;">
           <div id="player-messages-container">
             <!-- Dynamically populated by renderPlayerMessageCenter() -->
+          </div>
+        </div>
+
+        <!-- Section 3: Player Career Achievements (PG Recruit -> PG Expert) -->
+        <div id="profile-achievements-section" style="display: none;">
+          <div id="player-achievements-container">
+            <!-- Dynamically populated by renderPlayerAchievements() -->
           </div>
         </div>
 

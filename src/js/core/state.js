@@ -113,6 +113,7 @@ export class PolyState {
       ownedNfts: [],
       crateNfts: [],
       relics: {},
+      claimedAchievementTiers: [],
       equippedNft: null,
       equippedStarship: null,
       stakedBalancePgt: 0.0,
