@@ -43,7 +43,7 @@ function getFallbackBoard() {
       total_pool_usd: 17,
       min_points: 3,
       tier_points_json: { '0': 1, '1': 2, '2': 3, '3': 4, '4': 5, '5': 6 },
-      payout_currency: 'USDC / POL',
+      payout_currency: 'USDC (Polygon)',
       status: 'active',
       phase: 'upcoming',
       starts_at: '2026-12-28T00:00:00Z',
@@ -247,7 +247,7 @@ function renderHero(contest) {
   if (titleEl) titleEl.textContent = contest.title || 'Monthly Referral Contest';
 
   const currEl = document.getElementById('contest-currency-badge');
-  if (currEl) currEl.textContent = `${contest.payout_currency || 'USDC / POL'} on Polygon`;
+  if (currEl) currEl.textContent = contest.payout_currency || 'USDC (Polygon)';
 
   const minPts = Number(contest.min_points || 3);
   const minPillEl = document.getElementById('contest-min-pts-pill');
@@ -274,7 +274,7 @@ function renderHero(contest) {
         <div class="contest-prize-card ${cls}">
           <span class="prize-medal">${label}</span>
           <strong class="prize-amount">${escapeHtml(formatPrize(amt))}</strong>
-          <span class="prize-unit">${escapeHtml(contest.payout_currency || 'USDC / POL')}</span>
+          <span class="prize-unit">${escapeHtml(contest.payout_currency || 'USDC (Polygon)')}</span>
         </div>
       `;
     }).join('');
@@ -422,7 +422,8 @@ function renderStandingsTable(contest, standings, myStanding) {
     if (row.payout_status === 'paid' && row.tx_hash) {
       prizeHtml = `<a href="https://polygonscan.com/tx/${encodeURIComponent(row.tx_hash)}" target="_blank" rel="noopener noreferrer" class="contest-prize-pill paid">✅ Paid ${escapeHtml(formatPrize(row.projected_prize_usd))} ↗</a>`;
     } else if (Number(row.projected_prize_usd || 0) > 0 && row.qualifies_for_prize) {
-      prizeHtml = `<span class="contest-prize-pill winning">${escapeHtml(formatPrize(row.projected_prize_usd))} ${escapeHtml(contest.payout_currency || 'USDC')}</span>`;
+      const shortCurr = String(contest.payout_currency || 'USDC').replace(/\s*\(Polygon\)/i, '').trim() || 'USDC';
+      prizeHtml = `<span class="contest-prize-pill winning">${escapeHtml(formatPrize(row.projected_prize_usd))} ${escapeHtml(shortCurr)}</span>`;
     } else if (!row.qualifies_for_prize) {
       prizeHtml = `<span class="contest-prize-pill needs-pts">Needs ${minPts}+ pts</span>`;
     } else {
@@ -556,7 +557,7 @@ export function shareContestOnX() {
   const url = getInviteUrl(_lastBoardData?.my_standing);
   const c = _lastBoardData?.contest;
   const prizes = formatPrizesCsv(c?.prizes_usd || [10, 5, 2]);
-  const text = `🏆 Competing in the ${c?.title || 'Monthly Referral Contest'} on Polygon Gaming! Prizes: ${prizes} (USDC/POL) for top referrers. Play free retro arcade games & earn PGT:`;
+  const text = `🏆 Competing in the ${c?.title || 'Monthly Referral Contest'} on Polygon Gaming! Prizes: ${prizes} in ${c?.payout_currency || 'USDC (Polygon)'} for top referrers. Play free retro arcade games & earn PGT:`;
   const intent = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   window.open(intent, '_blank', 'noopener,noreferrer');
 }
