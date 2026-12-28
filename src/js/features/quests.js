@@ -81,6 +81,42 @@ window.getQuestWalletAddress = getQuestWalletAddress;
 let _syncDebounceTimer = null;
 let _isSyncing = false;
 let _lastSyncedQuestsSignature = null;
+let _questMutationSeq = 0;
+let _claimQueue = Promise.resolve();
+
+function mergeSameDayQuestSnapshot(prev, next) {
+  if (!next || typeof next !== 'object') return prev;
+  if (!prev || typeof prev !== 'object' || prev.date !== next.date) return next;
+  const merged = Object.assign({}, prev, next);
+  merged.games = Math.max(parseInt(prev.games || 0, 10) || 0, parseInt(next.games || 0, 10) || 0);
+  merged.mining = Math.max(parseInt(prev.mining || 0, 10) || 0, parseInt(next.mining || 0, 10) || 0);
+  merged.wins = Math.max(parseInt(prev.wins || 0, 10) || 0, parseInt(next.wins || 0, 10) || 0);
+  merged.games_claimed = !!prev.games_claimed || !!next.games_claimed;
+  merged.mining_claimed = !!prev.mining_claimed || !!next.mining_claimed;
+  merged.wins_claimed = !!prev.wins_claimed || !!next.wins_claimed;
+  merged.master_claimed = !!prev.master_claimed || !!next.master_claimed;
+  const prevLast = String(prev.last_streak_date || '');
+  const nextLast = String(next.last_streak_date || '');
+  const prevStreak = Math.max(0, parseInt(prev.streak_days || 0, 10) || 0);
+  const nextStreak = Math.max(0, parseInt(next.streak_days || 0, 10) || 0);
+  if (nextLast && (!prevLast || nextLast >= prevLast)) {
+    merged.last_streak_date = nextLast;
+    merged.streak_days = (nextLast === prevLast) ? Math.max(prevStreak, nextStreak) : nextStreak;
+  } else {
+    merged.last_streak_date = prevLast;
+    merged.streak_days = prevStreak;
+  }
+  merged.total_streak_spins = Math.max(
+    parseInt(prev.total_streak_spins || 0, 10) || 0,
+    parseInt(next.total_streak_spins || 0, 10) || 0
+  );
+  merged.best_streak = Math.max(
+    parseInt(prev.best_streak || 0, 10) || 0,
+    parseInt(next.best_streak || 0, 10) || 0,
+    merged.streak_days
+  );
+  return merged;
+}
 
 export async function syncDailyQuests(forceImmediate = false) {
   if (!appState.isPlayerConnected() || !supabase) return null;
@@ -105,6 +141,7 @@ export async function syncDailyQuests(forceImmediate = false) {
       const wallet = getQuestWalletAddress();
       if (!wallet) return null;
 
+      const startSeq = _questMutationSeq;
       const { data: res, error } = await executeAuthenticatedRpc('sync_daily_quests', {
         p_wallet: wallet,
         p_client_quests: q
@@ -112,6 +149,10 @@ export async function syncDailyQuests(forceImmediate = false) {
 
       if (error) {
         console.warn('[Quests] sync_daily_quests RPC error:', error);
+        return null;
+      }
+
+      if (_questMutationSeq !== startSeq) {
         return null;
       }
 
@@ -135,17 +176,18 @@ export async function syncDailyQuests(forceImmediate = false) {
           synced.best_streak = Math.max(q.best_streak || 0, synced.streak_days || 0);
         }
 
-        appState.state.dailyQuests = synced;
-        _lastSyncedQuestsSignature = JSON.stringify(synced);
+        const merged = mergeSameDayQuestSnapshot(getUserQuests(), synced);
+        appState.state.dailyQuests = merged;
+        _lastSyncedQuestsSignature = JSON.stringify(merged);
         try {
-          localStorage.setItem('polygame_daily_quests', JSON.stringify(synced));
+          localStorage.setItem('polygame_daily_quests', JSON.stringify(merged));
         } catch (e) {}
 
         renderDailyQuestsUI();
         if (typeof window.syncProfileView === 'function') {
           window.syncProfileView();
         }
-        return synced;
+        return merged;
       }
     } catch (e) {
       console.warn('[Quests] Exception in syncDailyQuests:', e);
@@ -284,7 +326,8 @@ export function renderDailyQuestsUI() {
     let stepperHtml = '';
     for (let day = 1; day <= 7; day++) {
       const isDone = streakDays >= day;
-      const isToday = (streakDays + 1 === day && !q.master_claimed);
+      const isStreakDoneToday = (q.last_streak_date === getTodayDateStr()) || !!q.master_claimed;
+      const isToday = (streakDays + 1 === day && !isStreakDoneToday);
       const isMilestone = (day === 7);
 
       let bg = 'rgba(255, 255, 255, 0.04)';
@@ -454,51 +497,63 @@ export async function claimQuestReward(questType) {
 
   if (appState.isPlayerConnected() && supabase) {
     _claimingQuestTypes.add(questType);
-    try {
-
-      let { data: res, error } = await executeAuthenticatedRpc('claim_daily_quest', {
-        p_wallet: getQuestWalletAddress(),
-        p_quest_type: questType,
-        p_client_quests: q
-      });
-
-      if (Array.isArray(res)) res = res[0];
-      if (res && res.success) {
-        const reward = parseFloat(res.reward || 0);
-        const newQuests = res.daily_quests || q;
-        const newBal = (typeof res.new_balance === 'number' && res.new_balance >= 0)
-          ? res.new_balance
-          : ((appState.state.balancePgt || 0) + reward);
-
-        appState.update({
-          balancePgt: newBal,
-          dailyQuests: newQuests
+    const runClaim = async () => {
+      try {
+        _questMutationSeq += 1;
+        const prevQuests = getUserQuests();
+        const prevStreak = Math.max(0, parseInt(prevQuests.streak_days || 0, 10) || 0);
+        let { data: res, error } = await executeAuthenticatedRpc('claim_daily_quest', {
+          p_wallet: getQuestWalletAddress(),
+          p_quest_type: questType,
+          p_client_quests: prevQuests
         });
-        try { localStorage.setItem('polygame_daily_quests', JSON.stringify(newQuests)); } catch(e){}
-        sfx.playSuccess();
-        triggerToast(`🎉 Claimed +${reward} PGT Daily Quest Reward!`, "success");
-        appState.addActivity('You', `completed ${questType} daily quest`, `+${reward} PGT`);
-        renderDailyQuestsUI();
-        if (typeof window.syncProfileView === 'function') {
-          window.syncProfileView();
+
+        if (Array.isArray(res)) res = res[0];
+        if (res && res.success) {
+          const reward = parseFloat(res.reward || 0);
+          const mergedQuests = mergeSameDayQuestSnapshot(getUserQuests(), res.daily_quests || prevQuests);
+          const newBal = (typeof res.new_balance === 'number' && res.new_balance >= 0)
+            ? res.new_balance
+            : ((appState.state.balancePgt || 0) + reward);
+
+          _questMutationSeq += 1;
+          appState.update({
+            balancePgt: newBal,
+            dailyQuests: mergedQuests
+          });
+          _lastSyncedQuestsSignature = JSON.stringify(mergedQuests);
+          try { localStorage.setItem('polygame_daily_quests', JSON.stringify(mergedQuests)); } catch(e){}
+          sfx.playSuccess();
+          const streakNote = (mergedQuests.streak_days > prevStreak)
+            ? ` 🔥 Streak: ${mergedQuests.streak_days}/7 Days!`
+            : '';
+          triggerToast(`🎉 Claimed +${reward} PGT Daily Quest Reward!${streakNote}`, "success");
+          appState.addActivity('You', `completed ${questType} daily quest`, `+${reward} PGT`);
+          renderDailyQuestsUI();
+          if (typeof window.syncProfileView === 'function') {
+            window.syncProfileView();
+          }
+          return;
+        } else {
+          const msg = (res && res.message) ? res.message : (error ? error.message : "Quest reward could not be claimed.");
+          triggerToast(msg, "info");
+          renderDailyQuestsUI();
+          if (typeof window.syncProfileView === 'function') {
+            window.syncProfileView();
+          }
+          return; // Strict return: prevent falling through to local guest fallback on connected accounts
         }
+      } catch (err) {
+        console.warn("RPC claim_daily_quest error:", err);
+        triggerToast("Failed to claim quest: " + (err.message || err), "error");
         return;
-      } else {
-        const msg = (res && res.message) ? res.message : (error ? error.message : "Quest reward could not be claimed.");
-        triggerToast(msg, "info");
-        renderDailyQuestsUI();
-        if (typeof window.syncProfileView === 'function') {
-          window.syncProfileView();
-        }
-        return; // Strict return: prevent falling through to local guest fallback on connected accounts
+      } finally {
+        _claimingQuestTypes.delete(questType);
       }
-    } catch (err) {
-      console.warn("RPC claim_daily_quest error:", err);
-      triggerToast("Failed to claim quest: " + (err.message || err), "error");
-      return;
-    } finally {
-      _claimingQuestTypes.delete(questType);
-    }
+    };
+    const nextClaim = _claimQueue.then(runClaim, runClaim);
+    _claimQueue = nextClaim.catch(function() {});
+    return nextClaim;
   }
 
   // Local / Guest Fallback
