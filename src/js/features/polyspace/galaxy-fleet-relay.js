@@ -1430,7 +1430,7 @@ class GalaxyFleetRelayMixin {
         : (sim.winner === 'p1'
             ? `🏆 VICTORY! ${sim.wager > 0 ? `+${potWin} PGT Won (5% Fee)` : 'Honor Earned!'}`
             : (sim.winner === 'p2' ? `💀 DEFEAT! ${sim.rival.name} outmaneuvered your fleet` : '🤝 TACTICAL DRAW! Stakes Refunded'));
-      ctx.fillText(msg, w / 2, h / 2 + 7);
+      ctx.fillText(msg, w / 2, h / 2 + 7, w - 24);
       document.getElementById('duel-result-actions').style.display = 'flex';
     }
 

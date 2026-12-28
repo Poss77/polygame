@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **PolySpace Duel Mobile Fix (`v1.6.172`)**: Added responsive `width: 100%; height: auto; aspect-ratio: 570 / 250` CSS for `#duel-canvas`, `box-sizing: border-box` / mobile padding on `#tactical-duel-modal .duel-box`, and `maxWidth` clamping on the victory/defeat banner text so both ships stay fully visible on mobile ([`src/js/features/polyspace/galaxy-assets.js`](src/js/features/polyspace/galaxy-assets.js), [`src/js/features/polyspace/galaxy-fleet-relay.js`](src/js/features/polyspace/galaxy-fleet-relay.js)).
+
 - **Daily Quest Claim & Streak Sync Fix (`v1.6.171`)**: Serialized rapid `claimQuestReward()` calls, discarded stale in-flight `syncDailyQuests()` responses via monotonic sequence tracking, added `mergeSameDayQuestSnapshot()` so claimed/streak state never visually regresses, updated the 7-day stepper highlight to check `last_streak_date === today`, and surfaced `🔥 Streak: X/7 Days!` in the claim toast ([`src/js/features/quests.js`](src/js/features/quests.js)).
 
 - **PolySpace Submodule Cache-Bust & Open Arena Retry Fix (`v1.6.170`)**: Added `?v=` cache-busters to all `polyspace/galaxy-*.js` and `engine-*.js` ES imports (auto-synced by `scripts/dev_check.py`) so browsers never serve stale cached Colosseum Prime / duel modules, and hardened `_postingOpenDuel` retry & double-click guards in [`src/js/features/polyspace/galaxy-fleet-relay.js`](src/js/features/polyspace/galaxy-fleet-relay.js).
