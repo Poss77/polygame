@@ -2035,11 +2035,11 @@ class GalaxyStationsMixin {
     ctx.fillText('⚔️', 0, 1);
     ctx.restore();
 
-    // 4. Label with Live Open Duel Count
+    // 4. Label with Live Open Duel Count (joinable duels from other pilots)
     ctx.fillStyle = openCnt > 0 ? '#fde047' : '#fda4af';
     ctx.font = `900 ${Math.round(11.5 * uiScale)}px sans-serif`;
     ctx.textAlign = 'center';
-    ctx.fillText(`⚔️ Colosseum Prime (${openCnt} open)`, da.x, da.y - da.planetRadius - 14 * uiScale);
+    ctx.fillText(openCnt > 0 ? `⚔️ Colosseum Prime (${openCnt} open)` : '⚔️ Colosseum Prime', da.x, da.y - da.planetRadius - 14 * uiScale);
 
     ctx.restore();
   }
@@ -2150,7 +2150,7 @@ class GalaxyStationsMixin {
       this.openDuels = Array.isArray(data.open_duels) ? data.open_duels : [];
       this.arenaFeed = Array.isArray(data.arena_feed) ? data.arena_feed : [];
       this.duelHistory = Array.isArray(data.my_history) ? data.my_history : [];
-      this.openDuelCount = this.openDuels.length;
+      this.openDuelCount = this.openDuels.filter(d => !d.is_mine).length;
       window._psgOpenDuelCount = this.openDuelCount;
       if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
       this.myOpenDuels = this.openDuels.filter(d => d.is_mine);
@@ -2161,7 +2161,7 @@ class GalaxyStationsMixin {
         this.duelDraws = Number(data.my_stats.draws || 0);
       }
       this.renderDuelArenaModal();
-      if (showToastOnDone) this.showToast(`🔄 Colosseum Prime refreshed (${this.openDuelCount} open).`);
+      if (showToastOnDone) this.showToast(`🔄 Colosseum Prime refreshed (${this.openDuelCount} joinable).`);
     } catch (err) {
       this._showDuelArenaStatus(err?.message || 'Network error loading Open Arena.', 'error');
     }

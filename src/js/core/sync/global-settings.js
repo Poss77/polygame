@@ -470,9 +470,10 @@ async function maybeRefreshOpenDuelNavCount() {
   try {
     const { data, error } = await supabase.rpc('list_polyspace_open_duels', { p_player_id: pid });
     if (!error && data && data.success && Array.isArray(data.open_duels)) {
-      window._psgOpenDuelCount = data.open_duels.length;
+      const joinableCnt = data.open_duels.filter(d => !d.is_mine).length;
+      window._psgOpenDuelCount = joinableCnt;
       if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
-        window.PolySpaceGalaxy.instance.openDuelCount = data.open_duels.length;
+        window.PolySpaceGalaxy.instance.openDuelCount = joinableCnt;
       }
       updateSpaceNavBadge(false);
     }

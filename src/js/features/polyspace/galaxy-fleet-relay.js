@@ -1026,6 +1026,10 @@ class GalaxyFleetRelayMixin {
       const arenaModal = document.getElementById('duel-arena-modal');
       if (arenaModal && arenaModal.style.display === 'flex' && typeof this.loadOpenDuelsFromDB === 'function') {
         this.loadOpenDuelsFromDB(false);
+      } else if (data.battle_log && data.battle_log.isOpen) {
+        this.openDuelCount = Math.max(0, Number(this.openDuelCount || 0) - 1);
+        window._psgOpenDuelCount = this.openDuelCount;
+        if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge(false);
       }
       this.playServerDuelLog(data.battle_log, false);
       return;
@@ -1135,7 +1139,7 @@ class GalaxyFleetRelayMixin {
       wager,
       winner,
       startTime: performance.now(),
-      roundDuration: 3200, // 3 rounds × 3.2s = ~9.6s clear tactical playback
+      roundDuration: 3400, // 3 rounds × 3.4s = ~10.2s clear tactical playback
       lastLoggedRound: -1,
       finished: false
     };
@@ -1169,21 +1173,57 @@ class GalaxyFleetRelayMixin {
     const rd = sim.rounds[rIdx];
     if (!rd) return;
 
-    // Update HP bars at impact moment (rProg >= 0.58)
-    const curP1 = rProg >= 0.58 ? rd.endP1 : rd.startP1;
-    const curP2 = rProg >= 0.58 ? rd.endP2 : rd.startP2;
-    document.getElementById('duel-p1-hp-txt').innerText = `${curP1} / ${sim.myMaxHp}`;
-    document.getElementById('duel-p1-hp-bar').style.width = `${(curP1 / sim.myMaxHp) * 100}%`;
-    document.getElementById('duel-p2-hp-txt').innerText = `${curP2} / ${sim.rivalMaxHp}`;
-    document.getElementById('duel-p2-hp-bar').style.width = `${(curP2 / sim.rivalMaxHp) * 100}%`;
-    document.getElementById('duel-round-badge').innerText = elapsed >= totalDur
-      ? (sim.isSpectator
-          ? (sim.winner === 'p1' ? `🏆 ${sim.p1Name || 'P1'} WINS` : sim.winner === 'p2' ? `🏆 ${sim.p2Name || 'P2'} WINS` : '🤝 DRAW')
-          : (sim.winner === 'p1' ? '🏆 VICTORY' : sim.winner === 'p2' ? '💀 DEFEAT' : '🤝 DRAW'))
-      : `ROUND ${rd.num} / 3`;
+    const dirIcon = (dir) => (dir === 'LEFT' ? '⬅️' : (dir === 'TOP' ? '⬆️' : '➡️'));
+    const dirLabel = (dir) => (dir === 'LEFT' ? '◀ LEFT' : (dir === 'TOP' ? '▲ TOP' : 'RIGHT ▶'));
+    const laneX = (dir) => (dir === 'LEFT' ? 178 : (dir === 'TOP' ? 285 : 392));
+    const hashSeed = (n) => {
+      const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const drawRoundedRect = (x, y, rw, rh, rad) => {
+      const r = Math.min(rad, rw / 2, rh / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + rw - r, y);
+      ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
+      ctx.lineTo(x + rw, y + rh - r);
+      ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
+      ctx.lineTo(x + r, y + rh);
+      ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    };
+    const truncLabel = (txt, maxLen) => {
+      const str = String(txt || '').trim();
+      return str.length > maxLen ? `${str.slice(0, maxLen - 1)}…` : str;
+    };
+
+    const impactAt = 0.56;
+    const isImpacted = rProg >= impactAt;
+
+    // Update HP bars at impact moment
+    const curP1 = isImpacted ? rd.endP1 : rd.startP1;
+    const curP2 = isImpacted ? rd.endP2 : rd.startP2;
+    const p1HpTxt = document.getElementById('duel-p1-hp-txt');
+    const p1HpBar = document.getElementById('duel-p1-hp-bar');
+    const p2HpTxt = document.getElementById('duel-p2-hp-txt');
+    const p2HpBar = document.getElementById('duel-p2-hp-bar');
+    const roundBadge = document.getElementById('duel-round-badge');
+    if (p1HpTxt) p1HpTxt.innerText = `${curP1} / ${sim.myMaxHp}`;
+    if (p1HpBar) p1HpBar.style.width = `${(curP1 / sim.myMaxHp) * 100}%`;
+    if (p2HpTxt) p2HpTxt.innerText = `${curP2} / ${sim.rivalMaxHp}`;
+    if (p2HpBar) p2HpBar.style.width = `${(curP2 / sim.rivalMaxHp) * 100}%`;
+    if (roundBadge) {
+      roundBadge.innerText = elapsed >= totalDur
+        ? (sim.isSpectator
+            ? (sim.winner === 'p1' ? `🏆 ${sim.p1Name || 'P1'} WINS` : sim.winner === 'p2' ? `🏆 ${sim.p2Name || 'P2'} WINS` : '🤝 DRAW')
+            : (sim.winner === 'p1' ? '🏆 VICTORY' : sim.winner === 'p2' ? '💀 DEFEAT' : '🤝 DRAW'))
+        : `ROUND ${rd.num} / 3`;
+    }
 
     // Update round text log once per round impact
-    if (rProg >= 0.58 && sim.lastLoggedRound < rIdx) {
+    if (isImpacted && sim.lastLoggedRound < rIdx) {
       sim.lastLoggedRound = rIdx;
       const lines = [];
       const p1Lbl = sim.isSpectator ? this._escapeHtml(sim.p1Name || 'P1') : 'You';
@@ -1192,171 +1232,541 @@ class GalaxyFleetRelayMixin {
       const p1DefLbl = sim.isSpectator ? `${p1Lbl} DEF` : 'your DEF';
       for (let k = 0; k <= rIdx; k++) {
         const rk = sim.rounds[k];
-        const myRes = rk.p1BlockedByP2 ? `🛡️ Blocked (-${rk.dmgToP2})` : `💥 DIRECT HIT (-${rk.dmgToP2})`;
+        const myRes = rk.p1BlockedByP2 ? `🛡️ Blocked (-${rk.dmgToP2})` : `💥 HIT (-${rk.dmgToP2})`;
         const rvRes = rk.p2BlockedByP1 ? `🛡️ Blocked (-${rk.dmgToP1})` : `💥 HIT (-${rk.dmgToP1})`;
-        lines.push(`<strong>R${rk.num}:</strong> ${p1Lbl} ATK <b>${rk.p1Atk}</b> vs ${p2DefLbl} <b>${rk.p2Def}</b> → ${myRes} | ${p2Lbl} ATK <b>${rk.p2Atk}</b> vs ${p1DefLbl} <b>${rk.p1Def}</b> → ${rvRes}`);
+        lines.push(`<strong>R${rk.num}:</strong> ${p1Lbl} ATK <b>${dirIcon(rk.p1Atk)} ${rk.p1Atk}</b> vs ${p2DefLbl} <b>${dirIcon(rk.p2Def)} ${rk.p2Def}</b> → ${myRes} | ${p2Lbl} ATK <b>${dirIcon(rk.p2Atk)} ${rk.p2Atk}</b> vs ${p1DefLbl} <b>${dirIcon(rk.p1Def)} ${rk.p1Def}</b> → ${rvRes}`);
       }
-      document.getElementById('duel-log-box').innerHTML = lines.join('<br/>');
+      const logBox = document.getElementById('duel-log-box');
+      if (logBox) logBox.innerHTML = lines.join('<br/>');
     }
 
-    // Screen shake on direct hit impact
-    const shake = (rProg >= 0.56 && rProg <= 0.78 && (!rd.p1BlockedByP2 || !rd.p2BlockedByP1))
-      ? (Math.random() - 0.5) * 7 : 0;
+    const p1Color = '#00f0ff';
+    const rivalColor = (sim.rival && sim.rival.color) || '#ff2d78';
+
+    // Subtle screen shake on direct hit impact
+    const shake = (rProg >= impactAt && rProg <= 0.78 && (!rd.p1BlockedByP2 || !rd.p2BlockedByP1))
+      ? (Math.random() - 0.5) * 5 : 0;
 
     ctx.save();
-    ctx.translate(shake, shake * 0.6);
+    ctx.translate(shake, shake * 0.7);
 
-    // Deep Space Duel Arena Background
+    // 1. Deep Space Arena Background + Dual Nebula Glows
     ctx.fillStyle = '#030816';
     ctx.fillRect(-10, -10, w + 20, h + 20);
-    for (let i = 0; i < 42; i++) {
-      const sx = ((i * 137 + elapsed * 0.04) % w);
-      const sy = (i * 89) % h;
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(0,240,255,0.45)' : 'rgba(255,255,255,0.3)';
-      ctx.fillRect(sx, sy, 2, 2);
+
+    const topNebula = ctx.createRadialGradient(285, 36, 12, 285, 36, 210);
+    topNebula.addColorStop(0, `${rivalColor}28`);
+    topNebula.addColorStop(1, 'rgba(3,8,22,0)');
+    ctx.fillStyle = topNebula;
+    ctx.fillRect(0, 0, w, h);
+
+    const botNebula = ctx.createRadialGradient(285, h - 36, 12, 285, h - 36, 210);
+    botNebula.addColorStop(0, 'rgba(0,240,255,0.16)');
+    botNebula.addColorStop(1, 'rgba(3,8,22,0)');
+    ctx.fillStyle = botNebula;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2-layer deterministic parallax starfield
+    for (let i = 0; i < 46; i++) {
+      const layer = i % 2 === 0 ? 1 : 0.45;
+      const sx = hashSeed(i * 3.1 + 1) * w;
+      const sy = ((hashSeed(i * 5.7 + 2) * h) + elapsed * 0.012 * layer) % h;
+      const sz = layer > 0.7 ? 1.8 : 1.1;
+      ctx.fillStyle = i % 5 === 0 ? 'rgba(0,240,255,0.45)' : (i % 7 === 0 ? 'rgba(255,77,121,0.38)' : 'rgba(255,255,255,0.28)');
+      ctx.fillRect(sx, sy, sz, sz);
     }
 
-    const p1x = 108, p1y = h / 2 + Math.sin(elapsed / 260) * 6;
-    const p2x = w - 108, p2y = h / 2 + Math.cos(elapsed / 240) * 6;
+    // 2. Three Physical Vertical Tactical Lanes (LEFT | TOP | RIGHT)
+    const lanes = ['LEFT', 'TOP', 'RIGHT'];
+    const laneW = 92;
+    const laneTop = 14;
+    const laneH = h - 28;
+    const midY = h / 2;
 
-    // Helper: vector lane Y offset (TOP = high arc, LEFT = mid-center, RIGHT = lower arc)
-    const laneOffsetY = (dir) => dir === 'TOP' ? -46 : (dir === 'LEFT' ? 0 : 46);
-    const laneY = (dir) => (h / 2) + laneOffsetY(dir);
+    // Arena center frame divider glow
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(124, midY);
+    ctx.lineTo(446, midY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
 
-    // Draw Deflector Shields for both ships with clear lane indicator & block shockwave
-    const drawShieldArc = (cx, cy, facingRight, defDir, color, blocked) => {
-      const dy = laneOffsetY(defDir);
-      const shieldX = cx + (facingRight ? 46 : -46);
-      const shieldY = cy + dy * 0.72;
-      const isImpact = blocked && rProg >= 0.56;
-      const imp = isImpact ? Math.min(1, (rProg - 0.56) / 0.44) : 0;
+    lanes.forEach((lane) => {
+      const cx = laneX(lane);
+      const lx = cx - laneW / 2;
+      const p1AtkHere = rd.p1Atk === lane;
+      const p2AtkHere = rd.p2Atk === lane;
+      const p1DefHere = rd.p1Def === lane;
+      const p2DefHere = rd.p2Def === lane;
+      const atkActive = rProg < 0.78 && (p1AtkHere || p2AtkHere);
+      const contested = atkActive && p1AtkHere && p2AtkHere;
 
       ctx.save();
-      // Faint inactive lane markers so the 3 defense zones are obvious
-      ['TOP', 'LEFT', 'RIGHT'].forEach((slot) => {
-        if (slot === defDir) return;
-        const sy = cy + laneOffsetY(slot) * 0.72;
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath();
-        if (facingRight) ctx.arc(cx + 22, sy, 22, -0.7, 0.7);
-        else ctx.arc(cx - 22, sy, 22, Math.PI - 0.7, Math.PI + 0.7);
-        ctx.stroke();
-      });
+      drawRoundedRect(lx, laneTop, laneW, laneH, 8);
+      if (contested) {
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.085)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.50)';
+      } else if (atkActive && p1AtkHere) {
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.07)';
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.42)';
+      } else if (atkActive && p2AtkHere) {
+        ctx.fillStyle = 'rgba(255, 45, 120, 0.075)';
+        ctx.strokeStyle = `${rivalColor}6e`;
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      }
+      ctx.lineWidth = atkActive ? 1.6 : 1;
+      ctx.fill();
+      ctx.stroke();
+
+      // Vertical center guide rail inside each lane
+      ctx.strokeStyle = contested
+        ? 'rgba(250, 204, 21, 0.25)'
+        : (atkActive ? 'rgba(226, 232, 240, 0.18)' : 'rgba(148, 163, 184, 0.08)');
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(cx, laneTop + 10);
+      ctx.lineTo(cx, laneTop + laneH - 10);
+      ctx.stroke();
       ctx.setLineDash([]);
 
-      // Active translucent energy shield fill + crisp outer arc
-      const arcX = cx + (facingRight ? 20 : -20);
-      const arcR = isImpact ? 32 + Math.sin(imp * Math.PI) * 5 : 30;
-      const startAng = facingRight ? -0.95 : Math.PI - 0.95;
-      const endAng = facingRight ? 0.95 : Math.PI + 0.95;
+      // Crisp midfield lane badge pill (◀ LEFT / ▲ TOP / RIGHT ▶)
+      const isLit = atkActive || p1DefHere || p2DefHere;
+      const pillW = 68;
+      const pillH = 20;
+      drawRoundedRect(cx - pillW / 2, midY - pillH / 2, pillW, pillH, 10);
+      if (contested) {
+        ctx.fillStyle = 'rgba(66, 32, 6, 0.92)';
+        ctx.strokeStyle = '#facc15';
+      } else if (atkActive && p1AtkHere) {
+        ctx.fillStyle = 'rgba(8, 47, 73, 0.92)';
+        ctx.strokeStyle = p1Color;
+      } else if (atkActive && p2AtkHere) {
+        ctx.fillStyle = 'rgba(76, 5, 25, 0.92)';
+        ctx.strokeStyle = rivalColor;
+      } else if (p1DefHere || p2DefHere) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.strokeStyle = p1DefHere ? 'rgba(0,240,255,0.55)' : `${rivalColor}88`;
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+      }
+      ctx.lineWidth = isLit ? 1.5 : 1;
+      ctx.fill();
+      ctx.stroke();
 
-      ctx.fillStyle = isImpact
-        ? 'rgba(255, 255, 255, 0.22)'
-        : (facingRight ? 'rgba(0, 240, 255, 0.14)' : 'rgba(255, 45, 120, 0.14)');
-      ctx.beginPath();
-      ctx.arc(arcX, shieldY, arcR, startAng, endAng);
-      ctx.arc(arcX, shieldY, arcR - 10, endAng, startAng, true);
-      ctx.closePath();
+      ctx.fillStyle = contested
+        ? '#fde047'
+        : (atkActive ? '#ffffff' : (isLit ? '#e2e8f0' : '#64748b'));
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dirLabel(lane), cx, midY + 0.5);
+      ctx.restore();
+    });
+
+    // 3. Left & Right Per-Ship Tactical Move HUD Cards
+    const drawHudCard = (x, headerTitle, posTag, color, atkDir, defDir, defMatched, dmgTaken, wasBlocked) => {
+      const cardY = 14;
+      const cardW = 104;
+      const cardH = h - 28;
+      ctx.save();
+      drawRoundedRect(x, cardY, cardW, cardH, 10);
+      ctx.fillStyle = 'rgba(6, 12, 28, 0.86)';
+      ctx.strokeStyle = `${color}66`;
+      ctx.lineWidth = 1.4;
+      ctx.fill();
+      ctx.stroke();
+
+      // Top accent strip
+      drawRoundedRect(x + 1, cardY + 1, cardW - 2, 4, 3);
+      ctx.fillStyle = color;
       ctx.fill();
 
-      ctx.strokeStyle = isImpact ? '#ffffff' : color;
-      ctx.lineWidth = isImpact ? 5.5 : 3.5;
-      ctx.shadowColor = isImpact ? '#ffffff' : color;
-      ctx.shadowBlur = isImpact ? 20 : 12;
-      ctx.beginPath();
-      ctx.arc(arcX, shieldY, arcR, startAng, endAng);
-      ctx.stroke();
-
-      // Inner bright core rim
-      ctx.strokeStyle = '#ffffff';
-      ctx.globalAlpha = isImpact ? 0.95 : 0.45;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(arcX, shieldY, arcR - 4, startAng * 0.75, endAng * 0.75);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      // Clear lane badge right next to the shield
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = isImpact ? '#ffffff' : color;
-      ctx.font = 'bold 9px monospace';
+      // Header
+      ctx.fillStyle = color;
+      ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`🛡️${defDir}`, shieldX + (facingRight ? 4 : -4), shieldY + (defDir === 'TOP' ? -24 : defDir === 'RIGHT' ? 30 : -24));
+      ctx.textBaseline = 'top';
+      ctx.fillText(truncLabel(headerTitle, 13), x + cardW / 2, cardY + 13);
 
-      // Expanding deflection shockwave ring on block
-      if (isImpact) {
-        ctx.globalAlpha = Math.max(0, 1 - imp);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(shieldX, shieldY, 12 + imp * 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 8px monospace';
+      ctx.fillText(posTag, x + cardW / 2, cardY + 28);
+
+      // ATK Box
+      const atkY = cardY + 52;
+      drawRoundedRect(x + 8, atkY, cardW - 16, 48, 7);
+      ctx.fillStyle = 'rgba(255, 77, 121, 0.09)';
+      ctx.strokeStyle = 'rgba(255, 77, 121, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText('⚔️ ATK', x + cardW / 2, atkY + 7);
+      drawRoundedRect(x + 14, atkY + 22, cardW - 28, 20, 6);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = '#ff4d79';
+      ctx.lineWidth = 1.2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dirLabel(atkDir), x + cardW / 2, atkY + 32.5);
+
+      // DEF Box (lights up emerald/cyan when blocking!)
+      const defY = cardY + 112;
+      const showMatched = isImpacted && defMatched;
+      drawRoundedRect(x + 8, defY, cardW - 16, 56, 7);
+      ctx.fillStyle = showMatched ? 'rgba(0, 255, 136, 0.16)' : 'rgba(0, 240, 255, 0.08)';
+      ctx.strokeStyle = showMatched ? '#00ff88' : 'rgba(0, 240, 255, 0.4)';
+      ctx.lineWidth = showMatched ? 1.8 : 1;
+      ctx.fill();
+      ctx.stroke();
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = showMatched ? '#6ee7b7' : '#7dd3fc';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText('🛡️ DEF', x + cardW / 2, defY + 7);
+      drawRoundedRect(x + 14, defY + 22, cardW - 28, 20, 6);
+      ctx.fillStyle = showMatched ? 'rgba(6, 78, 59, 0.95)' : 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = showMatched ? '#00ff88' : '#00f0ff';
+      ctx.lineWidth = 1.2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px monospace';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dirLabel(defDir), x + cardW / 2, defY + 32.5);
+      if (showMatched) {
+        ctx.fillStyle = '#00ff88';
+        ctx.font = 'bold 7.5px monospace';
+        ctx.fillText('BLOCKED!', x + cardW / 2, defY + 49);
+      }
+
+      // Impact Result Footer
+      const resY = cardY + 184;
+      drawRoundedRect(x + 8, resY, cardW - 16, 46, 7);
+      if (isImpacted) {
+        ctx.fillStyle = wasBlocked ? 'rgba(14, 165, 233, 0.16)' : 'rgba(225, 29, 72, 0.18)';
+        ctx.strokeStyle = wasBlocked ? '#38bdf8' : '#ff4d79';
+        ctx.lineWidth = 1.4;
+        ctx.fill();
         ctx.stroke();
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = wasBlocked ? '#7dd3fc' : '#fda4af';
+        ctx.font = 'bold 8px monospace';
+        ctx.fillText(wasBlocked ? '🛡️ DEFLECTED' : '💥 HULL HIT', x + cardW / 2, resY + 8);
+        ctx.fillStyle = wasBlocked ? '#38bdf8' : '#ff6b8b';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(`-${dmgTaken}`, x + cardW / 2, resY + 22);
+      } else {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.52)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.fill();
+        ctx.stroke();
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 8.5px monospace';
+        ctx.fillText(rProg < 0.18 ? '🎯 LOCKING...' : '⚡ INCOMING', x + cardW / 2, resY + 23);
       }
       ctx.restore();
     };
 
-    const rivalColor = (sim.rival && sim.rival.color) || '#ff2d78';
-    drawShieldArc(p1x, p1y, true, rd.p1Def, '#00f0ff', rd.p2BlockedByP1);
-    drawShieldArc(p2x, p2y, false, rd.p2Def, rivalColor, rd.p1BlockedByP2);
+    const p1CardTitle = sim.isSpectator ? (sim.p1Name || 'PILOT 1') : 'YOUR MOVES';
+    const p2CardTitle = sim.isSpectator ? (sim.p2Name || 'PILOT 2') : 'RIVAL MOVES';
+    drawHudCard(8, p1CardTitle, '▲ BOTTOM SHIP', p1Color, rd.p1Atk, rd.p1Def, rd.p2BlockedByP1, rd.dmgToP1, rd.p2BlockedByP1);
+    drawHudCard(w - 112, p2CardTitle, '▼ TOP SHIP', rivalColor, rd.p2Atk, rd.p2Def, rd.p1BlockedByP2, rd.dmgToP2, rd.p1BlockedByP2);
 
-    // Draw Both Starships
-    const drawDuelShip = (x, y, facingRight, primaryColor) => {
+    // 4. Vertical Face-Off Ship Coordinates & Recoil
+    const sway = Math.sin(elapsed / 420) * 3.5;
+    const hitT = isImpacted ? Math.min(1, (rProg - impactAt) / 0.28) : 0;
+    const p1Recoil = (isImpacted && rProg <= 0.84 && !rd.p2BlockedByP1) ? Math.sin(hitT * Math.PI) * 10 : 0;
+    const p2Recoil = (isImpacted && rProg <= 0.84 && !rd.p1BlockedByP2) ? Math.sin(hitT * Math.PI) * 10 : 0;
+
+    const p2x = 285 + sway;
+    const p2y = 40 - p2Recoil;
+    const p1x = 285 - sway;
+    const p1y = 230 + p1Recoil;
+    const p2ShieldY = 82;
+    const p1ShieldY = 188;
+
+    // 5. Three Aligned Shield Bays per Ship
+    const drawShieldBays = (shieldY, facingUp, defDir, color, blocked) => {
+      lanes.forEach((lane) => {
+        const bx = laneX(lane);
+        const isDef = lane === defDir;
+        ctx.save();
+        if (!isDef) {
+          // Subtle dashed bracket for unshielded bay
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          if (facingUp) ctx.arc(bx, shieldY + 26, 36, -Math.PI * 0.72, -Math.PI * 0.28);
+          else ctx.arc(bx, shieldY - 26, 36, Math.PI * 0.28, Math.PI * 0.72);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          const isBlockFlash = blocked && isImpacted;
+          const imp = isBlockFlash ? Math.min(1, (rProg - impactAt) / 0.44) : 0;
+          const arcCy = facingUp ? shieldY + 28 : shieldY - 28;
+          const arcR = 39 + (isBlockFlash ? Math.sin(imp * Math.PI) * 4 : 0);
+          const sAng = facingUp ? -Math.PI * 0.76 : Math.PI * 0.24;
+          const eAng = facingUp ? -Math.PI * 0.24 : Math.PI * 0.76;
+
+          // Translucent plasma barrier band
+          ctx.beginPath();
+          ctx.arc(bx, arcCy, arcR, sAng, eAng);
+          ctx.arc(bx, arcCy, arcR - 9, eAng, sAng, true);
+          ctx.closePath();
+          ctx.fillStyle = isBlockFlash ? 'rgba(255,255,255,0.38)' : `${color}2b`;
+          ctx.fill();
+
+          // Outer glowing shield arc
+          ctx.strokeStyle = isBlockFlash ? '#ffffff' : color;
+          ctx.lineWidth = isBlockFlash ? 4.8 : 3.2;
+          ctx.shadowColor = isBlockFlash ? '#38bdf8' : color;
+          ctx.shadowBlur = isBlockFlash ? 20 : 12;
+          ctx.beginPath();
+          ctx.arc(bx, arcCy, arcR, sAng, eAng);
+          ctx.stroke();
+
+          // White hot inner rim
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = isBlockFlash ? 0.95 : 0.55;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(bx, arcCy, arcR - 3.5, sAng + 0.08, eAng - 0.08);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          // Segmented energy ticks
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = isBlockFlash ? '#e0f2fe' : `${color}bb`;
+          ctx.lineWidth = 1.2;
+          for (let ti = 1; ti <= 3; ti++) {
+            const ta = sAng + ((eAng - sAng) * ti) / 4;
+            ctx.beginPath();
+            ctx.moveTo(bx + Math.cos(ta) * (arcR - 8), arcCy + Math.sin(ta) * (arcR - 8));
+            ctx.lineTo(bx + Math.cos(ta) * (arcR + 1), arcCy + Math.sin(ta) * (arcR + 1));
+            ctx.stroke();
+          }
+
+          // Crisp 🛡️ DEF tag
+          ctx.fillStyle = isBlockFlash ? '#ffffff' : (facingUp ? '#7dd3fc' : '#fda4af');
+          ctx.font = 'bold 8.5px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🛡️ DEF', bx, facingUp ? shieldY + 6 : shieldY - 6);
+
+          // Expanding deflection shockwave + deterministic ricochet sparks
+          if (isBlockFlash) {
+            ctx.globalAlpha = Math.max(0, 1 - imp);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(bx, shieldY + (facingUp ? -6 : 6), 8 + imp * 26, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let si = 0; si < 10; si++) {
+              const spread = (si / 9 - 0.5) * Math.PI * 0.9;
+              const ang = (facingUp ? -Math.PI / 2 : Math.PI / 2) + spread;
+              const dist = 10 + imp * (22 + hashSeed(rIdx * 31 + si * 7) * 20);
+              const px = bx + Math.cos(ang) * dist;
+              const py = (shieldY + (facingUp ? -6 : 6)) + Math.sin(ang) * dist;
+              ctx.strokeStyle = si % 2 === 0 ? '#ffffff' : '#38bdf8';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px - Math.cos(ang) * 7, py - Math.sin(ang) * 7);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+      });
+    };
+
+    drawShieldBays(p1ShieldY, true, rd.p1Def, p1Color, rd.p2BlockedByP1);
+    drawShieldBays(p2ShieldY, false, rd.p2Def, rivalColor, rd.p1BlockedByP2);
+
+    // 6. Detailed Top-Down Sci-Fi Starships
+    const drawDuelShip = (x, y, facingUp, primaryColor, hitFlashAlpha) => {
       ctx.save();
       ctx.translate(x, y);
-      if (!facingRight) ctx.scale(-1, 1);
+      if (!facingUp) ctx.rotate(Math.PI);
+
+      // Dual pulsing ion thruster flames behind the rear
+      const flameH = 11 + Math.sin(elapsed / 45) * 4;
+      [-8, 8].forEach((tx) => {
+        const fg = ctx.createLinearGradient(tx, 16, tx, 16 + flameH + 5);
+        fg.addColorStop(0, '#ffffff');
+        fg.addColorStop(0.35, primaryColor);
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(tx - 3.5, 16);
+        ctx.lineTo(tx, 16 + flameH + 5);
+        ctx.lineTo(tx + 3.5, 16);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Wing cannon pods
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = primaryColor;
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(-25, 0, 5, 12);
+      ctx.strokeRect(-25, 0, 5, 12);
+      ctx.fillRect(20, 0, 5, 12);
+      ctx.strokeRect(20, 0, 5, 12);
+
+      // Main swept-wing hull
       ctx.fillStyle = '#0f172a';
       ctx.strokeStyle = primaryColor;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.1;
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = 10;
       ctx.beginPath();
-      ctx.moveTo(32, 0);
-      ctx.lineTo(6, -10);
-      ctx.lineTo(-14, -26);
-      ctx.lineTo(-24, -20);
-      ctx.lineTo(-18, -7);
-      ctx.lineTo(-24, 0);
-      ctx.lineTo(-18, 7);
-      ctx.lineTo(-24, 20);
-      ctx.lineTo(-14, 26);
-      ctx.lineTo(6, 10);
+      ctx.moveTo(0, -26);
+      ctx.lineTo(8, -8);
+      ctx.lineTo(28, 8);
+      ctx.lineTo(22, 16);
+      ctx.lineTo(10, 12);
+      ctx.lineTo(6, 17);
+      ctx.lineTo(-6, 17);
+      ctx.lineTo(-10, 12);
+      ctx.lineTo(-22, 16);
+      ctx.lineTo(-28, 8);
+      ctx.lineTo(-8, -8);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
-      // Glowing Cockpit
+      // Inner metallic ridge lines
+      ctx.strokeStyle = `${primaryColor}66`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.lineTo(0, 14);
+      ctx.moveTo(-16, 10);
+      ctx.lineTo(-6, -4);
+      ctx.moveTo(16, 10);
+      ctx.lineTo(6, -4);
+      ctx.stroke();
+
+      // Glowing Gold Cockpit Canopy
       ctx.fillStyle = '#ffd700';
+      ctx.shadowColor = '#ffd700';
+      ctx.shadowBlur = 6;
       ctx.beginPath();
-      ctx.ellipse(8, 0, 7, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -6, 3.6, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
 
-      // Thruster Glow
-      ctx.fillStyle = primaryColor;
-      ctx.beginPath();
-      ctx.moveTo(-23, -6);
-      ctx.lineTo(-38 - Math.random() * 10, 0);
-      ctx.lineTo(-23, 6);
-      ctx.closePath();
-      ctx.fill();
+      // Direct-hit hull flash overlay
+      if (hitFlashAlpha > 0.02) {
+        ctx.globalAlpha = hitFlashAlpha;
+        ctx.fillStyle = '#ffe4c4';
+        ctx.beginPath();
+        ctx.moveTo(0, -26);
+        ctx.lineTo(8, -8);
+        ctx.lineTo(28, 8);
+        ctx.lineTo(22, 16);
+        ctx.lineTo(6, 17);
+        ctx.lineTo(-6, 17);
+        ctx.lineTo(-22, 16);
+        ctx.lineTo(-28, 8);
+        ctx.lineTo(-8, -8);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
     };
 
-    drawDuelShip(p1x, p1y, true, '#00f0ff');
-    drawDuelShip(p2x, p2y, false, rivalColor);
+    const flashDecay = (isImpacted && rProg <= 0.78) ? Math.max(0, 1 - (rProg - impactAt) / 0.22) * 0.85 : 0;
+    const p1Flash = !rd.p2BlockedByP1 ? flashDecay : 0;
+    const p2Flash = !rd.p1BlockedByP2 ? flashDecay : 0;
 
-    // Animated Curved Attack Volleys (rProg 0.12 -> 0.58)
-    const drawVolley = (sx, sy, tx, ty, atkDir, color, blocked) => {
-      const endY = ty + laneOffsetY(atkDir) * (blocked ? 0.72 : 0.25);
-      const endX = blocked ? (tx + (sx < tx ? -22 : 22)) : tx;
-      const ctrlX = (sx + endX) / 2;
-      const ctrlY = laneY(atkDir);
-      if (rProg >= 0.10 && rProg <= 0.62) {
-        const t = Math.min(1, (rProg - 0.10) / 0.48);
-        const bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * ctrlX + t * t * endX;
-        const by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * ctrlY + t * t * endY;
+    drawDuelShip(p1x, p1y, true, p1Color, p1Flash);
+    drawDuelShip(p2x, p2y, false, rivalColor, p2Flash);
 
-        // Faint trajectory arc
-        ctx.strokeStyle = `${color}44`;
+    // 7. Three-Phase Volley Choreography (Lock-On → Flight → Impact & Damage Popups)
+    const evalQuad = (t, p0x, p0y, p1cx, p1cy, p2ex, p2ey) => {
+      const omt = 1 - t;
+      return {
+        x: omt * omt * p0x + 2 * omt * t * p1cx + t * t * p2ex,
+        y: omt * omt * p0y + 2 * omt * t * p1cy + t * t * p2ey
+      };
+    };
+
+    const sameLane = rd.p1Atk === rd.p2Atk;
+    const drawVolley = (sx, sy, tx, ty, atkDir, color, blocked, shieldY, dmg, laneOffset, seedBase, isGoingUp) => {
+      const ctrlX = laneX(atkDir) + laneOffset;
+      const ctrlY = midY;
+      const endX = blocked ? (laneX(atkDir) + laneOffset * 0.35) : tx;
+      const endY = blocked ? (shieldY + (isGoingUp ? 4 : -4)) : ty;
+
+      // Phase A: Lock-On (0.00 -> 0.18)
+      if (rProg < 0.18) {
+        const lp = rProg / 0.18;
+        ctx.save();
+        // Faint dashed laser guide line
+        ctx.strokeStyle = `${color}55`;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pulsing muzzle charge sphere at nose
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.5 + lp * 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pulsing target-lock reticle at chosen lane center
+        const retR = 22 - lp * 7;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.45 + Math.sin(lp * Math.PI * 3) * 0.3;
+        ctx.beginPath();
+        ctx.arc(ctrlX, ctrlY, retR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ctrlX - retR - 4, ctrlY);
+        ctx.lineTo(ctrlX - retR + 4, ctrlY);
+        ctx.moveTo(ctrlX + retR - 4, ctrlY);
+        ctx.lineTo(ctrlX + retR + 4, ctrlY);
+        ctx.moveTo(ctrlX, ctrlY - retR - 4);
+        ctx.lineTo(ctrlX, ctrlY - retR + 4);
+        ctx.moveTo(ctrlX, ctrlY + retR - 4);
+        ctx.lineTo(ctrlX, ctrlY + retR + 4);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Phase B: Volley Flight (0.18 -> 0.56)
+      if (rProg >= 0.18 && rProg <= impactAt + 0.02) {
+        const ft = Math.max(0, Math.min(1, (rProg - 0.18) / (impactAt - 0.18)));
+
+        // Subtle trajectory arc behind shot
+        ctx.save();
+        ctx.strokeStyle = `${color}40`;
         ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
@@ -1365,43 +1775,131 @@ class GalaxyFleetRelayMixin {
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Glowing Plasma Volley Orb
-        ctx.save();
-        ctx.fillStyle = '#ffffff';
+        // 6-step tapered glowing plasma comet tail
+        for (let k = 6; k >= 1; k--) {
+          const tt = Math.max(0, ft - k * 0.042);
+          const pt = evalQuad(tt, sx, sy, ctrlX, ctrlY, endX, endY);
+          const frac = 1 - k / 7;
+          ctx.globalAlpha = frac * 0.58;
+          ctx.fillStyle = k <= 2 ? '#ffffff' : color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 1.8 + frac * 5.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Head position & flight tangent for chevron arrow
+        const head = evalQuad(ft, sx, sy, ctrlX, ctrlY, endX, endY);
+        const prev = evalQuad(Math.max(0, ft - 0.025), sx, sy, ctrlX, ctrlY, endX, endY);
+        const ang = Math.atan2(head.y - prev.y, head.x - prev.x);
+
+        ctx.translate(head.x, head.y);
+        ctx.rotate(ang);
         ctx.shadowColor = color;
         ctx.shadowBlur = 16;
+        ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(bx, by, 7, 0, Math.PI * 2);
+        ctx.moveTo(11, 0);
+        ctx.lineTo(-6, -6.5);
+        ctx.lineTo(-3, 0);
+        ctx.lineTo(-6, 6.5);
+        ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(1, 0, 3.3, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
-      // Impact Flash / Block Sparks (rProg 0.56 -> 0.95)
-      if (rProg >= 0.56) {
-        const imp = (rProg - 0.56) / 0.44;
-        const rBlast = (blocked ? 22 : 44) * imp;
+      // Phase C: Impact Explosion / Deflection & Floating Damage (0.56 -> 1.00)
+      if (isImpacted) {
+        const imp = Math.min(1, (rProg - impactAt) / (1 - impactAt));
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - imp);
-        ctx.fillStyle = blocked ? '#00f0ff' : '#ffd700';
-        ctx.beginPath();
-        ctx.arc(endX, endY, rBlast, 0, Math.PI * 2);
-        ctx.fill();
+        if (!blocked) {
+          // Direct hit fiery bloom + shockwave ring
+          ctx.globalAlpha = Math.max(0, 1 - imp);
+          const blast = ctx.createRadialGradient(endX, endY, 2, endX, endY, 12 + imp * 34);
+          blast.addColorStop(0, '#ffffff');
+          blast.addColorStop(0.35, '#fde047');
+          blast.addColorStop(0.7, '#f97316');
+          blast.addColorStop(1, 'rgba(239,68,68,0)');
+          ctx.fillStyle = blast;
+          ctx.beginPath();
+          ctx.arc(endX, endY, 12 + imp * 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(endX, endY, 8 + imp * 38, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // 14 deterministic radial spark streaks
+          for (let si = 0; si < 14; si++) {
+            const ang = (si / 14) * Math.PI * 2 + hashSeed(seedBase + si * 3) * 0.35;
+            const speed = 26 + hashSeed(seedBase + si * 11) * 28;
+            const dist = 6 + imp * speed;
+            const px = endX + Math.cos(ang) * dist;
+            const py = endY + Math.sin(ang) * dist;
+            ctx.strokeStyle = si % 3 === 0 ? '#ffffff' : (si % 2 === 0 ? '#fde047' : '#f97316');
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - Math.cos(ang) * 8, py - Math.sin(ang) * 8);
+            ctx.stroke();
+          }
+        } else {
+          // Blocked cyan energy burst at shield impact point
+          ctx.globalAlpha = Math.max(0, 1 - imp);
+          const sGlow = ctx.createRadialGradient(endX, endY, 2, endX, endY, 10 + imp * 22);
+          sGlow.addColorStop(0, '#ffffff');
+          sGlow.addColorStop(0.45, '#38bdf8');
+          sGlow.addColorStop(1, 'rgba(0,240,255,0)');
+          ctx.fillStyle = sGlow;
+          ctx.beginPath();
+          ctx.arc(endX, endY, 10 + imp * 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
 
-        ctx.fillStyle = blocked ? '#38bdf8' : '#ffd700';
-        ctx.font = 'bold 12px monospace';
+        // Bold Outlined Floating Damage Number
+        ctx.save();
+        const floatFade = imp < 0.78 ? 1 : Math.max(0, (1 - imp) / 0.22);
+        const riseDir = isGoingUp ? 1 : -1;
+        const textX = Math.max(158, Math.min(412, endX));
+        const textY = Math.max(24, Math.min(h - 22, endY + riseDir * (14 + imp * 24)));
+        const dmgTxt = blocked ? `🛡️ -${dmg} BLOCKED` : `💥 -${dmg}`;
+        ctx.globalAlpha = floatFade;
+        ctx.font = blocked ? 'bold 11.5px monospace' : 'bold 14px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(blocked ? '🛡️ BLOCKED!' : '💥 DIRECT HIT!', endX, endY - 34 - imp * 14);
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(2, 6, 23, 0.94)';
+        ctx.strokeText(dmgTxt, textX, textY);
+        ctx.fillStyle = blocked ? '#7dd3fc' : '#fde047';
+        ctx.fillText(dmgTxt, textX, textY);
+        ctx.restore();
       }
     };
 
-    drawVolley(p1x + 30, p1y, p2x - 24, p2y, rd.p1Atk, '#00f0ff', rd.p1BlockedByP2);
-    drawVolley(p2x - 30, p2y, p1x + 24, p1y, rd.p2Atk, rivalColor, rd.p2BlockedByP1);
+    // P1 fires UP at P2; P2 fires DOWN at P1
+    drawVolley(
+      p1x, p1y - 25,
+      p2x, p2y + 4,
+      rd.p1Atk, p1Color, rd.p1BlockedByP2,
+      p2ShieldY, rd.dmgToP2,
+      sameLane ? -11 : 0, rIdx * 101 + 17, true
+    );
+    drawVolley(
+      p2x, p2y + 25,
+      p1x, p1y - 4,
+      rd.p2Atk, rivalColor, rd.p2BlockedByP1,
+      p1ShieldY, rd.dmgToP1,
+      sameLane ? 11 : 0, rIdx * 101 + 59, false
+    );
 
-    // Final Victory / Defeat Banner Overlay
+    // 8. Final Victory / Defeat / Draw Banner Overlay
     if (elapsed >= totalDur) {
       if (!sim.finished && !sim.isServerDuel && !sim.isReplay) {
         if (sim.winner === 'p1') {
@@ -1415,13 +1913,20 @@ class GalaxyFleetRelayMixin {
         }
       }
       sim.finished = true;
-      ctx.fillStyle = 'rgba(2, 6, 18, 0.72)';
-      ctx.fillRect(0, h / 2 - 36, w, 72);
-      ctx.fillStyle = sim.isSpectator
+
+      const accent = sim.isSpectator
         ? (sim.winner === 'draw' ? '#ffd700' : '#00ff88')
         : (sim.winner === 'p1' ? '#00ff88' : (sim.winner === 'p2' ? '#ff4d79' : '#ffd700'));
+      ctx.fillStyle = 'rgba(2, 6, 18, 0.80)';
+      ctx.fillRect(0, h / 2 - 38, w, 76);
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, h / 2 - 38, w, 2.5);
+      ctx.fillRect(0, h / 2 + 35.5, w, 2.5);
+
+      ctx.fillStyle = accent;
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       const potWin = sim.payout ? Number(sim.payout) : Math.round(sim.wager * 1.9);
       const msg = sim.isSpectator
         ? (sim.winner === 'draw'
@@ -1430,13 +1935,15 @@ class GalaxyFleetRelayMixin {
         : (sim.winner === 'p1'
             ? `🏆 VICTORY! ${sim.wager > 0 ? `+${potWin} PGT Won (5% Fee)` : 'Honor Earned!'}`
             : (sim.winner === 'p2' ? `💀 DEFEAT! ${sim.rival.name} outmaneuvered your fleet` : '🤝 TACTICAL DRAW! Stakes Refunded'));
-      ctx.fillText(msg, w / 2, h / 2 + 7, w - 24);
+      ctx.fillText(msg, w / 2, h / 2 + 1, w - 24);
+
       const rematchBtn = document.getElementById('btn-duel-rematch');
       const backArenaBtn = document.getElementById('btn-duel-back-arena');
       const showArenaReturn = Boolean(sim.isOpen || sim.isReplay);
       if (rematchBtn) rematchBtn.style.display = showArenaReturn ? 'none' : 'inline-flex';
       if (backArenaBtn) backArenaBtn.style.display = showArenaReturn ? 'inline-flex' : 'none';
-      document.getElementById('duel-result-actions').style.display = 'flex';
+      const resultActions = document.getElementById('duel-result-actions');
+      if (resultActions) resultActions.style.display = 'flex';
     }
 
     ctx.restore();

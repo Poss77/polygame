@@ -1019,7 +1019,7 @@ class GalaxyDataMixin {
       payout: Number(log.payout || 0),
       winner,
       startTime: performance.now(),
-      roundDuration: 3200,
+      roundDuration: 3400,
       lastLoggedRound: -1,
       finished: false
     };
