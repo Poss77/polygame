@@ -2102,9 +2102,10 @@ class GalaxyStationsMixin {
             <div>
               <div style="font-size:0.65rem; font-weight:900; color:#fda4af; letter-spacing:1px; text-transform:uppercase;">⚔️ COLOSSEUM PRIME • OPEN DUEL ARENA</div>
               <h3 style="margin:2px 0 0 0; font-size:1.05rem; color:#fff;">24h Equalized PvP Challenges</h3>
-              <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Equal Stats (<strong>1,000 HP • 340 ATK</strong>) • Block absorbs <strong>70%</strong> • 5% fee on wins • 24h auto-refund</div>
+              <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Equal Stats (<strong>1,000 HP • 320–360 ATK</strong>) • Block absorbs <strong>70%</strong> • 5% fee on wins • 24h auto-refund</div>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeDuelArenaModal(); window.PolySpaceGalaxy.instance.rankTab='duels'; window.PolySpaceGalaxy.instance.openRankLeaderboard();" style="background:rgba(255,215,0,0.14); border:1px solid rgba(255,215,0,0.45); color:#fde047; border-radius:8px; padding:4px 9px; font-size:0.74rem; font-weight:800; cursor:pointer;" title="View Duel Leaderboard">🏆 Ranks</button>
               <button type="button" onclick="window.PolySpaceGalaxy.instance.loadOpenDuelsFromDB(true)" style="background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; border-radius:8px; padding:4px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;" title="Refresh Arena">🔄</button>
               <button type="button" onclick="window.PolySpaceGalaxy.instance.closeDuelArenaModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
             </div>

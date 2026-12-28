@@ -1098,8 +1098,8 @@ class GalaxyFleetRelayMixin {
       const p1BlockedByP2 = (p1Atk === p2Def);
       const p2BlockedByP1 = (p2Atk === p1Def);
 
-      const dmgToP2 = Math.round(myBaseDmg * (p1BlockedByP2 ? 0.30 : 1.0));
-      const dmgToP1 = Math.round(rivalBaseDmg * (p2BlockedByP1 ? 0.30 : 1.0));
+      const dmgToP2 = p1BlockedByP2 ? (90 + Math.floor(Math.random() * 25)) : (320 + Math.floor(Math.random() * 41));
+      const dmgToP1 = p2BlockedByP1 ? (90 + Math.floor(Math.random() * 25)) : (320 + Math.floor(Math.random() * 41));
 
       const startP1 = p1Hp;
       const startP2 = p2Hp;

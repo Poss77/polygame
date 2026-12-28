@@ -760,7 +760,7 @@ class GalaxyWorldBossMixin {
   }
 
   switchRankTab(tab) {
-    const validTabs = ['power', 'mined', 'minerals', 'weekly', 'alltime'];
+    const validTabs = ['power', 'mined', 'minerals', 'weekly', 'alltime', 'duels'];
     this.rankTab = validTabs.includes(tab) ? tab : 'power';
     validTabs.forEach((t) => {
       const btn = document.getElementById(`tab-rank-${t}`);
@@ -773,6 +773,12 @@ class GalaxyWorldBossMixin {
     this.updateUpgrades();
     const subEl = document.getElementById('rank-modal-subtitle');
     const titleEl = document.getElementById('rank-modal-title');
+    if (this.rankTab === 'duels') {
+      if (subEl) subEl.innerText = 'COLOSSEUM PRIME • +25 WIN / -15 LOSS / +5 DRAW (WAGERED ≥ 25 PGT)';
+      if (titleEl) titleEl.innerText = '⚔️ ARENA DUEL LEADERBOARD';
+      await this.renderDuelRankLeaderboard();
+      return;
+    }
     if (this.rankTab === 'power' || this.rankTab === 'mined' || this.rankTab === 'minerals') {
       if (subEl) subEl.innerText = 'FLEET POWER • W / L / C / S / T MODULES & MINING OUTPUT';
       if (titleEl) {
@@ -866,6 +872,90 @@ class GalaxyWorldBossMixin {
         <td style="padding:6px; text-align:right; font-family:monospace; font-weight:800; color:${isWeekly ? '#00ff88' : '#ffd700'};">${r.xp.toLocaleString()}</td>
         <td style="padding:6px; text-align:right; font-family:monospace;">${r.kills.toLocaleString()}</td>
         <td style="padding:6px; text-align:right; font-family:monospace; color:#cbd5e1;">${r.cleared}/50</td>
+      </tr>`;
+    });
+    html += '</table>';
+    wrapEl.innerHTML = html;
+  }
+
+  async renderDuelRankLeaderboard() {
+    const summaryEl = document.getElementById('rank-my-summary');
+    const wrapEl = document.getElementById('rank-table-wrap');
+    if (wrapEl) {
+      wrapEl.innerHTML = '<div style="text-align:center; padding:18px; color:#94a3b8;">⏳ Loading live Arena Duel rankings...</div>';
+    }
+    const { sb, pid } = this._getSupabaseAndPlayerId();
+    const pidLow = String(pid || '').toLowerCase();
+    let rows = [];
+    let myEntry = null;
+    if (sb) {
+      try {
+        const { data, error } = await sb.rpc('get_polyspace_duel_leaderboard', {
+          p_limit: 50,
+          p_player_id: pid || null
+        });
+        if (!error && data && data.success) {
+          rows = Array.isArray(data.rows) ? data.rows : [];
+          myEntry = data.my_entry || null;
+        }
+      } catch (err) {
+        console.warn('[PolySpaceGalaxy] get_polyspace_duel_leaderboard error:', err);
+      }
+    }
+
+    if (summaryEl) {
+      if (myEntry) {
+        const net = Number(myEntry.net_pgt || 0);
+        const netCol = net >= 0 ? '#00ff88' : '#ff4d79';
+        const netTxt = (net >= 0 ? '+' : '') + net.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        summaryEl.innerHTML = `
+          <span><strong>Your Arena Rank:</strong> <span style="color:#ffd700; font-weight:900;">#${myEntry.rank}</span> • <strong style="color:#00f0ff;">${Number(myEntry.arena_score || 0).toLocaleString()} pts</strong></span>
+          <span><strong style="color:#00ff88;">${myEntry.wins}W</strong>-<strong style="color:#ff4d79;">${myEntry.losses}L</strong>-<strong style="color:#ffd700;">${myEntry.draws}D</strong> (${Number(myEntry.win_pct || 0).toFixed(1)}%) • Net: <strong style="color:${netCol};">${netTxt} PGT</strong></span>
+        `;
+      } else {
+        summaryEl.innerHTML = `
+          <span style="color:#cbd5e1;">Unranked — fight a wagered duel (<strong>≥ 25 PGT</strong>) at Colosseum Prime!</span>
+          <button type="button" class="btn" style="padding:3px 9px; font-size:0.72rem; border-color:#ff4d79; color:#fda4af;" onclick="document.getElementById('rank-modal').style.display='none'; window.PolySpaceGalaxy.instance.flyToDuelArena(true);">⚔️ Go to Arena</button>
+        `;
+      }
+    }
+
+    if (!wrapEl) return;
+    if (rows.length === 0) {
+      wrapEl.innerHTML = `<div style="text-align:center; padding:22px 12px; color:#94a3b8;">
+        ⚔️ No ranked wagered duels (≥ 25 PGT) completed yet — visit <strong>Colosseum Prime</strong> to claim <strong>#1</strong>!
+      </div>`;
+      return;
+    }
+
+    let html = `<table style="width:100%; border-collapse:collapse;">
+      <tr style="color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12); text-align:left;">
+        <th style="padding:6px;">#</th>
+        <th style="padding:6px;">Pilot</th>
+        <th style="padding:6px; text-align:right;">Score</th>
+        <th style="padding:6px; text-align:center;">W-L-D</th>
+        <th style="padding:6px; text-align:right;">Win %</th>
+        <th style="padding:6px; text-align:right;">Net PGT</th>
+      </tr>`;
+    rows.forEach((r, idx) => {
+      const rPid = String(r.player_id || '').toLowerCase();
+      const isMe = Boolean(pidLow && rPid === pidLow);
+      const rawName = r.username || (rPid.length > 10 ? `${rPid.slice(0, 6)}…${rPid.slice(-4)}` : (rPid || 'Pilot'));
+      const safeName = typeof window.escapeHtml === 'function'
+        ? window.escapeHtml(rawName)
+        : rawName.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${r.rank || (idx + 1)}`));
+      const bg = isMe ? 'rgba(0,240,255,0.14)' : (idx % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent');
+      const net = Number(r.net_pgt || 0);
+      const netCol = net >= 0 ? '#00ff88' : '#ff4d79';
+      const netTxt = (net >= 0 ? '+' : '') + net.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      html += `<tr style="background:${bg}; border-bottom:1px solid rgba(255,255,255,0.05);">
+        <td style="padding:6px; font-weight:900; color:${idx < 3 ? '#ffd700' : '#94a3b8'};">${medal}</td>
+        <td style="padding:6px; font-weight:${isMe ? '900' : '700'}; color:${isMe ? '#00f0ff' : '#fff'};">${safeName}${isMe ? ' (You)' : ''}</td>
+        <td style="padding:6px; text-align:right; font-family:monospace; font-weight:900; color:#ffd700;">${Number(r.arena_score || 0).toLocaleString()}</td>
+        <td style="padding:6px; text-align:center; font-family:monospace; font-size:0.74rem; white-space:nowrap;"><span style="color:#00ff88;">${r.wins}</span>-<span style="color:#ff4d79;">${r.losses}</span>-<span style="color:#ffd700;">${r.draws}</span></td>
+        <td style="padding:6px; text-align:right; font-family:monospace; color:#38bdf8;">${Number(r.win_pct || 0).toFixed(1)}%</td>
+        <td style="padding:6px; text-align:right; font-family:monospace; font-weight:800; color:${netCol}; white-space:nowrap;">${netTxt}</td>
       </tr>`;
     });
     html += '</table>';

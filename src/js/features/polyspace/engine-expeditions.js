@@ -1759,18 +1759,28 @@ class EngineExpeditionsMixin {
   }
 
   switchFleetLeaderboardMode(mode) {
-    this.fleetLbMode = (mode === 'mined' || mode === 'minerals') ? mode : 'power';
+    this.fleetLbMode = (mode === 'mined' || mode === 'minerals' || mode === 'duels') ? mode : 'power';
     const btnPower = document.getElementById('btn-space-lb-power');
     const btnMined = document.getElementById('btn-space-lb-mined');
     const btnMinerals = document.getElementById('btn-space-lb-minerals');
+    const btnDuels = document.getElementById('btn-space-lb-duels');
     const titleEl = document.getElementById('space-lb-title');
 
-    [btnPower, btnMined, btnMinerals].forEach(b => {
+    [btnPower, btnMined, btnMinerals, btnDuels].forEach(b => {
       if (!b) return;
       b.style.background = 'transparent';
       b.style.color = 'var(--text-dim)';
       b.style.fontWeight = '700';
     });
+
+    if (this.fleetLbMode === 'duels' && btnDuels) {
+      btnDuels.style.background = 'rgba(255,0,85,0.22)';
+      btnDuels.style.color = '#ff4d79';
+      btnDuels.style.fontWeight = '800';
+      if (titleEl) titleEl.innerText = '⚔️ Top Arena Duelists';
+      if (typeof this.loadDuelLeaderboard === 'function') this.loadDuelLeaderboard();
+      return;
+    }
 
     if (this.fleetLbMode === 'power' && btnPower) {
       btnPower.style.background = 'rgba(0,240,255,0.2)';

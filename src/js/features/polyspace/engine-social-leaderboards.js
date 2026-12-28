@@ -304,6 +304,93 @@ class EngineSocialLeaderboardsMixin {
     }
   }
 
+  async loadDuelLeaderboard() {
+    const listEl = document.getElementById('space-leaderboard-power');
+    if (!listEl) return;
+    listEl.innerHTML = '<div style="text-align:center; padding:1rem; color:var(--text-dim);">⏳ Loading Arena Duel rankings...</div>';
+
+    const sbClient = this.getSupabaseClient();
+    const myPid = (window.appState && window.appState.state && (window.appState.state.playerId || window.appState.state.walletAddress || '')).toLowerCase();
+    if (!sbClient) {
+      listEl.innerHTML = '<div style="color:var(--text-dim); text-align:center; padding:1rem;">Connect to view Arena rankings.</div>';
+      return;
+    }
+    try {
+      const { data, error } = await sbClient.rpc('get_polyspace_duel_leaderboard', {
+        p_limit: 50,
+        p_player_id: myPid || null
+      });
+      if (error || !data || !data.success) {
+        listEl.innerHTML = '<div style="color:var(--text-dim); text-align:center; padding:1rem;">Could not load Arena rankings right now.</div>';
+        return;
+      }
+      this.renderDuelLeaderboard(Array.isArray(data.rows) ? data.rows : [], data.my_entry || null, myPid);
+    } catch (err) {
+      console.warn('[Duel Leaderboard Error]', err);
+      listEl.innerHTML = '<div style="color:var(--text-dim); text-align:center; padding:1rem;">Could not load Arena rankings right now.</div>';
+    }
+  }
+
+  renderDuelLeaderboard(rows, myEntry, myPid) {
+    const listEl = document.getElementById('space-leaderboard-power');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:0.7rem; color:var(--text-dim); text-align:center; margin-bottom:0.25rem;';
+    note.innerHTML = 'Arena Score: <strong style="color:#00ff88;">+25 Win</strong> &bull; <strong style="color:#ff4d79;">-15 Loss</strong> &bull; <strong style="color:#ffd700;">+5 Draw</strong> (≥ 25 PGT duels)';
+    listEl.appendChild(note);
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:var(--text-dim); text-align:center; padding:1rem;';
+      empty.innerText = 'No ranked wagered duels yet. Visit Colosseum Prime to claim #1!';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    const buildDuelRow = (r) => {
+      const rank = Number(r.rank || 1);
+      const isMe = Boolean(myPid && String(r.player_id || '').toLowerCase() === myPid);
+      const badge = rank === 1 ? '🥇 ' : rank === 2 ? '🥈 ' : rank === 3 ? '🥉 ' : `#${rank} `;
+      const addr = r.linked_wallet_address || r.player_id || '';
+      let nameHtml = '';
+      if (window.formatLeaderboardName) {
+        nameHtml = window.formatLeaderboardName(r, isMe, true);
+      } else if (r.username && r.username.trim().length > 0) {
+        nameHtml = typeof window.escapeHtml === 'function' ? window.escapeHtml(r.username) : r.username;
+      } else {
+        nameHtml = addr.length >= 10 ? addr.substring(0, 6) + '...' + addr.substring(addr.length - 4) : (addr || 'Pilot');
+      }
+      const net = Number(r.net_pgt || 0);
+      const netCol = net >= 0 ? '#00ff88' : '#ff4d79';
+      const netTxt = (net >= 0 ? '+' : '') + net.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      const podiumBorder = rank === 1 ? 'rgba(255,215,0,0.5)' : rank === 2 ? 'rgba(192,192,192,0.4)' : rank === 3 ? 'rgba(205,127,50,0.4)' : 'rgba(255,255,255,0.06)';
+      const row = document.createElement('div');
+      row.style.cssText = `display:flex; justify-content:space-between; align-items:center; gap:0.6rem; padding:0.52rem 0.75rem; background:${isMe ? 'rgba(0,240,255,0.12)' : (rank <= 3 ? 'rgba(255,255,255,0.045)' : 'rgba(255,255,255,0.025)')}; border:1px solid ${isMe ? 'var(--color-accent)' : podiumBorder}; border-radius:8px;`;
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:0.45rem; min-width:0; flex:1;">
+          <span style="font-weight:900; min-width:28px; color:${rank <= 3 ? '#ffd700' : 'var(--text-dim)'};">${badge}</span>
+          <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nameHtml}</span>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <strong style="color:#ffd700; font-size:0.9rem;">⚔️ ${Number(r.arena_score || 0).toLocaleString()} pts</strong>
+          <div style="font-size:0.7rem; font-weight:700; color:var(--text-muted);"><span style="color:#00ff88;">${r.wins}W</span>-<span style="color:#ff4d79;">${r.losses}L</span>-<span style="color:#ffd700;">${r.draws}D</span> &bull; <span style="color:#38bdf8;">${Number(r.win_pct || 0).toFixed(0)}%</span> &bull; <span style="color:${netCol};">${netTxt} PGT</span></div>
+        </div>
+      `;
+      return row;
+    };
+
+    rows.slice(0, 10).forEach((r) => listEl.appendChild(buildDuelRow(r)));
+    if (myEntry && Number(myEntry.rank || 0) > 10) {
+      const sep = document.createElement('div');
+      sep.style.cssText = 'font-size:0.72rem; font-weight:800; color:#ff4d79; letter-spacing:0.5px; margin-top:0.45rem; padding-top:0.45rem; border-top:1px dashed rgba(255,77,121,0.35);';
+      sep.innerText = '⚔️ YOUR ARENA STANDING';
+      listEl.appendChild(sep);
+      listEl.appendChild(buildDuelRow(myEntry));
+    }
+  }
+
   // --- WEEKLY COSMIC WORLD BOSS RAID (QUANTUM LEVIATHAN) ---
   async attackWorldBoss(strikeMode = 1) {
     if (this._isStrikingWorldBoss) return;
