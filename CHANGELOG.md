@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **PolySpace 3D Rear-Recovery AI Fix (`v1.6.181`)**: Fixed enemies, bosses, and Rift Motherships getting stuck behind the player ship in 3D Combat ([`galaxy-combat-3d.js`](src/js/features/polyspace/galaxy-combat-3d.js)) by adding `behindTime` tracking with a `4.5s` / `-2600u` front-hemisphere micro-warp failsafe, triggering immediate flank recovery from `attack_pass` when behind the player, scaling catch-up speed with rear distance, prioritizing `isRiftCarrier` front-formation catch-up, and exempting rear catch-up from Warp Slow.
+
 - **Single-Slot Top Overwrite Notifications Across 5 Arcade Games (`v1.6.180`)**:
   - Replaced vertical 3–4 row stacking notifications in **Cyber Invaders** ([`invaders.js`](invaders.js)), **Astro-Dodge** ([`game.js`](game.js)), **Cyber Stacker** ([`stacker.js`](stacker.js)), **Cyber Skeet** ([`skeet.js`](skeet.js)), and **Cyber Defense** ([`defense.js`](defense.js)) with a single compact top-edge outlined text slot (`max 1`) that overwrites in place (while identical back-to-back repeats still increment `×N`), routed Cyber Invaders' `SECTOR` / `BOSS SECTOR` banners into that same top slot instead of mid-screen, and tightened Cyber Invaders floating score popups.
 

@@ -1378,6 +1378,31 @@ class GalaxyCombat3DMixin {
     for (let i = this.enemies3D.length - 1; i >= 0; i--) {
       const e = this.enemies3D[i];
       const local = this.worldToShipLocal(e.pos); // local.z > 0 is in front of player, local.x is right
+      e.behindTime = (local.z < 80) ? ((e.behindTime || 0) + dt) : 0;
+
+      // Anti-softlock micro-warp failsafe: never allow an enemy, boss, or Rift Carrier to get stuck behind the player
+      if (e.behindTime > 4.5 || local.z < -2600) {
+        this.spawn3DExplosion(e.pos, e.isRiftCarrier ? '#e879f9' : '#00f0ff', 10);
+        const warpDist = e.isRiftCarrier ? 1750 : (e.isBoss ? 2250 : 1850);
+        const side = e.flankSide || (Math.random() < 0.5 ? -1 : 1);
+        const upOff = (Math.random() - 0.5) * 260;
+        e.pos.x = p.pos.x + p.forward.x * warpDist + p.right.x * (side * 420) + p.up.x * upOff;
+        e.pos.y = p.pos.y + p.forward.y * warpDist + p.right.y * (side * 420) + p.up.y * upOff;
+        e.pos.z = p.pos.z + p.forward.z * warpDist + p.right.z * (side * 420) + p.up.z * upOff;
+        const vDir = e.isRiftCarrier ? p.forward : { x: -p.forward.x, y: -p.forward.y, z: -p.forward.z };
+        e.curSpeed = e.isRiftCarrier ? p.speed : e.speed;
+        e.vel.x = vDir.x * e.curSpeed;
+        e.vel.y = vDir.y * e.curSpeed;
+        e.vel.z = vDir.z * e.curSpeed;
+        if (!e.isRiftCarrier) {
+          e.aiState = 'attack_pass';
+          e.aiTimer = 0;
+        }
+        e.behindTime = 0;
+        this.spawn3DExplosion(e.pos, e.isRiftCarrier ? '#e879f9' : '#00f0ff', e.isBoss ? 22 : 12);
+        continue;
+      }
+
       const toPlayer = {
         x: p.pos.x - e.pos.x,
         y: p.pos.y - e.pos.y,
@@ -1391,10 +1416,35 @@ class GalaxyCombat3DMixin {
       let desiredDir = dirToPlayer;
       let targetEnemySpeed = e.speed;
 
-      if (e.aiState === 'attack_pass') {
-        // Face-to-face approach; breaks off only on close pass/overshoot, not just because player turned 180° at range
+      if (e.isRiftCarrier) {
+        // Rift Mothership pacing: boost ahead if player flew past, otherwise fly in the same direction as the player
+        if (local.z < 180) {
+          const rSide = e.flankSide || 1;
+          const rUp = (e.flankUp || 0) * 0.4;
+          const frontTarget = {
+            x: p.pos.x + p.forward.x * 1450 + p.right.x * (rSide * 320) + p.up.x * rUp,
+            y: p.pos.y + p.forward.y * 1450 + p.right.y * (rSide * 320) + p.up.y * rUp,
+            z: p.pos.z + p.forward.z * 1450 + p.right.z * (rSide * 320) + p.up.z * rUp
+          };
+          desiredDir = this.vecNorm({
+            x: frontTarget.x - e.pos.x,
+            y: frontTarget.y - e.pos.y,
+            z: frontTarget.z - e.pos.z
+          });
+          targetEnemySpeed = p.speed + 360 + Math.min(600, Math.max(0, -local.z) * 0.65);
+        } else {
+          desiredDir = { x: p.forward.x, y: p.forward.y, z: p.forward.z };
+          targetEnemySpeed = local.z < 1500 ? p.speed * 1.02 : p.speed * 0.94;
+        }
+      } else if (e.aiState === 'attack_pass') {
+        // Face-to-face approach; escape to flank if stuck behind player so slow ships never tail-chase forever
         const breakOffDist = e.isSingularityBoss ? 340 : 215;
-        if (dist < breakOffDist || (dist < 520 && facingDotPre < 0.05)) {
+        if ((local.z < -40 && e.behindTime > 1.1) || local.z < -320) {
+          e.aiState = 'flank_return';
+          e.aiTimer = 5.5;
+          e.flankSide = Math.abs(local.x) > 60 ? (local.x >= 0 ? 1 : -1) : (e.flankSide || 1);
+          e.flankUp = (Math.random() - 0.5) * 340;
+        } else if (dist < breakOffDist || (dist < 520 && facingDotPre < 0.05)) {
           e.aiState = 'pass_behind';
           e.aiTimer = 0.85;
           // Choose flank side away from current side or alternate for cinematic crossing passes
@@ -1436,17 +1486,13 @@ class GalaxyCombat3DMixin {
           y: flankWaypoint.y - e.pos.y,
           z: flankWaypoint.z - e.pos.z
         });
-        // Boost faster than player so enemies never get stuck behind you
-        targetEnemySpeed = Math.max(e.speed * 2.2, p.speed + 280);
-        if (local.z > 650 || e.aiTimer <= 0) {
+        // Strong catch-up boost faster than player so enemies never get stuck behind you
+        const behindBonus = Math.min(700, Math.max(0, -local.z) * 0.7);
+        targetEnemySpeed = Math.max(e.speed * 2.4, p.speed + 340 + behindBonus);
+        if (local.z > 650 || (e.aiTimer <= 0 && local.z > 250)) {
           e.aiState = 'reengage_front';
           e.aiTimer = 4.5;
         }
-      } else if (e.isRiftCarrier) {
-        // Rift Mothership pacing: fly in the EXACT same direction as the player (never turn back toward player)
-        desiredDir = { x: p.forward.x, y: p.forward.y, z: p.forward.z };
-        // Stay comfortably ahead: match player speed if within 1500u, otherwise cruise at 94% so player slowly closes in
-        targetEnemySpeed = local.z < 1500 ? p.speed * 1.02 : p.speed * 0.94;
       } else if (e.aiState === 'reengage_front') {
         // Sweep back ahead of the player to set up a fresh face-to-face attack run
         e.aiTimer -= dt;
@@ -1460,14 +1506,19 @@ class GalaxyCombat3DMixin {
           y: frontWaypoint.y - e.pos.y,
           z: frontWaypoint.z - e.pos.z
         });
-        targetEnemySpeed = Math.max(e.speed * 1.9, p.speed + 230);
-        if (local.z > 1850 || e.aiTimer <= 0) {
+        const behindBonus = Math.min(650, Math.max(0, -local.z) * 0.65);
+        targetEnemySpeed = Math.max(e.speed * 2.1, p.speed + 260 + behindBonus);
+        if (local.z > 1650 || (e.aiTimer <= 0 && local.z > 450)) {
           e.aiState = 'attack_pass';
+        } else if (e.aiTimer <= 0 && local.z <= 450) {
+          e.aiState = 'flank_return';
+          e.aiTimer = 4.5;
         }
       }
 
+      const isCatchingUpFromBehind = (local.z < 220) && (e.aiState === 'flank_return' || e.aiState === 'reengage_front' || e.isRiftCarrier);
       const curDir = this.vecNorm(e.vel.x || e.vel.y || e.vel.z ? e.vel : desiredDir);
-      const turnRate = e.aiState === 'attack_pass' ? (e.isBoss ? 1.5 : 2.2) : (e.isBoss ? 2.4 : 3.6);
+      const turnRate = isCatchingUpFromBehind ? 5.5 : (e.aiState === 'attack_pass' ? (e.isBoss ? 1.5 : 2.2) : (e.isBoss ? 3.2 : 4.2));
       const newDir = this.vecNorm({
         x: curDir.x + (desiredDir.x - curDir.x) * Math.min(1, dt * turnRate),
         y: curDir.y + (desiredDir.y - curDir.y) * Math.min(1, dt * turnRate),
@@ -1479,7 +1530,7 @@ class GalaxyCombat3DMixin {
       e.vel.y = newDir.y * e.curSpeed;
       e.vel.z = newDir.z * e.curSpeed;
 
-      const eDt = (this.warpSlowTimer || 0) > 0 ? dt * 0.48 : dt;
+      const eDt = ((this.warpSlowTimer || 0) > 0 && !isCatchingUpFromBehind) ? dt * 0.48 : dt;
       e.pos.x += e.vel.x * eDt;
       e.pos.y += e.vel.y * eDt;
       e.pos.z += e.vel.z * eDt;
