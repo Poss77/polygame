@@ -712,7 +712,9 @@ class GalaxyDataMixin {
         this._stopWaitingDuelTimer();
       }
 
-      // 3. Recently completed duel -> trigger synchronized 5s playback if not yet played
+      // 3. Recently completed duels
+      //    - 24h Open Arena duels: non-intrusive toast only (watch replay in Colosseum Prime -> My History)
+      //    - 60s direct duels: live synchronized playback
       if (Array.isArray(data.recent)) {
         for (const d of data.recent) {
           if (d.status === 'completed' && d.battle_log && !this._playedDuelIds.has(String(d.id))) {
@@ -721,13 +723,30 @@ class GalaxyDataMixin {
               this._waitingDuelId = null;
               this._stopWaitingDuelTimer();
             }
-            this.playServerDuelLog(d.battle_log, false);
+            const isOpenDuel = Boolean(d.is_open || (d.battle_log && d.battle_log.isOpen));
+            if (isOpenDuel) {
+              const log = d.battle_log || {};
+              const pidLow = String(pid || '').toLowerCase();
+              const p1Low = String(log.p1Id || '').toLowerCase();
+              const oppName = (pidLow === p1Low ? log.p2Name : log.p1Name) || 'Opponent';
+              const wLow = String(log.winnerId || '').toLowerCase();
+              const wager = Number(log.wager || 0);
+              const payout = Number(log.payout || 0);
+              const outcomeTxt = !log.winnerId
+                ? `🤝 Draw vs ${oppName}`
+                : (wLow === pidLow
+                    ? `🏆 Won vs ${oppName}${wager > 0 ? ` (+${payout} PGT)` : ''}`
+                    : `💀 Lost vs ${oppName}${wager > 0 ? ` (-${wager} PGT)` : ''}`);
+              this.showToast(`⚔️ Open Arena: ${outcomeTxt} — watch replay in Colosseum Prime → My History`);
+            } else {
+              this.playServerDuelLog(d.battle_log, false);
+            }
             const arenaModal = document.getElementById('duel-arena-modal');
             if (arenaModal && arenaModal.style.display === 'flex' && typeof this.loadOpenDuelsFromDB === 'function') {
               this.loadOpenDuelsFromDB(false);
             }
             if (window.appState && typeof window.appState.syncUI === 'function') window.appState.syncUI();
-            break;
+            if (!isOpenDuel) break;
           } else if ((d.status === 'declined' || d.status === 'expired') && this._waitingDuelId === d.id) {
             this._waitingDuelId = null;
             this._stopWaitingDuelTimer();

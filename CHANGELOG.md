@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Open Arena Quiet Resolution (`v1.6.176`)**: Resolved 24h Open Arena duels no longer auto-pop the battle modal for the poster — they show a brief toast pointing to **Colosseum Prime → My History** for on-demand replay (60s direct duels and clicking Accept still play live) ([`galaxy-data.js`](src/js/features/polyspace/galaxy-data.js)).
+
 - **PolySpace Duel Popup Gating & Embedded Radar Fix (`v1.6.175`)**: Added `_isPolySpaceVisible()` gating on realtime duel broadcasts, `pollMyDuels()`, `renderIncomingDuelBanner()`, and `playServerDuelLog()` so duel battles/banners only appear inside PolySpace (never interrupting Astro-Dodge or other views), cleaned up banners/modals in `pause()`, and wired **Colosseum Prime** (`drawDuelArena2D` + click hitbox) into the embedded radar ([`galaxy-data.js`](src/js/features/polyspace/galaxy-data.js), [`polyspace-galaxy.js`](src/js/features/polyspace-galaxy.js)).
 
 - **Daily Quests Claim All, Arena Post-Battle/Nav Alert & Public Profile Duel Stats (`v1.6.174`)**:
