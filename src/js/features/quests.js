@@ -465,8 +465,54 @@ export function renderDailyQuestsUI() {
       btnMaster.style.cssText = 'background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); font-weight: 700; font-size: 0.8rem; padding: 0.4rem 1rem; border: 1px solid rgba(255,255,255,0.1); opacity: 0.8; cursor: not-allowed;';
     }
   }
+
+  // Single-click "Claim All" button when 2+ quests (or quest + Mastery) are ready
+  const btnClaimAll = document.getElementById('btn-claim-all-quests');
+  if (btnClaimAll) {
+    let claimableCount = 0;
+    let claimablePgt = 0;
+    if ((q.games || 0) >= 3 && !q.games_claimed) { claimableCount += 1; claimablePgt += 10; }
+    if ((q.mining || 0) >= 3 && !q.mining_claimed) { claimableCount += 1; claimablePgt += 10; }
+    if ((q.wins || 0) >= 3 && !q.wins_claimed) { claimableCount += 1; claimablePgt += 10; }
+    if (completedCount >= 3 && !q.master_claimed) { claimableCount += 1; claimablePgt += 25; }
+    if (claimableCount >= 2) {
+      btnClaimAll.style.display = 'inline-flex';
+      btnClaimAll.disabled = !!_claimingAllQuests;
+      btnClaimAll.innerText = _claimingAllQuests ? 'Claiming...' : `⚡ Claim All (+${claimablePgt} PGT)`;
+    } else {
+      btnClaimAll.style.display = 'none';
+      btnClaimAll.disabled = false;
+    }
+  }
 }
 window.renderDailyQuestsUI = renderDailyQuestsUI;
+
+let _claimingAllQuests = false;
+export async function claimAllReadyQuests() {
+  if (_claimingAllQuests) return;
+  const q = getUserQuests();
+  const ready = [];
+  if ((q.games || 0) >= 3 && !q.games_claimed) ready.push('games');
+  if ((q.mining || 0) >= 3 && !q.mining_claimed) ready.push('mining');
+  if ((q.wins || 0) >= 3 && !q.wins_claimed) ready.push('wins');
+  const gDone = (q.games || 0) >= 3 || !!q.games_claimed;
+  const mDone = (q.mining || 0) >= 3 || !!q.mining_claimed;
+  const wDone = (q.wins || 0) >= 3 || !!q.wins_claimed;
+  if (gDone && mDone && wDone && !q.master_claimed) ready.push('master');
+  if (ready.length === 0) return;
+
+  _claimingAllQuests = true;
+  renderDailyQuestsUI();
+  try {
+    for (let i = 0; i < ready.length; i++) {
+      await claimQuestReward(ready[i]);
+    }
+  } finally {
+    _claimingAllQuests = false;
+    renderDailyQuestsUI();
+  }
+}
+window.claimAllReadyQuests = claimAllReadyQuests;
 
 const _claimingQuestTypes = new Set();
 export async function claimQuestReward(questType) {

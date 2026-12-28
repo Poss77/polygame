@@ -453,10 +453,42 @@ export function initHeaderUtcClock() {
 }
 
 let _spaceBadgeTimer = null;
-export function updateSpaceNavBadge() {
+let _lastOpenDuelNavFetchAt = 0;
+let _openDuelNavFetchInFlight = false;
+
+async function maybeRefreshOpenDuelNavCount() {
+  if (typeof document !== 'undefined' && document.hidden) return;
+  if (_openDuelNavFetchInFlight || !supabase) return;
+  const now = Date.now();
+  if (now - _lastOpenDuelNavFetchAt < 300000) return; // 5-minute throttle
+  const activeAppState = getAppState();
+  if (!activeAppState || typeof activeAppState.isPlayerConnected !== 'function' || !activeAppState.isPlayerConnected()) return;
+  const pid = ((activeAppState.state && (activeAppState.state.playerId || activeAppState.state.walletAddress)) || '').toLowerCase();
+  if (!pid || pid.startsWith('0xguest')) return;
+  _openDuelNavFetchInFlight = true;
+  _lastOpenDuelNavFetchAt = now;
+  try {
+    const { data, error } = await supabase.rpc('list_polyspace_open_duels', { p_player_id: pid });
+    if (!error && data && data.success && Array.isArray(data.open_duels)) {
+      window._psgOpenDuelCount = data.open_duels.length;
+      if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance) {
+        window.PolySpaceGalaxy.instance.openDuelCount = data.open_duels.length;
+      }
+      updateSpaceNavBadge(false);
+    }
+  } catch (e) {
+    // non-fatal badge poll
+  } finally {
+    _openDuelNavFetchInFlight = false;
+  }
+}
+
+export function updateSpaceNavBadge(allowRemoteCheck = true) {
   if (typeof document === 'undefined') return;
   const navBadge = document.getElementById('space-nav-badge');
   if (!navBadge) return;
+
+  if (allowRemoteCheck) maybeRefreshOpenDuelNavCount();
 
   let expeditions = window.polySpace?.state?.expeditions;
   if (!Array.isArray(expeditions)) {
@@ -477,11 +509,25 @@ export function updateSpaceNavBadge() {
   const readyCount = Array.isArray(expeditions)
     ? expeditions.filter(e => e && typeof e.endTime === 'number' && now >= e.endTime).length
     : 0;
+  const openDuelCount = Number(
+    (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && window.PolySpaceGalaxy.instance.openDuelCount) ||
+    window._psgOpenDuelCount ||
+    0
+  );
 
   if (readyCount > 0) {
     navBadge.innerText = readyCount > 9 ? '9+' : String(readyCount);
     navBadge.style.display = 'inline-flex';
-    navBadge.setAttribute('title', `${readyCount} expedition${readyCount > 1 ? 's' : ''} returned to base!`);
+    navBadge.style.background = '';
+    navBadge.style.color = '';
+    const duelNote = openDuelCount > 0 ? ` • ${openDuelCount} Open Arena duel${openDuelCount > 1 ? 's' : ''} waiting` : '';
+    navBadge.setAttribute('title', `${readyCount} expedition${readyCount > 1 ? 's' : ''} returned to base!${duelNote}`);
+  } else if (openDuelCount > 0) {
+    navBadge.innerText = `⚔️${openDuelCount > 9 ? '9+' : openDuelCount}`;
+    navBadge.style.display = 'inline-flex';
+    navBadge.style.background = 'rgba(255, 0, 85, 0.9)';
+    navBadge.style.color = '#fff';
+    navBadge.setAttribute('title', `${openDuelCount} Open Arena duel${openDuelCount > 1 ? 's' : ''} waiting at Colosseum Prime!`);
   } else {
     navBadge.style.display = 'none';
   }

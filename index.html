@@ -558,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.173">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.174">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -1177,7 +1177,10 @@ twq('config','ri5fg');
                   <span style="font-size: 13px; color: var(--text); font-weight: 600;">Daily Mastery Reward:</span>
                   <span style="font-size: 12.5px; color: var(--text-muted);" id="quest-mastery-progress">Complete all 3 quests (0/3)</span>
                 </div>
-                <button class="btn-primary" id="btn-claim-quest-master" onclick="claimQuestReward('master')" style="padding: 6px 14px; font-size: 12.5px;">Claim +25 PGT Mastery</button>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <button class="btn-primary" id="btn-claim-all-quests" onclick="claimAllReadyQuests()" style="display: none; background: linear-gradient(135deg, #f59e0b, #10b981); color: #02140a; font-weight: 900; font-size: 0.82rem; padding: 0.45rem 1rem; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 0 14px rgba(245, 185, 66, 0.45);">⚡ Claim All</button>
+                  <button class="btn-primary" id="btn-claim-quest-master" onclick="claimQuestReward('master')" style="padding: 6px 14px; font-size: 12.5px;">Claim +25 PGT Mastery</button>
+                </div>
               </div>
             </div>
 
@@ -5637,7 +5640,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.173</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.174</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -6350,7 +6353,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.173"></script>
+  <script type="module" src="src/js/app.js?v=1.6.174"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">
@@ -6494,6 +6497,29 @@ twq('config','ri5fg');
             <div>
               <span style="font-size: 0.65rem; color: var(--text-dim); display: block;" title="Direct Tier 1 referrals currently active (Activity Levels L1–L5, not dormant)">⚡ Active Tier 1 Referrals</span>
               <strong id="pub-profile-active-referrals" style="color: #00ff88; font-size: 0.82rem;">0 Active</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Colosseum Prime — Arena Duel Stats -->
+        <div>
+          <h4 style="font-size: 0.75rem; text-transform: uppercase; color: #ff4d79; margin-bottom: 0.4rem; letter-spacing: 0.05em; font-weight: 800;">⚔️ Colosseum Prime — Arena Duels</h4>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; background: rgba(255,0,85,0.06); border: 1px solid rgba(255,77,121,0.3); border-radius: 8px; padding: 0.6rem; text-align: center;">
+            <div>
+              <span style="font-size: 0.65rem; color: var(--text-dim); display: block;">🏆 Rank</span>
+              <strong id="pub-profile-duel-rank" style="color: #ffd700; font-size: 0.82rem;">—</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.65rem; color: var(--text-dim); display: block;">⚔️ Score</span>
+              <strong id="pub-profile-duel-score" style="color: #00f0ff; font-size: 0.82rem;">0 pts</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.65rem; color: var(--text-dim); display: block;">📊 W-L-D</span>
+              <strong id="pub-profile-duel-record" style="color: #fff; font-size: 0.78rem;">0W-0L-0D</strong>
+            </div>
+            <div>
+              <span style="font-size: 0.65rem; color: var(--text-dim); display: block;">🪙 Net PGT</span>
+              <strong id="pub-profile-duel-net" style="color: var(--text-muted); font-size: 0.8rem;">0 PGT</strong>
             </div>
           </div>
         </div>

@@ -1077,6 +1077,44 @@ export async function openPublicProfile(walletAddress) {
     if (refPgtEl) refPgtEl.innerText = `${parseFloat(user.total_referral_commission || 0).toFixed(2)} PGT`;
     if (refPolEl) refPolEl.innerText = `${parseFloat(user.total_referral_pol || 0).toFixed(4)} POL`;
 
+    // Colosseum Prime Arena Duel Stats (non-blocking public RPC)
+    const duelRankEl = document.getElementById('pub-profile-duel-rank');
+    const duelScoreEl = document.getElementById('pub-profile-duel-score');
+    const duelRecordEl = document.getElementById('pub-profile-duel-record');
+    const duelNetEl = document.getElementById('pub-profile-duel-net');
+    if (duelRankEl) duelRankEl.innerText = '...';
+    if (duelScoreEl) duelScoreEl.innerText = '...';
+    if (duelRecordEl) duelRecordEl.innerText = '...';
+    if (duelNetEl) { duelNetEl.innerText = '...'; duelNetEl.style.color = 'var(--text-muted)'; }
+    if (user.player_id) {
+      supabase.rpc('get_polyspace_duel_leaderboard', { p_limit: 1, p_player_id: user.player_id })
+        .then(function(res) {
+          const d = res && res.data;
+          const e = (d && d.success && d.my_entry) ? d.my_entry : null;
+          if (e) {
+            const net = Number(e.net_pgt || 0);
+            if (duelRankEl) duelRankEl.innerText = `#${e.rank}`;
+            if (duelScoreEl) duelScoreEl.innerText = `${Number(e.arena_score || 0).toLocaleString()} pts`;
+            if (duelRecordEl) duelRecordEl.innerText = `${e.wins}W-${e.losses}L-${e.draws}D (${Number(e.win_pct || 0).toFixed(0)}%)`;
+            if (duelNetEl) {
+              duelNetEl.innerText = `${net >= 0 ? '+' : ''}${net.toLocaleString(undefined, { maximumFractionDigits: 2 })} PGT`;
+              duelNetEl.style.color = net >= 0 ? '#00ff88' : '#ff4d79';
+            }
+          } else {
+            if (duelRankEl) duelRankEl.innerText = 'Unranked';
+            if (duelScoreEl) duelScoreEl.innerText = '0 pts';
+            if (duelRecordEl) duelRecordEl.innerText = '0W-0L-0D';
+            if (duelNetEl) { duelNetEl.innerText = '0 PGT'; duelNetEl.style.color = 'var(--text-muted)'; }
+          }
+        })
+        .catch(function() {
+          if (duelRankEl) duelRankEl.innerText = '—';
+          if (duelScoreEl) duelScoreEl.innerText = '0 pts';
+          if (duelRecordEl) duelRecordEl.innerText = '0W-0L-0D';
+          if (duelNetEl) duelNetEl.innerText = '0 PGT';
+        });
+    }
+
     // Helper to render Public Profile Utility NFTs + Quantum Relics (reused for live on-chain merge)
     let activePubAssetTab = null; // null | 'utility' | 's1' | 's2'
     let latestPubNftsList = [];

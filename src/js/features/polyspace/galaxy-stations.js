@@ -2151,6 +2151,8 @@ class GalaxyStationsMixin {
       this.arenaFeed = Array.isArray(data.arena_feed) ? data.arena_feed : [];
       this.duelHistory = Array.isArray(data.my_history) ? data.my_history : [];
       this.openDuelCount = this.openDuels.length;
+      window._psgOpenDuelCount = this.openDuelCount;
+      if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
       this.myOpenDuels = this.openDuels.filter(d => d.is_mine);
       this.myOpenDuel = this.myOpenDuels[0] || null;
       if (data.my_stats) {

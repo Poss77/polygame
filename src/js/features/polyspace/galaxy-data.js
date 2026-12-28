@@ -659,6 +659,8 @@ class GalaxyDataMixin {
         this.duelDraws = Number(data.stats.draws || 0);
       }
       this.openDuelCount = Number(data.open_duel_count || 0);
+      window._psgOpenDuelCount = this.openDuelCount;
+      if (typeof window.updateSpaceNavBadge === 'function') window.updateSpaceNavBadge();
       this.myOpenDuels = Array.isArray(data.my_open_duels)
         ? data.my_open_duels
         : (data.my_open_duel ? [data.my_open_duel] : []);
@@ -966,6 +968,7 @@ class GalaxyDataMixin {
       p2Name: p2Display,
       isSpectator,
       isServerDuel: true,
+      isOpen: Boolean(log.isOpen),
       isReplay: Boolean(isReplay),
       rounds, myMaxHp, rivalMaxHp,
       wager: Number(log.wager || 0),

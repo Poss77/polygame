@@ -1431,6 +1431,11 @@ class GalaxyFleetRelayMixin {
             ? `🏆 VICTORY! ${sim.wager > 0 ? `+${potWin} PGT Won (5% Fee)` : 'Honor Earned!'}`
             : (sim.winner === 'p2' ? `💀 DEFEAT! ${sim.rival.name} outmaneuvered your fleet` : '🤝 TACTICAL DRAW! Stakes Refunded'));
       ctx.fillText(msg, w / 2, h / 2 + 7, w - 24);
+      const rematchBtn = document.getElementById('btn-duel-rematch');
+      const backArenaBtn = document.getElementById('btn-duel-back-arena');
+      const showArenaReturn = Boolean(sim.isOpen || sim.isReplay);
+      if (rematchBtn) rematchBtn.style.display = showArenaReturn ? 'none' : 'inline-flex';
+      if (backArenaBtn) backArenaBtn.style.display = showArenaReturn ? 'inline-flex' : 'none';
       document.getElementById('duel-result-actions').style.display = 'flex';
     }
 
