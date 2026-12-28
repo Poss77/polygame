@@ -513,16 +513,19 @@ class GalaxyDataMixin {
       this._lastDisplayedOres = null;
     });
     ch.on('broadcast', { event: 'duel_challenge' }, (msg) => {
+      if (!this._isPolySpaceVisible()) return;
       if (msg && msg.payload && String(msg.payload.opponent_id || '').toLowerCase() === pid) {
         this.pollMyDuels();
       }
     });
     ch.on('broadcast', { event: 'duel_resolved' }, (msg) => {
+      if (!this._isPolySpaceVisible()) return;
       if (msg && msg.payload && (String(msg.payload.p1Id || '').toLowerCase() === pid || String(msg.payload.p2Id || '').toLowerCase() === pid)) {
         this.pollMyDuels();
       }
     });
     ch.on('broadcast', { event: 'open_duel_update' }, () => {
+      if (!this._isPolySpaceVisible()) return;
       this.pollMyDuels();
       const arenaModal = document.getElementById('duel-arena-modal');
       if (arenaModal && arenaModal.style.display === 'flex' && typeof this.loadOpenDuelsFromDB === 'function') {
@@ -646,12 +649,28 @@ class GalaxyDataMixin {
     } catch (e) {}
   }
 
+  _isPolySpaceVisible() {
+    if (this.paused) return false;
+    if (typeof document === 'undefined') return false;
+    if (typeof window.isAnyArcadeGamePlaying === 'function' && window.isAnyArcadeGamePlaying()) return false;
+    const spaceView = document.getElementById('view-space');
+    if (spaceView && !spaceView.classList.contains('active') && !this._isFullscreen) return false;
+    return true;
+  }
+
   async pollMyDuels() {
+    if (!this._isPolySpaceVisible()) {
+      const el = document.getElementById('psg-incoming-duel-banner');
+      if (el) el.style.display = 'none';
+      return;
+    }
     const { sb, pid } = this._getSupabaseAndPlayerId();
     if (!(await this._hasAuthenticatedSession(sb, pid))) return;
     try {
       const { data, error } = await sb.rpc('get_my_polyspace_duels', { p_player_id: pid });
       if (error || !data || !data.success) return;
+
+      if (!this._isPolySpaceVisible()) return;
 
       if (data.stats) {
         this.duelWins = Number(data.stats.wins || 0);
@@ -725,6 +744,10 @@ class GalaxyDataMixin {
 
   renderIncomingDuelBanner() {
     let el = document.getElementById('psg-incoming-duel-banner');
+    if (!this._isPolySpaceVisible()) {
+      if (el) el.style.display = 'none';
+      return;
+    }
     const inc = this.pendingIncomingDuel;
     if (!inc) {
       if (el) el.style.display = 'none';
@@ -911,6 +934,7 @@ class GalaxyDataMixin {
 
   playServerDuelLog(log, isReplay = false) {
     if (!log || !Array.isArray(log.rounds)) return;
+    if (!isReplay && !this._isPolySpaceVisible()) return;
     const { pid } = this._getSupabaseAndPlayerId();
     const p1IdLow = String(log.p1Id || '').toLowerCase();
     const p2IdLow = String(log.p2Id || '').toLowerCase();

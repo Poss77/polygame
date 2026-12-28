@@ -2,15 +2,15 @@
 // PolySpace Milky Way Galaxy & 3D Missions (Modular ES Orchestrator)
 // Assets & prototype mixin modules live under ./polyspace/galaxy-*.js
 // ============================================================================
-import { PSG_CSS, PSG_HTML } from './polyspace/galaxy-assets.js?v=1.6.174';
-import { galaxyDataMethods } from './polyspace/galaxy-data.js?v=1.6.174';
-import { galaxyInputChatMethods } from './polyspace/galaxy-input-chat.js?v=1.6.174';
-import { galaxyNavGiftsMethods } from './polyspace/galaxy-nav-gifts.js?v=1.6.174';
-import { galaxyWorldBossMethods } from './polyspace/galaxy-world-boss.js?v=1.6.174';
-import { galaxyStationsMethods } from './polyspace/galaxy-stations.js?v=1.6.174';
-import { galaxyFleetRelayMethods } from './polyspace/galaxy-fleet-relay.js?v=1.6.174';
-import { galaxyCombat3DMethods } from './polyspace/galaxy-combat-3d.js?v=1.6.174';
-import { galaxyRenderer3DMethods } from './polyspace/galaxy-renderer-3d.js?v=1.6.174';
+import { PSG_CSS, PSG_HTML } from './polyspace/galaxy-assets.js?v=1.6.175';
+import { galaxyDataMethods } from './polyspace/galaxy-data.js?v=1.6.175';
+import { galaxyInputChatMethods } from './polyspace/galaxy-input-chat.js?v=1.6.175';
+import { galaxyNavGiftsMethods } from './polyspace/galaxy-nav-gifts.js?v=1.6.175';
+import { galaxyWorldBossMethods } from './polyspace/galaxy-world-boss.js?v=1.6.175';
+import { galaxyStationsMethods } from './polyspace/galaxy-stations.js?v=1.6.175';
+import { galaxyFleetRelayMethods } from './polyspace/galaxy-fleet-relay.js?v=1.6.175';
+import { galaxyCombat3DMethods } from './polyspace/galaxy-combat-3d.js?v=1.6.175';
+import { galaxyRenderer3DMethods } from './polyspace/galaxy-renderer-3d.js?v=1.6.175';
 
 window.isPolySpaceGalaxyBetaTester = function() {
   // Public Launch: open to all PolySpace pilots
@@ -287,6 +287,7 @@ window.PolySpaceGalaxy = {
     inst.drawHangarStation2D(ctx, zoom);
     inst.drawHomePlanet2D(ctx, zoom);
     inst.drawStakingStation2D(ctx, zoom);
+    inst.drawDuelArena2D(ctx, zoom);
     inst.drawOpsHub2D(ctx, zoom);
     inst.drawMiningFleet2D(ctx, zoom);
     inst.drawWorldBoss2D(ctx, zoom);
@@ -455,6 +456,12 @@ window.PolySpaceGalaxy = {
         return;
       }
     }
+    if (inst.duelArena) {
+      if (Math.hypot(wx - inst.duelArena.x, wy - inst.duelArena.y) <= Math.max(inst.duelArena.planetRadius + 18, 48 / inst.camZoom)) {
+        inst.openDuelArenaModal();
+        return;
+      }
+    }
     if (inst.handleMiningFleetClick(wx, wy)) {
       return;
     }
@@ -503,6 +510,13 @@ window.PolySpaceGalaxy = {
       if (typeof this.instance.setFullscreen === 'function') {
         this.instance.setFullscreen(false);
       }
+      if (typeof this.instance.closeTacticalDuel === 'function') {
+        this.instance.closeTacticalDuel();
+      }
     }
+    const incBanner = document.getElementById('psg-incoming-duel-banner');
+    if (incBanner) incBanner.style.display = 'none';
+    const outBadge = document.getElementById('psg-outgoing-duel-badge');
+    if (outBadge) outBadge.style.display = 'none';
   }
 };

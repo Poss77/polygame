@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **PolySpace Duel Popup Gating & Embedded Radar Fix (`v1.6.175`)**: Added `_isPolySpaceVisible()` gating on realtime duel broadcasts, `pollMyDuels()`, `renderIncomingDuelBanner()`, and `playServerDuelLog()` so duel battles/banners only appear inside PolySpace (never interrupting Astro-Dodge or other views), cleaned up banners/modals in `pause()`, and wired **Colosseum Prime** (`drawDuelArena2D` + click hitbox) into the embedded radar ([`galaxy-data.js`](src/js/features/polyspace/galaxy-data.js), [`polyspace-galaxy.js`](src/js/features/polyspace-galaxy.js)).
+
 - **Daily Quests Claim All, Arena Post-Battle/Nav Alert & Public Profile Duel Stats (`v1.6.174`)**:
   - **Daily Quests "Claim All"**: Added single-click **`⚡ Claim All (+X PGT)`** button in [`src/views/dashboard.html`](src/views/dashboard.html) & [`src/js/features/quests.js`](src/js/features/quests.js) whenever 2+ quests (or quest + Mastery) are ready, claiming sequentially through the serialized queue.
   - **Colosseum Prime Post-Battle & Nav Badge**: Swapped the post-battle button to **`⚔️ Back to Colosseum Prime`** after Open Arena fights & replays ([`galaxy-assets.js`](src/js/features/polyspace/galaxy-assets.js), [`galaxy-fleet-relay.js`](src/js/features/polyspace/galaxy-fleet-relay.js)) and added a crimson **`⚔️ N`** open-duel indicator on `#space-nav-badge` with a 5-minute throttled background check ([`global-settings.js`](src/js/core/sync/global-settings.js)).
