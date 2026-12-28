@@ -2084,9 +2084,47 @@ class GalaxyStationsMixin {
     el.textContent = msg;
   }
 
+  _getDuelHistorySeenAt(pid) {
+    const key = `psg_duel_hist_seen_at_${String(pid || '').toLowerCase()}`;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw !== null && raw !== '') {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      }
+      const now = Date.now();
+      localStorage.setItem(key, String(now));
+      return now;
+    } catch (e) {
+      return Date.now();
+    }
+  }
+
+  _markDuelHistorySeen(pid, histList = []) {
+    const key = `psg_duel_hist_seen_at_${String(pid || '').toLowerCase()}`;
+    let latestMs = Date.now();
+    if (Array.isArray(histList)) {
+      for (const hd of histList) {
+        if (hd && hd.resolved_at) {
+          const ts = new Date(hd.resolved_at).getTime();
+          if (Number.isFinite(ts) && ts > latestMs) latestMs = ts;
+        }
+      }
+    }
+    try {
+      localStorage.setItem(key, String(latestMs));
+    } catch (e) {}
+  }
+
   async openDuelArenaModal(tab = null) {
     if (tab) this._duelArenaTab = tab;
     if (!this._duelArenaTab) this._duelArenaTab = 'open';
+    const { pid } = this._getSupabaseAndPlayerId();
+    if (this._duelArenaTab === 'history') {
+      this._duelHistHighlightAfterMs = this._getDuelHistorySeenAt(pid);
+    } else {
+      this._duelHistHighlightAfterMs = null;
+    }
 
     let modal = document.getElementById('duel-arena-modal');
     if (!modal) {
@@ -2129,6 +2167,13 @@ class GalaxyStationsMixin {
   }
 
   switchDuelArenaTab(tab) {
+    const { pid } = this._getSupabaseAndPlayerId();
+    if (tab === 'history') {
+      this._duelHistHighlightAfterMs = this._getDuelHistorySeenAt(pid);
+      this._markDuelHistorySeen(pid, this.duelHistory);
+    } else {
+      this._duelHistHighlightAfterMs = null;
+    }
     this._duelArenaTab = tab;
     this.renderDuelArenaModal();
   }
@@ -2183,6 +2228,16 @@ class GalaxyStationsMixin {
     const histList = Array.isArray(this.duelHistory) ? this.duelHistory : [];
     const feedList = Array.isArray(this.arenaFeed) ? this.arenaFeed : [];
     const tab = this._duelArenaTab || 'open';
+
+    const seenAt = this._getDuelHistorySeenAt(pid);
+    let unreadHistCnt = histList.filter((hd) => hd && hd.resolved_at && new Date(hd.resolved_at).getTime() > seenAt).length;
+    if (tab === 'history' && unreadHistCnt > 0) {
+      this._duelHistHighlightAfterMs = this._duelHistHighlightAfterMs
+        ? Math.min(this._duelHistHighlightAfterMs, seenAt)
+        : seenAt;
+      this._markDuelHistorySeen(pid, histList);
+      unreadHistCnt = 0;
+    }
 
     const myOpenList = openList.filter(x => x.is_mine);
     const myOpenCnt = myOpenList.length > 0 ? myOpenList.length : (Array.isArray(this.myOpenDuels) ? this.myOpenDuels.length : 0);
@@ -2244,6 +2299,8 @@ class GalaxyStationsMixin {
           const badgeCol = isDraw ? '#ffd700' : (isWin ? '#00ff88' : '#ff4d79');
           const badgeTxt = isDraw ? '🤝 DRAW' : (isWin ? '🏆 WIN' : '💀 LOSS');
           const modeTag = hd.is_open ? '24H ARENA' : '60S DIRECT';
+          const isNewHist = Boolean(this._duelHistHighlightAfterMs && hd.resolved_at && new Date(hd.resolved_at).getTime() > this._duelHistHighlightAfterMs);
+          const newPill = isNewHist ? '<span style="font-size:0.58rem; padding:1px 5px; border-radius:4px; background:#ff0055; color:#fff; font-weight:900;">NEW</span>' : '';
           const wager = Number(hd.wager_pgt || 0);
           const payout = Number(hd.payout_pgt || 0);
           const amtTxt = wager > 0
@@ -2256,6 +2313,7 @@ class GalaxyStationsMixin {
                   <span style="font-size:0.68rem; font-weight:900; color:${badgeCol};">${badgeTxt}</span>
                   <span style="font-size:0.78rem; font-weight:800; color:#fff;">vs ${oppName}</span>
                   <span style="font-size:0.6rem; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,0.08); color:#cbd5e1; font-weight:700;">${modeTag}</span>
+                  ${newPill}
                 </div>
                 <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;"><strong style="color:${badgeCol};">${amtTxt}</strong> • ${this._formatDuelAgo(hd.resolved_at)}</div>
               </div>
@@ -2291,11 +2349,14 @@ class GalaxyStationsMixin {
       }
     }
 
+    const histBadge = unreadHistCnt > 0
+      ? ` <span style="display:inline-block; background:#ff0055; color:#fff; border-radius:999px; padding:0 5px; font-size:0.62rem; font-weight:900; margin-left:3px;">${unreadHistCnt} NEW</span>`
+      : '';
     body.innerHTML = `
       ${postBarHtml}
       <div style="display:flex; gap:6px; margin-bottom:10px;">
         ${tabBtn('open', `🔥 Open Board (${openList.length})`)}
-        ${tabBtn('history', `📜 My History (${histList.length})`)}
+        ${tabBtn('history', `📜 My History (${histList.length})${histBadge}`)}
         ${tabBtn('feed', `🏟️ Arena Feed (${feedList.length})`)}
       </div>
       <div style="display:flex; flex-direction:column; gap:7px;">
