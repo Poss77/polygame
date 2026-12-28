@@ -315,10 +315,10 @@ export function switchReferralLedgerTab(tab) {
 
     if (tab === 'earnings') {
       tabEarnings.classList.add('active');
-      if (descEl) descEl.innerText = 'Live anonymized feed of commissions earned across your 4-tier network — referral usernames remain private.';
+      if (descEl) descEl.innerText = 'Live anonymous feed of commissions earned across your 4-tier network — showing Tier, source & amount only.';
     } else {
       tabNetwork.classList.add('active');
-      if (descEl) descEl.innerText = 'Highest-earning anonymous contributors across your 4-tier downline (usernames & wallets hidden).';
+      if (descEl) descEl.innerText = 'Highest-earning contributors across your 4-tier downline — click a player name to view their public profile.';
     }
   }
 
@@ -660,10 +660,6 @@ export function renderReferralLedger() {
       const tier = Number(item.tier || 1);
       const ratePct = Number(item.rate_pct || getTierRate(tier));
       const tierColor = getTierColor(tier);
-      const badge = getActivityBadgeMeta(item.activity_tier, item.is_recruit);
-      const vipTag = item.is_vip
-        ? `<span style="font-size:0.64rem; font-weight:800; padding:0.1rem 0.32rem; border-radius:4px; background:rgba(255,215,0,0.12); color:#ffd700; border:1px solid rgba(255,215,0,0.4);">👑 VIP</span>`
-        : '';
       const commVal = parseFloat(item.amount || 0);
       const isPol = String(item.currency || '').toUpperCase() === 'POL';
       const currencyLabel = isPol ? 'POL' : 'PGT';
@@ -678,10 +674,6 @@ export function renderReferralLedger() {
             <span style="font-size:0.7rem; font-weight:800; padding:0.18rem 0.45rem; border-radius:4px; background:rgba(255,255,255,0.06); color:${tierColor}; border:1px solid ${tierColor}; white-space:nowrap;">
               Tier ${tier} (${ratePct}%)
             </span>
-            <span style="font-size:0.68rem; font-weight:700; padding:0.14rem 0.4rem; border-radius:4px; background:rgba(255,255,255,0.04); color:${badge.color}; border:1px solid rgba(255,255,255,0.1); white-space:nowrap;">
-              ${badge.label}
-            </span>
-            ${vipTag}
             <div style="min-width:0;">
               <strong style="color:#fff; font-size:0.84rem;">${escapeHtml(actionLabel)}</strong>
               <span style="font-size:0.7rem; color:var(--text-dim); margin-left:0.4rem;">• ${escapeHtml(timeStr)}</span>
@@ -697,10 +689,10 @@ export function renderReferralLedger() {
     return;
   }
 
-  // 2. ANONYMIZED TOP PERFORMERS VIEW
+  // 2. TOP PERFORMERS VIEW (clickable player names across Tiers 1-4)
   const performers = Array.isArray(analytics?.top_performers) ? analytics.top_performers : [];
   if (performers.length === 0) {
-    container.innerHTML = `<div style="text-align: center; padding: 1.5rem 0; color: var(--text-dim); font-size: 0.85rem;">${cachedAnalyticsFallbackNote ? 'Deploy the referral analytics SQL RPC to view anonymized Top Performers.' : 'No referral contributor stats recorded yet. Share your invite link above to grow your network!'}</div>`;
+    container.innerHTML = `<div style="text-align: center; padding: 1.5rem 0; color: var(--text-dim); font-size: 0.85rem;">${cachedAnalyticsFallbackNote ? 'Deploy the referral analytics SQL RPC to view Top Performers.' : 'No referral contributor stats recorded yet. Share your invite link above to grow your network!'}</div>`;
     return;
   }
 
@@ -715,6 +707,11 @@ export function renderReferralLedger() {
       : '';
     const lastActive = p.last_active_at ? formatRelativeTime(p.last_active_at) : 'Recently';
     const joinedDays = Number(p.days_since_join || 0);
+    const displayName = p.display_name || `Member #${rank}`;
+    const targetPid = String(p.player_id || '').trim();
+    const nameHtml = targetPid
+      ? `<strong style="color:#fff; font-size:0.84rem; cursor:pointer; text-decoration:underline; text-decoration-color:rgba(0,240,255,0.35);" onclick="if(window.openPublicProfile) window.openPublicProfile('${encodeURIComponent(targetPid)}')" title="Click to view public profile">${escapeHtml(displayName)}</strong>`
+      : `<strong style="color:#fff; font-size:0.84rem;">${escapeHtml(displayName)}</strong>`;
 
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0.85rem; background:rgba(255,255,255,0.02); border:1px solid var(--border-glass); border-radius:8px; margin-bottom:0.45rem; gap:0.75rem;">
@@ -722,7 +719,7 @@ export function renderReferralLedger() {
           <span style="font-size:0.95rem; font-weight:900; min-width:28px; text-align:center;">${medal}</span>
           <div>
             <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
-              <strong style="color:#fff; font-size:0.84rem;">Anonymous Member #${rank}</strong>
+              ${nameHtml}
               <span style="font-size:0.68rem; font-weight:800; padding:0.12rem 0.38rem; border-radius:4px; background:rgba(255,255,255,0.06); color:${tierColor}; border:1px solid ${tierColor};">Tier ${tier}</span>
               <span style="font-size:0.68rem; font-weight:700; padding:0.12rem 0.38rem; border-radius:4px; background:rgba(255,255,255,0.04); color:${badge.color}; border:1px solid rgba(255,255,255,0.1);">${badge.label}</span>
               ${vipTag}

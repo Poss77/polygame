@@ -5,6 +5,10 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Referral Top Performers Names & Simplified Anonymous Recent Feed (`v1.6.179`)**:
+  - Updated `public.get_my_referral_analytics` ([`supabase/update_referral_top_performers_names.sql`](supabase/update_referral_top_performers_names.sql), [`01b_referrals_tree_adoption.sql`](supabase/rpcs/01b_referrals_tree_adoption.sql)) to return `player_id` and `display_name` for **Top Performers** across Tiers 1–4 using a single-scan materialized CTE, while stripping player identity/activity/VIP metadata from `recent_feed`.
+  - Updated `#view-referrals` ([`referrals.html`](src/views/referrals.html), [`referrals.js`](src/js/features/referrals.js)): **Top Performers** now shows clickable player names opening the Public Profile modal; **Recent Commissions** now shows strictly `Tier`, action/source, relative time, and amount (no player name, activity badge, or VIP tag).
+
 - **Disable Duel Message Center Alerts & History `NEW` Badge (`v1.6.178`)**: Stopped inserting `Colosseum Prime` rows into `public.player_messages` when 24h Open Arena duels resolve ([`supabase/disable_duel_player_messages.sql`](supabase/disable_duel_player_messages.sql), [`06c_polyspace_trades_duels_galaxy.sql`](supabase/rpcs/06c_polyspace_trades_duels_galaxy.sql)) and added a lightweight `localStorage`-backed unread **`NEW`** badge on **Colosseum Prime → My History** ([`galaxy-stations.js`](src/js/features/polyspace/galaxy-stations.js)).
 
 - **PolySpace 3-Lane Duel Animation & Joinable-Only Indicators (`v1.6.177`)**:
