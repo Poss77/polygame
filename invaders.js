@@ -399,43 +399,29 @@ class CyberInvaders {
 
   addNotification(text, color = '#00f0ff', key = null) {
     if (!this.notifications) this.notifications = [];
-    if (key) {
-      const existing = this.notifications.find(n => n.key === key);
-      if (existing) {
-        if (existing.baseText === text) {
-          existing.count = (existing.count || 1) + 1;
-          existing.text = `${existing.baseText} ×${existing.count}`;
-          existing.life = existing.maxLife;
-        } else {
-          existing.baseText = text;
-          existing.text = text;
-          existing.color = color;
-          existing.count = 1;
-          existing.life = existing.maxLife;
-        }
-        return;
-      }
+    const current = this.notifications[0];
+    if (current && key && current.key === key && current.baseText === text) {
+      current.count = (current.count || 1) + 1;
+      current.text = `${current.baseText} ×${current.count}`;
+      current.life = current.maxLife;
+      return;
     }
 
-    this.notifications.push({
+    this.notifications = [{
       baseText: text,
       text,
       color,
       key,
       count: 1,
-      life: 105,
-      maxLife: 105,
+      life: 78,
+      maxLife: 78,
       y: null
-    });
-
-    if (this.notifications.length > 3) {
-      this.notifications.shift();
-    }
+    }];
   }
 
   addFloatText(text, x, y, color = '#ffffff', scale = 1.0) {
     if (!this.floatTexts) this.floatTexts = [];
-    const fontSize = Math.round(16 * scale);
+    const fontSize = Math.round(14 * scale);
     let textWidth = text.length * fontSize * 0.6;
     if (this.ctx) {
       this.ctx.save();
@@ -482,8 +468,8 @@ class CyberInvaders {
       vy: -0.7,
       fontSize,
       width: textWidth,
-      life: 68,
-      maxLife: 68
+      life: 48,
+      maxLife: 48
     });
   }
 
@@ -493,7 +479,7 @@ class CyberInvaders {
         const ft = this.floatTexts[i];
         ft.y += ft.vy;
         ft.life--;
-        ft.alpha = Math.max(0, Math.min(1, ft.life / 20));
+        ft.alpha = Math.max(0, Math.min(1, ft.life / 16));
         if (ft.life <= 0) this.floatTexts.splice(i, 1);
       }
     }
@@ -505,14 +491,13 @@ class CyberInvaders {
         if (n.life <= 0) this.notifications.splice(i, 1);
       }
 
-      const baseY = this.boss ? 124 : 20;
-      for (let i = 0; i < this.notifications.length; i++) {
-        const n = this.notifications[i];
-        const targetY = baseY + i * 22;
+      const n = this.notifications[0];
+      if (n) {
+        const targetY = 16;
         if (n.y === null) {
-          n.y = targetY - 8;
+          n.y = targetY - 5;
         } else {
-          n.y += (targetY - n.y) * 0.24;
+          n.y += (targetY - n.y) * 0.32;
         }
       }
     }
@@ -539,28 +524,26 @@ class CyberInvaders {
       this.ctx.restore();
     }
 
-    // 2. Stacked Non-Overlapping Text-Only Notification Banners
+    // 2. Single-Slot Top Overwrite Notification Banner (transparent outlined text)
     if (this.notifications && this.notifications.length > 0) {
-      this.ctx.save();
-      this.ctx.font = '800 15px "Outfit", "Space Grotesk", sans-serif';
-      this.ctx.textAlign = 'center';
-      this.ctx.textBaseline = 'middle';
-      this.ctx.lineJoin = 'round';
-      for (let i = 0; i < this.notifications.length; i++) {
-        const n = this.notifications[i];
-        const elapsed = n.maxLife - n.life;
-        const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
-        if (alpha <= 0) continue;
-
-        const cy = Math.round(n.y !== null ? n.y : ((this.boss ? 124 : 20) + i * 22));
+      const n = this.notifications[0];
+      const elapsed = n.maxLife - n.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 6, n.life / 16));
+      if (alpha > 0) {
+        this.ctx.save();
+        this.ctx.font = '800 14px "Outfit", "Space Grotesk", sans-serif';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.lineJoin = 'round';
+        const cy = Math.round(n.y !== null ? n.y : 16);
         this.ctx.globalAlpha = alpha;
         this.ctx.lineWidth = 3.5;
-        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)';
-        this.ctx.strokeText(n.text, this.width / 2, cy);
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+        this.ctx.strokeText(n.text, this.width / 2, cy, this.width - 24);
         this.ctx.fillStyle = n.color;
-        this.ctx.fillText(n.text, this.width / 2, cy);
+        this.ctx.fillText(n.text, this.width / 2, cy, this.width - 24);
+        this.ctx.restore();
       }
-      this.ctx.restore();
     }
   }
 
@@ -603,13 +586,8 @@ class CyberInvaders {
         color: '#ff0055'
       };
 
-      this.waveBanner = {
-        title: `⚠️ BOSS SECTOR ${this.level}`,
-        subtitle: bossName.toUpperCase(),
-        color: '#ff0055',
-        life: 115,
-        maxLife: 115
-      };
+      this.waveBanner = null;
+      this.addNotification(`⚠️ BOSS SECTOR ${this.level}: ${bossName.toUpperCase()}`, '#ff0055', 'sector');
 
       // in-game toast removed
     } else {
@@ -702,13 +680,8 @@ class CyberInvaders {
         }
       }
 
-      this.waveBanner = {
-        title: `SECTOR ${this.level}`,
-        subtitle: 'INTERCEPT INCOMING SWARM',
-        color: '#00f0ff',
-        life: 95,
-        maxLife: 95
-      };
+      this.waveBanner = null;
+      this.addNotification(`SECTOR ${this.level} — INTERCEPT SWARM`, '#00f0ff', 'sector');
     }
   }
 

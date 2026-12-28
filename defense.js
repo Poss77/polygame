@@ -1448,36 +1448,23 @@ export class CyberDefenseEngine {
 
   addNotification(text, color = '#00f0ff', key = null) {
     if (!this.notifications) this.notifications = [];
-    if (key) {
-      const existing = this.notifications.find(n => n.key === key);
-      if (existing) {
-        if (existing.baseText === text) {
-          existing.count = (existing.count || 1) + 1;
-          existing.text = `${existing.baseText} ×${existing.count}`;
-          existing.life = existing.maxLife;
-        } else {
-          existing.baseText = text;
-          existing.text = text;
-          existing.color = color;
-          existing.count = 1;
-          existing.life = existing.maxLife;
-        }
-        return;
-      }
+    const current = this.notifications[0];
+    if (current && key && current.key === key && current.baseText === text) {
+      current.count = (current.count || 1) + 1;
+      current.text = `${current.baseText} ×${current.count}`;
+      current.life = current.maxLife;
+      return;
     }
-    this.notifications.push({
+    this.notifications = [{
       baseText: text,
       text,
       color,
       key,
       count: 1,
-      life: 2.2,
-      maxLife: 2.2,
+      life: 1.4,
+      maxLife: 1.4,
       y: null
-    });
-    if (this.notifications.length > 3) {
-      this.notifications.shift();
-    }
+    }];
   }
 
   updateNotifications(realDt) {
@@ -1486,12 +1473,11 @@ export class CyberDefenseEngine {
       this.notifications[i].life -= realDt;
       if (this.notifications[i].life <= 0) this.notifications.splice(i, 1);
     }
-    const baseY = this.isPrepPhase ? 76 : 26;
-    for (let i = 0; i < this.notifications.length; i++) {
-      const n = this.notifications[i];
-      const targetY = baseY + i * 24;
-      if (n.y === null) n.y = targetY - 8;
-      else n.y += (targetY - n.y) * Math.min(1, realDt * 12);
+    const n = this.notifications[0];
+    if (n) {
+      const targetY = this.isPrepPhase ? 68 : 20;
+      if (n.y === null) n.y = targetY - 5;
+      else n.y += (targetY - n.y) * Math.min(1, realDt * 16);
     }
   }
 
@@ -1798,27 +1784,26 @@ export class CyberDefenseEngine {
       this.drawPrepBanner(ctx);
     }
 
-    // 10b. Stacked Transparent Text-Only Notification Banners
+    // 10b. Single-Slot Top Overwrite Notification Banner (transparent outlined text)
     if (this.notifications && this.notifications.length > 0) {
-      ctx.save();
-      ctx.font = '800 17px "Outfit", "Space Grotesk", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
-      for (let i = 0; i < this.notifications.length; i++) {
-        const n = this.notifications[i];
-        const elapsed = n.maxLife - n.life;
-        const alpha = Math.max(0, Math.min(1, elapsed / 0.14, n.life / 0.35));
-        if (alpha <= 0) continue;
-        const cy = Math.round(n.y !== null ? n.y : ((this.isPrepPhase ? 76 : 26) + i * 24));
+      const n = this.notifications[0];
+      const elapsed = n.maxLife - n.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 0.10, n.life / 0.28));
+      if (alpha > 0) {
+        const cy = Math.round(n.y !== null ? n.y : (this.isPrepPhase ? 68 : 20));
+        ctx.save();
+        ctx.font = '800 15px "Outfit", "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
         ctx.globalAlpha = alpha;
-        ctx.strokeText(n.text, width / 2, cy);
+        ctx.strokeText(n.text, width / 2, cy, width - 24);
         ctx.fillStyle = n.color;
-        ctx.fillText(n.text, width / 2, cy);
+        ctx.fillText(n.text, width / 2, cy, width - 24);
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     // 11. Active Turret Inspector Overlay (Substantially Enlarged Action Buttons)

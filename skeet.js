@@ -628,19 +628,17 @@ export class CyberSkeetEngine {
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
     }
 
-    // Update Stacked Top Notifications (non-overlapping vertical slots)
+    // Update Single-Slot Top Overwrite Notification
     for (let i = this.notifications.length - 1; i >= 0; i--) {
       const n = this.notifications[i];
       n.life -= dt;
       if (n.life <= 0) this.notifications.splice(i, 1);
     }
-    const startY = 26;
-    const slotStep = 38;
-    for (let idx = 0; idx < this.notifications.length; idx++) {
-      const n = this.notifications[idx];
-      const targetY = startY + idx * slotStep;
-      if (n.y === null) n.y = targetY - 10;
-      n.y += (targetY - n.y) * Math.min(1, 16 * dt);
+    const n = this.notifications[0];
+    if (n) {
+      const targetY = 20;
+      if (n.y === null) n.y = targetY - 6;
+      n.y += (targetY - n.y) * Math.min(1, 18 * dt);
     }
 
     // Update Muzzle Flashes
@@ -1083,40 +1081,25 @@ export class CyberSkeetEngine {
   }
 
   addNotification(text, color = '#ffffff', key = null) {
-    if (key === 'combo') {
-      const existingCombo = this.notifications.find(n => n.key === 'combo');
-      if (existingCombo) {
-        existingCombo.text = text;
-        existingCombo.baseText = text;
-        existingCombo.color = color;
-        existingCombo.life = existingCombo.maxLife;
-        existingCombo.count = 1;
-        return;
-      }
-    } else if (key) {
-      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
-      if (existing) {
-        existing.count = (existing.count || 1) + 1;
-        existing.text = `${existing.baseText} ×${existing.count}`;
-        existing.life = existing.maxLife;
-        return;
-      }
+    if (!this.notifications) this.notifications = [];
+    const current = this.notifications[0];
+    if (current && key && key !== 'combo' && current.key === key && current.baseText === text) {
+      current.count = (current.count || 1) + 1;
+      current.text = `${current.baseText} ×${current.count}`;
+      current.life = current.maxLife;
+      return;
     }
 
-    this.notifications.push({
+    this.notifications = [{
       baseText: text,
       text,
       color,
       key,
       count: 1,
-      life: 1.75,
-      maxLife: 1.75,
+      life: 1.3,
+      maxLife: 1.3,
       y: null
-    });
-
-    if (this.notifications.length > 4) {
-      this.notifications.shift();
-    }
+    }];
   }
 
   drawRoundedRect(ctx, x, y, width, height, radius) {
@@ -1137,43 +1120,23 @@ export class CyberSkeetEngine {
   renderNotifications(ctx, w) {
     if (!this.notifications || this.notifications.length === 0) return;
 
+    const n = this.notifications[0];
+    const elapsed = n.maxLife - n.life;
+    const alpha = Math.max(0, Math.min(1, elapsed / 0.10, n.life / 0.28));
+    if (alpha <= 0) return;
+
+    const cy = Math.round(n.y !== null ? n.y : 20);
     ctx.save();
-    ctx.font = `800 20px 'Space Grotesk', sans-serif`;
+    ctx.globalAlpha = alpha;
+    ctx.font = `800 17px 'Space Grotesk', sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    for (let i = 0; i < this.notifications.length; i++) {
-      const n = this.notifications[i];
-      const elapsed = n.maxLife - n.life;
-      const alpha = Math.max(0, Math.min(1, elapsed / 0.12, n.life / 0.35));
-      if (alpha <= 0) continue;
-
-      const tw = ctx.measureText(n.text).width;
-      const pillW = Math.min(w - 32, tw + 34);
-      const pillH = 32;
-      const px = (w - pillW) / 2;
-      const cy = n.y !== null ? n.y : (26 + i * 38);
-      const py = cy - pillH / 2;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-
-      this.drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
-      ctx.fill();
-      ctx.lineWidth = 1.75;
-      ctx.strokeStyle = n.color;
-      ctx.shadowColor = n.color;
-      ctx.shadowBlur = 10;
-      ctx.stroke();
-
-      ctx.shadowBlur = 4;
-      ctx.fillStyle = n.color;
-      ctx.fillText(n.text, w / 2, cy + 0.5);
-
-      ctx.restore();
-    }
-
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+    ctx.strokeText(n.text, w / 2, cy, w - 32);
+    ctx.fillStyle = n.color;
+    ctx.fillText(n.text, w / 2, cy, w - 32);
     ctx.restore();
   }
 

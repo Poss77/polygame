@@ -343,30 +343,24 @@ class NeonAstroDodge {
 
   addNotification(text, color = '#ffffff', key = null) {
     if (!this.notifications) this.notifications = [];
-    if (key) {
-      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
-      if (existing) {
-        existing.count = (existing.count || 1) + 1;
-        existing.text = `${existing.baseText} ×${existing.count}`;
-        existing.life = existing.maxLife;
-        return;
-      }
+    const current = this.notifications[0];
+    if (current && key && current.key === key && current.baseText === text) {
+      current.count = (current.count || 1) + 1;
+      current.text = `${current.baseText} ×${current.count}`;
+      current.life = current.maxLife;
+      return;
     }
 
-    this.notifications.push({
+    this.notifications = [{
       baseText: text,
       text,
       color,
       key,
       count: 1,
-      life: 105,
-      maxLife: 105,
+      life: 78,
+      maxLife: 78,
       y: null
-    });
-
-    if (this.notifications.length > 3) {
-      this.notifications.shift();
-    }
+    }];
   }
 
   addFloatText(text, x, y, color = '#ffffff', scale = 1.0) {
@@ -2128,7 +2122,7 @@ class NeonAstroDodge {
     }
     this.floatTexts.length = ftWrite;
 
-    // 10. Update Stacked Top Notification Banners (non-overlapping vertical slots)
+    // 10. Update Single-Slot Top Overwrite Notification Banner
     if (!this.notifications) this.notifications = [];
     let nWrite = 0;
     for (let i = 0; i < this.notifications.length; i++) {
@@ -2141,13 +2135,11 @@ class NeonAstroDodge {
     this.notifications.length = nWrite;
     const hasActiveBadges = Boolean((this.player && (this.player.shield || this.player.tripleGun)) || this.slowMo);
     const bossIncomingActive = Boolean(!this.boss && (this.gameTime - this.lastBossSpawnFrame >= 3000));
-    const startY = bossIncomingActive ? (hasActiveBadges ? 84 : 56) : (hasActiveBadges ? 54 : 26);
-    const slotStep = 30;
-    for (let idx = 0; idx < this.notifications.length; idx++) {
-      const n = this.notifications[idx];
-      const targetY = startY + idx * slotStep;
-      if (n.y === null) n.y = targetY - 8;
-      n.y += (targetY - n.y) * 0.25;
+    const startY = bossIncomingActive ? (hasActiveBadges ? 66 : 42) : (hasActiveBadges ? 44 : 18);
+    const n = this.notifications[0];
+    if (n) {
+      if (n.y === null) n.y = startY - 5;
+      n.y += (startY - n.y) * 0.32;
     }
   }
 
@@ -3548,39 +3540,26 @@ class NeonAstroDodge {
       this.ctx.restore();
     }
 
-    // 10. Stacked Top Notification Banners (non-overlapping rounded pills)
+    // 10. Single-Slot Top Overwrite Notification Banner (transparent outlined text)
     if (this.notifications && this.notifications.length > 0) {
-      this.ctx.save();
-      this.ctx.font = '800 15px "Outfit", "Space Grotesk", sans-serif';
-      this.ctx.textAlign = 'center';
-      this.ctx.textBaseline = 'middle';
-      for (let i = 0; i < this.notifications.length; i++) {
-        const n = this.notifications[i];
-        const elapsed = n.maxLife - n.life;
-        const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
-        if (alpha <= 0) continue;
-
-        const tw = this.ctx.measureText(n.text).width;
-        const pillW = Math.min(this.width - 24, tw + 26);
-        const pillH = 26;
-        const px = (this.width - pillW) / 2;
-        const cy = n.y !== null ? n.y : (26 + i * 30);
-        const py = cy - pillH / 2;
-
+      const n = this.notifications[0];
+      const elapsed = n.maxLife - n.life;
+      const alpha = Math.max(0, Math.min(1, elapsed / 6, n.life / 16));
+      if (alpha > 0) {
+        const cy = Math.round(n.y !== null ? n.y : 18);
         this.ctx.save();
         this.ctx.globalAlpha = alpha;
-        this.drawRoundedRect(this.ctx, px, py, pillW, pillH, pillH / 2);
-        this.ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
-        this.ctx.fill();
-        this.ctx.lineWidth = 1.5;
-        this.ctx.strokeStyle = n.color;
-        this.ctx.stroke();
-
+        this.ctx.font = '800 14px "Outfit", "Space Grotesk", sans-serif';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.lineJoin = 'round';
+        this.ctx.lineWidth = 3.5;
+        this.ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+        this.ctx.strokeText(n.text, this.width / 2, cy, this.width - 24);
         this.ctx.fillStyle = n.color;
-        this.ctx.fillText(n.text, this.width / 2, cy + 0.5);
+        this.ctx.fillText(n.text, this.width / 2, cy, this.width - 24);
         this.ctx.restore();
       }
-      this.ctx.restore();
     }
   }
 }

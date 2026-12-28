@@ -569,7 +569,7 @@ class CyberStackerGame {
     }
     this.floatingTexts.length = textWrite;
 
-    // 6b. Update Stacked Top Notification Banners (non-overlapping screen-space slots)
+    // 6b. Update Single-Slot Top Overwrite Notification Banner
     if (!this.notifications) this.notifications = [];
     let nWrite = 0;
     for (let i = 0; i < this.notifications.length; i++) {
@@ -580,11 +580,11 @@ class CyberStackerGame {
       }
     }
     this.notifications.length = nWrite;
-    for (let idx = 0; idx < this.notifications.length; idx++) {
-      const n = this.notifications[idx];
-      const targetY = 22 + idx * 31;
-      if (n.y === null) n.y = targetY - 8;
-      n.y += (targetY - n.y) * 0.25;
+    const n = this.notifications[0];
+    if (n) {
+      const targetY = 18;
+      if (n.y === null) n.y = targetY - 5;
+      n.y += (targetY - n.y) * 0.32;
     }
 
     // 7. Smooth Camera Interpolation (Only scroll up when tower reaches the middle of the screen)
@@ -865,76 +865,45 @@ class CyberStackerGame {
 
   addNotification(text, color = '#ffffff', key = null) {
     if (!this.notifications) this.notifications = [];
-    if (key === 'perfect') {
-      const existingPerfect = this.notifications.find(n => n.key === 'perfect');
-      if (existingPerfect) {
-        existingPerfect.text = text;
-        existingPerfect.baseText = text;
-        existingPerfect.color = color;
-        existingPerfect.life = existingPerfect.maxLife;
-        existingPerfect.count = 1;
-        return;
-      }
-    } else if (key) {
-      const existing = this.notifications.find(n => n.key === key && n.baseText === text);
-      if (existing) {
-        existing.count = (existing.count || 1) + 1;
-        existing.text = `${existing.baseText} ×${existing.count}`;
-        existing.life = existing.maxLife;
-        return;
-      }
+    const current = this.notifications[0];
+    if (current && key && key !== 'perfect' && current.key === key && current.baseText === text) {
+      current.count = (current.count || 1) + 1;
+      current.text = `${current.baseText} ×${current.count}`;
+      current.life = current.maxLife;
+      return;
     }
 
-    this.notifications.push({
+    this.notifications = [{
       baseText: text,
       text,
       color,
       key,
       count: 1,
-      life: 105,
-      maxLife: 105,
+      life: 78,
+      maxLife: 78,
       y: null
-    });
-
-    if (this.notifications.length > 3) {
-      this.notifications.shift();
-    }
+    }];
   }
 
   renderNotifications(ctx) {
     if (!this.notifications || this.notifications.length === 0) return;
+    const n = this.notifications[0];
+    const elapsed = n.maxLife - n.life;
+    const alpha = Math.max(0, Math.min(1, elapsed / 6, n.life / 16));
+    if (alpha <= 0) return;
+
+    const cy = Math.round(n.y !== null ? n.y : 18);
     ctx.save();
-    ctx.font = '800 16px "Outfit", "Segoe UI", sans-serif';
+    ctx.globalAlpha = alpha;
+    ctx.font = '800 14px "Outfit", "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    for (let i = 0; i < this.notifications.length; i++) {
-      const n = this.notifications[i];
-      const elapsed = n.maxLife - n.life;
-      const alpha = Math.max(0, Math.min(1, elapsed / 8, n.life / 22));
-      if (alpha <= 0) continue;
-
-      const tw = ctx.measureText(n.text).width;
-      const pillW = Math.min(this.width - 24, tw + 28);
-      const pillH = 28;
-      const px = (this.width - pillW) / 2;
-      const cy = n.y !== null ? n.y : (22 + i * 31);
-      const py = cy - pillH / 2;
-
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      this.drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
-      ctx.fillStyle = 'rgba(6, 10, 20, 0.88)';
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = n.color;
-      ctx.stroke();
-
-      ctx.fillStyle = n.color;
-      ctx.fillText(n.text, this.width / 2, cy + 0.5);
-      ctx.restore();
-    }
-
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = 'rgba(4, 8, 18, 0.94)';
+    ctx.strokeText(n.text, this.width / 2, cy, this.width - 24);
+    ctx.fillStyle = n.color;
+    ctx.fillText(n.text, this.width / 2, cy, this.width - 24);
     ctx.restore();
   }
 

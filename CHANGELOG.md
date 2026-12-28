@@ -5,6 +5,9 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Single-Slot Top Overwrite Notifications Across 5 Arcade Games (`v1.6.180`)**:
+  - Replaced vertical 3–4 row stacking notifications in **Cyber Invaders** ([`invaders.js`](invaders.js)), **Astro-Dodge** ([`game.js`](game.js)), **Cyber Stacker** ([`stacker.js`](stacker.js)), **Cyber Skeet** ([`skeet.js`](skeet.js)), and **Cyber Defense** ([`defense.js`](defense.js)) with a single compact top-edge outlined text slot (`max 1`) that overwrites in place (while identical back-to-back repeats still increment `×N`), routed Cyber Invaders' `SECTOR` / `BOSS SECTOR` banners into that same top slot instead of mid-screen, and tightened Cyber Invaders floating score popups.
+
 - **Referral Top Performers Names & Simplified Anonymous Recent Feed (`v1.6.179`)**:
   - Updated `public.get_my_referral_analytics` ([`supabase/update_referral_top_performers_names.sql`](supabase/update_referral_top_performers_names.sql), [`01b_referrals_tree_adoption.sql`](supabase/rpcs/01b_referrals_tree_adoption.sql)) to return `player_id` and `display_name` for **Top Performers** across Tiers 1–4 using a single-scan materialized CTE, while stripping player identity/activity/VIP metadata from `recent_feed`.
   - Updated `#view-referrals` ([`referrals.html`](src/views/referrals.html), [`referrals.js`](src/js/features/referrals.js)): **Top Performers** now shows clickable player names opening the Public Profile modal; **Recent Commissions** now shows strictly `Tier`, action/source, relative time, and amount (no player name, activity badge, or VIP tag).
