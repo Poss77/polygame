@@ -980,7 +980,7 @@ class CyberRunnerGame {
             this.bonusTokensCollected = Math.min(20, this.bonusTokensCollected + yieldCount);
             this.playSfx('coin');
             this.createExplosionParticles(sPos, '#ffd700', 16);
-            const coinText = this.overdriveTimer > 0 ? '🪙 +10 PGT COINS (2X!)' : '🪙 +5 PGT COIN!';
+            const coinText = this.overdriveTimer > 0 ? '🪙 +8 PGT COINS (2X!)' : '🪙 +4 PGT COIN!';
             this.addNotification(coinText, '#ffd700', 'coin');
           } else if (item.type === 'shard') {
             const yieldCount = this.overdriveTimer > 0 ? 2 : 1;
@@ -1085,7 +1085,7 @@ class CyberRunnerGame {
       this.lastPowerupTime = this.gameTime;
     }
 
-    // Rare 5 PGT Bonus Coin cooldown (every 35s+, ~35% chance)
+    // Rare 4 PGT Bonus Coin cooldown (every 35s+, ~35% chance)
     let canSpawnCoin = (this.gameTime - this.lastCoinSpawnTime >= 35.0) && (Math.random() < 0.35);
 
     // Difficulty pattern based on game time
@@ -1836,7 +1836,7 @@ class CyberRunnerGame {
           ctx.ellipse(0, 0, Math.max(0.8, innerR * scaleX), innerR, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Stylized Embossed 5 PGT
+          // Stylized Embossed 4 PGT
           ctx.save();
           ctx.scale(scaleX, 1);
           ctx.font = `900 ${Math.max(8, Math.floor(size * 1.1))}px "Segoe UI", sans-serif`;
@@ -1844,10 +1844,10 @@ class CyberRunnerGame {
           ctx.textBaseline = 'middle';
           // Emboss shadow
           ctx.fillStyle = '#5c3700';
-          ctx.fillText('5', 0.6 * p.factor, 0.6 * p.factor);
+          ctx.fillText('4', 0.6 * p.factor, 0.6 * p.factor);
           // Highlight
           ctx.fillStyle = '#ffffff';
-          ctx.fillText('5', 0, 0);
+          ctx.fillText('4', 0, 0);
           ctx.restore();
 
           // Specular Glint Spark
@@ -3305,7 +3305,7 @@ class CyberRunnerGame {
     }
     const tokenKey = `${this.bonusTokensCollected}:${this.bonusItemsCollected}`;
     if (this._tokensEl && this._lastTokenKey !== tokenKey) {
-      this._tokensEl.innerText = `🪙 ${this.bonusTokensCollected} (${this.bonusTokensCollected * 5} PGT) • ✨ ${this.bonusItemsCollected}`;
+      this._tokensEl.innerText = `🪙 ${this.bonusTokensCollected} (${this.bonusTokensCollected * 4} PGT) • ✨ ${this.bonusItemsCollected}`;
       this._lastTokenKey = tokenKey;
     }
     const kmh = Math.floor(this.speed * 4);
@@ -3393,9 +3393,9 @@ class CyberRunnerGame {
       ? Number(window.appState.state.globalEarnMultiplier !== undefined ? window.appState.state.globalEarnMultiplier : window.appState.state.globalArcadeEarnMultiplier)
       : 1.0;
 
-    // Strict 112.50 PGT Base Cap (-25% calibrated from 150.00 PGT)
-    const rawBase = Math.min(112.5, ((((cleanScore / 2000.0) + (finalShards * 0.04)) * 5.0) * 0.525) * globalEarnMult);
-    const tokenPgt = finalTokens * 5.0;
+    // Strict 90.00 PGT Base Cap (-20% calibrated from 112.50 PGT)
+    const rawBase = Math.min(90.0, ((((cleanScore / 2000.0) + (finalShards * 0.04)) * 5.0) * 0.42) * globalEarnMult);
+    const tokenPgt = Math.min(finalTokens * 4.0, 80.0);
     const calculatedPgt = parseFloat((rawBase * playerMult).toFixed(2));
     const finalPgt = cleanScore > 0 ? Math.min(1500.0, Math.max(0.01, parseFloat((calculatedPgt + tokenPgt).toFixed(2)))) : 0;
 
@@ -3471,7 +3471,7 @@ class CyberRunnerGame {
 
     const finalTricksEl = document.getElementById('runner-final-tricks');
     if (finalTricksEl) {
-      finalTricksEl.innerHTML = `⚡ Acrobatics: <strong style="color:#00f0ff;">${this.vaultCount} Vaults</strong> • <strong style="color:#ffd700;">${this.slideCount} Slides</strong> (<span style="color:var(--color-success);">+${this.trickScore.toLocaleString()} pts</span>)<br><span style="color:#ffd700;">🪙 Rare Coins: <strong>${this.bonusTokensCollected} (${this.bonusTokensCollected * 5} PGT)</strong></span> • <span style="color:#00f0ff;">✨ Shards: <strong>${this.bonusItemsCollected}</strong></span>`;
+      finalTricksEl.innerHTML = `⚡ Acrobatics: <strong style="color:#00f0ff;">${this.vaultCount} Vaults</strong> • <strong style="color:#ffd700;">${this.slideCount} Slides</strong> (<span style="color:var(--color-success);">+${this.trickScore.toLocaleString()} pts</span>)<br><span style="color:#ffd700;">🪙 Rare Coins: <strong>${this.bonusTokensCollected} (${this.bonusTokensCollected * 4} PGT)</strong></span> • <span style="color:#00f0ff;">✨ Shards: <strong>${this.bonusItemsCollected}</strong></span>`;
     }
 
     const gamePgt = Math.max(0, verifiedPgt - tokenPgt);

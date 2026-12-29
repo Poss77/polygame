@@ -1203,7 +1203,7 @@ class BubbleTroubleGame {
     } else if (p.type === 'coin') {
       this.bonusTokensCollected = Math.min(20, this.bonusTokensCollected + 1);
       this.score += 200;
-      this.addFloatingText('🪙 +1.25 PGT COIN!', p.x, p.y - 16, '#ffd700', 1.2);
+      this.addFloatingText('🪙 +1.00 PGT COIN!', p.x, p.y - 16, '#ffd700', 1.2);
       this.updateLiveHud();
     }
   }
@@ -1275,10 +1275,10 @@ class BubbleTroubleGame {
     if (this._earnedEl) {
       const playerMult = this._cachedPlayerMult || 1.0;
       const globalEarnMult = this._cachedGlobalEarnMult !== undefined ? this._cachedGlobalEarnMult : 1.0;
-      const rawUncappedBase = (((this.score / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult;
-      const isBaseCapped = rawUncappedBase >= 50.0;
-      const estBase = Math.min(50.0, rawUncappedBase);
-      const estToken = Math.min((this.bonusTokensCollected || 0) * 1.25, 25.0);
+      const rawUncappedBase = (((this.score / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.40) * globalEarnMult;
+      const isBaseCapped = rawUncappedBase >= 40.0;
+      const estBase = Math.min(40.0, rawUncappedBase);
+      const estToken = Math.min((this.bonusTokensCollected || 0) * 1.00, 20.0);
       const estTotal = this.score > 0 ? Math.min(1500.0, (estBase * playerMult) + estToken) : 0;
       const earnedStr = isBaseCapped ? `${estTotal.toFixed(2)} (MAX)` : estTotal.toFixed(2);
       if (this._lastEarnedStr !== earnedStr) {
@@ -1337,8 +1337,8 @@ class BubbleTroubleGame {
     }
     const globalEarnMult = (window.appState && window.appState.state && window.appState.state.globalEarnMultiplier !== undefined)
       ? Number(window.appState.state.globalEarnMultiplier) : 1.0;
-    const rawBase = Math.min(50.0, (((cleanScore / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.50) * globalEarnMult);
-    const tokenPgt = Math.min((this.bonusTokensCollected || 0) * 1.25, 25.0);
+    const rawBase = Math.min(40.0, (((cleanScore / 2400.0) + ((this.ballsPopped || 0) * 0.04)) * 0.40) * globalEarnMult);
+    const tokenPgt = Math.min((this.bonusTokensCollected || 0) * 1.00, 20.0);
     let finalPgt = cleanScore > 0 ? Math.min(1500.0, parseFloat(((rawBase * playerMult) + tokenPgt).toFixed(2))) : 0;
 
     const currentHigh = (window.appState && window.appState.state) ? (window.appState.state.bubbleHighScore || 0) : 0;
