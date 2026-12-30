@@ -5,12 +5,13 @@ export const TOKEN_CONTRACT_ADDRESS = "0x701100D19b1a93672cfe7291EA455b422063120
 export const NFT_CONTRACT_ADDRESS = "0x45D80Ea3a24978350ccC6A61A2d89B031435eCB8";   // Deployed on Polygon
 export const RELICS_CONTRACT_ADDRESS = "0xdc7B10e6b765c28A276Cc3E95836217BdF7Da69e"; // Deployed PolyGameRelicsNFT on Polygon
 export const STARSHIP_CONTRACT_ADDRESS = "0xDa8D9a452Ac8e7f3F29d0980fD1c642AeB036F99"; // Deployed PolyGameStarshipNFT on Polygon
+export const STARSHIP_FORGE_CONTRACT_ADDRESS = "0x6036E8EC1E9B3bC484b27f021d84C670c201e87E"; // Deployed PolyGameStarshipForge on Polygon
 export const TOKEN_1FLR_CONTRACT_ADDRESS = "0x5f0197Ba06860DaC7e31258BdF749F92b6a636d4";
 export const WALLETCONNECT_PROJECT_ID = "00950c9a536e980dd84dbc015411baa7";
 export const ADMIN_WALLET_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // Master Admin Wallet
 export const VAULT_RECEIVER_ADDRESS = "0x10B9993990c9EF8a212c9557cB02aD94da9a654d"; // 50% Treasury Pool (Master Admin)
 export const BURN_RECEIVER_ADDRESS = "0x000000000000000000000000000000000000dEaD"; // 50% Deflationary Burn
-export const APP_VERSION = "1.6.186"; // Fit Cyber Blackjack fullscreen cleanly above mobile Chrome bottom bar
+export const APP_VERSION = "1.6.187"; // Add Celestial Tier 5 Starship rarity, 10x batch mint, and PolySpace Starforge Prime
 
 // Unified High-Reliability Polygon Public JSON-RPC Endpoints (CORS-friendly, zero API key required)
 export const POLYGON_PUBLIC_RPCS = [

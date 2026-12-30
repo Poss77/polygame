@@ -2761,6 +2761,7 @@ class GalaxyFleetRelayMixin {
     this.drawHomePlanet2D(ctx, this.camZoom);
     this.drawStakingStation2D(ctx, this.camZoom);
     this.drawDuelArena2D(ctx, this.camZoom);
+    this.drawStarforge2D(ctx, this.camZoom);
     this.drawOpsHub2D(ctx, this.camZoom);
     this.drawMiningFleet2D(ctx, this.camZoom);
     this.drawFloatingRadarPgtToken2D(ctx);

@@ -218,6 +218,20 @@ class GalaxyDataMixin {
     this.myOpenDuels = [];
     this.duelHistory = [];
     this.arenaFeed = [];
+
+    // Starforge Prime (Starship Mint 1x/5x/10x, Incinerator Burn & Celestial Fusion Planet)
+    this.starforgeStation = {
+      x: 300,
+      y: 700,
+      planetRadius: 64
+    };
+    this._starforgeTab = 'mint';
+    this._starforgeMintQty = 1;
+    this._starforgeSelectedBurnIds = new Set();
+    this._starforgeMixedCores = { rare: 0, epic: 0, legendary: 0, mythic: 0 };
+    this._starforgeStatus = null;
+    this._starforgeRevealedShips = null;
+    this._starforgeLastBurnSummary = null;
     this._postingOpenDuel = false;
     this._duelArenaTab = 'open';
 
@@ -366,7 +380,7 @@ class GalaxyDataMixin {
       isBot: false,
       name: p.username || (prev && prev.name) || 'Pilot',
       rarity: p.rarity || (prev && prev.rarity) || 'Pilot',
-      color: p.rarity === 'Mythic' ? '#ffd700' : (p.rarity === 'Legendary' ? '#c084fc' : '#00ff88'),
+      color: p.rarity === 'Celestial' ? '#f0abfc' : (p.rarity === 'Mythic' ? '#ffd700' : (p.rarity === 'Legendary' ? '#c084fc' : '#00ff88')),
       shield: Number(p.shield || (prev && prev.shield) || 1),
       turret: Number(p.turret || (prev && prev.turret) || 1),
       dna: p.dna || (prev && prev.dna) || null,

@@ -168,6 +168,14 @@ class GalaxyNavGiftsMixin {
       }
     }
 
+    // Check if clicked on Starforge Prime (Starship Mint 1x/5x/10x, Burn & Celestial Fusion)
+    if (this.starforgeStation) {
+      if (Math.hypot(world.x - this.starforgeStation.x, world.y - this.starforgeStation.y) <= Math.max(this.starforgeStation.planetRadius + 18, 48 / this.camZoom)) {
+        this.openStarforgeModal();
+        return;
+      }
+    }
+
     // Check if clicked on the Weekly Black Hole Rift
     if (this.weeklyBlackHole) {
       const bh = this.weeklyBlackHole;
@@ -244,6 +252,7 @@ class GalaxyNavGiftsMixin {
     if (this.homePlanet && Math.hypot(wx - this.homePlanet.x, wy - this.homePlanet.y) <= Math.max(this.homePlanet.planetRadius + 18, 48 / z)) return true;
     if (this.stakingStation && Math.hypot(wx - this.stakingStation.x, wy - this.stakingStation.y) <= Math.max(this.stakingStation.planetRadius + 18, 48 / z)) return true;
     if (this.duelArena && Math.hypot(wx - this.duelArena.x, wy - this.duelArena.y) <= Math.max(this.duelArena.planetRadius + 18, 48 / z)) return true;
+    if (this.starforgeStation && Math.hypot(wx - this.starforgeStation.x, wy - this.starforgeStation.y) <= Math.max(this.starforgeStation.planetRadius + 18, 48 / z)) return true;
     if (this.weeklyBlackHole && Math.hypot(wx - this.weeklyBlackHole.x, wy - this.weeklyBlackHole.y) <= Math.max(this.weeklyBlackHole.radius + 24, 54 / z)) return true;
     if (Math.hypot(wx, wy) <= Math.max(58, 44 / z)) return true;
     if (this.miningPlanets) {

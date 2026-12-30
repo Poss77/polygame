@@ -450,12 +450,19 @@ class NeonAstroDodge {
 
   triggerShieldBreak(sparkX, sparkY) {
     if (!this.player) return;
-    this.player.shield = false;
-    this.player.shieldTime = 0;
+    const wasCelestialAegis = Boolean(this.player.celestialAegis);
+    this.player.celestialAegis = false;
+    if (wasCelestialAegis && (this.player.shieldTime || 0) > 0) {
+      // Timed Energy Shield orb was also picked up; step down to remaining timed shield!
+      this.player.shield = true;
+    } else {
+      this.player.shield = false;
+      this.player.shieldTime = 0;
+    }
     this.player.invulnTimer = 45; // ~0.75s post-shield grace invulnerability
     if (typeof sfx.playError === 'function') sfx.playError();
-    this.addNotification('🛡️ SHIELD SHATTERED!', '#ffd700', 'shield_break');
-    this.createExplosionSparks(sparkX !== undefined ? sparkX : this.player.x, sparkY !== undefined ? sparkY : this.player.y, '#ffd700', 20);
+    this.addNotification(wasCelestialAegis ? '🌌 CELESTIAL AEGIS ABSORBED HIT!' : '🛡️ SHIELD SHATTERED!', wasCelestialAegis ? '#f0abfc' : '#ffd700', 'shield_break');
+    this.createExplosionSparks(sparkX !== undefined ? sparkX : this.player.x, sparkY !== undefined ? sparkY : this.player.y, wasCelestialAegis ? '#f0abfc' : '#ffd700', 20);
     this.createExplosionSparks(this.player.x, this.player.y, '#00f0ff', 12);
   }
 
@@ -597,14 +604,17 @@ class NeonAstroDodge {
       ? window.PolyHangar.getNormalizedShipScale(this.nftDna, 28.8, 59.4)
       : (this.nftDna ? 0.39 : 0.48);
 
-    // Initialize Neon Ship
+    const isCelestialShip = Boolean(validShip && this.nftRarity && this.nftRarity.tier === 'Celestial');
+
+    // Initialize Neon Ship (Celestial Tier 5 starts each run with +1 Free Celestial Aegis Shield)
     this.player = {
       x: 80,
       y: this.height / 2,
       radius: 14,
       speed: 5.5,
-      shield: false,
+      shield: isCelestialShip,
       shieldTime: 0,
+      celestialAegis: isCelestialShip,
       invulnTimer: 0,
       tripleGun: false,
       weaponLevel: 0,
@@ -1252,8 +1262,10 @@ class NeonAstroDodge {
         this.player.invulnTimer--;
       }
       if (this.player.shield) {
-        this.player.shieldTime--;
-        if (this.player.shieldTime <= 0) {
+        if ((this.player.shieldTime || 0) > 0) {
+          this.player.shieldTime--;
+        }
+        if ((this.player.shieldTime || 0) <= 0 && !this.player.celestialAegis) {
           this.player.shield = false;
           // in-game toast removed
         }
@@ -2250,7 +2262,13 @@ class NeonAstroDodge {
     let beamGlow = 'rgba(0, 240, 255, 0.35)';
 
     const shipRarity = this._cachedShipRarity || this.nftRarity;
-    if (shipRarity && shipRarity.flame) {
+    const isCelestialBeam = Boolean(shipRarity && shipRarity.tier === 'Celestial');
+    if (isCelestialBeam) {
+      const hue = (this.gameTime * 7) % 360;
+      beamFlame = `hsl(${hue}, 96%, 66%)`;
+      beamCore = '#fef08a';
+      beamGlow = `hsla(${(hue + 55) % 360}, 96%, 68%, 0.42)`;
+    } else if (shipRarity && shipRarity.flame) {
       beamFlame = shipRarity.flame;
       beamCore = shipRarity.coreFlame || '#ffffff';
       if (shipRarity.tier === 'Rare') beamGlow = 'rgba(0, 240, 255, 0.35)';
@@ -3059,14 +3077,28 @@ class NeonAstroDodge {
           : 0.38);
 
         // Subtle Rarity-Colored Atmospheric Underglow Halo matching the 14px core collision radius
-        const flameColor = this.nftRarity?.flame || '#00f0ff';
-        const auraPulse = 0.16 + Math.sin(this.gameTime * 0.15) * 0.05;
+        const isCelestialShip = Boolean(this.nftRarity && this.nftRarity.tier === 'Celestial');
+        const prismHue = (this.gameTime * 5) % 360;
+        const flameColor = isCelestialShip ? `hsl(${prismHue}, 95%, 68%)` : (this.nftRarity?.flame || '#00f0ff');
+        const auraPulse = (isCelestialShip ? 0.22 : 0.16) + Math.sin(this.gameTime * 0.15) * 0.05;
         this.ctx.save();
         this.ctx.fillStyle = flameColor;
         this.ctx.globalAlpha = auraPulse;
         this.ctx.beginPath();
-        this.ctx.arc(0, 0, 23, 0, Math.PI * 2);
+        this.ctx.arc(0, 0, isCelestialShip ? 25 : 23, 0, Math.PI * 2);
         this.ctx.fill();
+        if (isCelestialShip) {
+          this.ctx.globalAlpha = 0.55;
+          this.ctx.strokeStyle = `hsl(${(prismHue + 120) % 360}, 95%, 72%)`;
+          this.ctx.lineWidth = 1.4;
+          this.ctx.beginPath();
+          this.ctx.arc(0, 0, 27, this.gameTime * 0.06, this.gameTime * 0.06 + Math.PI * 1.35);
+          this.ctx.stroke();
+          this.ctx.strokeStyle = '#fde047';
+          this.ctx.beginPath();
+          this.ctx.arc(0, 0, 27, -this.gameTime * 0.06 + Math.PI, -this.gameTime * 0.06 + Math.PI * 1.9);
+          this.ctx.stroke();
+        }
         this.ctx.restore();
 
         // Render 100% Procedural Generative NFT Starship (Poss / Admin Alpha Flagship)
@@ -3393,15 +3425,16 @@ class NeonAstroDodge {
       this._hudWidthCacheCount = 0;
     }
 
-    // 1. Energy Shield Timer Badge
+    // 1. Energy Shield / Celestial Aegis Timer Badge
     if (this.player && this.player.shield) {
-      const shieldSecs = Math.max(1, Math.ceil(this.player.shieldTime / 60));
+      const isAegisOnly = Boolean(this.player.celestialAegis && (this.player.shieldTime || 0) <= 0);
+      const shieldSecs = Math.max(1, Math.ceil((this.player.shieldTime || 0) / 60));
       this.ctx.save();
-      this.ctx.fillStyle = 'rgba(255, 215, 0, 0.2)';
-      this.ctx.strokeStyle = '#ffd700';
+      this.ctx.fillStyle = isAegisOnly ? 'rgba(240, 171, 252, 0.22)' : 'rgba(255, 215, 0, 0.2)';
+      this.ctx.strokeStyle = isAegisOnly ? '#f0abfc' : '#ffd700';
       this.ctx.lineWidth = 1.5;
       
-      const label = `🛡️ SHIELD ${shieldSecs}s`;
+      const label = isAegisOnly ? '🌌 CELESTIAL AEGIS' : `🛡️ SHIELD ${shieldSecs}s${this.player.celestialAegis ? ' +1' : ''}`;
       this.ctx.font = 'bold 12px "Outfit", system-ui, sans-serif';
       let textWidth = this._hudWidthCache[label];
       if (textWidth === undefined) {

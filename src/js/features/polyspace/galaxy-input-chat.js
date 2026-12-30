@@ -479,6 +479,7 @@ class GalaxyInputChatMixin {
     const bh = this.weeklyBlackHole;
     const presets = [
       { icon: '🌍', name: 'Terra Command', sub: 'Home Base & Codex', x: 0, y: 0, color: '#34d399' },
+      { icon: '🛸', name: 'Starforge Prime', sub: 'Starship Mint, Burn & Fusion', x: Math.round(this.starforgeStation?.x ?? 300), y: Math.round(this.starforgeStation?.y ?? 700), color: '#f0abfc' },
       { icon: '🏦', name: 'Vault Citadel', sub: 'PGT & Ore Staking', x: Math.round(this.stakingStation?.x ?? 1220), y: Math.round(this.stakingStation?.y ?? -1020), color: '#fde047' },
       { icon: '⚔️', name: 'Colosseum Prime', sub: 'Open Duel Arena (24h)', x: Math.round(this.duelArena?.x ?? -1220), y: Math.round(this.duelArena?.y ?? 1020), color: '#ff4d79' },
       { icon: '🌀', name: bh?.name || 'Weekly Black Hole Rift', sub: 'Weekly Rift Event', x: Math.round(bh?.x ?? -4800), y: Math.round(bh?.y ?? 4800), color: '#c084fc' }
@@ -591,8 +592,9 @@ class GalaxyInputChatMixin {
         const sysColor = m.color || '#67e8f9';
         return `<div class="psg-chat-msg" style="color:${sysColor}; font-size:0.66rem; opacity:0.92;">${this._escapeHtml(m.text)}${coordBtn}</div>`;
       }
-      const nameColor = m.rarity === 'Mythic' ? '#ffd700' : (m.rarity === 'Legendary' ? '#c084fc' : '#38bdf8');
-      return `<div class="psg-chat-msg"><span style="color:${nameColor}; font-weight:800;">${this._escapeHtml(m.username)}:</span> <span>${this._escapeHtml(m.text)}</span>${coordBtn}</div>`;
+      const nameColor = m.rarity === 'Celestial' ? '#f0abfc' : (m.rarity === 'Mythic' ? '#ffd700' : (m.rarity === 'Legendary' ? '#c084fc' : '#38bdf8'));
+      const nameGlow = m.rarity === 'Celestial' ? 'text-shadow:0 0 8px rgba(240,171,252,0.65);' : '';
+      return `<div class="psg-chat-msg"><span style="color:${nameColor}; font-weight:800; ${nameGlow}">${this._escapeHtml(m.username)}:</span> <span>${this._escapeHtml(m.text)}</span>${coordBtn}</div>`;
     }).join('');
     box.scrollTop = box.scrollHeight;
   }

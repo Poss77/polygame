@@ -168,7 +168,8 @@ class GalaxyCombat3DMixin {
       Rare:      { label: 'Rare',      color: '#38bdf8', dmgMult: 1.11, shieldMult: 1.11, cdMult: 0.90, pct: 11 },
       Epic:      { label: 'Epic',      color: '#c084fc', dmgMult: 1.15, shieldMult: 1.15, cdMult: 0.86, pct: 15 },
       Legendary: { label: 'Legendary', color: '#f59e0b', dmgMult: 1.20, shieldMult: 1.20, cdMult: 0.82, pct: 20 },
-      Mythic:    { label: 'Mythic',    color: '#ffd700', dmgMult: 1.26, shieldMult: 1.26, cdMult: 0.78, pct: 26 }
+      Mythic:    { label: 'Mythic',    color: '#ffd700', dmgMult: 1.26, shieldMult: 1.26, cdMult: 0.78, pct: 26 },
+      Celestial: { label: 'Celestial', color: '#f0abfc', dmgMult: 1.35, shieldMult: 1.35, cdMult: 0.72, pct: 35 }
     };
     return table[rarity] || { label: 'Pilot', color: '#94a3b8', dmgMult: 1.0, shieldMult: 1.0, cdMult: 1.0, pct: 0 };
   }
@@ -1121,15 +1122,20 @@ class GalaxyCombat3DMixin {
     const baseShotDmg = Math.round((18 + Math.pow(this.turretLevel, 1.55) * 1.45) * rMult);
     const missileDmg = Math.round(baseShotDmg * 5.0);
 
+    const isCelestial = !!(this.rarityBonus && this.rarityBonus.label === 'Celestial');
     const isMythic = !!(this.rarityBonus && this.rarityBonus.label === 'Mythic');
     const salvoTargets = [target];
-    if (isMythic) {
+    if (isCelestial) {
+      const frontOthers = (this.enemies3D || []).filter(e => e.id !== target.id && this.isEnemyInFrontView(e));
+      salvoTargets.push(frontOthers[0] || target);
+      salvoTargets.push(frontOthers[1] || frontOthers[0] || target);
+    } else if (isMythic) {
       const secondTarget = (this.enemies3D || []).find(e => e.id !== target.id && this.isEnemyInFrontView(e)) || target;
       salvoTargets.push(secondTarget);
     }
 
-    const wingOffsets = salvoTargets.length > 1 ? [-28, 28] : [0];
-    const splayDirs = salvoTargets.length > 1 ? [-0.18, 0.18] : [0];
+    const wingOffsets = salvoTargets.length === 3 ? [-32, 0, 32] : (salvoTargets.length === 2 ? [-28, 28] : [0]);
+    const splayDirs = salvoTargets.length === 3 ? [-0.22, 0, 0.22] : (salvoTargets.length === 2 ? [-0.18, 0.18] : [0]);
     for (let k = 0; k < salvoTargets.length; k++) {
       const tgt = salvoTargets[k];
       const off = wingOffsets[k];
@@ -1153,11 +1159,13 @@ class GalaxyCombat3DMixin {
       });
     }
     this.missileCamImpact = null;
-    this.screenShake = Math.max(this.screenShake || 0, isMythic ? 5.0 : 3.5);
+    this.screenShake = Math.max(this.screenShake || 0, isCelestial ? 6.2 : (isMythic ? 5.0 : 3.5));
     this.playCombatSfx('missile');
-    this.showToast(isMythic
-      ? `🚀🚀 MYTHIC TWIN SALVO LOCKED ON ${target.name.toUpperCase()}!`
-      : `🚀 HOMING MISSILE LOCKED ON ${target.name.toUpperCase()}!`);
+    this.showToast(isCelestial
+      ? `🌌🚀🚀🚀 CELESTIAL TRIPLE SALVO LOCKED ON ${target.name.toUpperCase()}!`
+      : (isMythic
+        ? `🚀🚀 MYTHIC TWIN SALVO LOCKED ON ${target.name.toUpperCase()}!`
+        : `🚀 HOMING MISSILE LOCKED ON ${target.name.toUpperCase()}!`));
   }
 
   applyDamageToEnemy3D(e, rawDmg, isMissile = false) {

@@ -748,7 +748,8 @@ class GalaxyStationsMixin {
       this.opsHub ? { x: this.opsHub.x, y: this.opsHub.y, c: '#fb923c', sz: 2.2 } : null,
       this.homePlanet ? { x: this.homePlanet.x, y: this.homePlanet.y, c: '#2dd4bf', sz: 2.2 } : null,
       this.stakingStation ? { x: this.stakingStation.x, y: this.stakingStation.y, c: '#ffd700', sz: 2.4 } : null,
-      this.duelArena ? { x: this.duelArena.x, y: this.duelArena.y, c: '#ff0055', sz: 2.4 } : null
+      this.duelArena ? { x: this.duelArena.x, y: this.duelArena.y, c: '#ff0055', sz: 2.4 } : null,
+      this.starforgeStation ? { x: this.starforgeStation.x, y: this.starforgeStation.y, c: '#f0abfc', sz: 2.5 } : null
     ].filter(Boolean);
     for (const h of hubs) {
       const p = toMap(h.x, h.y);

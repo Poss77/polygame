@@ -1085,9 +1085,10 @@ class EngineCoreUIMixin {
       return { mult: 1.0, rarity: null, rarityColor: '#00f0ff', ship: null };
     }
 
-    // Base Starship rarity multiplier only in PolySpace (Rare 1.1x, Epic 1.2x, Legendary 1.3x, Mythic 1.5x)
+    // Base Starship rarity multiplier in PolySpace (Rare 1.1x, Epic 1.2x, Legendary 1.3x, Mythic 1.5x, Celestial 1.75x)
     const tierName = String(rarity.tier || rarity || '').toLowerCase();
     const mult = rarity.baseEarnMultiplier || rarity.earnMultiplier || (
+      tierName === 'celestial' ? 1.75 :
       tierName === 'mythic' ? 1.50 :
       tierName === 'legendary' ? 1.30 :
       tierName === 'epic' ? 1.20 : 1.10
