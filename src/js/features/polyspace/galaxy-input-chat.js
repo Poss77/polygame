@@ -522,13 +522,13 @@ class GalaxyInputChatMixin {
         }).join('');
 
     modal.innerHTML = `
-      <div style="background:linear-gradient(155deg,#0a1228,#040814); border:2px solid #c084fc; border-radius:14px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; padding:16px 18px; box-shadow:0 0 38px rgba(192,132,252,0.3);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="position:relative; background:linear-gradient(155deg,#0a1228,#040814); border:2px solid #c084fc; border-radius:14px; width:100%; max-width:460px; max-height:88vh; overflow-y:auto; padding:16px 18px; box-shadow:0 0 38px rgba(192,132,252,0.3);">
+        <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeBookmarksModal()" title="Close">✕</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-right:36px;">
           <div>
             <div style="font-size:0.66rem; color:#d8b4fe; font-weight:900; letter-spacing:0.8px;">GALAXY NAVIGATION</div>
             <h3 style="margin:2px 0 0; font-size:1.05rem; font-weight:900; color:#fff;">📌 Coordinate Bookmarks</h3>
           </div>
-          <button type="button" onclick="window.PolySpaceGalaxy.instance.closeBookmarksModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:7px; padding:4px 9px; font-size:0.8rem; font-weight:800; cursor:pointer;">✕</button>
         </div>
 
         <div style="background:rgba(0,240,255,0.07); border:1px solid rgba(0,240,255,0.28); border-radius:9px; padding:9px 10px; margin-bottom:12px;">

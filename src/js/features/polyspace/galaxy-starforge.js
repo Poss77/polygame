@@ -213,8 +213,9 @@ class GalaxyStarforgeMixin {
         if (e.target === modal) this.closeStarforgeModal();
       });
       modal.innerHTML = `
-        <div style="width:min(680px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(24,10,36,0.98), rgba(6,10,24,0.98)); border:1.5px solid rgba(240,171,252,0.68); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 44px rgba(240,171,252,0.26);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+        <div style="position:relative; width:min(680px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(24,10,36,0.98), rgba(6,10,24,0.98)); border:1.5px solid rgba(240,171,252,0.68); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 44px rgba(240,171,252,0.26);">
+          <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeStarforgeModal()" title="Close">✕</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap; padding-right:36px;">
             <div>
               <div style="font-size:0.65rem; font-weight:900; color:#f0abfc; letter-spacing:1px; text-transform:uppercase;">🛸 STARFORGE PRIME (300, 700) • ON-CHAIN SHIPYARD &amp; CELESTIAL FORGE</div>
               <h3 style="margin:2px 0 0 0; font-size:1.08rem; color:#fff;">Starship Batch Mint, Incinerator &amp; Fusion Forge</h3>
@@ -223,7 +224,6 @@ class GalaxyStarforgeMixin {
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" onclick="window.PolySpaceGalaxy.instance.closeStarforgeModal(); if(window.PolyHangar && window.PolyHangar.openHangarModal) window.PolyHangar.openHangarModal();" style="background:rgba(0,240,255,0.14); border:1px solid rgba(0,240,255,0.45); color:#67e8f9; border-radius:8px; padding:4px 9px; font-size:0.74rem; font-weight:800; cursor:pointer;" title="Open Starship Hangar &amp; Combat Upgrades">🚀 Hangar</button>
               <button type="button" onclick="window.PolySpaceGalaxy.instance.refreshStarforgeData(true)" style="background:rgba(240,171,252,0.14); border:1px solid rgba(240,171,252,0.45); color:#f5d0fe; border-radius:8px; padding:4px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;" title="Sync On-Chain Fleet &amp; Cores">🔄</button>
-              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeStarforgeModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
             </div>
           </div>
           <div id="starforge-status-banner" style="display:none; margin-bottom:8px; padding:7px 10px; border-radius:8px; font-size:0.74rem; font-weight:700; line-height:1.4;"></div>

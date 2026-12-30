@@ -990,13 +990,13 @@ class GalaxyNavGiftsMixin {
         if (e.target === modal) this.closeMyShipStatsModal();
       });
       modal.innerHTML = `
-        <div style="width:min(540px, 95vw); max-height:90vh; overflow-y:auto; background:linear-gradient(160deg, rgba(10,18,40,0.98), rgba(4,9,24,0.98)); border:1px solid rgba(52,211,153,0.45); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 36px rgba(16,185,129,0.22);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <div style="position:relative; width:min(540px, 95vw); max-height:90vh; overflow-y:auto; background:linear-gradient(160deg, rgba(10,18,40,0.98), rgba(4,9,24,0.98)); border:1px solid rgba(52,211,153,0.45); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 36px rgba(16,185,129,0.22);">
+          <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal()" title="Close">✕</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; padding-right:36px;">
             <div>
               <div style="font-size:0.66rem; font-weight:900; color:#34d399; letter-spacing:1px; text-transform:uppercase;">🌍 TERRA COMMAND • HOME PLANET</div>
               <h3 id="my-ship-stats-title" style="margin:2px 0 0 0; font-size:1.05rem; color:#fff;">🛸 Pilot Flagship Stats</h3>
             </div>
-            <button type="button" onclick="window.PolySpaceGalaxy.instance.closeMyShipStatsModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
           </div>
           <div id="home-planet-tabs" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:12px;"></div>
           <div id="my-ship-stats-body"></div>

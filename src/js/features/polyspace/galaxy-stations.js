@@ -1098,13 +1098,13 @@ class GalaxyStationsMixin {
       : `<div style="background:rgba(0,255,136,0.10); border:1px solid rgba(0,255,136,0.35); color:#86efac; border-radius:8px; padding:7px 10px; font-size:0.74rem; margin-bottom:10px;">✅ Combat Ready! Your Avg Shield/Turrets (<strong>Lv ${avgGear}</strong>) meets the Lv 30+ recommendation.</div>`;
 
     modal.innerHTML = `
-      <div style="background:linear-gradient(160deg,#0c071c,#050814); border:2px solid #a855f7; border-radius:14px; max-width:500px; width:100%; padding:18px 20px; box-shadow:0 0 40px rgba(168,85,247,0.38); color:#f8fafc;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+      <div style="position:relative; background:linear-gradient(160deg,#0c071c,#050814); border:2px solid #a855f7; border-radius:14px; max-width:500px; width:100%; padding:18px 20px; box-shadow:0 0 40px rgba(168,85,247,0.38); color:#f8fafc;">
+        <button type="button" class="psg-modal-close" onclick="document.getElementById('weekly-rift-modal').style.display='none'" title="Close">✕</button>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; padding-right:36px;">
           <div>
             <div style="font-size:0.68rem; color:#c084fc; font-weight:900; letter-spacing:0.8px;">🌀 WEEKLY BLACK HOLE RIFT • ${bh.weekKey} • RESETS IN ${this._getNextMondayUtcCountdown()}</div>
             <h3 style="margin:3px 0 0; font-size:1.18rem; font-weight:900; color:#fff;">${bh.name}</h3>
           </div>
-          <button type="button" onclick="document.getElementById('weekly-rift-modal').style.display='none'" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font-weight:800;">✕</button>
         </div>
 
         <p style="font-size:0.8rem; color:#cbd5e1; line-height:1.45; margin:0 0 10px;">
@@ -1512,13 +1512,13 @@ class GalaxyStationsMixin {
         if (e.target === modal) this.closeStakingStationModal();
       });
       modal.innerHTML = `
-        <div style="width:min(580px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(16,14,42,0.98), rgba(6,8,24,0.98)); border:1px solid rgba(255,215,0,0.48); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 40px rgba(255,215,0,0.2);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+        <div style="position:relative; width:min(580px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(16,14,42,0.98), rgba(6,8,24,0.98)); border:1px solid rgba(255,215,0,0.48); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 40px rgba(255,215,0,0.2);">
+          <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeStakingStationModal()" title="Close">✕</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; padding-right:36px;">
             <div>
               <div style="font-size:0.66rem; font-weight:900; color:#fde047; letter-spacing:1px; text-transform:uppercase;">🏦 VAULT CITADEL • STAKING STATION</div>
               <h3 style="margin:2px 0 0 0; font-size:1.05rem; color:#fff;">⚡ PGT &amp; PolySpace Ore Staking</h3>
             </div>
-            <button type="button" onclick="window.PolySpaceGalaxy.instance.closeStakingStationModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
           </div>
           <div id="vault-citadel-status" style="display:none; margin-bottom:8px; padding:7px 10px; border-radius:8px; font-size:0.74rem; font-weight:700;"></div>
           <div id="vault-citadel-body"></div>
@@ -2136,8 +2136,9 @@ class GalaxyStationsMixin {
         if (e.target === modal) this.closeDuelArenaModal();
       });
       modal.innerHTML = `
-        <div style="width:min(610px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(28,8,22,0.98), rgba(6,8,22,0.98)); border:1.5px solid rgba(255,77,121,0.65); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 42px rgba(255,0,85,0.28);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+        <div style="position:relative; width:min(610px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(28,8,22,0.98), rgba(6,8,22,0.98)); border:1.5px solid rgba(255,77,121,0.65); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 42px rgba(255,0,85,0.28);">
+          <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeDuelArenaModal()" title="Close">✕</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap; padding-right:36px;">
             <div>
               <div style="font-size:0.65rem; font-weight:900; color:#fda4af; letter-spacing:1px; text-transform:uppercase;">⚔️ COLOSSEUM PRIME • OPEN DUEL ARENA</div>
               <h3 style="margin:2px 0 0 0; font-size:1.05rem; color:#fff;">24h Equalized PvP Challenges</h3>
@@ -2146,7 +2147,6 @@ class GalaxyStationsMixin {
             <div style="display:flex; gap:6px; align-items:center;">
               <button type="button" onclick="window.PolySpaceGalaxy.instance.closeDuelArenaModal(); window.PolySpaceGalaxy.instance.rankTab='duels'; window.PolySpaceGalaxy.instance.openRankLeaderboard();" style="background:rgba(255,215,0,0.14); border:1px solid rgba(255,215,0,0.45); color:#fde047; border-radius:8px; padding:4px 9px; font-size:0.74rem; font-weight:800; cursor:pointer;" title="View Duel Leaderboard">🏆 Ranks</button>
               <button type="button" onclick="window.PolySpaceGalaxy.instance.loadOpenDuelsFromDB(true)" style="background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; border-radius:8px; padding:4px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;" title="Refresh Arena">🔄</button>
-              <button type="button" onclick="window.PolySpaceGalaxy.instance.closeDuelArenaModal()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
             </div>
           </div>
           <div id="duel-arena-status" style="display:none; margin-bottom:8px; padding:7px 10px; border-radius:8px; font-size:0.74rem; font-weight:700;"></div>
