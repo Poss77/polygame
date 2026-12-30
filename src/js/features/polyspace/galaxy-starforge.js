@@ -624,6 +624,14 @@ class GalaxyStarforgeMixin {
     const burnedCnt = Array.isArray(verifyRes.results) ? verifyRes.results.length : Number(verifyRes.burned_count || 1);
     const feePaid = Number(verifyRes.total_fee_paid ?? verifyRes.total_fee_pgt ?? 0);
     if (ocCount > 0) {
+      try {
+        if (window.sfx && typeof window.sfx.playRelicFanfare === 'function') {
+          window.sfx.playRelicFanfare();
+        }
+      } catch (_) {}
+      if (typeof this.showToast === 'function') {
+        this.showToast(`⚡ LUCKY OVERCLOCK! +${ocCount} Bonus Core${ocCount > 1 ? 's' : ''} & +${ironAdded.toLocaleString()} Iron Ore!`);
+      }
       const st = (window.appState && window.appState.state) || {};
       const pName = st.username || 'A Pilot';
       this.broadcastGalaxyActivity(
@@ -632,10 +640,17 @@ class GalaxyStarforgeMixin {
         { x: 300, y: 700 },
         '#fde047'
       );
+    } else {
+      try {
+        if (window.sfx && typeof window.sfx.playSuccess === 'function') {
+          window.sfx.playSuccess();
+        }
+      } catch (_) {}
     }
 
+    const ironSummaryTxt = ironAdded > 0 ? ` +${ironAdded.toLocaleString()} 🪨 Iron Ore credited` : '';
     this._showStarforgeStatus(
-      `🔥 Salvaged <strong>${burnedCnt} Starship${burnedCnt > 1 ? 's' : ''}</strong>! ${ocCount > 0 ? `⚡ <strong>${ocCount}× LUCKY OVERCLOCK (+2 Cores)!</strong> ` : ''}+${ironAdded.toLocaleString()} 🪨 Iron Ore credited (-${feePaid.toLocaleString()} PGT).`,
+      `🔥 Salvaged <strong>${burnedCnt} Starship${burnedCnt > 1 ? 's' : ''}</strong>!${ocCount > 0 ? ` ⚡ <strong>${ocCount}× LUCKY OVERCLOCK (+2 Cores)!</strong>` : ''}${ironSummaryTxt} (-${feePaid.toLocaleString()} PGT).`,
       'success'
     );
     await this.refreshStarforgeData(false);
@@ -857,6 +872,58 @@ class GalaxyStarforgeMixin {
     });
   }
 
+  _renderLastBurnSummaryHtml() {
+    const summary = this._starforgeLastBurnSummary;
+    if (!summary || typeof summary !== 'object') return '';
+
+    const results = Array.isArray(summary.results) ? summary.results : [];
+    const ocCount = Number(summary.overclocks_hit ?? summary.overclock_count ?? results.filter(r => r && r.overclocked).length ?? 0);
+    const totalCores = results.length > 0
+      ? results.reduce((sum, r) => sum + Number((r && r.cores_awarded) || 1), 0)
+      : Number(summary.burned_count || 1) + ocCount;
+    const ironAdded = Number(summary.total_ore_bonus ?? summary.total_iron_bonus ?? 0);
+    const feePaid = Number(summary.total_fee_paid ?? summary.total_fee_pgt ?? 0);
+    const isOverclock = ocCount > 0;
+
+    const cardStyle = isOverclock
+      ? 'background:linear-gradient(135deg, rgba(253,224,71,0.22), rgba(245,158,11,0.16), rgba(240,171,252,0.14)); border:1.5px solid #fde047; box-shadow:0 0 24px rgba(253,224,71,0.34);'
+      : 'background:linear-gradient(135deg, rgba(255,0,85,0.10), rgba(15,23,42,0.88)); border:1px solid rgba(255,77,121,0.45);';
+
+    const titleHtml = isOverclock
+      ? `<span style="font-size:0.8rem; font-weight:900; color:#fde047; letter-spacing:0.4px;">⚡ LUCKY OVERCLOCK TRIGGERED! (${ocCount}×)</span>`
+      : `<span style="font-size:0.76rem; font-weight:900; color:#fda4af; letter-spacing:0.4px;">🔥 SALVAGE COMPLETE — ${results.length || 1} Starship${(results.length || 1) > 1 ? 's' : ''}</span>`;
+
+    const pillsHtml = results.length > 0 ? `
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:7px;">
+        ${results.map(r => {
+          const tid = Number(r?.token_id || 0);
+          const rar = this._escapeHtml(String(r?.rarity || 'Rare'));
+          const hit = Boolean(r?.overclocked);
+          const ore = Number(r?.ore_bonus || 0);
+          if (hit) {
+            return `<span style="font-size:0.68rem; font-weight:900; padding:3px 8px; border-radius:6px; background:rgba(253,224,71,0.22); border:1px solid #fde047; color:#fef08a; box-shadow:0 0 10px rgba(253,224,71,0.28);">⚡ OVERCLOCK #${tid} • ${rar} • +2 CORES${ore > 0 ? ` +${ore.toLocaleString()} 🪨` : ''}</span>`;
+          }
+          return `<span style="font-size:0.67rem; font-weight:700; padding:3px 8px; border-radius:6px; background:rgba(0,0,0,0.42); border:1px solid rgba(255,255,255,0.14); color:#cbd5e1;">#${tid} • ${rar} • +1 Core</span>`;
+        }).join('')}
+      </div>
+    ` : '';
+
+    return `
+      <div style="${cardStyle} border-radius:10px; padding:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          ${titleHtml}
+          <button type="button" onclick="window.PolySpaceGalaxy.instance._starforgeLastBurnSummary=null; window.PolySpaceGalaxy.instance.renderStarforgeModal();" style="background:none; border:none; color:#cbd5e1; font-size:0.75rem; cursor:pointer; flex-shrink:0;">✕ Dismiss</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:5px; font-size:0.72rem; font-family:monospace;">
+          <span style="color:#6ee7b7; font-weight:900;">+${totalCores} Core${totalCores > 1 ? 's' : ''}</span>
+          ${ironAdded > 0 ? `<span style="color:#fef08a; font-weight:900;">+${ironAdded.toLocaleString()} 🪨 Iron</span>` : ''}
+          <span style="color:#fda4af; font-weight:800;">-${feePaid.toLocaleString()} PGT</span>
+        </div>
+        ${pillsHtml}
+      </div>
+    `;
+  }
+
   _renderRevealedShipsBannerHtml() {
     const ships = Array.isArray(this._starforgeRevealedShips) ? this._starforgeRevealedShips : [];
     if (ships.length === 0 || !window.PolyHangar) return '';
@@ -1010,8 +1077,8 @@ class GalaxyStarforgeMixin {
         <div style="background:rgba(255,0,85,0.08); border:1px solid rgba(255,77,121,0.32); border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.72rem; line-height:1.45;">
           <div style="font-weight:900; color:#fda4af; margin-bottom:3px;">🔥 Starship Incinerator &amp; 10% Lucky Overclock</div>
           <div style="color:#cbd5e1;">
-            Burn duplicate Starships permanently to <code style="color:#f5d0fe;">0x0000...dEaD</code> to extract <strong>1 Salvage Core</strong> of matching rarity (<strong>10% Lucky Overclock chance for +2 Cores!</strong>) plus bonus <strong>🪨 Iron Ore</strong>.<br/>
-            <span style="color:#fde047;">PGT Burn Fees:</span> Rare <strong>250 PGT</strong> (+50 🪨) • Epic <strong>500 PGT</strong> (+120 🪨) • Legendary <strong>1,000 PGT</strong> (+250 🪨) • Mythic <strong>2,500 PGT</strong> (+600 🪨).
+            Burn duplicate Starships permanently to <code style="color:#f5d0fe;">0x0000...dEaD</code> to extract <strong>1 Salvage Core</strong> of matching rarity. <strong style="color:#fde047;">⚡ 10% Lucky Overclock:</strong> awards <strong>+2 Cores + bonus 🪨 Iron Ore!</strong><br/>
+            <span style="color:#fde047;">PGT Burn Fees (Overclock Iron):</span> Rare <strong>250 PGT</strong> (⚡+50 🪨) • Epic <strong>500 PGT</strong> (⚡+120 🪨) • Legendary <strong>1,000 PGT</strong> (⚡+250 🪨) • Mythic <strong>2,500 PGT</strong> (⚡+600 🪨).
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">
             <button type="button" onclick="window.PolySpaceGalaxy.instance.selectAllBurnableByRarity('Rare')" style="padding:3px 8px; border-radius:6px; font-size:0.68rem; font-weight:800; cursor:pointer; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc;">+ All Base Rare</button>
@@ -1059,7 +1126,7 @@ class GalaxyStarforgeMixin {
                       ? `<span style="color:#00ff88; font-weight:900;">🚀 EQUIPPED</span>`
                       : (isCel
                         ? `<span style="color:#f0abfc; font-weight:900;">🌌 PROTECTED</span>`
-                        : `<div style="color:#fda4af; font-weight:900;">-${fee.toLocaleString()} PGT</div><div style="color:#6ee7b7; font-size:0.64rem;">+1 Core • +${iron} 🪨</div>`)}
+                        : `<div style="color:#fda4af; font-weight:900;">-${fee.toLocaleString()} PGT</div><div style="color:#6ee7b7; font-size:0.64rem;">+1 Core • <span style="color:#fde047;">⚡10%: +2 &amp; +${iron} 🪨</span></div>`)}
                   </div>
                 </div>
               `;
@@ -1069,13 +1136,43 @@ class GalaxyStarforgeMixin {
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(0,0,0,0.5); border:1px solid rgba(255,77,121,0.35); border-radius:10px; padding:10px;">
             <div style="font-size:0.73rem;">
               <div>Selected: <strong style="color:#fff;">${selectedIds.size} / 20</strong> Starship(s) • Fee: <strong style="color:${balPgt >= totalFee ? '#fde047' : '#ff4d79'};">${totalFee.toLocaleString()} PGT</strong></div>
-              <div style="font-size:0.66rem; color:#94a3b8;">Yields: <strong style="color:#6ee7b7;">${selectedIds.size}–${selectedIds.size * 2} Salvage Cores</strong> (10% Overclock) + <strong style="color:#cbd5e1;">${totalIron.toLocaleString()} 🪨 Iron</strong>${upgradedSelectedCount > 0 ? ` • <strong style="color:#fbbf24;">⚠️ ${upgradedSelectedCount} upgraded ship(s) selected!</strong>` : ''}</div>
+              <div style="font-size:0.66rem; color:#94a3b8;">Yields: <strong style="color:#6ee7b7;">${selectedIds.size}–${selectedIds.size * 2} Cores</strong> • <strong style="color:#fde047;">⚡ 10% Overclock per ship for +2 Cores &amp; Iron</strong>${upgradedSelectedCount > 0 ? ` • <strong style="color:#fbbf24;">⚠️ ${upgradedSelectedCount} upgraded ship(s) selected!</strong>` : ''}</div>
             </div>
             <button type="button" ${selectedIds.size === 0 || balPgt < totalFee ? 'disabled' : ''} onclick="window.PolySpaceGalaxy.instance.executeStarforgeBurn()" style="padding:8px 16px; border-radius:8px; border:none; cursor:${selectedIds.size === 0 || balPgt < totalFee ? 'not-allowed' : 'pointer'}; opacity:${selectedIds.size === 0 || balPgt < totalFee ? '0.45' : '1'}; font-size:0.78rem; font-weight:900; background:linear-gradient(135deg,#ff0055,#e11d48); color:#fff; box-shadow:0 0 16px rgba(255,0,85,0.35);">
               🔥 Burn ${selectedIds.size > 0 ? `${selectedIds.size} Ship${selectedIds.size > 1 ? 's' : ''}` : 'Selected'}
             </button>
           </div>
         `}
+        ${(() => {
+          const recentBurns = (this._starforgeStatus && Array.isArray(this._starforgeStatus.recent_burns)) ? this._starforgeStatus.recent_burns.slice(0, 5) : [];
+          if (recentBurns.length === 0) return '';
+          return `
+            <div style="margin-top:10px; background:rgba(15,23,42,0.72); border:1px solid rgba(255,255,255,0.1); border-radius:9px; padding:8px 10px;">
+              <div style="font-size:0.68rem; font-weight:900; color:#cbd5e1; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px;">📜 Recent Salvage Log (Last ${recentBurns.length})</div>
+              <div style="display:flex; flex-direction:column; gap:4px; font-size:0.68rem;">
+                ${recentBurns.map(b => {
+                  const isOc = Boolean(b && b.overclocked);
+                  const tid = Number(b?.token_id || 0);
+                  const rar = this._escapeHtml(String(b?.rarity || 'Rare'));
+                  const cAw = Number(b?.cores_awarded || 1);
+                  const oreB = Number(b?.ore_bonus || 0);
+                  const feeP = Number(b?.pgt_fee_paid || 0);
+                  return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; padding:4px 7px; border-radius:6px; background:${isOc ? 'rgba(253,224,71,0.10)' : 'rgba(0,0,0,0.28)'}; border:1px solid ${isOc ? 'rgba(253,224,71,0.45)' : 'rgba(255,255,255,0.06)'};">
+                      <span style="color:#e2e8f0; font-family:monospace;">#${tid} • <strong>${rar}</strong></span>
+                      <span style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        ${isOc
+                          ? `<span style="padding:1px 6px; border-radius:4px; background:rgba(253,224,71,0.22); border:1px solid #fde047; color:#fef08a; font-weight:900;">⚡ LUCKY OVERCLOCK (2×${oreB > 0 ? ` +${oreB.toLocaleString()} 🪨` : ''})</span>`
+                          : `<span style="color:#6ee7b7; font-weight:700;">+${cAw} Core</span>`}
+                        <span style="color:#94a3b8; font-family:monospace;">-${feeP.toLocaleString()} PGT</span>
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        })()}
       `;
     } else if (tab === 'fusion') {
       const mc = this._starforgeMixedCores || { rare: 0, epic: 0, legendary: 0, mythic: 0 };
@@ -1164,6 +1261,7 @@ class GalaxyStarforgeMixin {
 
     body.innerHTML = `
       ${coreSummaryBar}
+      ${this._renderLastBurnSummaryHtml()}
       ${this._renderRevealedShipsBannerHtml()}
       ${tabsHtml}
       ${tabContentHtml}
