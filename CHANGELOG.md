@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Fix Starship Hangar Z-Index Above Fullscreen PolySpace (`v1.6.191`)**: Raised `#modal-astro-hangar` from `100000000` to `100000025` (content `100000026`) in [`modals.css`](src/css/modals.css) and [`space-and-economy-modals.html`](src/modals/space-and-economy-modals.html) so opening the Hangar from fullscreen PolySpace (`100000010`) displays on top immediately.
+
 - **Increase Starforge Lucky Overclock Iron Bonus 500× (`v1.6.190`)**: Scaled the 10% Lucky Overclock Iron Ore bonus in `record_verified_starship_burn` ([`16_starship_forge.sql`](supabase/rpcs/16_starship_forge.sql)) and **Starforge Prime** UI ([`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js)) to **25k / 60k / 125k / 300k 🪨** for Rare / Epic / Legendary / Mythic burns.
 
 - **Starforge Prime Lucky Overclock Celebration & Salvage Log (`v1.6.189`)**: Added a glowing golden **⚡ Lucky Overclock** / salvage receipt banner with per-ship pills, fanfare audio (`playRelicFanfare`), and toast notification on Starship burn completion, plus a compact **Recent Salvage Log** (last 5 burns with `⚡ LUCKY OVERCLOCK` pills) and clarified Incinerator fee/bonus copy in [`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js).
