@@ -349,15 +349,11 @@ class GalaxyStarforgeMixin {
   }
 
   adjustMixedCore(tierKey, delta) {
+    if (tierKey !== 'rare' && tierKey !== 'epic') return;
     if (!this._starforgeMixedCores) this._starforgeMixedCores = { rare: 0, epic: 0, legendary: 0, mythic: 0 };
     const cores = this._getStarforgeCores();
     const cur = Math.max(0, Number(this._starforgeMixedCores[tierKey] || 0));
-    const totalSelected = (
-      Number(this._starforgeMixedCores.rare || 0) +
-      Number(this._starforgeMixedCores.epic || 0) +
-      Number(this._starforgeMixedCores.legendary || 0) +
-      Number(this._starforgeMixedCores.mythic || 0)
-    );
+    const totalSelected = Number(this._starforgeMixedCores.rare || 0) + Number(this._starforgeMixedCores.epic || 0);
     if (delta > 0) {
       if (totalSelected >= 5) return;
       if (cur >= (cores[tierKey] || 0)) return;
@@ -372,7 +368,7 @@ class GalaxyStarforgeMixin {
     const cores = this._getStarforgeCores();
     const next = { rare: 0, epic: 0, legendary: 0, mythic: 0 };
     let need = 5;
-    for (const k of ['rare', 'epic', 'legendary', 'mythic']) {
+    for (const k of ['rare', 'epic']) {
       const avail = Math.max(0, Number(cores[k] || 0));
       const take = Math.min(need, avail);
       next[k] = take;
@@ -671,16 +667,17 @@ class GalaxyStarforgeMixin {
     let mixedCores = null;
     if (forgeType === 'wildcard') {
       const mc = this._starforgeMixedCores || {};
-      const sum = Number(mc.rare || 0) + Number(mc.epic || 0) + Number(mc.legendary || 0) + Number(mc.mythic || 0);
-      if (sum !== 5) {
-        this._showStarforgeStatus('⚠️ Select exactly 5 Salvage Cores across any rarities to forge 2× Free Random Mints.', 'error');
+      const rareCnt = Number(mc.rare || 0);
+      const epicCnt = Number(mc.epic || 0);
+      if (rareCnt + epicCnt !== 5) {
+        this._showStarforgeStatus('⚠️ Select exactly 5 Rare/Epic Salvage Cores to forge 2× Free Random Mints.', 'error');
         return;
       }
       mixedCores = {
-        rare: Number(mc.rare || 0),
-        epic: Number(mc.epic || 0),
-        legendary: Number(mc.legendary || 0),
-        mythic: Number(mc.mythic || 0)
+        rare: rareCnt,
+        epic: epicCnt,
+        legendary: 0,
+        mythic: 0
       };
     }
 
@@ -1176,8 +1173,8 @@ class GalaxyStarforgeMixin {
       `;
     } else if (tab === 'fusion') {
       const mc = this._starforgeMixedCores || { rare: 0, epic: 0, legendary: 0, mythic: 0 };
-      const mixedTotal = Number(mc.rare || 0) + Number(mc.epic || 0) + Number(mc.legendary || 0) + Number(mc.mythic || 0);
-      const totalAvailCores = cores.rare + cores.epic + cores.legendary + cores.mythic;
+      const mixedTotal = Number(mc.rare || 0) + Number(mc.epic || 0);
+      const totalAvailWildcardCores = cores.rare + cores.epic;
 
       const pendingHtml = pendingVouchers.length > 0 ? `
         <div style="background:rgba(245,158,11,0.14); border:1px solid #f59e0b; border-radius:10px; padding:10px; margin-bottom:10px;">
@@ -1216,22 +1213,20 @@ class GalaxyStarforgeMixin {
             `;
           }).join('')}
 
-          <!-- Recipe 5: Any 5 Mixed Cores -> 2x Free Random Mints -->
+          <!-- Recipe 5: 5 Mixed Rare/Epic Cores -> 2x Free Random Mints -->
           <div style="background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.45); border-radius:10px; padding:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
               <div>
-                <div style="font-size:0.8rem; font-weight:900; color:#fff;">🎲 Any 5 Mixed Cores → <span style="color:#00ff88;">2× Free Random Starship Mints</span></div>
+                <div style="font-size:0.8rem; font-weight:900; color:#fff;">🎲 5 Mixed Rare/Epic Cores → <span style="color:#00ff88;">2× Free Random Starship Mints</span></div>
                 <div style="font-size:0.68rem; color:#cbd5e1;">Mints <strong>2 brand-new Starships</strong> on-chain using the exact standard mint probability table (including 0.042% 🌌 Celestial!) • 0 POL Fee!</div>
               </div>
-              ${totalAvailCores >= 5 ? `<button type="button" onclick="window.PolySpaceGalaxy.instance.autoFillMixedCores()" style="padding:4px 9px; border-radius:6px; border:1px solid rgba(0,255,136,0.5); background:rgba(0,255,136,0.14); color:#6ee7b7; font-size:0.68rem; font-weight:800; cursor:pointer;">⚡ Auto-Pick 5</button>` : ''}
+              ${totalAvailWildcardCores >= 5 ? `<button type="button" onclick="window.PolySpaceGalaxy.instance.autoFillMixedCores()" style="padding:4px 9px; border-radius:6px; border:1px solid rgba(0,255,136,0.5); background:rgba(0,255,136,0.14); color:#6ee7b7; font-size:0.68rem; font-weight:800; cursor:pointer;">⚡ Auto-Pick 5</button>` : ''}
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px;">
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin-bottom:8px;">
               ${[
                 { k: 'rare', lbl: '🔷 Rare', col: '#38bdf8' },
-                { k: 'epic', lbl: '🔮 Epic', col: '#c084fc' },
-                { k: 'legendary', lbl: '⚡ Legend', col: '#ffd700' },
-                { k: 'mythic', lbl: '👑 Mythic', col: '#ff4d79' }
+                { k: 'epic', lbl: '🔮 Epic', col: '#c084fc' }
               ].map(item => {
                 const picked = Number(mc[item.k] || 0);
                 const avail = Number(cores[item.k] || 0);

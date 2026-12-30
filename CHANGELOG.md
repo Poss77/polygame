@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Restrict Starforge Wildcard Fusion to Rare & Epic Cores (`v1.6.192`)**: Disallowed Legendary and Mythic Salvage Cores from the **2× Free Random Starship Mints** recipe in both `issue_starship_forge_voucher` ([`16_starship_forge.sql`](supabase/rpcs/16_starship_forge.sql)) and **Starforge Prime** UI ([`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js)).
+
 - **Fix Starship Hangar Z-Index Above Fullscreen PolySpace (`v1.6.191`)**: Raised `#modal-astro-hangar` from `100000000` to `100000025` (content `100000026`) in [`modals.css`](src/css/modals.css) and [`space-and-economy-modals.html`](src/modals/space-and-economy-modals.html) so opening the Hangar from fullscreen PolySpace (`100000010`) displays on top immediately.
 
 - **Increase Starforge Lucky Overclock Iron Bonus 500× (`v1.6.190`)**: Scaled the 10% Lucky Overclock Iron Ore bonus in `record_verified_starship_burn` ([`16_starship_forge.sql`](supabase/rpcs/16_starship_forge.sql)) and **Starforge Prime** UI ([`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js)) to **25k / 60k / 125k / 300k 🪨** for Rare / Epic / Legendary / Mythic burns.
