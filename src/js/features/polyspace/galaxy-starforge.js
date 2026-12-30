@@ -21,7 +21,7 @@ const BURN_IRON_BONUS = {
 
 const FUSION_RECIPES = [
   {
-    id: 'fuse_epic',
+    id: 'epic',
     title: '5 Rare Cores → 1 Guaranteed Epic',
     badge: 'EPIC FUSION',
     costLabel: '5× 🔷 Rare Cores',
@@ -34,7 +34,7 @@ const FUSION_RECIPES = [
     desc: '1.20× Astro (1.80× T3+) • 1.20× Mining • +15% 3D Combat'
   },
   {
-    id: 'fuse_legendary',
+    id: 'legendary',
     title: '5 Epic Cores → 1 Guaranteed Legendary',
     badge: 'LEGENDARY FUSION',
     costLabel: '5× 🔮 Epic Cores',
@@ -47,7 +47,7 @@ const FUSION_RECIPES = [
     desc: '1.30× Astro (1.95× T3+) • 1.30× Mining • +20% 3D Combat'
   },
   {
-    id: 'fuse_mythic',
+    id: 'mythic',
     title: '10 Legendary Cores → 1 Guaranteed Mythic',
     badge: 'MYTHIC FUSION',
     costLabel: '10× ⚡ Legendary Cores',
@@ -60,7 +60,7 @@ const FUSION_RECIPES = [
     desc: '1.50× Astro (2.25× T3+) • 1.50× Mining • +26% 3D Combat + 2× Twin Missiles'
   },
   {
-    id: 'fuse_celestial',
+    id: 'celestial',
     title: '10 Mythic Cores → 1 Guaranteed 🌌 Celestial',
     badge: '🌌 CELESTIAL ASCENSION',
     costLabel: '10× 👑 Mythic Cores',
@@ -399,11 +399,9 @@ class GalaxyStarforgeMixin {
   async executeStarforgeMint() {
     if (!window.PolyHangar || typeof window.PolyHangar.mintNewStarship !== 'function') return;
     const qty = this._starforgeMintQty || 1;
-    const nameEl = document.getElementById('starforge-mint-name');
-    const customName = nameEl ? String(nameEl.value || '').trim().slice(0, 32) : '';
 
     this._showStarforgeStatus(`⏳ Confirm ${qty}× Starship Mint (${(qty * 2).toFixed(1)} POL) in your Web3 wallet...`, 'info');
-    const res = await window.PolyHangar.mintNewStarship(qty, customName, { skipHangarModal: true });
+    const res = await window.PolyHangar.mintNewStarship(qty, '', { skipHangarModal: true });
     if (!res) {
       this._showStarforgeStatus('Mint cancelled or could not be completed.', 'error');
       return;
@@ -615,15 +613,16 @@ class GalaxyStarforgeMixin {
       window.appState.update({ balancePgt: parseFloat(Number(verifyRes.new_balance).toFixed(2)) });
       if (typeof window.appState.syncUI === 'function') window.appState.syncUI();
     }
-    const ironAdded = Number(verifyRes.total_iron_bonus || 0);
+    const ironAdded = Number(verifyRes.total_ore_bonus ?? verifyRes.total_iron_bonus ?? 0);
     if (ironAdded > 0 && window.polySpace && window.polySpace.state) {
       window.polySpace.state.iron = Math.max(0, Number(window.polySpace.state.iron || 0)) + ironAdded;
       if (typeof window.polySpace.updateUI === 'function') window.polySpace.updateUI();
     }
 
     this._starforgeLastBurnSummary = verifyRes;
-    const ocCount = Number(verifyRes.overclock_count || 0);
-    const burnedCnt = Number(verifyRes.burned_count || 1);
+    const ocCount = Number(verifyRes.overclocks_hit ?? verifyRes.overclock_count ?? 0);
+    const burnedCnt = Array.isArray(verifyRes.results) ? verifyRes.results.length : Number(verifyRes.burned_count || 1);
+    const feePaid = Number(verifyRes.total_fee_paid ?? verifyRes.total_fee_pgt ?? 0);
     if (ocCount > 0) {
       const st = (window.appState && window.appState.state) || {};
       const pName = st.username || 'A Pilot';
@@ -636,7 +635,7 @@ class GalaxyStarforgeMixin {
     }
 
     this._showStarforgeStatus(
-      `🔥 Salvaged <strong>${burnedCnt} Starship${burnedCnt > 1 ? 's' : ''}</strong>! ${ocCount > 0 ? `⚡ <strong>${ocCount}× LUCKY OVERCLOCK (+2 Cores)!</strong> ` : ''}+${ironAdded.toLocaleString()} 🪨 Iron Ore credited (-${Number(verifyRes.total_fee_pgt || 0).toLocaleString()} PGT).`,
+      `🔥 Salvaged <strong>${burnedCnt} Starship${burnedCnt > 1 ? 's' : ''}</strong>! ${ocCount > 0 ? `⚡ <strong>${ocCount}× LUCKY OVERCLOCK (+2 Cores)!</strong> ` : ''}+${ironAdded.toLocaleString()} 🪨 Iron Ore credited (-${feePaid.toLocaleString()} PGT).`,
       'success'
     );
     await this.refreshStarforgeData(false);
@@ -655,7 +654,7 @@ class GalaxyStarforgeMixin {
     }
 
     let mixedCores = null;
-    if (forgeType === 'wildcard_mint') {
+    if (forgeType === 'wildcard') {
       const mc = this._starforgeMixedCores || {};
       const sum = Number(mc.rare || 0) + Number(mc.epic || 0) + Number(mc.legendary || 0) + Number(mc.mythic || 0);
       if (sum !== 5) {
@@ -691,16 +690,13 @@ class GalaxyStarforgeMixin {
         return;
       }
 
-      const nameEl = document.getElementById('starforge-fusion-name');
-      const customName = (nameEl && String(nameEl.value || '').trim().slice(0, 32)) || 'Starforge Flagship';
-
       this._showStarforgeStatus('⏳ Issuing cryptographic Starforge Voucher...', 'info');
       const { data: vData, error: vErr } = await sb.functions.invoke('issue-forge-voucher', {
         body: {
           action: 'issue',
           playerId: pid,
           forgeType,
-          customName,
+          customName: '',
           mixedCores
         }
       });
@@ -711,7 +707,7 @@ class GalaxyStarforgeMixin {
         return;
       }
 
-      if (forgeType === 'wildcard_mint') {
+      if (forgeType === 'wildcard') {
         this._starforgeMixedCores = { rare: 0, epic: 0, legendary: 0, mythic: 0 };
       }
 
@@ -785,7 +781,7 @@ class GalaxyStarforgeMixin {
       BigInt(v.quantity || 1),
       Number(v.reasonCode || 1),
       BigInt(v.deadline),
-      String(v.customName || 'Starforge Flagship')
+      String(v.customName || '')
     ];
     const tx = await forgeContract.claimVoucher(voucherTuple, signature);
     this._showStarforgeStatus('⏳ Forging on Polygon blockchain! Waiting for block confirmation...', 'info');
@@ -799,7 +795,7 @@ class GalaxyStarforgeMixin {
         p_player_id: pid,
         p_nonce: Number(v.nonce),
         p_tx_hash: tx.hash,
-        p_minted_token_ids: mintedIds
+        p_token_ids: mintedIds
       });
     }
 
@@ -825,7 +821,7 @@ class GalaxyStarforgeMixin {
               color: fr.tier === 'Celestial' ? 0xf0abfc : 0xff0055,
               fields: [
                 { name: '🛸 Starship', value: `${fs.name} (#${fs.tokenId})`, inline: true },
-                { name: '⚛️ Forge Recipe', value: forgeType === 'wildcard_mint' ? '2× Wildcard Mint' : `${fr.tier} Ascension`, inline: true }
+                { name: '⚛️ Forge Recipe', value: forgeType === 'wildcard' ? '2× Wildcard Mint' : `${fr.tier} Ascension`, inline: true }
               ]
             }).catch(() => {});
           }
@@ -958,9 +954,8 @@ class GalaxyStarforgeMixin {
             </div>
           </div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-            <input id="starforge-mint-name" type="text" maxlength="32" placeholder="Optional custom ship name (or leave blank for Starship #ID)" style="flex:1; min-width:200px; background:#050b18; border:1px solid rgba(0,240,255,0.35); border-radius:8px; padding:7px 10px; color:#fff; font-size:0.76rem;" />
-            <button type="button" onclick="window.PolySpaceGalaxy.instance.executeStarforgeMint()" style="padding:8px 16px; border-radius:8px; border:none; cursor:pointer; font-size:0.8rem; font-weight:900; background:linear-gradient(135deg,#00f0ff,#00ff88); color:#000; box-shadow:0 0 16px rgba(0,240,255,0.35);">
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button type="button" onclick="window.PolySpaceGalaxy.instance.executeStarforgeMint()" style="width:100%; padding:10px 16px; border-radius:8px; border:none; cursor:pointer; font-size:0.84rem; font-weight:900; background:linear-gradient(135deg,#00f0ff,#00ff88); color:#000; box-shadow:0 0 16px rgba(0,240,255,0.35);">
               🚀 Mint ${qty}× Starship${qty > 1 ? 's' : ''} (${(qty * 2).toFixed(1)} POL)
             </button>
           </div>
@@ -1103,10 +1098,6 @@ class GalaxyStarforgeMixin {
 
       tabContentHtml = `
         ${pendingHtml}
-        <div style="margin-bottom:8px;">
-          <input id="starforge-fusion-name" type="text" maxlength="32" placeholder="Optional custom name for your newly forged Starship..." style="width:100%; box-sizing:border-box; background:#050b18; border:1px solid rgba(240,171,252,0.35); border-radius:8px; padding:7px 10px; color:#fff; font-size:0.75rem;" />
-        </div>
-
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
           ${FUSION_RECIPES.map(rec => {
             const have = Number(cores[rec.coreKey] || 0);
@@ -1162,7 +1153,7 @@ class GalaxyStarforgeMixin {
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <span style="font-size:0.7rem; color:${mixedTotal === 5 ? '#00ff88' : '#94a3b8'}; font-family:monospace;">Selected Cores: <strong>${mixedTotal} / 5</strong></span>
-              <button type="button" ${mixedTotal === 5 ? '' : 'disabled'} onclick="window.PolySpaceGalaxy.instance.executeStarforgeFusion('wildcard_mint')" style="padding:8px 15px; border-radius:8px; border:none; cursor:${mixedTotal === 5 ? 'pointer' : 'not-allowed'}; opacity:${mixedTotal === 5 ? '1' : '0.42'}; font-size:0.76rem; font-weight:900; background:linear-gradient(135deg,#00ff88,#00f0ff); color:#000;">
+              <button type="button" ${mixedTotal === 5 ? '' : 'disabled'} onclick="window.PolySpaceGalaxy.instance.executeStarforgeFusion('wildcard')" style="padding:8px 15px; border-radius:8px; border:none; cursor:${mixedTotal === 5 ? 'pointer' : 'not-allowed'}; opacity:${mixedTotal === 5 ? '1' : '0.42'}; font-size:0.76rem; font-weight:900; background:linear-gradient(135deg,#00ff88,#00f0ff); color:#000;">
                 🎲 Forge 2× Random Starships (Free)
               </button>
             </div>
