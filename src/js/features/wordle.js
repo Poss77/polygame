@@ -30,12 +30,34 @@ let targetWordRevealed = '';
 let keyListenersAttached = false;
 let pgtWonToday = 0;
 let inputQueue = []; // Type-ahead input buffer for seamless mobile typing during evaluation
+let tileEls = []; // Cached 6x5 tile DOM elements to avoid per-tap getElementById
+let keyEls = {}; // Cached key -> button DOM elements
+let lastTouchInputTime = 0;
 
 const KEYBOARD_ROWS = [
   ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
   ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK']
+  ['BACK', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'ENTER']
 ];
+
+function getTileEl(r, c) {
+  return (tileEls[r] && tileEls[r][c]) || document.getElementById(`wordle-tile-${r}-${c}`);
+}
+
+function getKeyEl(key) {
+  return keyEls[key] || document.getElementById(`wordle-key-${key}`);
+}
+
+function getPerfNow() {
+  return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+}
+
+function updateEnterReadyState() {
+  const enterBtn = getKeyEl('ENTER');
+  if (!enterBtn) return;
+  const ready = !isGameOver && !isSubmitting && currentGuess.length === 5;
+  enterBtn.classList.toggle('enter-ready', ready);
+}
 
 /**
  * Initializes or restores Wordle game
@@ -54,6 +76,7 @@ export async function initWordleGame() {
 
   renderWordleBoard();
   renderWordleKeyboard();
+  updateEnterReadyState();
   hidePostgameCard();
   attachKeyListeners();
 
@@ -72,58 +95,103 @@ function renderWordleBoard() {
   if (!gridEl) return;
 
   gridEl.innerHTML = '';
+  tileEls = [];
   for (let r = 0; r < 6; r++) {
     const rowEl = document.createElement('div');
     rowEl.className = 'wordle-row';
     rowEl.id = `wordle-row-${r}`;
+    const rowTiles = [];
 
     for (let c = 0; c < 5; c++) {
       const tileEl = document.createElement('div');
       tileEl.className = 'wordle-tile';
       tileEl.id = `wordle-tile-${r}-${c}`;
       rowEl.appendChild(tileEl);
+      rowTiles.push(tileEl);
     }
+    tileEls.push(rowTiles);
     gridEl.appendChild(rowEl);
   }
 }
 
 /**
- * Subtle tactile haptic pulse for mobile touchscreens (throttled to prevent UI thread micro-stutters)
+ * Subtle tactile haptic pulse for mobile touchscreens (deferred off paint frame to prevent IPC stalls)
  */
 let lastWordleHapticTime = 0;
 function triggerWordleHaptic(duration = 6) {
-  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const now = getPerfNow();
   if (now - lastWordleHapticTime < 60) return;
   lastWordleHapticTime = now;
   if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-    try { navigator.vibrate(duration); } catch (e) {}
+    setTimeout(() => {
+      try { navigator.vibrate(duration); } catch (e) {}
+    }, 0);
   }
 }
 
-/**
- * Fast-tap binder: triggers immediately on pointerdown with zero touch latency,
- * and reliably swallows all trailing synthetic click events on touch release.
- */
-function bindFastKey(btn, onAction) {
-  let lastPointerTime = 0;
+function dispatchKeyAction(key) {
+  if (key === 'ENTER') {
+    submitCurrentGuess();
+  } else if (key === 'BACK') {
+    handleBackspace();
+  } else if (key) {
+    handleLetterInput(key);
+  }
+}
 
-  btn.addEventListener('pointerdown', (e) => {
-    if (e.button !== undefined && e.button !== 0) return; // Only primary touch / left click
+function flashKeyPressed(btn) {
+  if (!btn) return;
+  btn.classList.add('is-pressed');
+  if (btn._pressTimer) clearTimeout(btn._pressTimer);
+  btn._pressTimer = setTimeout(() => {
+    btn.classList.remove('is-pressed');
+    btn._pressTimer = null;
+  }, 85);
+}
+
+/**
+ * Single delegated multi-touch keyboard binder:
+ * - Zero 300ms click delay / scroll-disambiguation lag on touchscreens
+ * - Supports rapid alternating two-thumb typing via changedTouches
+ * - Swallows trailing synthetic pointer/click events after touch
+ */
+function attachKeyboardDelegation(kbEl) {
+  if (!kbEl || kbEl.dataset.delegatedBound === '1') return;
+  kbEl.dataset.delegatedBound = '1';
+
+  kbEl.addEventListener('touchstart', (e) => {
     if (e.cancelable) e.preventDefault();
-    lastPointerTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    onAction();
+    lastTouchInputTime = getPerfNow();
+    const touches = e.changedTouches;
+    if (!touches) return;
+    for (let i = 0; i < touches.length; i++) {
+      const rawTarget = touches[i].target;
+      const btn = (rawTarget && rawTarget.closest) ? rawTarget.closest('.wordle-key') : null;
+      if (btn && btn.dataset && btn.dataset.key) {
+        flashKeyPressed(btn);
+        dispatchKeyAction(btn.dataset.key);
+      }
+    }
+  }, { passive: false });
+
+  kbEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (e.button !== undefined && e.button !== 0) return;
+    if (getPerfNow() - lastTouchInputTime < 700) return;
+    const btn = (e.target && e.target.closest) ? e.target.closest('.wordle-key') : null;
+    if (btn && btn.dataset && btn.dataset.key) {
+      if (e.cancelable) e.preventDefault();
+      flashKeyPressed(btn);
+      dispatchKeyAction(btn.dataset.key);
+    }
   });
 
-  btn.addEventListener('click', (e) => {
-    if (e.cancelable) e.preventDefault();
-    e.stopPropagation();
-    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    // If a pointerdown fired within 800ms, this click is a synthetic ghost event: swallow it
-    if (now - lastPointerTime < 800) {
-      return;
+  kbEl.addEventListener('click', (e) => {
+    if (e.detail !== 0 || getPerfNow() - lastTouchInputTime < 700) return;
+    const btn = (e.target && e.target.closest) ? e.target.closest('.wordle-key') : null;
+    if (btn && btn.dataset && btn.dataset.key) {
+      dispatchKeyAction(btn.dataset.key);
     }
-    // Only fire if activated without pointerdown (e.g. keyboard Tab + Space/Enter accessibility)
-    onAction();
   });
 }
 
@@ -135,6 +203,7 @@ function renderWordleKeyboard() {
   if (!kbEl) return;
 
   kbEl.innerHTML = '';
+  keyEls = {};
   KEYBOARD_ROWS.forEach(row => {
     const rowEl = document.createElement('div');
     rowEl.className = 'wordle-kb-row';
@@ -144,23 +213,24 @@ function renderWordleKeyboard() {
       keyBtn.type = 'button';
       keyBtn.className = 'wordle-key';
       keyBtn.id = `wordle-key-${key}`;
+      keyBtn.dataset.key = key;
 
       if (key === 'ENTER') {
-        keyBtn.classList.add('wide');
-        keyBtn.innerText = 'ENTER';
-        bindFastKey(keyBtn, () => submitCurrentGuess());
+        keyBtn.classList.add('wide', 'wordle-key-enter');
+        keyBtn.textContent = 'ENTER';
       } else if (key === 'BACK') {
-        keyBtn.classList.add('wide');
-        keyBtn.innerText = '⌫';
-        bindFastKey(keyBtn, () => handleBackspace());
+        keyBtn.classList.add('wide', 'wordle-key-back');
+        keyBtn.textContent = '⌫';
       } else {
-        keyBtn.innerText = key;
-        bindFastKey(keyBtn, () => handleLetterInput(key));
+        keyBtn.textContent = key;
       }
+      keyEls[key] = keyBtn;
       rowEl.appendChild(keyBtn);
     });
     kbEl.appendChild(rowEl);
   });
+
+  attachKeyboardDelegation(kbEl);
 }
 
 /**
@@ -203,13 +273,18 @@ function handleLetterInput(letter) {
   currentGuess += letter;
 
   // Single-tile update: animate ONLY the newly entered letter tile
-  const tile = document.getElementById(`wordle-tile-${currentRow}-${targetCol}`);
+  const tile = getTileEl(currentRow, targetCol);
   if (tile) {
-    tile.innerText = letter;
+    tile.textContent = letter;
     tile.classList.add('pop');
-    setTimeout(() => { if (tile) tile.classList.remove('pop'); }, 120);
+    if (tile._popTimer) clearTimeout(tile._popTimer);
+    tile._popTimer = setTimeout(() => {
+      tile.classList.remove('pop');
+      tile._popTimer = null;
+    }, 100);
   }
 
+  updateEnterReadyState();
   triggerWordleHaptic(6);
 }
 
@@ -228,20 +303,25 @@ function handleBackspace() {
   currentGuess = currentGuess.slice(0, -1);
 
   // Single-tile clear: clear ONLY the deleted tile, zero multi-element loops
-  const tile = document.getElementById(`wordle-tile-${currentRow}-${targetCol}`);
+  const tile = getTileEl(currentRow, targetCol);
   if (tile) {
-    tile.innerText = '';
+    tile.textContent = '';
+    if (tile._popTimer) {
+      clearTimeout(tile._popTimer);
+      tile._popTimer = null;
+    }
     tile.classList.remove('pop');
   }
 
+  updateEnterReadyState();
   triggerWordleHaptic(6);
 }
 
 function updateCurrentRowTiles() {
   for (let c = 0; c < 5; c++) {
-    const tile = document.getElementById(`wordle-tile-${currentRow}-${c}`);
+    const tile = getTileEl(currentRow, c);
     if (tile) {
-      tile.innerText = currentGuess[c] || '';
+      tile.textContent = currentGuess[c] || '';
     }
   }
 }
@@ -277,13 +357,14 @@ async function submitCurrentGuess() {
   }
 
   isSubmitting = true;
+  updateEnterReadyState();
   triggerWordleHaptic(10);
 
   // Instant visual feedback on ENTER button so mobile user knows request is in-flight
-  const enterBtn = document.getElementById('wordle-key-ENTER');
-  const oldEnterText = enterBtn ? enterBtn.innerText : 'ENTER';
+  const enterBtn = getKeyEl('ENTER');
+  const oldEnterText = enterBtn ? enterBtn.textContent : 'ENTER';
   if (enterBtn) {
-    enterBtn.innerText = '...';
+    enterBtn.textContent = '...';
     enterBtn.style.opacity = '0.6';
     enterBtn.style.pointerEvents = 'none';
   }
@@ -305,9 +386,9 @@ async function submitCurrentGuess() {
     const colors = res.colors || ['gray', 'gray', 'gray', 'gray', 'gray'];
     boardGuesses.push({ word: guessUpper, colors });
 
-    // Animate row tile colors
-    await animateRowEvaluation(currentRow, colors);
+    // Update keyboard feedback immediately once server responds, then animate tiles snappily
     updateKeyboardColors(guessUpper, colors);
+    await animateRowEvaluation(currentRow, colors);
 
     if (res.solved) {
       // Victory!
@@ -354,11 +435,15 @@ async function submitCurrentGuess() {
           if (item.type === 'letter' && currentGuess.length < 5) {
             const col = currentGuess.length;
             currentGuess += item.char;
-            const tile = document.getElementById(`wordle-tile-${currentRow}-${col}`);
+            const tile = getTileEl(currentRow, col);
             if (tile) {
-              tile.innerText = item.char;
+              tile.textContent = item.char;
               tile.classList.add('pop');
-              setTimeout(() => { if (tile) tile.classList.remove('pop'); }, 120);
+              if (tile._popTimer) clearTimeout(tile._popTimer);
+              tile._popTimer = setTimeout(() => {
+                tile.classList.remove('pop');
+                tile._popTimer = null;
+              }, 100);
             }
           }
         }
@@ -370,10 +455,11 @@ async function submitCurrentGuess() {
   } finally {
     isSubmitting = false;
     if (enterBtn) {
-      enterBtn.innerText = oldEnterText;
+      enterBtn.textContent = oldEnterText;
       enterBtn.style.opacity = '';
       enterBtn.style.pointerEvents = '';
     }
+    updateEnterReadyState();
   }
 }
 
@@ -384,14 +470,14 @@ function animateRowEvaluation(rowIdx, colors) {
   return new Promise(resolve => {
     colors.forEach((color, colIdx) => {
       setTimeout(() => {
-        const tile = document.getElementById(`wordle-tile-${rowIdx}-${colIdx}`);
+        const tile = getTileEl(rowIdx, colIdx);
         if (tile) {
           tile.classList.add(color);
         }
         if (colIdx === 4) {
-          setTimeout(resolve, 180);
+          setTimeout(resolve, 100);
         }
-      }, colIdx * 80);
+      }, colIdx * 40);
     });
   });
 }
@@ -400,7 +486,7 @@ function updateKeyboardColors(word, colors) {
   for (let i = 0; i < word.length; i++) {
     const char = word[i];
     const color = colors[i];
-    const keyBtn = document.getElementById(`wordle-key-${char}`);
+    const keyBtn = getKeyEl(char);
     if (!keyBtn) continue;
 
     if (color === 'green') {
@@ -427,7 +513,7 @@ function shakeCurrentRow() {
 function updateAttemptBadge(row) {
   const badge = document.getElementById('wordle-attempt-badge');
   if (badge) {
-    badge.innerText = `Row ${Math.min(6, row)} / 6`;
+    badge.textContent = `Row ${Math.min(6, row)} / 6`;
   }
 }
 
@@ -439,9 +525,9 @@ function applyWordleServerState(w) {
     w.guesses.forEach((g, r) => {
       boardGuesses.push(g);
       for (let c = 0; c < 5; c++) {
-        const tile = document.getElementById(`wordle-tile-${r}-${c}`);
+        const tile = getTileEl(r, c);
         if (tile) {
-          tile.innerText = g.word[c] || '';
+          tile.textContent = g.word[c] || '';
           tile.classList.remove('green', 'yellow', 'gray');
           tile.classList.add(g.colors[c]);
         }
@@ -465,6 +551,7 @@ function applyWordleServerState(w) {
     winAttemptCount = 0;
     showPostgameCard(false, 0, '');
   }
+  updateEnterReadyState();
 }
 
 /**

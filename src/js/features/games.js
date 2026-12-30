@@ -52,6 +52,7 @@ export function switchGameCategory(category) {
     if (typeof window.refreshDailyGamesHubStatus === 'function') {
       window.refreshDailyGamesHubStatus();
     }
+    setTimeout(() => { ensureGameLoaded('wordle-words').catch(() => {}); }, 150);
   } else if (category === 'bet' && tabBet && gridBet) {
     tabBet.classList.add('active');
     gridBet.style.display = 'block';

@@ -25,6 +25,7 @@
   margin: 0 auto;
   touch-action: manipulation;
   overscroll-behavior: none;
+  contain: layout style paint;
 }
 
 .wordle-row {
@@ -46,11 +47,10 @@
   text-transform: uppercase;
   background: rgba(8, 14, 28, 0.7);
   box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.05);
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: border-color 0.08s ease;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
-  will-change: transform;
 }
 
 .wordle-tile.pop {
@@ -62,7 +62,7 @@
   background: linear-gradient(135deg, #00c853, #009624);
   border-color: #00e676;
   box-shadow: 0 0 15px rgba(0, 230, 118, 0.5);
-  animation: flipTile 0.3s ease forwards;
+  animation: flipTile 0.2s ease forwards;
 }
 
 .wordle-tile.yellow {
@@ -70,14 +70,14 @@
   border-color: #ffea00;
   box-shadow: 0 0 15px rgba(255, 214, 0, 0.5);
   color: #000;
-  animation: flipTile 0.3s ease forwards;
+  animation: flipTile 0.2s ease forwards;
 }
 
 .wordle-tile.gray {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
   color: var(--text-muted);
-  animation: flipTile 0.3s ease forwards;
+  animation: flipTile 0.2s ease forwards;
 }
 
 @keyframes flipTile {
@@ -93,16 +93,17 @@
   gap: 6px;
   width: 100%;
   max-width: 480px;
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  contain: layout style paint;
 }
 
 .wordle-kb-row {
   display: flex;
   justify-content: center;
   gap: 5px;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 .wordle-key {
@@ -123,13 +124,12 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: transform 0.06s ease, background-color 0.1s ease;
-  will-change: transform;
+  touch-action: none;
 }
 
-.wordle-key:active {
-  transform: translateY(2px) scale(0.96);
+.wordle-key:active,
+.wordle-key.is-pressed {
+  transform: scale(0.95);
   background: var(--color-primary);
   color: #000;
 }
@@ -138,6 +138,13 @@
   flex: 1.5;
   font-size: 0.78rem;
   background: rgba(30, 42, 70, 0.9);
+}
+
+.wordle-key.wordle-key-enter.enter-ready {
+  background: linear-gradient(135deg, #00e676, #00b8d4);
+  color: #041016;
+  border-color: #69f0ae;
+  box-shadow: 0 0 10px rgba(0, 230, 118, 0.35);
 }
 
 @media (max-width: 480px) {
