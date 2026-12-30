@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Increase Starforge Lucky Overclock Iron Bonus 500× (`v1.6.190`)**: Scaled the 10% Lucky Overclock Iron Ore bonus in `record_verified_starship_burn` ([`16_starship_forge.sql`](supabase/rpcs/16_starship_forge.sql)) and **Starforge Prime** UI ([`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js)) to **25k / 60k / 125k / 300k 🪨** for Rare / Epic / Legendary / Mythic burns.
+
 - **Starforge Prime Lucky Overclock Celebration & Salvage Log (`v1.6.189`)**: Added a glowing golden **⚡ Lucky Overclock** / salvage receipt banner with per-ship pills, fanfare audio (`playRelicFanfare`), and toast notification on Starship burn completion, plus a compact **Recent Salvage Log** (last 5 burns with `⚡ LUCKY OVERCLOCK` pills) and clarified Incinerator fee/bonus copy in [`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js).
 
 - **Starforge Prime Clean Auto-Naming & RPC Key Alignment (`v1.6.188`)**: Removed the optional custom ship name inputs from **Starforge Prime's** Mint & Fusion tabs so minted and forged Starships auto-name cleanly as `Starship #<tokenId>` on-chain (`issue_starship_forge_voucher`, `issue-forge-voucher` v2, [`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js)), aligned Fusion recipe IDs (`epic`/`legendary`/`mythic`/`celestial`/`wildcard`), aligned Burn summary keys (`total_ore_bonus`, `overclocks_hit`, `results`, `total_fee_paid`) and `mark_starship_forge_voucher_claimed` (`p_token_ids`), and synced [`master_schema.sql`](supabase/master_schema.sql) with the live Starforge tables.

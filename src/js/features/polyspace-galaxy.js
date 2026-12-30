@@ -2,16 +2,16 @@
 // PolySpace Milky Way Galaxy & 3D Missions (Modular ES Orchestrator)
 // Assets & prototype mixin modules live under ./polyspace/galaxy-*.js
 // ============================================================================
-import { PSG_CSS, PSG_HTML } from './polyspace/galaxy-assets.js?v=1.6.189';
-import { galaxyDataMethods } from './polyspace/galaxy-data.js?v=1.6.189';
-import { galaxyInputChatMethods } from './polyspace/galaxy-input-chat.js?v=1.6.189';
-import { galaxyNavGiftsMethods } from './polyspace/galaxy-nav-gifts.js?v=1.6.189';
-import { galaxyWorldBossMethods } from './polyspace/galaxy-world-boss.js?v=1.6.189';
-import { galaxyStationsMethods } from './polyspace/galaxy-stations.js?v=1.6.189';
-import { galaxyFleetRelayMethods } from './polyspace/galaxy-fleet-relay.js?v=1.6.189';
-import { galaxyCombat3DMethods } from './polyspace/galaxy-combat-3d.js?v=1.6.189';
-import { galaxyRenderer3DMethods } from './polyspace/galaxy-renderer-3d.js?v=1.6.189';
-import { galaxyStarforgeMethods } from './polyspace/galaxy-starforge.js?v=1.6.189';
+import { PSG_CSS, PSG_HTML } from './polyspace/galaxy-assets.js?v=1.6.190';
+import { galaxyDataMethods } from './polyspace/galaxy-data.js?v=1.6.190';
+import { galaxyInputChatMethods } from './polyspace/galaxy-input-chat.js?v=1.6.190';
+import { galaxyNavGiftsMethods } from './polyspace/galaxy-nav-gifts.js?v=1.6.190';
+import { galaxyWorldBossMethods } from './polyspace/galaxy-world-boss.js?v=1.6.190';
+import { galaxyStationsMethods } from './polyspace/galaxy-stations.js?v=1.6.190';
+import { galaxyFleetRelayMethods } from './polyspace/galaxy-fleet-relay.js?v=1.6.190';
+import { galaxyCombat3DMethods } from './polyspace/galaxy-combat-3d.js?v=1.6.190';
+import { galaxyRenderer3DMethods } from './polyspace/galaxy-renderer-3d.js?v=1.6.190';
+import { galaxyStarforgeMethods } from './polyspace/galaxy-starforge.js?v=1.6.190';
 
 window.isPolySpaceGalaxyBetaTester = function() {
   // Public Launch: open to all PolySpace pilots

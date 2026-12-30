@@ -2,11 +2,11 @@
 // POLYSPACE: PLANETARY MINING & BASE RAIDS (Modular ES Orchestrator)
 // Prototype mixin modules live under src/js/features/polyspace/engine-*.js
 // ============================================================
-import { engineCoreUIMethods } from './src/js/features/polyspace/engine-core-ui.js?v=1.6.189';
-import { engineCanvasRendererMethods } from './src/js/features/polyspace/engine-canvas-renderer.js?v=1.6.189';
-import { engineExpeditionsMethods } from './src/js/features/polyspace/engine-expeditions.js?v=1.6.189';
-import { engineSocialLeaderboardsMethods } from './src/js/features/polyspace/engine-social-leaderboards.js?v=1.6.189';
-import { engineHyperdriveRadarMethods } from './src/js/features/polyspace/engine-hyperdrive-radar.js?v=1.6.189';
+import { engineCoreUIMethods } from './src/js/features/polyspace/engine-core-ui.js?v=1.6.190';
+import { engineCanvasRendererMethods } from './src/js/features/polyspace/engine-canvas-renderer.js?v=1.6.190';
+import { engineExpeditionsMethods } from './src/js/features/polyspace/engine-expeditions.js?v=1.6.190';
+import { engineSocialLeaderboardsMethods } from './src/js/features/polyspace/engine-social-leaderboards.js?v=1.6.190';
+import { engineHyperdriveRadarMethods } from './src/js/features/polyspace/engine-hyperdrive-radar.js?v=1.6.190';
 
 class PolySpaceEngine {
   constructor() {

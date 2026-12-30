@@ -13,10 +13,10 @@ const BURN_FEES_PGT = {
 };
 
 const BURN_IRON_BONUS = {
-  Rare: 50,
-  Epic: 120,
-  Legendary: 250,
-  Mythic: 600
+  Rare: 25000,
+  Epic: 60000,
+  Legendary: 125000,
+  Mythic: 300000
 };
 
 const FUSION_RECIPES = [
@@ -1078,7 +1078,7 @@ class GalaxyStarforgeMixin {
           <div style="font-weight:900; color:#fda4af; margin-bottom:3px;">🔥 Starship Incinerator &amp; 10% Lucky Overclock</div>
           <div style="color:#cbd5e1;">
             Burn duplicate Starships permanently to <code style="color:#f5d0fe;">0x0000...dEaD</code> to extract <strong>1 Salvage Core</strong> of matching rarity. <strong style="color:#fde047;">⚡ 10% Lucky Overclock:</strong> awards <strong>+2 Cores + bonus 🪨 Iron Ore!</strong><br/>
-            <span style="color:#fde047;">PGT Burn Fees (Overclock Iron):</span> Rare <strong>250 PGT</strong> (⚡+50 🪨) • Epic <strong>500 PGT</strong> (⚡+120 🪨) • Legendary <strong>1,000 PGT</strong> (⚡+250 🪨) • Mythic <strong>2,500 PGT</strong> (⚡+600 🪨).
+            <span style="color:#fde047;">PGT Burn Fees (Overclock Iron):</span> Rare <strong>250 PGT</strong> (⚡+25k 🪨) • Epic <strong>500 PGT</strong> (⚡+60k 🪨) • Legendary <strong>1,000 PGT</strong> (⚡+125k 🪨) • Mythic <strong>2,500 PGT</strong> (⚡+300k 🪨).
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;">
             <button type="button" onclick="window.PolySpaceGalaxy.instance.selectAllBurnableByRarity('Rare')" style="padding:3px 8px; border-radius:6px; font-size:0.68rem; font-weight:800; cursor:pointer; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc;">+ All Base Rare</button>
@@ -1126,7 +1126,7 @@ class GalaxyStarforgeMixin {
                       ? `<span style="color:#00ff88; font-weight:900;">🚀 EQUIPPED</span>`
                       : (isCel
                         ? `<span style="color:#f0abfc; font-weight:900;">🌌 PROTECTED</span>`
-                        : `<div style="color:#fda4af; font-weight:900;">-${fee.toLocaleString()} PGT</div><div style="color:#6ee7b7; font-size:0.64rem;">+1 Core • <span style="color:#fde047;">⚡10%: +2 &amp; +${iron} 🪨</span></div>`)}
+                        : `<div style="color:#fda4af; font-weight:900;">-${fee.toLocaleString()} PGT</div><div style="color:#6ee7b7; font-size:0.64rem;">+1 Core • <span style="color:#fde047;">⚡10%: +2 &amp; +${Math.round(iron / 1000)}k 🪨</span></div>`)}
                   </div>
                 </div>
               `;
