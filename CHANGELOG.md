@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Fit Cyber Blackjack Fullscreen Above Mobile Chrome Bottom Bar (`v1.6.186`)**: Switched fullscreen overlay container from `100vh` to dynamic `100dvh` ([`games.css`](src/css/features/games.css)), reclaimed top spacing by moving the balance pill & rules strip beside the fixed top-right Mute/`×` buttons (`padding-right: 92px`), compacted the fullscreen wager row onto a single horizontal strip (hiding duplicate wallet label), removed extra vertical dead space, and added a short-screen (`≤680px` height) `64×92px` card safety tier so **`DEAL HAND`** always stays visible above mobile Chrome's bottom menu ([`games-casino-earn.css`](src/css/features/games-casino-earn.css)).
+
 - **Cyber Blackjack Mobile Fullscreen, Balanced Cards & Instant Controls (`v1.6.185`)**:
   - Auto-opens Cyber Blackjack in viewport fullscreen on mobile (`≤768px`, exit anytime with top-right `×`), adds a live balance pill in the table header, hides the Bet Controller while a hand is active (`.bj-playing`) so Dealer + Status + Player + 2×2 Action Bar fit on one screen with zero scrolling, and scales desktop fullscreen cards cleanly via `clamp(...)` ([`games.html`](src/views/games.html), [`games.js`](src/js/features/games.js), [`games-casino-earn.css`](src/css/features/games-casino-earn.css)).
   - Tuned mobile card sizing from `96×140px` to balanced **`74×106px`** (`60×86px` when split, subtle overlap for 5+ cards), keeping desktop normal view at large `120×172px`.

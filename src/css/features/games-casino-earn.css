@@ -954,10 +954,10 @@
   max-width: 100vw !important;
   max-height: 100vh !important;
   max-height: 100dvh !important;
-  padding: calc(46px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   margin: 0 !important;
-  gap: 0.55rem !important;
-  justify-content: space-between !important;
+  gap: 0.4rem !important;
+  justify-content: flex-start !important;
   overflow-y: auto !important;
   box-sizing: border-box !important;
   touch-action: manipulation !important;
@@ -966,10 +966,42 @@
 .game-window-container.fullscreen-active #panel-game-blackjack .bj-table-stage,
 .mobile-fullscreen-active #panel-game-blackjack .bj-table-stage {
   flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
+  padding: 0.55rem 0.65rem;
+  gap: 0.35rem;
   justify-content: space-between;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-top-strip,
+.mobile-fullscreen-active #panel-game-blackjack .bj-top-strip {
+  padding-right: 92px;
+  min-height: 36px;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.45rem;
+  padding-bottom: 0.35rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-zone,
+.mobile-fullscreen-active #panel-game-blackjack .bj-zone,
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-player-hands,
+.mobile-fullscreen-active #panel-game-blackjack .bj-player-hands {
+  min-height: 0;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-center-bar,
+.mobile-fullscreen-active #panel-game-blackjack .bj-center-bar {
+  padding: 0.35rem 0.55rem;
+  gap: 0.25rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-status-banner,
+.mobile-fullscreen-active #panel-game-blackjack .bj-status-banner {
+  font-size: 0.86rem;
 }
 
 .game-window-container.fullscreen-active #panel-game-blackjack .bj-bet-card,
@@ -978,18 +1010,79 @@
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 0.85rem 1rem;
+  padding: 0.5rem 0.65rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-bet-card .stat-label,
+.mobile-fullscreen-active #panel-game-blackjack .bj-bet-card .stat-label {
+  display: none !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-wager-row,
+.mobile-fullscreen-active #panel-game-blackjack .bj-wager-row {
+  flex-wrap: nowrap !important;
+  gap: 0.3rem !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-wager-row .calc-input-wrapper,
+.mobile-fullscreen-active #panel-game-blackjack .bj-wager-row .calc-input-wrapper {
+  flex: 0 0 96px !important;
+  min-width: 84px;
+  padding: 0.32rem 0.45rem !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-wager-row .calc-input-wrapper input,
+.mobile-fullscreen-active #panel-game-blackjack .bj-wager-row .calc-input-wrapper input {
+  font-size: 0.88rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-wager-row .calc-input-wrapper span,
+.mobile-fullscreen-active #panel-game-blackjack .bj-wager-row .calc-input-wrapper span {
+  font-size: 0.7rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-wager-mod-btn,
+.mobile-fullscreen-active #panel-game-blackjack .bj-wager-mod-btn {
+  flex: 1 1 0;
+  padding: 0.5rem 0.25rem !important;
+  font-size: 0.74rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack #btn-bj-deal,
+.mobile-fullscreen-active #panel-game-blackjack #btn-bj-deal {
+  padding: 0.68rem !important;
+  font-size: 0.96rem !important;
 }
 
 .game-window-container.fullscreen-active #panel-game-blackjack .bj-balance-pill,
 .mobile-fullscreen-active #panel-game-blackjack .bj-balance-pill {
   display: inline-flex;
   align-items: center;
+  order: -1;
 }
 
 .game-window-container.fullscreen-active #panel-game-blackjack.bj-playing .bj-bet-card,
 .mobile-fullscreen-active #panel-game-blackjack.bj-playing .bj-bet-card {
   display: none !important;
+}
+
+@media (max-width: 768px) and (max-height: 680px) {
+  .game-window-container.fullscreen-active #panel-game-blackjack .bj-card,
+  .mobile-fullscreen-active #panel-game-blackjack .bj-card {
+    width: 64px;
+    height: 92px;
+    border-radius: 9px;
+    padding: 4px 5px;
+  }
+  .game-window-container.fullscreen-active #panel-game-blackjack .bj-card-corner,
+  .mobile-fullscreen-active #panel-game-blackjack .bj-card-corner { font-size: 0.9rem; }
+  .game-window-container.fullscreen-active #panel-game-blackjack .bj-card-suit-sm,
+  .mobile-fullscreen-active #panel-game-blackjack .bj-card-suit-sm { font-size: 0.72rem; }
+  .game-window-container.fullscreen-active #panel-game-blackjack .bj-card-suit-center,
+  .mobile-fullscreen-active #panel-game-blackjack .bj-card-suit-center { font-size: 1.65rem; }
+  .game-window-container.fullscreen-active #panel-game-blackjack .bj-card.face-down::after,
+  .mobile-fullscreen-active #panel-game-blackjack .bj-card.face-down::after { font-size: 1rem; }
 }
 
 @media (min-width: 769px) {

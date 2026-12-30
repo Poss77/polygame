@@ -486,6 +486,7 @@ body.game-fullscreen-open .games-dashboard {
   bottom: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
+  height: 100dvh !important;
   max-width: none !important;
   max-height: none !important;
   z-index: 99999999 !important;
