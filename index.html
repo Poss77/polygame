@@ -558,7 +558,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <!-- Bundled & minified stylesheet (replaces 16 render-blocking requests) -->
-  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.184">
+  <link rel="stylesheet" href="src/css/bundle.min.css?v=1.6.185">
   <!-- Web3 and DB SDKs -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
@@ -2866,8 +2866,11 @@ twq('config','ri5fg');
             <!-- Panel F: Cyber Blackjack -->
             <div id="panel-game-blackjack" class="game-panel-hidden" style="width: 100%; display: none; flex-direction: column; gap: 1.25rem;">
               <div class="card bj-table-stage">
-                <div class="bj-rules-ribbon">
-                  BLACKJACK PAYS 2.2X &bull; WIN PAYS 2.0X &bull; DEALER HITS SOFT 17 &bull; DEALER WINS 17 TIES
+                <div class="bj-top-strip">
+                  <div class="bj-rules-ribbon">
+                    BLACKJACK PAYS 2.2X &bull; WIN PAYS 2.0X &bull; DEALER HITS SOFT 17 &bull; DEALER WINS 17 TIES
+                  </div>
+                  <span class="bj-balance-pill" id="bj-table-balance-pill">0.00 PGT</span>
                 </div>
 
                 <!-- Dealer Zone -->
@@ -2890,32 +2893,32 @@ twq('config','ri5fg');
 
                 <!-- In-Hand Action Bar -->
                 <div class="bj-action-bar" id="bj-action-bar" style="display: none;">
-                  <button type="button" class="bj-act-btn bj-btn-hit" id="btn-bj-hit" onclick="blackjackAction('hit')">HIT</button>
-                  <button type="button" class="bj-act-btn bj-btn-stand" id="btn-bj-stand" onclick="blackjackAction('stand')">STAND</button>
-                  <button type="button" class="bj-act-btn bj-btn-double" id="btn-bj-double" onclick="blackjackAction('double')">DOUBLE 2X</button>
-                  <button type="button" class="bj-act-btn bj-btn-split" id="btn-bj-split" onclick="blackjackAction('split')">SPLIT</button>
+                  <button type="button" class="bj-act-btn bj-btn-hit bj-fast-btn" id="btn-bj-hit" data-bj-action="hit">HIT</button>
+                  <button type="button" class="bj-act-btn bj-btn-stand bj-fast-btn" id="btn-bj-stand" data-bj-action="stand">STAND</button>
+                  <button type="button" class="bj-act-btn bj-btn-double bj-fast-btn" id="btn-bj-double" data-bj-action="double">DOUBLE 2X</button>
+                  <button type="button" class="bj-act-btn bj-btn-split bj-fast-btn" id="btn-bj-split" data-bj-action="split">SPLIT</button>
                 </div>
               </div>
 
               <!-- Bet Controller -->
-              <div class="card" style="padding: 1.25rem;">
+              <div class="card bj-bet-card">
                 <span class="stat-label" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
                   <span>Set Your Hand Wager</span>
                   <span>Wallet: <strong id="blackjack-wallet-balance-label" style="color: var(--color-primary);">0.00 PGT</strong></span>
                 </span>
 
-                <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                <div class="bj-wager-row" style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
                   <div class="calc-input-wrapper" style="margin-bottom: 0; flex-grow: 1;">
-                    <input type="number" id="blackjack-bet-input" value="50" min="10" max="5000">
+                    <input type="number" id="blackjack-bet-input" value="50" min="10" max="5000" inputmode="numeric">
                     <span>PGT</span>
                   </div>
-                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('min')">MIN</button>
-                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('half')">1/2</button>
-                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('double')">2X</button>
-                  <button type="button" class="btn-secondary bj-wager-mod-btn" style="padding: 0.75rem 1rem;" onclick="setBlackjackWager('max')">MAX</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn bj-fast-btn" style="padding: 0.75rem 1rem;" data-bj-wager="min">MIN</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn bj-fast-btn" style="padding: 0.75rem 1rem;" data-bj-wager="half">1/2</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn bj-fast-btn" style="padding: 0.75rem 1rem;" data-bj-wager="double">2X</button>
+                  <button type="button" class="btn-secondary bj-wager-mod-btn bj-fast-btn" style="padding: 0.75rem 1rem;" data-bj-wager="max">MAX</button>
                 </div>
 
-                <button type="button" class="btn-primary" id="btn-bj-deal" onclick="startBlackjackHand()" style="width: 100%; font-weight: 900; font-size: 1.15rem; background: linear-gradient(90deg, #10b981, #00f0ff); border: none; color: #041016; padding: 1rem; cursor: pointer; letter-spacing: 0.6px; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(46, 229, 157, 0.28);">
+                <button type="button" class="btn-primary bj-fast-btn" id="btn-bj-deal" data-bj-action="deal" style="width: 100%; font-weight: 900; font-size: 1.15rem; background: linear-gradient(90deg, #10b981, #00f0ff); border: none; color: #041016; padding: 1rem; cursor: pointer; letter-spacing: 0.6px; border-radius: var(--border-radius-md); box-shadow: 0 0 20px rgba(46, 229, 157, 0.28);">
                   🃏 DEAL HAND
                 </button>
               </div>
@@ -5640,7 +5643,7 @@ twq('config','ri5fg');
             @PossCrypto
           </a>
         </div>
-        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.184</span> · All rights reserved.</p>
+        <p style="margin-top: 0.4rem;">© 2026 PolyGame · <span id="app-version-display" style="color: var(--accent); font-family: var(--font-mono); font-weight: 700; cursor: pointer;" title="Tap to Force Refresh &amp; Update Site" onclick="if (typeof window.forcePurgeAppCache === 'function') window.forcePurgeAppCache(); else location.reload(true);">v1.6.185</span> · All rights reserved.</p>
         <p style="margin-top: 0.35rem; font-size: 11.5px; color: var(--text-dim);">Polygon Gaming (polygongaming.io) is an independent Web3 gaming platform built on the Polygon network and is not affiliated with or endorsed by Polygon Labs.</p>
       </footer>
 
@@ -6353,7 +6356,7 @@ twq('config','ri5fg');
   </div>
 
   <!-- Game engines (game.js, invaders.js, drift.js, stacker.js, space.js, skeet.js, defense.js, runner.js, q2048.js, tetris.js, bubble.js) lazy-loaded on demand via src/js/core/game-loader.js -->
-  <script type="module" src="src/js/app.js?v=1.6.184"></script>
+  <script type="module" src="src/js/app.js?v=1.6.185"></script>
 
   <!-- Public Player Profile Modal -->
   <div class="modal-overlay" id="modal-public-profile" style="display: none; pointer-events: none;">

@@ -18,6 +18,69 @@ let bjActiveState = null;
 let bjResumeChecked = false;
 let bjHistory = [];
 let bjBaseBet = 50;
+let bjPendingAction = null;
+let bjLastTouchTime = 0;
+
+function getBjPerfNow() {
+  return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+}
+
+function flashBjBtn(btn) {
+  if (!btn) return;
+  btn.classList.add('is-pressed');
+  if (btn._bjPressTimer) clearTimeout(btn._bjPressTimer);
+  btn._bjPressTimer = setTimeout(function() {
+    btn.classList.remove('is-pressed');
+    btn._bjPressTimer = null;
+  }, 85);
+}
+
+function handleBjButton(btn) {
+  if (!btn || btn.disabled) return;
+  const act = btn.dataset ? btn.dataset.bjAction : '';
+  const wager = btn.dataset ? btn.dataset.bjWager : '';
+  if (act === 'deal') {
+    startBlackjackHand();
+  } else if (act) {
+    blackjackAction(act);
+  } else if (wager) {
+    setBlackjackWager(wager);
+  }
+}
+
+function attachBlackjackControls() {
+  const panel = document.getElementById('panel-game-blackjack');
+  if (!panel || panel.dataset.bjControlsBound === '1') return;
+  panel.dataset.bjControlsBound = '1';
+
+  panel.addEventListener('touchstart', function(e) {
+    const rawTarget = e.target;
+    const btn = (rawTarget && rawTarget.closest) ? rawTarget.closest('.bj-fast-btn') : null;
+    if (!btn) return;
+    if (e.cancelable) e.preventDefault();
+    bjLastTouchTime = getBjPerfNow();
+    flashBjBtn(btn);
+    handleBjButton(btn);
+  }, { passive: false });
+
+  panel.addEventListener('pointerdown', function(e) {
+    if (e.pointerType === 'touch') return;
+    if (e.button !== undefined && e.button !== 0) return;
+    if (getBjPerfNow() - bjLastTouchTime < 700) return;
+    const btn = (e.target && e.target.closest) ? e.target.closest('.bj-fast-btn') : null;
+    if (!btn) return;
+    if (e.cancelable) e.preventDefault();
+    flashBjBtn(btn);
+    handleBjButton(btn);
+  });
+
+  panel.addEventListener('click', function(e) {
+    if (e.detail !== 0 || getBjPerfNow() - bjLastTouchTime < 700) return;
+    const btn = (e.target && e.target.closest) ? e.target.closest('.bj-fast-btn') : null;
+    if (!btn) return;
+    handleBjButton(btn);
+  });
+}
 
 const SUIT_SYMBOLS = {
   S: '♠',
@@ -103,7 +166,7 @@ function pushHistory(outcome, payout, totalBet) {
 function setStatusBanner(text, color = '#fff') {
   const el = document.getElementById('bj-status-banner');
   if (!el) return;
-  el.innerText = text;
+  el.textContent = text;
   el.style.color = color;
 }
 
@@ -111,19 +174,19 @@ function updateScorePill(el, total, isSoft, isBust, isBj) {
   if (!el) return;
   el.classList.remove('is-bust', 'is-bj');
   if (total === null || total === undefined || total === '') {
-    el.innerText = '—';
+    el.textContent = '—';
     return;
   }
   if (isBj) {
-    el.innerText = 'BJ 21';
+    el.textContent = 'BJ 21';
     el.classList.add('is-bj');
   } else if (isBust) {
-    el.innerText = String(total) + ' BUST';
+    el.textContent = String(total) + ' BUST';
     el.classList.add('is-bust');
   } else if (isSoft && total < 21) {
-    el.innerText = String(total) + ' (S)';
+    el.textContent = String(total) + ' (S)';
   } else {
-    el.innerText = String(total);
+    el.textContent = String(total);
   }
 }
 
@@ -134,6 +197,9 @@ function renderDealerCards(cards, hideHoleCard, dealerTotal, animLastFlip = fals
 
   let html = '';
   const list = Array.isArray(cards) ? cards : [];
+  const totalCardCount = list.length + (hideHoleCard ? 1 : 0);
+  row.classList.toggle('many-cards', totalCardCount >= 5);
+
   for (let i = 0; i < list.length; i++) {
     let cls = '';
     if (animLastFlip && i === 1) cls = 'bj-card-flip-anim';
@@ -160,6 +226,7 @@ function renderPlayerHands(hands, activeHandIdx, isPlaying, animAllDeal = false)
   if (!container) return;
 
   const list = Array.isArray(hands) ? hands : [];
+  container.classList.toggle('is-split', list.length > 1);
   if (list.length === 0) {
     container.innerHTML =
       `<div class="bj-hand-box">` +
@@ -203,6 +270,7 @@ function renderPlayerHands(hands, activeHandIdx, isPlaying, animAllDeal = false)
     const title = list.length > 1 ? ('HAND ' + (i + 1)) : 'YOUR HAND';
     const pillClass = isBj ? 'bj-score-pill is-bj' : (isBust ? 'bj-score-pill is-bust' : 'bj-score-pill');
     const pillText = isBj ? 'BJ 21' : (isBust ? (String(total) + ' BUST') : (isSoft && total < 21 ? (String(total) + ' (S)') : String(total)));
+    const rowCls = cards.length >= 5 ? 'bj-cards-row many-cards' : 'bj-cards-row';
 
     html +=
       `<div class="${boxClasses}">` +
@@ -211,7 +279,7 @@ function renderPlayerHands(hands, activeHandIdx, isPlaying, animAllDeal = false)
           `<span class="${pillClass}">${pillText}</span>` +
           `<span class="bj-hand-bet-tag">${parseFloat(h.bet || 0).toFixed(0)} PGT${h.doubled ? ' • 2X' : ''}</span>` +
         `</div>` +
-        `<div class="bj-cards-row">${cardsHtml}</div>` +
+        `<div class="${rowCls}">${cardsHtml}</div>` +
         outcomeBadge +
       `</div>`;
   }
@@ -219,6 +287,7 @@ function renderPlayerHands(hands, activeHandIdx, isPlaying, animAllDeal = false)
 }
 
 function updateControlsUI(state) {
+  const panel = document.getElementById('panel-game-blackjack');
   const actionBar = document.getElementById('bj-action-bar');
   const btnDeal = document.getElementById('btn-bj-deal');
   const betInput = document.getElementById('blackjack-bet-input');
@@ -228,35 +297,55 @@ function updateControlsUI(state) {
   const btnSplit = document.getElementById('btn-bj-split');
   const modBtns = document.querySelectorAll('.bj-wager-mod-btn');
 
-  if (bjIsPlaying && state) {
+  const isPlayingView = Boolean(bjIsPlaying && state);
+  if (panel) panel.classList.toggle('bj-playing', isPlayingView);
+
+  if (isPlayingView) {
     if (actionBar) actionBar.style.display = 'grid';
     if (btnDeal) {
       btnDeal.disabled = true;
-      btnDeal.innerText = 'HAND IN PROGRESS...';
+      btnDeal.textContent = 'HAND IN PROGRESS...';
     }
     if (betInput) betInput.disabled = true;
     modBtns.forEach(function(b) { b.disabled = true; });
 
-    if (btnHit) btnHit.disabled = bjIsBusy;
-    if (btnStand) btnStand.disabled = bjIsBusy;
-    if (btnDouble) btnDouble.disabled = bjIsBusy || !state.can_double;
-    if (btnSplit) btnSplit.disabled = bjIsBusy || !state.can_split;
+    if (btnHit) {
+      btnHit.disabled = bjIsBusy;
+      btnHit.textContent = (bjIsBusy && bjPendingAction === 'hit') ? 'HITTING...' : 'HIT';
+    }
+    if (btnStand) {
+      btnStand.disabled = bjIsBusy;
+      btnStand.textContent = (bjIsBusy && bjPendingAction === 'stand') ? 'STANDING...' : 'STAND';
+    }
+    if (btnDouble) {
+      btnDouble.disabled = bjIsBusy || !state.can_double;
+      btnDouble.textContent = (bjIsBusy && bjPendingAction === 'double') ? 'DOUBLING...' : 'DOUBLE 2X';
+    }
+    if (btnSplit) {
+      btnSplit.disabled = bjIsBusy || !state.can_split;
+      btnSplit.textContent = (bjIsBusy && bjPendingAction === 'split') ? 'SPLITTING...' : 'SPLIT';
+    }
   } else {
     if (actionBar) actionBar.style.display = 'none';
     if (btnDeal) {
       btnDeal.disabled = bjIsBusy;
-      btnDeal.innerText = bjIsBusy ? 'DEALING...' : '🃏 DEAL HAND';
+      btnDeal.textContent = bjIsBusy ? 'DEALING...' : '🃏 DEAL HAND';
     }
     if (betInput) betInput.disabled = bjIsBusy;
     modBtns.forEach(function(b) { b.disabled = bjIsBusy; });
+    if (btnHit) btnHit.textContent = 'HIT';
+    if (btnStand) btnStand.textContent = 'STAND';
+    if (btnDouble) btnDouble.textContent = 'DOUBLE 2X';
+    if (btnSplit) btnSplit.textContent = 'SPLIT';
   }
 }
 
 export function updateBlackjackWagerLabels() {
+  const formatted = `${parseFloat((appState && appState.state && appState.state.balancePgt) || 0).toFixed(2)} PGT`;
   const label = document.getElementById('blackjack-wallet-balance-label');
-  if (label && appState && appState.state) {
-    label.innerText = `${parseFloat(appState.state.balancePgt || 0).toFixed(2)} PGT`;
-  }
+  if (label) label.textContent = formatted;
+  const tablePill = document.getElementById('bj-table-balance-pill');
+  if (tablePill) tablePill.textContent = formatted;
 }
 window.updateBlackjackWagerLabels = updateBlackjackWagerLabels;
 
@@ -294,17 +383,19 @@ async function handleRoundCompleted(result, isNaturalDeal = false) {
     renderDealerCards(dealerCards.slice(0, 2), false, null, true, false);
     if (!isNaturalDeal && dealerCards.length > 2) {
       for (let i = 2; i < dealerCards.length; i++) {
-        await sleep(320);
+        await sleep(150);
         if (sfx && typeof sfx.playCardDeal === 'function') sfx.playCardDeal();
         renderDealerCards(dealerCards.slice(0, i + 1), false, null, false, true);
       }
-      await sleep(160);
+      await sleep(60);
     }
   }
   renderDealerCards(dealerCards, false, result.dealer_total, false, false);
   renderPlayerHands(result.player_hands, result.active_hand_idx || 0, false, false);
 
   bjIsPlaying = false;
+  bjIsBusy = false;
+  bjPendingAction = null;
   bjSessionId = null;
   bjActiveState = null;
 
@@ -315,7 +406,7 @@ async function handleRoundCompleted(result, isNaturalDeal = false) {
 
   if (result.jackpot_amount) {
     const counterEl = document.getElementById('progressive-jackpot-counter');
-    if (counterEl) counterEl.innerText = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
+    if (counterEl) counterEl.textContent = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
   }
   if (result.jackpot_won && typeof window.handleServerJackpotWin === 'function') {
     window.handleServerJackpotWin(result, 'Cyber Blackjack');
@@ -354,6 +445,7 @@ async function handleRoundCompleted(result, isNaturalDeal = false) {
 }
 
 export async function initBlackjackGame() {
+  attachBlackjackControls();
   updateBlackjackWagerLabels();
   renderHistoryStrip();
   if (!bjIsPlaying && !bjActiveState) {
@@ -410,11 +502,15 @@ export async function startBlackjackHand() {
     return;
   }
 
-  if (sfx && typeof sfx.init === 'function') sfx.init();
   bjIsBusy = true;
+  bjPendingAction = null;
   bjBaseBet = bet;
   updateControlsUI(null);
-  setStatusBanner('Shuffling 6-deck shoe...', 'var(--color-primary)');
+  setStatusBanner('Dealing hand...', 'var(--color-primary)');
+
+  if (sfx && typeof sfx.init === 'function') {
+    setTimeout(function() { try { sfx.init(); } catch (e) {} }, 0);
+  }
 
   // Optimistic upfront deduction & jackpot counter preview
   appState.update({ balancePgt: balance - bet });
@@ -457,7 +553,7 @@ export async function startBlackjackHand() {
     updateBlackjackWagerLabels();
     if (result.jackpot_amount) {
       const counterEl = document.getElementById('progressive-jackpot-counter');
-      if (counterEl) counterEl.innerText = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
+      if (counterEl) counterEl.textContent = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
     }
     bjSessionId = result.session_id;
     bjIsPlaying = true;
@@ -477,12 +573,11 @@ export async function startBlackjackHand() {
 
   if (result.jackpot_amount) {
     const counterEl = document.getElementById('progressive-jackpot-counter');
-    if (counterEl) counterEl.innerText = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
+    if (counterEl) counterEl.textContent = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
   }
 
   if (result.status === 'completed') {
-    await sleep(360);
-    bjIsBusy = false;
+    await sleep(140);
     await handleRoundCompleted(result, true);
     return;
   }
@@ -514,8 +609,13 @@ export async function blackjackAction(action) {
     return;
   }
 
+  bjPendingAction = act;
   bjIsBusy = true;
   updateControlsUI(bjActiveState);
+  if (act === 'hit') setStatusBanner('Drawing card...', 'var(--color-primary)');
+  else if (act === 'stand') setStatusBanner('Dealer playing...', 'var(--color-primary)');
+  else if (act === 'double') setStatusBanner('Doubling down...', 'var(--color-primary)');
+  else if (act === 'split') setStatusBanner('Splitting hand...', 'var(--color-primary)');
 
   if (extraCost > 0 && typeof window.processBetJackpot === 'function') {
     window.processBetJackpot(extraCost, 'Cyber Blackjack');
@@ -538,6 +638,7 @@ export async function blackjackAction(action) {
 
   if (!result || !result.success) {
     bjIsBusy = false;
+    bjPendingAction = null;
     triggerToast((result && result.error) || 'Blackjack action failed.', 'error');
     updateControlsUI(bjActiveState);
     return;
@@ -549,21 +650,21 @@ export async function blackjackAction(action) {
 
   if (result.status === 'completed') {
     renderPlayerHands(result.player_hands, result.active_hand_idx || 0, false, false);
-    bjIsBusy = false;
-    await sleep(220);
+    await sleep(80);
     await handleRoundCompleted(result, false);
     return;
   }
 
   bjActiveState = result;
   bjIsBusy = false;
+  bjPendingAction = null;
   if (result.new_balance !== undefined && result.new_balance !== null) {
     appState.update({ balancePgt: parseFloat(result.new_balance) });
     updateBlackjackWagerLabels();
   }
   if (result.jackpot_amount) {
     const counterEl = document.getElementById('progressive-jackpot-counter');
-    if (counterEl) counterEl.innerText = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
+    if (counterEl) counterEl.textContent = `${parseFloat(result.jackpot_amount).toFixed(2)} PGT`;
   }
 
   renderDealerCards(result.dealer_cards, true, result.dealer_total);

@@ -687,6 +687,9 @@ export function switchGameModeView(mode) {
       panelBlackjack.style.display = 'flex';
     }
     if (typeof window.initBlackjackGame === 'function') window.initBlackjackGame();
+    if (window.innerWidth <= 768 && typeof window.openMobileGameFullscreen === 'function') {
+      window.openMobileGameFullscreen();
+    }
   } else if (mode === 'slots') {
     if (panelSlots) {
       panelSlots.style.removeProperty('display');

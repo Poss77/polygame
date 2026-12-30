@@ -5,6 +5,11 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Cyber Blackjack Mobile Fullscreen, Balanced Cards & Instant Controls (`v1.6.185`)**:
+  - Auto-opens Cyber Blackjack in viewport fullscreen on mobile (`≤768px`, exit anytime with top-right `×`), adds a live balance pill in the table header, hides the Bet Controller while a hand is active (`.bj-playing`) so Dealer + Status + Player + 2×2 Action Bar fit on one screen with zero scrolling, and scales desktop fullscreen cards cleanly via `clamp(...)` ([`games.html`](src/views/games.html), [`games.js`](src/js/features/games.js), [`games-casino-earn.css`](src/css/features/games-casino-earn.css)).
+  - Tuned mobile card sizing from `96×140px` to balanced **`74×106px`** (`60×86px` when split, subtle overlap for 5+ cards), keeping desktop normal view at large `120×172px`.
+  - Replaced inline `onclick` handlers with single delegated `touchstart` (`passive: false`) / `pointerdown` / keyboard `click` binding (`touch-action: none` on controls, instant `.is-pressed` feedback, `.textContent` updates, immediate `HITTING...`/`STANDING...`/`DOUBLING...`/`SPLITTING...` button feedback, deferred `sfx.init()`, and faster card deal/flip waits: natural `360→140ms`, dealer draw `320→150ms`, completion `220→80ms`) ([`blackjack.js`](src/js/features/blackjack.js)).
+
 - **Cyber Wordle Mobile Responsiveness & ENTER on Right (`v1.6.184`)**:
   - Moved `ENTER` to bottom-right and `⌫` to bottom-left (`['BACK', ..., 'ENTER']`), and highlighted `ENTER` when 5 letters are entered (`.enter-ready`) ([`wordle.js`](src/js/features/wordle.js), [`games-daily-icons.css`](src/css/features/games-daily-icons.css)).
   - Eliminated mobile tap lag via single delegated `touchstart` (`passive: false`, multi-touch `changedTouches` support), `touch-action: none` + `contain: layout style paint`, cached tile/key DOM refs, `.textContent` instead of `.innerText`, deferred `navigator.vibrate()`, removed 58 permanent `will-change: transform` GPU layers, instant `.is-pressed` highlight, faster row flip (`80ms/180ms → 40ms/100ms`) with immediate keyboard color update, and background `wordle-words` dictionary preload on Daily Games tab open ([`games.js`](src/js/features/games.js)).

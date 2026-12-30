@@ -575,6 +575,10 @@
 }
 
 /* --- Cyber Blackjack Table & Playing Cards --- */
+#panel-game-blackjack {
+  touch-action: manipulation;
+}
+
 .bj-table-stage {
   background: radial-gradient(ellipse at 50% 35%, #0c352d 0%, #071e1b 55%, #050b12 100%);
   border: 1.5px solid rgba(46, 229, 157, 0.42);
@@ -586,6 +590,16 @@
   position: relative;
   overflow: hidden;
   border-radius: 14px;
+  contain: layout style;
+}
+
+.bj-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  border-bottom: 1px dashed rgba(245, 185, 66, 0.25);
+  padding-bottom: 0.5rem;
 }
 
 .bj-rules-ribbon {
@@ -595,8 +609,24 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   color: rgba(245, 185, 66, 0.85);
-  border-bottom: 1px dashed rgba(245, 185, 66, 0.25);
-  padding-bottom: 0.5rem;
+}
+
+.bj-balance-pill {
+  display: none;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  white-space: nowrap;
+}
+
+.bj-bet-card {
+  padding: 1.25rem;
 }
 
 .bj-zone {
@@ -654,6 +684,15 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   min-height: 172px;
+}
+
+.bj-cards-row.many-cards {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.bj-cards-row.many-cards .bj-card:not(:first-child) {
+  margin-left: -22px;
 }
 
 .bj-card {
@@ -730,7 +769,7 @@
 }
 
 .bj-card-deal-anim {
-  animation: bj-deal-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: bj-deal-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes bj-deal-in {
@@ -745,7 +784,7 @@
 }
 
 .bj-card-flip-anim {
-  animation: bj-flip-reveal 0.32s ease-out;
+  animation: bj-flip-reveal 0.2s ease-out;
 }
 
 @keyframes bj-flip-reveal {
@@ -860,6 +899,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
+  touch-action: none;
 }
 
 .bj-act-btn {
@@ -870,7 +910,19 @@
   letter-spacing: 0.04em;
   border: 1.5px solid transparent;
   cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.12s ease;
+}
+
+#btn-bj-deal,
+.bj-wager-mod-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .bj-act-btn:hover:not(:disabled) {
@@ -882,27 +934,168 @@
   cursor: not-allowed;
 }
 
+.bj-fast-btn.is-pressed {
+  transform: scale(0.96) !important;
+  filter: brightness(1.15);
+}
+
 .bj-btn-hit { background: linear-gradient(135deg, #00f0ff, #0ea5e9); color: #04101c; border-color: #7dd3fc; }
 .bj-btn-stand { background: linear-gradient(135deg, #f5b942, #ea580c); color: #160a02; border-color: #fde68a; }
 .bj-btn-double { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; border-color: #e9d5ff; }
 .bj-btn-split { background: linear-gradient(135deg, #10b981, #059669); color: #03150e; border-color: #6ee7b7; }
 
-@media (max-width: 520px) {
-  .bj-zone { min-height: 170px; }
-  .bj-player-hands { min-height: 176px; }
-  .bj-cards-row { gap: 0.5rem; min-height: 140px; }
-  .bj-card {
-    width: 96px;
-    height: 140px;
-    border-radius: 11px;
-    padding: 7px 9px;
+/* Fullscreen layout for Cyber Blackjack */
+.game-window-container.fullscreen-active #panel-game-blackjack:not([style*="display: none"]):not([style*="display:none"]),
+.mobile-fullscreen-active #panel-game-blackjack:not([style*="display: none"]):not([style*="display:none"]) {
+  position: relative !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  max-height: 100dvh !important;
+  padding: calc(46px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  margin: 0 !important;
+  gap: 0.55rem !important;
+  justify-content: space-between !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+  touch-action: manipulation !important;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-table-stage,
+.mobile-fullscreen-active #panel-game-blackjack .bj-table-stage {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  justify-content: space-between;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-bet-card,
+.mobile-fullscreen-active #panel-game-blackjack .bj-bet-card {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack .bj-balance-pill,
+.mobile-fullscreen-active #panel-game-blackjack .bj-balance-pill {
+  display: inline-flex;
+  align-items: center;
+}
+
+.game-window-container.fullscreen-active #panel-game-blackjack.bj-playing .bj-bet-card,
+.mobile-fullscreen-active #panel-game-blackjack.bj-playing .bj-bet-card {
+  display: none !important;
+}
+
+@media (min-width: 769px) {
+  .game-window-container.fullscreen-active #panel-game-blackjack .bj-card,
+  .mobile-fullscreen-active #panel-game-blackjack .bj-card {
+    height: clamp(118px, 19dvh, 164px);
+    width: clamp(82px, 13.2dvh, 114px);
   }
-  .bj-card-corner { font-size: 1.25rem; }
-  .bj-card-suit-sm { font-size: 1rem; }
-  .bj-card-suit-center { font-size: 2.5rem; }
-  .bj-card.face-down::after { font-size: 1.45rem; }
+}
+
+@media (max-width: 768px) {
+  #panel-game-blackjack {
+    gap: 0.65rem !important;
+  }
+  .bj-table-stage {
+    padding: 0.75rem;
+    gap: 0.55rem;
+  }
+  .bj-top-strip {
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding-bottom: 0.4rem;
+  }
+  .bj-rules-ribbon {
+    text-align: left;
+    font-size: 0.56rem;
+    line-height: 1.25;
+  }
+  .bj-balance-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.68rem;
+    padding: 0.16rem 0.5rem;
+  }
+  .bj-bet-card {
+    padding: 0.75rem;
+  }
+  #panel-game-blackjack.bj-playing .bj-bet-card {
+    display: none;
+  }
+  .bj-wager-row {
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem !important;
+  }
+  .bj-wager-row .calc-input-wrapper {
+    flex: 1 1 100% !important;
+  }
+  .bj-wager-mod-btn {
+    flex: 1 1 0;
+    padding: 0.58rem 0.4rem !important;
+    font-size: 0.78rem;
+  }
+  #btn-bj-deal {
+    padding: 0.8rem !important;
+    font-size: 1rem !important;
+  }
+  .bj-zone {
+    min-height: 128px;
+    gap: 0.35rem;
+  }
+  .bj-player-hands {
+    min-height: 136px;
+    gap: 0.5rem;
+  }
+  .bj-hand-box {
+    flex: 1 1 140px;
+    padding: 0.45rem 0.5rem;
+    gap: 0.3rem;
+  }
+  .bj-cards-row {
+    gap: 0.4rem;
+    min-height: 106px;
+  }
+  .bj-cards-row.many-cards .bj-card:not(:first-child) {
+    margin-left: -18px;
+  }
+  .bj-card {
+    width: 74px;
+    height: 106px;
+    border-radius: 10px;
+    padding: 6px 7px;
+  }
+  .bj-card-corner { font-size: 1.02rem; }
+  .bj-card-suit-sm { font-size: 0.82rem; }
+  .bj-card-suit-center { font-size: 1.95rem; }
+  .bj-card.face-down::after { font-size: 1.15rem; }
+  .bj-player-hands.is-split .bj-card {
+    width: 60px;
+    height: 86px;
+    border-radius: 8px;
+    padding: 4px 5px;
+  }
+  .bj-player-hands.is-split .bj-card-corner { font-size: 0.85rem; }
+  .bj-player-hands.is-split .bj-card-suit-sm { font-size: 0.68rem; }
+  .bj-player-hands.is-split .bj-card-suit-center { font-size: 1.55rem; }
+  .bj-player-hands.is-split .bj-card.face-down::after { font-size: 0.95rem; }
+}
+
+@media (max-width: 520px) {
   .bj-action-bar {
     grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+  }
+  .bj-act-btn {
+    padding: 0.78rem 0.4rem;
+    font-size: 0.88rem;
   }
 }
 
