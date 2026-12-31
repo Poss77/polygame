@@ -208,12 +208,12 @@ class GalaxyStarforgeMixin {
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'starforge-modal';
-      modal.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,18,0.86); backdrop-filter:blur(6px); z-index:100000019; display:none; align-items:center; justify-content:center; padding:12px;';
+      modal.style.cssText = 'position:fixed; inset:0; width:100%; height:100dvh; box-sizing:border-box; background:rgba(2,6,18,0.86); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:100000019; display:none; align-items:center; justify-content:center; padding:12px;';
       modal.addEventListener('click', (e) => {
         if (e.target === modal) this.closeStarforgeModal();
       });
       modal.innerHTML = `
-        <div style="position:relative; width:min(680px, 96vw); max-height:92vh; overflow-y:auto; background:linear-gradient(160deg, rgba(24,10,36,0.98), rgba(6,10,24,0.98)); border:1.5px solid rgba(240,171,252,0.68); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 44px rgba(240,171,252,0.26);">
+        <div class="sf-modal-box" style="position:relative; box-sizing:border-box; width:100%; max-width:680px; max-height:88dvh; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:linear-gradient(160deg, rgba(24,10,36,0.98), rgba(6,10,24,0.98)); border:1.5px solid rgba(240,171,252,0.68); border-radius:14px; padding:16px; color:#f8fafc; box-shadow:0 0 44px rgba(240,171,252,0.26);">
           <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeStarforgeModal()" title="Close">✕</button>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap; padding-right:36px;">
             <div>
@@ -1009,7 +1009,7 @@ class GalaxyStarforgeMixin {
 
     const coreSummaryBar = `
       <div style="background:rgba(0,0,0,0.45); border:1px solid rgba(240,171,252,0.26); border-radius:9px; padding:8px; margin-bottom:10px; text-align:center; font-size:0.72rem;">
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(90px, 1fr)); gap:6px; padding-bottom:7px; margin-bottom:7px; border-bottom:1px solid rgba(255,255,255,0.08);">
+        <div class="sf-summary-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(90px, 1fr)); gap:6px; padding-bottom:7px; margin-bottom:7px; border-bottom:1px solid rgba(255,255,255,0.08);">
           <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🔷 RARE SHIPS</div><strong style="color:#38bdf8; font-family:monospace; font-size:0.88rem;">${fleetCounts.Rare}</strong></div>
           <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🔮 EPIC SHIPS</div><strong style="color:#c084fc; font-family:monospace; font-size:0.88rem;">${fleetCounts.Epic}</strong></div>
           <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">⚡ LEGEND SHIPS</div><strong style="color:#ffd700; font-family:monospace; font-size:0.88rem;">${fleetCounts.Legendary}</strong></div>
@@ -1017,7 +1017,7 @@ class GalaxyStarforgeMixin {
           <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🌌 CELESTIAL</div><strong style="color:#f0abfc; font-family:monospace; font-size:0.88rem;">${fleetCounts.Celestial}</strong></div>
           <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🛸 TOTAL SHIPS</div><strong style="color:#ffffff; font-family:monospace; font-size:0.88rem;">${fleet.length}</strong></div>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:6px;">
+        <div class="sf-summary-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:6px;">
           <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🔷 RARE CORES</div><strong style="color:#38bdf8; font-family:monospace; font-size:0.88rem;">${cores.rare}</strong></div>
           <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🔮 EPIC CORES</div><strong style="color:#c084fc; font-family:monospace; font-size:0.88rem;">${cores.epic}</strong></div>
           <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">⚡ LEGEND CORES</div><strong style="color:#ffd700; font-family:monospace; font-size:0.88rem;">${cores.legendary}</strong></div>
@@ -1037,7 +1037,7 @@ class GalaxyStarforgeMixin {
     };
 
     const tabsHtml = `
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
+      <div class="sf-tabs-row" style="display:flex; gap:6px; margin-bottom:10px;">
         ${tabBtn('mint', '🚀 Mint (1×/5×/10×)')}
         ${tabBtn('burn', `🔥 Incinerator (${fleet.length})`)}
         ${tabBtn('fusion', '⚛️ Fusion Forge', pendingVouchers.length)}
@@ -1236,7 +1236,7 @@ class GalaxyStarforgeMixin {
           <div style="font-size:0.74rem; font-weight:900; color:#fde047; margin-bottom:6px;">⚡ Unclaimed Starforge Vouchers (${pendingVouchers.length}) — Zero Extra Cores Needed</div>
           <div style="display:flex; flex-direction:column; gap:6px;">
             ${pendingVouchers.map(pv => `
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(0,0,0,0.45); padding:6px 9px; border-radius:7px; font-size:0.72rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(0,0,0,0.45); padding:6px 9px; border-radius:7px; font-size:0.72rem;">
                 <span>Voucher <strong>#${pv.nonce}</strong> • <strong style="color:#f5d0fe;">${this._escapeHtml(pv.target_rarity || pv.forge_type)}</strong> (${Number(pv.quantity || 1)}× Ship)</span>
                 <button type="button" onclick="window.PolySpaceGalaxy.instance.retryPendingForgeVoucher(${Number(pv.nonce)})" style="padding:4px 10px; border-radius:6px; border:1px solid #fde047; background:rgba(253,224,71,0.2); color:#fde047; font-weight:900; font-size:0.7rem; cursor:pointer;">⚡ Claim On Polygon</button>
               </div>
@@ -1252,8 +1252,8 @@ class GalaxyStarforgeMixin {
             const have = Number(cores[rec.coreKey] || 0);
             const ready = have >= rec.reqCount;
             return `
-              <div style="background:${rec.bg}; border:1px solid ${rec.border}; border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                <div style="flex:1; min-width:210px;">
+              <div class="sf-recipe-card" style="background:${rec.bg}; border:1px solid ${rec.border}; border-radius:10px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="sf-recipe-info" style="flex:1; min-width:0;">
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <span style="font-size:0.8rem; font-weight:900; color:#fff;">${rec.title}</span>
                     <span style="font-size:0.6rem; font-weight:900; padding:1px 6px; border-radius:4px; background:rgba(0,0,0,0.45); color:${rec.color}; border:1px solid ${rec.border};">${rec.badge}</span>
@@ -1261,7 +1261,7 @@ class GalaxyStarforgeMixin {
                   <div style="font-size:0.68rem; color:#cbd5e1; margin-top:2px;">${rec.desc}</div>
                   <div style="font-size:0.67rem; color:${ready ? '#6ee7b7' : '#94a3b8'}; font-family:monospace; margin-top:3px;">Progress: <strong>${have} / ${rec.reqCount}</strong> (${rec.costLabel}) • 0 PGT Fusion Fee</div>
                 </div>
-                <button type="button" ${ready ? '' : 'disabled'} onclick="window.PolySpaceGalaxy.instance.executeStarforgeFusion('${rec.id}')" style="padding:8px 14px; border-radius:8px; border:1px solid ${rec.border}; cursor:${ready ? 'pointer' : 'not-allowed'}; opacity:${ready ? '1' : '0.42'}; font-size:0.75rem; font-weight:900; background:${ready ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.3)'}; color:${rec.color}; white-space:nowrap;">
+                <button type="button" class="sf-recipe-btn" ${ready ? '' : 'disabled'} onclick="window.PolySpaceGalaxy.instance.executeStarforgeFusion('${rec.id}')" style="padding:8px 14px; border-radius:8px; border:1px solid ${rec.border}; cursor:${ready ? 'pointer' : 'not-allowed'}; opacity:${ready ? '1' : '0.42'}; font-size:0.75rem; font-weight:900; background:${ready ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.3)'}; color:${rec.color}; white-space:nowrap;">
                   ⚛️ Fuse ${rec.outRarity}
                 </button>
               </div>
@@ -1298,7 +1298,7 @@ class GalaxyStarforgeMixin {
               }).join('')}
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="sf-wildcard-footer" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <span style="font-size:0.7rem; color:${mixedTotal === 5 ? '#00ff88' : '#94a3b8'}; font-family:monospace;">Selected Cores: <strong>${mixedTotal} / 5</strong></span>
               <button type="button" ${mixedTotal === 5 ? '' : 'disabled'} onclick="window.PolySpaceGalaxy.instance.executeStarforgeFusion('wildcard')" style="padding:8px 15px; border-radius:8px; border:none; cursor:${mixedTotal === 5 ? 'pointer' : 'not-allowed'}; opacity:${mixedTotal === 5 ? '1' : '0.42'}; font-size:0.76rem; font-weight:900; background:linear-gradient(135deg,#00ff88,#00f0ff); color:#000;">
                 🎲 Forge 2× Random Starships (Free)
