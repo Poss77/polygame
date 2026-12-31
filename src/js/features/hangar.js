@@ -1030,13 +1030,20 @@ export function goToStarforgePrime() {
   if (typeof window.launchPolySpace === 'function') {
     window.launchPolySpace();
   } else if (typeof window.switchTab === 'function') {
-    window.switchTab('polyspace');
+    window.switchTab('space');
   }
-  setTimeout(() => {
-    if (window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance && typeof window.PolySpaceGalaxy.instance.flyToStarforge === 'function') {
-      window.PolySpaceGalaxy.instance.flyToStarforge(true);
+  let tries = 0;
+  const waitAndFly = () => {
+    const inst = window.PolySpaceGalaxy && window.PolySpaceGalaxy.instance;
+    if (inst && typeof inst.flyToStarforge === 'function') {
+      inst.flyToStarforge(true);
+      return;
     }
-  }, 380);
+    if (++tries < 40) {
+      setTimeout(waitAndFly, 150);
+    }
+  };
+  setTimeout(waitAndFly, 150);
 }
 
 export function getShipEffectiveMultiplier(ship) {

@@ -1996,7 +1996,7 @@ class GalaxyRenderer3DMixin {
 
     if (this.mode === 'galaxy') {
       this.updateGalaxy2D(dt);
-      if (this._isFullscreen) {
+      if (this._isFullscreen && !this._starforgeOpen) {
         this.renderGalaxy2D();
       }
     } else {

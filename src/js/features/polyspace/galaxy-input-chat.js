@@ -44,7 +44,7 @@ class GalaxyInputChatMixin {
 
   resize() {
     const rect = this.canvas.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.width = rect.width || window.innerWidth;
     this.height = rect.height || (window.innerHeight - 62);
     this.canvas.width = this.width * dpr;

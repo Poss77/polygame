@@ -980,18 +980,26 @@ export async function syncProfileWithDb(address, pgtBalance, flrBalance, maticBa
 
     // Hook auto-reload events safely if window.ethereum exists
     if (window.ethereum && typeof window.ethereum.on === 'function') {
+      let lastKnownChainId = String(window.ethereum.chainId || '').toLowerCase();
       window.ethereum.on('accountsChanged', (accs) => {
         if (localStorage.getItem('polygame_user_logged_out') === 'true') return;
         if (!appState || !appState.state || !appState.state.walletConnected) return; // Prevent unauthenticated reloads
         if (!accs || accs.length === 0) {
           logoutUser();
         } else {
-          window.location.reload();
+          const nextAddr = String(accs[0] || '').toLowerCase();
+          const curAddr = String(appState.state.linkedWalletAddress || appState.state.walletAddress || '').toLowerCase();
+          if (nextAddr && /^0x[a-f0-9]{40}$/.test(curAddr) && nextAddr !== curAddr) {
+            window.location.reload();
+          }
         }
       });
-      window.ethereum.on('chainChanged', () => {
+      window.ethereum.on('chainChanged', (newChainId) => {
         if (localStorage.getItem('polygame_user_logged_out') === 'true') return;
         if (!appState || !appState.state || !appState.state.walletConnected) return; // Prevent unauthenticated reloads
+        const nextChain = String(newChainId || '').toLowerCase();
+        if (!nextChain || (lastKnownChainId && nextChain === lastKnownChainId)) return;
+        lastKnownChainId = nextChain;
         window.location.reload();
       });
     }

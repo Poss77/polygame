@@ -208,7 +208,7 @@ class GalaxyStarforgeMixin {
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'starforge-modal';
-      modal.style.cssText = 'position:fixed; inset:0; width:100%; height:100dvh; box-sizing:border-box; background:rgba(2,6,18,0.86); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:100000019; display:none; align-items:center; justify-content:center; padding:12px;';
+      modal.style.cssText = 'position:fixed; inset:0; width:100%; height:100dvh; box-sizing:border-box; background:rgba(2,6,18,0.94); z-index:100000019; display:none; align-items:center; justify-content:center; padding:12px;';
       modal.addEventListener('click', (e) => {
         if (e.target === modal) this.closeStarforgeModal();
       });
@@ -233,6 +233,7 @@ class GalaxyStarforgeMixin {
       document.body.appendChild(modal);
     }
 
+    this._starforgeOpen = true;
     modal.style.display = 'flex';
     this._showStarforgeStatus('', 'info');
     this.renderStarforgeModal();
@@ -240,6 +241,7 @@ class GalaxyStarforgeMixin {
   }
 
   closeStarforgeModal() {
+    this._starforgeOpen = false;
     const modal = document.getElementById('starforge-modal');
     if (modal) modal.style.display = 'none';
   }
@@ -529,7 +531,10 @@ class GalaxyStarforgeMixin {
     this._isStarforgeBusy = true;
     try {
       const walletCtx = await window.PolyHangar.ensureHangarWeb3Signer('burn Starships');
-      if (!walletCtx) return;
+      if (!walletCtx) {
+        this._showStarforgeStatus('⚠️ On-chain Starship actions require a Web3 wallet (MetaMask Mobile Browser or Desktop Chrome).', 'error');
+        return;
+      }
       const { signer, userAddr } = walletCtx;
 
       const shipAbi = [
@@ -708,7 +713,10 @@ class GalaxyStarforgeMixin {
     this._isStarforgeBusy = true;
     try {
       const walletCtx = await window.PolyHangar.ensureHangarWeb3Signer('claim your forged Starship');
-      if (!walletCtx) return;
+      if (!walletCtx) {
+        this._showStarforgeStatus('⚠️ On-chain Starship actions require a Web3 wallet (MetaMask Mobile Browser or Desktop Chrome).', 'error');
+        return;
+      }
       const { signer, userAddr } = walletCtx;
 
       // Pre-flight check BEFORE deducting any cores: verify PolyGameStarshipNFT ownership is linked to Starforge!
@@ -768,7 +776,10 @@ class GalaxyStarforgeMixin {
     this._isStarforgeBusy = true;
     try {
       const walletCtx = await window.PolyHangar.ensureHangarWeb3Signer('claim pending Starforge voucher');
-      if (!walletCtx) return;
+      if (!walletCtx) {
+        this._showStarforgeStatus('⚠️ On-chain Starship actions require a Web3 wallet (MetaMask Mobile Browser or Desktop Chrome).', 'error');
+        return;
+      }
       const { signer, userAddr } = walletCtx;
 
       this._showStarforgeStatus(`⏳ Re-signing Voucher #${nonce} (zero cores charged)...`, 'info');
@@ -877,20 +888,39 @@ class GalaxyStarforgeMixin {
     await this.refreshStarforgeData(false);
   }
 
-  _paintStarforgeShipCanvases() {
-    if (!window.PolyHangar || typeof window.PolyHangar.renderProceduralShip !== 'function') return;
-    const canvases = document.querySelectorAll('#starforge-modal canvas[data-ship-dna]');
-    canvases.forEach((cv) => {
-      const dna = Number(cv.getAttribute('data-ship-dna') || 0);
-      if (!dna) return;
+  _getStarforgeShipThumbUrl(dna, width = 64, height = 44, scale = 0.38) {
+    const d = Number(dna || 0);
+    if (!d || !window.PolyHangar || typeof window.PolyHangar.renderProceduralShip !== 'function') {
+      return '';
+    }
+    if (!this._starforgeThumbCache) this._starforgeThumbCache = new Map();
+    const key = `${d}:${width}x${height}:${scale}`;
+    if (this._starforgeThumbCache.has(key)) {
+      return this._starforgeThumbCache.get(key);
+    }
+    try {
+      if (!this._starforgeThumbCanvas) {
+        this._starforgeThumbCanvas = document.createElement('canvas');
+      }
+      const cv = this._starforgeThumbCanvas;
+      if (cv.width !== width) cv.width = width;
+      if (cv.height !== height) cv.height = height;
       const ctx = cv.getContext('2d');
-      if (!ctx) return;
-      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (!ctx) return '';
+      ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = '#030712';
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      const scale = Number(cv.getAttribute('data-ship-scale') || 0.42);
-      window.PolyHangar.renderProceduralShip(ctx, cv.width / 2, cv.height / 2, dna, scale, 0, 18, false);
-    });
+      ctx.fillRect(0, 0, width, height);
+      window.PolyHangar.renderProceduralShip(ctx, width / 2, height / 2, d, scale, 0, 18, false);
+      const url = cv.toDataURL('image/png');
+      this._starforgeThumbCache.set(key, url);
+      return url;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  _paintStarforgeShipCanvases() {
+    // No-op: thumbnails are rendered via cached <img> data URLs to prevent iOS WebKit canvas OOM.
   }
 
   _renderLastBurnSummaryHtml() {
@@ -962,9 +992,13 @@ class GalaxyStarforgeMixin {
             const r = window.PolyHangar.getStarshipRarity(s.dna);
             const mult = window.PolyHangar.getShipEffectiveMultiplier(s);
             const isEq = Number(s.tokenId) === eqId;
+            const thumbUrl = this._getStarforgeShipThumbUrl(s.dna, 110, 76, 0.62);
+            const thumbHtml = thumbUrl
+              ? `<img src="${thumbUrl}" width="110" height="76" alt="" style="border-radius:6px; border:1px solid rgba(255,255,255,0.08); background:#030712; object-fit:contain;" />`
+              : `<div style="width:110px; height:76px; border-radius:6px; border:1px solid rgba(255,255,255,0.08); background:#030712; display:flex; align-items:center; justify-content:center; font-size:1.6rem;">🛸</div>`;
             return `
               <div style="background:rgba(3,7,18,0.85); border:1px solid ${r.border}; border-radius:9px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:5px;">
-                <canvas width="110" height="76" data-ship-dna="${Number(s.dna)}" data-ship-scale="0.62" style="border-radius:6px; border:1px solid rgba(255,255,255,0.08);"></canvas>
+                ${thumbHtml}
                 <div style="font-size:0.76rem; font-weight:900; color:#fff; text-align:center;">${this._escapeHtml(s.name || `Starship #${s.tokenId}`)}</div>
                 <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:center;">
                   <span style="font-size:0.62rem; font-weight:900; padding:1px 5px; border-radius:4px; background:${r.bg}; color:${r.color}; border:1px solid ${r.border};">${r.badge} (${r.score})</span>
@@ -1159,11 +1193,16 @@ class GalaxyStarforgeMixin {
               const fee = BURN_FEES_PGT[r.tier] || 250;
               const iron = BURN_IRON_BONUS[r.tier] || 50;
 
+              const thumbUrl = this._getStarforgeShipThumbUrl(s.dna, 64, 44, 0.38);
+              const thumbHtml = thumbUrl
+                ? `<img src="${thumbUrl}" width="64" height="44" alt="" style="border-radius:5px; border:1px solid rgba(255,255,255,0.1); background:#030712; object-fit:contain; flex-shrink:0;" />`
+                : `<div style="width:64px; height:44px; border-radius:5px; border:1px solid rgba(255,255,255,0.1); background:#030712; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0;">🛸</div>`;
+
               return `
                 <div onclick="${locked ? '' : `window.PolySpaceGalaxy.instance.toggleStarforgeBurnShip(${tid})`}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:9px; cursor:${locked ? 'not-allowed' : 'pointer'}; opacity:${locked ? '0.62' : '1'}; background:${isSel ? 'rgba(255,0,85,0.18)' : 'rgba(15,23,42,0.78)'}; border:1px solid ${isSel ? '#ff4d79' : (isUpg ? 'rgba(245,158,11,0.45)' : 'rgba(255,255,255,0.1)')};">
                   <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                     <input type="checkbox" ${isSel ? 'checked' : ''} ${locked ? 'disabled' : ''} onclick="event.stopPropagation(); window.PolySpaceGalaxy.instance.toggleStarforgeBurnShip(${tid});" style="width:16px; height:16px; accent-color:#ff0055; cursor:${locked ? 'not-allowed' : 'pointer'}; flex-shrink:0;" />
-                    <canvas width="64" height="44" data-ship-dna="${Number(s.dna)}" data-ship-scale="0.38" style="border-radius:5px; border:1px solid rgba(255,255,255,0.1); flex-shrink:0;"></canvas>
+                    ${thumbHtml}
                     <div style="min-width:0;">
                       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
                         <span style="font-size:0.78rem; font-weight:800; color:#fff;">${this._escapeHtml(s.name || `Starship #${tid}`)}</span>
@@ -1316,8 +1355,6 @@ class GalaxyStarforgeMixin {
       ${tabsHtml}
       ${tabContentHtml}
     `;
-
-    this._paintStarforgeShipCanvases();
   }
 }
 
