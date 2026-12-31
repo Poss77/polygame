@@ -5,6 +5,8 @@ For historical archives, see:
 - [Historical v1.5 Releases (v1.5.000 - v1.5.689)](docs/archive/CHANGELOG_v1.5_archive.md)
 - [Historical v1.4 Releases (v1.4.298 - v1.4.499)](docs/archive/CHANGELOG_v1.4_archive.md)
 
+- **Display Best Starship Flagship in Public Profile (`v1.6.196`)**: Added a **🛸 Best Starship Flagship** showcase card to `#modal-public-profile` ([`public-profile.html`](src/modals/public-profile.html), [`profile.js`](src/js/features/profile.js)) displaying each player's highest-ranked owned Starship (procedural `<canvas>` render, rarity badge & score, effective multiplier, tier, mod level `X/20`, fleet count, and OpenSea link).
+
 - **Show Player Ship Count Per Rarity in Starforge Prime (`v1.6.195`)**: Added a top fleet-by-rarity row (`Rare`, `Epic`, `Legendary`, `Mythic`, `Celestial`, and `Total Ships`) directly above the **Salvage Cores** row in **Starforge Prime** ([`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js)).
 
 - **Live Minted & Burned Counts Per Rarity in Starforge Prime (`v1.6.194`)**: Removed the `(300, 700)` coordinates from the **Starforge Prime** header and replaced the Mint tab's multi-game perk stats with live per-rarity **Minted & Burned** counts sourced from `starship-leaderboard` v3 ([`galaxy-starforge.js`](src/js/features/polyspace/galaxy-starforge.js), [`starship-leaderboard/index.ts`](supabase/functions/starship-leaderboard/index.ts)).

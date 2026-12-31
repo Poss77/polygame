@@ -8,7 +8,7 @@ export * from './holders.js';
 
 import { ARCADE_GAMES_REGISTRY, ARCADE_GAMES_LIST } from '../core/games-registry.js';
 import { hasValidWeb3Session } from '../core/auth-web3.js';
-import { supabase, ADMIN_WALLET_ADDRESS, TOKEN_CONTRACT_ADDRESS, NFT_CONTRACT_ADDRESS, web3Provider } from '../core/config.js';
+import { supabase, ADMIN_WALLET_ADDRESS, TOKEN_CONTRACT_ADDRESS, NFT_CONTRACT_ADDRESS, STARSHIP_CONTRACT_ADDRESS, web3Provider } from '../core/config.js';
 import { sfx } from '../core/audio.js';
 import { NFT_REGISTRY, getOwnedNftsFromChain } from './nft.js';
 import { appState } from '../core/state.js';
@@ -913,8 +913,14 @@ export async function openPublicProfile(walletAddress) {
   const relicsGridResetEl = document.getElementById('pub-profile-relics-grid');
   const tierBadgeEl = document.getElementById('pub-profile-tier-badge');
   const s1CountEl = document.getElementById('pub-profile-s1-count');
+  const bestShipSectionEl = document.getElementById('pub-profile-best-ship-section');
+  const bestShipCardEl = document.getElementById('pub-profile-best-ship-card');
+  const fleetCountEl = document.getElementById('pub-profile-fleet-count');
 
   if (usernameEl) usernameEl.innerText = "Loading Player...";
+  if (bestShipSectionEl) bestShipSectionEl.style.display = 'none';
+  if (bestShipCardEl) bestShipCardEl.innerHTML = '';
+  if (fleetCountEl) fleetCountEl.innerText = '';
   if (avatarEl) {
     avatarEl.style.border = '';
     avatarEl.style.boxShadow = '';
@@ -1113,6 +1119,95 @@ export async function openPublicProfile(walletAddress) {
           if (duelRecordEl) duelRecordEl.innerText = '0W-0L-0D';
           if (duelNetEl) duelNetEl.innerText = '0 PGT';
         });
+    }
+
+    // Best Starship Flagship (picks highest-ranked ship across starshipFleet + equipped_starship)
+    if (bestShipSectionEl && bestShipCardEl && window.PolyHangar && typeof window.PolyHangar.getStarshipRarity === 'function') {
+      const shipCandidates = [];
+      const seenShipIds = new Set();
+      const rawSpaceFleet = (user.space_state && Array.isArray(user.space_state.starshipFleet)) ? user.space_state.starshipFleet : [];
+      const rawEqShip = user.equipped_starship && typeof user.equipped_starship === 'object' ? [user.equipped_starship] : [];
+      for (const s of [...rawSpaceFleet, ...rawEqShip]) {
+        const tid = Number(s?.tokenId || 0);
+        const dna = Number(s?.dna || 0);
+        if (!s || s.isDemo || tid <= 0 || dna <= 0 || seenShipIds.has(tid)) continue;
+        if (String(s.name || '').toLowerCase().includes('demo')) continue;
+        seenShipIds.add(tid);
+        shipCandidates.push(s);
+      }
+
+      if (shipCandidates.length > 0) {
+        const rarityOrder = { Celestial: 5, Mythic: 4, Legendary: 3, Epic: 2, Rare: 1 };
+        const getTotalLvls = (s) => (
+          Number(s.rapidFireLevel || 1) +
+          Number(s.plasmaDamageLevel || 1) +
+          Number(s.overdriveLevel || 1) +
+          Number(s.missilePodLevel || 1)
+        );
+        shipCandidates.sort((a, b) => {
+          const mA = window.PolyHangar.getShipEffectiveMultiplier(a);
+          const mB = window.PolyHangar.getShipEffectiveMultiplier(b);
+          if (mB !== mA) return mB - mA;
+          const rA = window.PolyHangar.getStarshipRarity(a.dna);
+          const rB = window.PolyHangar.getStarshipRarity(b.dna);
+          const wA = rarityOrder[rA?.tier] || 0;
+          const wB = rarityOrder[rB?.tier] || 0;
+          if (wB !== wA) return wB - wA;
+          const lDiff = getTotalLvls(b) - getTotalLvls(a);
+          if (lDiff !== 0) return lDiff;
+          return (rB?.score || 0) - (rA?.score || 0);
+        });
+
+        const bestShip = shipCandidates[0];
+        const r = window.PolyHangar.getStarshipRarity(bestShip.dna);
+        const effMult = window.PolyHangar.getShipEffectiveMultiplier(bestShip);
+        const totalLvl = getTotalLvls(bestShip);
+        const shipName = (typeof window.PolyHangar.formatCanonicalShipName === 'function')
+          ? window.PolyHangar.formatCanonicalShipName(bestShip.name, bestShip.tokenId)
+          : (bestShip.name || `Starship #${bestShip.tokenId}`);
+        const openSeaUrl = STARSHIP_CONTRACT_ADDRESS
+          ? `https://opensea.io/assets/matic/${STARSHIP_CONTRACT_ADDRESS}/${Number(bestShip.tokenId)}`
+          : '';
+
+        if (fleetCountEl) {
+          fleetCountEl.innerText = `${shipCandidates.length} Ship${shipCandidates.length > 1 ? 's' : ''}`;
+        }
+        bestShipCardEl.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(3, 7, 18, 0.72); border: 1px solid ${r.border}; border-radius: 10px; padding: 0.6rem 0.75rem; box-shadow: 0 0 18px ${r.color}22; flex-wrap: wrap;">
+            <canvas id="pub-profile-best-ship-canvas" width="116" height="80" style="width: 116px; height: 80px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: #030712; flex-shrink: 0;"></canvas>
+            <div style="flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 0.25rem;">
+              <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                <strong style="color: #fff; font-size: 0.92rem;">${escapeHtml(shipName)}</strong>
+                <span style="font-size: 0.62rem; font-weight: 900; padding: 2px 6px; border-radius: 4px; background: ${r.bg}; color: ${r.color}; border: 1px solid ${r.border}; letter-spacing: 0.4px;">${escapeHtml(r.badge)} ${r.score}/100</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.73rem;">
+                <span style="color: #ffd700; font-weight: 900; font-family: monospace;">⚡ ${effMult.toFixed(2)}× Boost</span>
+                <span style="color: var(--text-dim);">&bull;</span>
+                <span style="color: #cbd5e1; font-weight: 700;">Tier ${Number(bestShip.shipTier || 1)}</span>
+                <span style="color: var(--text-dim);">&bull;</span>
+                <span style="color: #38bdf8; font-weight: 700;">Mods Lv ${totalLvl}/20</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; font-size: 0.68rem; color: #94a3b8; font-family: monospace;">
+                <span>Token #${Number(bestShip.tokenId)}</span>
+                <span>&bull;</span>
+                <span>DNA #${Number(bestShip.dna)}</span>
+                ${openSeaUrl ? `<a href="${openSeaUrl}" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; font-family: inherit; font-weight: 700; text-decoration: none;">⛵ OpenSea ↗</a>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        bestShipSectionEl.style.display = 'block';
+        const shipCanvas = document.getElementById('pub-profile-best-ship-canvas');
+        if (shipCanvas && typeof window.PolyHangar.renderProceduralShip === 'function') {
+          const sCtx = shipCanvas.getContext('2d');
+          if (sCtx) {
+            sCtx.clearRect(0, 0, shipCanvas.width, shipCanvas.height);
+            sCtx.fillStyle = '#030712';
+            sCtx.fillRect(0, 0, shipCanvas.width, shipCanvas.height);
+            window.PolyHangar.renderProceduralShip(sCtx, 58, 40, Number(bestShip.dna), 0.62, 0, 18, false);
+          }
+        }
+      }
     }
 
     // Helper to render Public Profile Utility NFTs + Quantum Relics (reused for live on-chain merge)
