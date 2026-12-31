@@ -2,7 +2,7 @@
 // Starforge Prime (300, 700) — Starship Batch Mint, Incinerator & Celestial Fusion
 // Mixin for PolySpace Milky Way Galaxy
 // ============================================================================
-import { STARSHIP_CONTRACT_ADDRESS, STARSHIP_FORGE_CONTRACT_ADDRESS, BURN_RECEIVER_ADDRESS } from '../../core/config.js';
+import { STARSHIP_CONTRACT_ADDRESS, STARSHIP_FORGE_CONTRACT_ADDRESS, BURN_RECEIVER_ADDRESS, SUPABASE_URL } from '../../core/config.js';
 import { sendDiscordAnnouncement } from '../../utils/discord.js';
 
 const BURN_FEES_PGT = {
@@ -217,7 +217,7 @@ class GalaxyStarforgeMixin {
           <button type="button" class="psg-modal-close" onclick="window.PolySpaceGalaxy.instance.closeStarforgeModal()" title="Close">✕</button>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap; padding-right:36px;">
             <div>
-              <div style="font-size:0.65rem; font-weight:900; color:#f0abfc; letter-spacing:1px; text-transform:uppercase;">🛸 STARFORGE PRIME (300, 700) • ON-CHAIN SHIPYARD &amp; CELESTIAL FORGE</div>
+              <div style="font-size:0.65rem; font-weight:900; color:#f0abfc; letter-spacing:1px; text-transform:uppercase;">🛸 STARFORGE PRIME • ON-CHAIN SHIPYARD &amp; CELESTIAL FORGE</div>
               <h3 style="margin:2px 0 0 0; font-size:1.08rem; color:#fff;">Starship Batch Mint, Incinerator &amp; Fusion Forge</h3>
               <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Mint <strong>1× / 5× / 10×</strong> on Polygon • Burn duplicates for <strong>Salvage Cores (+10% Overclock)</strong> • Fuse up to <strong>🌌 Celestial</strong></div>
             </div>
@@ -256,10 +256,34 @@ class GalaxyStarforgeMixin {
     this.renderStarforgeModal();
   }
 
+  async _loadStarforgeRarityStats(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && this._starforgeRarityStats && (now - (this._starforgeRarityStatsAt || 0) < 60000)) {
+      return;
+    }
+    try {
+      const url = `${SUPABASE_URL}/functions/v1/starship-leaderboard${forceRefresh ? '?refresh=1' : ''}`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.success && data.rarityStats) {
+        this._starforgeRarityStats = data.rarityStats;
+        this._starforgeSupplyTotals = {
+          minted: Number(data.totalMinted || 0),
+          burned: Number(data.totalBurned || 0),
+          active: Number(data.totalSupply || 0)
+        };
+        this._starforgeRarityStatsAt = Date.now();
+      }
+    } catch (err) {
+      console.warn('[Starforge] _loadStarforgeRarityStats warning:', err);
+    }
+  }
+
   async refreshStarforgeData(showToast = false) {
     const { sb, pid } = this._getSupabaseAndPlayerId();
     try {
-      const tasks = [];
+      const tasks = [this._loadStarforgeRarityStats(showToast)];
       if (sb && pid) {
         tasks.push(
           sb.rpc('get_starship_forge_status', { p_player_id: pid }).then(({ data, error }) => {
@@ -1024,29 +1048,40 @@ class GalaxyStarforgeMixin {
             </button>
           </div>
 
-          <div style="font-size:0.68rem; font-weight:800; color:#f0abfc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">📊 Official On-Chain Rarity Odds &amp; Multi-Game Perks</div>
-          <div style="display:flex; flex-direction:column; gap:5px; font-size:0.71rem;">
-            <div style="display:flex; justify-content:space-between; gap:8px; padding:5px 8px; border-radius:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22);">
-              <span style="color:#38bdf8; font-weight:800;">🔷 Rare (51.34%)</span>
-              <span style="color:#cbd5e1;">1.10× Astro (1.65× T3+) • 1.10× Mining • +11% 3D</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; gap:8px; padding:5px 8px; border-radius:6px; background:rgba(189,0,255,0.09); border:1px solid rgba(189,0,255,0.26);">
-              <span style="color:#c084fc; font-weight:800;">🔮 Epic (31.74%)</span>
-              <span style="color:#cbd5e1;">1.20× Astro (1.80× T3+) • 1.20× Mining • +15% 3D</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; gap:8px; padding:5px 8px; border-radius:6px; background:rgba(255,215,0,0.09); border:1px solid rgba(255,215,0,0.28);">
-              <span style="color:#ffd700; font-weight:800;">⚡ Legendary (15.15%)</span>
-              <span style="color:#cbd5e1;">1.30× Astro (1.95× T3+) • 1.30× Mining • +20% 3D</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; gap:8px; padding:5px 8px; border-radius:6px; background:rgba(255,0,85,0.10); border:1px solid rgba(255,0,85,0.32);">
-              <span style="color:#ff4d79; font-weight:800;">👑 Mythic (1.73%)</span>
-              <span style="color:#cbd5e1;">1.50× Astro (2.25× T3+) • 1.50× Mining • +26% 3D + 2× Missiles</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:6px; background:linear-gradient(135deg,rgba(56,189,248,0.16),rgba(244,114,182,0.18),rgba(253,224,71,0.12)); border:1px solid rgba(240,171,252,0.6); flex-wrap:wrap;">
-              <span style="color:#f5d0fe; font-weight:900;">🌌 Celestial (0.042% • Score 100)</span>
-              <span style="color:#fef08a; font-weight:700;">1.75× Astro (2.50× T3+ &amp; +1 Shield) • 1.75× Mining • +35% 3D &amp; 3× Missiles</span>
-            </div>
-          </div>
+          ${(() => {
+            const rs = this._starforgeRarityStats || null;
+            const tot = this._starforgeSupplyTotals || null;
+            const tiers = [
+              { key: 'Rare', label: '🔷 Rare (51.34%)', color: '#38bdf8', bg: 'rgba(56,189,248,0.08)', border: 'rgba(56,189,248,0.22)', pad: '5px 8px' },
+              { key: 'Epic', label: '🔮 Epic (31.74%)', color: '#c084fc', bg: 'rgba(189,0,255,0.09)', border: 'rgba(189,0,255,0.26)', pad: '5px 8px' },
+              { key: 'Legendary', label: '⚡ Legendary (15.15%)', color: '#ffd700', bg: 'rgba(255,215,0,0.09)', border: 'rgba(255,215,0,0.28)', pad: '5px 8px' },
+              { key: 'Mythic', label: '👑 Mythic (1.73%)', color: '#ff4d79', bg: 'rgba(255,0,85,0.10)', border: 'rgba(255,0,85,0.32)', pad: '5px 8px' },
+              { key: 'Celestial', label: '🌌 Celestial (0.042%)', color: '#f5d0fe', bg: 'linear-gradient(135deg,rgba(56,189,248,0.16),rgba(244,114,182,0.18),rgba(253,224,71,0.12))', border: 'rgba(240,171,252,0.6)', pad: '6px 8px' }
+            ];
+            const totalHeader = tot
+              ? `<span style="color:#94a3b8; font-weight:700; text-transform:none; letter-spacing:0;">Total Minted: <strong style="color:#fff;">${tot.minted.toLocaleString()}</strong> &bull; 🔥 Burned: <strong style="color:#fda4af;">${tot.burned.toLocaleString()}</strong></span>`
+              : '';
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.68rem; font-weight:800; color:#f0abfc; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px;">
+                <span>📊 Official Mint Odds &amp; Live Fleet Supply</span>
+                ${totalHeader}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:5px; font-size:0.71rem;">
+                ${tiers.map(t => {
+                  const st = rs && rs[t.key];
+                  const rightHtml = st
+                    ? `<span style="color:#cbd5e1; font-family:monospace; font-size:0.69rem;">🚀 Minted: <strong style="color:#fff;">${Number(st.minted || 0).toLocaleString()}</strong> &bull; 🔥 Burned: <strong style="color:#fda4af;">${Number(st.burned || 0).toLocaleString()}</strong></span>`
+                    : `<span style="color:#64748b; font-size:0.67rem;">Loading...</span>`;
+                  return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:${t.pad}; border-radius:6px; background:${t.bg}; border:1px solid ${t.border};">
+                      <span style="color:${t.color}; font-weight:${t.key === 'Celestial' ? '900' : '800'};">${t.label}</span>
+                      ${rightHtml}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          })()}
         </div>
       `;
     } else if (tab === 'burn') {
