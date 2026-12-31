@@ -997,14 +997,34 @@ class GalaxyStarforgeMixin {
     const vouchers = (this._starforgeStatus && Array.isArray(this._starforgeStatus.vouchers)) ? this._starforgeStatus.vouchers : [];
     const pendingVouchers = vouchers.filter(v => v && v.status === 'issued');
 
+    const fleetCounts = { Rare: 0, Epic: 0, Legendary: 0, Mythic: 0, Celestial: 0 };
+    if (window.PolyHangar && typeof window.PolyHangar.getStarshipRarity === 'function') {
+      fleet.forEach(s => {
+        const r = window.PolyHangar.getStarshipRarity(s.dna);
+        if (r && r.tier && fleetCounts[r.tier] !== undefined) {
+          fleetCounts[r.tier] += 1;
+        }
+      });
+    }
+
     const coreSummaryBar = `
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:6px; background:rgba(0,0,0,0.45); border:1px solid rgba(240,171,252,0.26); border-radius:9px; padding:8px; margin-bottom:10px; text-align:center; font-size:0.72rem;">
-        <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🔷 RARE CORES</div><strong style="color:#38bdf8; font-family:monospace; font-size:0.88rem;">${cores.rare}</strong></div>
-        <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🔮 EPIC CORES</div><strong style="color:#c084fc; font-family:monospace; font-size:0.88rem;">${cores.epic}</strong></div>
-        <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">⚡ LEGEND CORES</div><strong style="color:#ffd700; font-family:monospace; font-size:0.88rem;">${cores.legendary}</strong></div>
-        <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">👑 MYTHIC CORES</div><strong style="color:#ff4d79; font-family:monospace; font-size:0.88rem;">${cores.mythic}</strong></div>
-        <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🪙 ON-SITE PGT</div><strong style="color:#00ff88; font-family:monospace; font-size:0.85rem;">${balPgt.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong></div>
-        <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🪨 IRON ORE</div><strong style="color:#cbd5e1; font-family:monospace; font-size:0.85rem;">${ironHave.toLocaleString()}</strong></div>
+      <div style="background:rgba(0,0,0,0.45); border:1px solid rgba(240,171,252,0.26); border-radius:9px; padding:8px; margin-bottom:10px; text-align:center; font-size:0.72rem;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(90px, 1fr)); gap:6px; padding-bottom:7px; margin-bottom:7px; border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🔷 RARE SHIPS</div><strong style="color:#38bdf8; font-family:monospace; font-size:0.88rem;">${fleetCounts.Rare}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🔮 EPIC SHIPS</div><strong style="color:#c084fc; font-family:monospace; font-size:0.88rem;">${fleetCounts.Epic}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">⚡ LEGEND SHIPS</div><strong style="color:#ffd700; font-family:monospace; font-size:0.88rem;">${fleetCounts.Legendary}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">👑 MYTHIC SHIPS</div><strong style="color:#ff4d79; font-family:monospace; font-size:0.88rem;">${fleetCounts.Mythic}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🌌 CELESTIAL</div><strong style="color:#f0abfc; font-family:monospace; font-size:0.88rem;">${fleetCounts.Celestial}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.6rem; font-weight:800;">🛸 TOTAL SHIPS</div><strong style="color:#ffffff; font-family:monospace; font-size:0.88rem;">${fleet.length}</strong></div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr)); gap:6px;">
+          <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🔷 RARE CORES</div><strong style="color:#38bdf8; font-family:monospace; font-size:0.88rem;">${cores.rare}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🔮 EPIC CORES</div><strong style="color:#c084fc; font-family:monospace; font-size:0.88rem;">${cores.epic}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">⚡ LEGEND CORES</div><strong style="color:#ffd700; font-family:monospace; font-size:0.88rem;">${cores.legendary}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">👑 MYTHIC CORES</div><strong style="color:#ff4d79; font-family:monospace; font-size:0.88rem;">${cores.mythic}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🪙 ON-SITE PGT</div><strong style="color:#00ff88; font-family:monospace; font-size:0.85rem;">${balPgt.toLocaleString(undefined, { maximumFractionDigits: 0 })}</strong></div>
+          <div><div style="color:#94a3b8; font-size:0.62rem; font-weight:800;">🪨 IRON ORE</div><strong style="color:#cbd5e1; font-family:monospace; font-size:0.85rem;">${ironHave.toLocaleString()}</strong></div>
+        </div>
       </div>
     `;
 
