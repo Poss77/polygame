@@ -1230,7 +1230,9 @@ class GalaxyStarforgeMixin {
               <div style="font-size:0.66rem; color:#94a3b8;">Yields: <strong style="color:#6ee7b7;">${selectedIds.size}–${selectedIds.size * 2} Cores</strong> • <strong style="color:#fde047;">⚡ 10% Overclock per ship for +2 Cores &amp; Iron</strong>${upgradedSelectedCount > 0 ? ` • <strong style="color:#fbbf24;">⚠️ ${upgradedSelectedCount} upgraded ship(s) selected!</strong>` : ''}</div>
             </div>
             <button type="button" ${selectedIds.size === 0 || balPgt < totalFee ? 'disabled' : ''} onclick="window.PolySpaceGalaxy.instance.executeStarforgeBurn()" style="padding:8px 16px; border-radius:8px; border:none; cursor:${selectedIds.size === 0 || balPgt < totalFee ? 'not-allowed' : 'pointer'}; opacity:${selectedIds.size === 0 || balPgt < totalFee ? '0.45' : '1'}; font-size:0.78rem; font-weight:900; background:linear-gradient(135deg,#ff0055,#e11d48); color:#fff; box-shadow:0 0 16px rgba(255,0,85,0.35);">
-              🔥 Burn ${selectedIds.size > 0 ? `${selectedIds.size} Ship${selectedIds.size > 1 ? 's' : ''}` : 'Selected'}
+              ${selectedIds.size > 0 && balPgt < totalFee
+                ? `⚠️ Insufficient PGT (need ${Math.ceil(totalFee - balPgt).toLocaleString()} more)`
+                : `🔥 Burn ${selectedIds.size > 0 ? `${selectedIds.size} Ship${selectedIds.size > 1 ? 's' : ''}` : 'Selected'}`}
             </button>
           </div>
         `}
