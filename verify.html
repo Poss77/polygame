@@ -751,12 +751,40 @@ twq('config','ri5fg');
     }
 
     let userAddress = null;
-    let provider = null;
-    let signer = null;
+    let activeProvider = null;
+
+    // EIP-6963 multi-wallet provider discovery (MetaMask, Rabby, Phantom, Coinbase, Brave, etc.)
+    const discoveredProviders = [];
+    window.addEventListener("eip6963:announceProvider", (event) => {
+      if (event?.detail?.provider && !discoveredProviders.some((p) => p.info?.uuid === event.detail.info?.uuid)) {
+        discoveredProviders.push(event.detail);
+      }
+    });
+    window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+    function getInjectedProvider() {
+      if (discoveredProviders.length > 0) {
+        const preferred = discoveredProviders.find((p) =>
+          /metamask|rabby|coinbase|phantom|brave|okx|trust/i.test(p.info?.name || "")
+        );
+        return (preferred || discoveredProviders[0]).provider;
+      }
+      if (window.ethereum?.providers?.length) {
+        const preferred = window.ethereum.providers.find((p) => p.isMetaMask || p.isRabby || p.isCoinbaseWallet);
+        return preferred || window.ethereum.providers[0];
+      }
+      return window.ethereum || window.phantom?.ethereum || null;
+    }
+
+    function utf8ToHex(str) {
+      const bytes = new TextEncoder().encode(str);
+      return "0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
     function showStatus(text, type) {
       const box = document.getElementById("status-box");
       box.className = "status-msg " + type;
+      box.style.display = "block";
       box.innerHTML = text;
     }
 
@@ -764,22 +792,27 @@ twq('config','ri5fg');
       const box = document.getElementById("status-box");
       box.className = "status-msg";
       box.style.display = "none";
+      box.innerHTML = "";
     }
 
     async function connectWallet() {
       hideStatus();
 
-      if (!window.ethereum) {
+      const ethProvider = getInjectedProvider();
+
+      if (!ethProvider) {
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
         if (isMobile) {
-          const dappUrl = encodeURIComponent(window.location.href);
           showStatus(
-            `No Web3 wallet detected. <br><br><a href="https://metamask.app.link/dapp/${window.location.host + window.location.pathname + window.location.search}" class="btn btn-primary" style="margin-top: 8px; font-size: 14px; padding: 10px;">🦊 Open in MetaMask App</a>`,
+            `No Web3 wallet detected in this browser.<br><br><a href="https://metamask.app.link/dapp/${window.location.host + window.location.pathname + window.location.search}" class="btn btn-primary" style="margin-top: 8px; font-size: 14px; padding: 10px;">🦊 Open in MetaMask App</a>`,
             "error"
           );
           return;
         }
-        showStatus("Please install MetaMask, Rabby, or Coinbase Wallet to sign.", "error");
+        showStatus(
+          "No Web3 wallet extension detected in this browser. Please open this link in a browser with <b>MetaMask</b>, <b>Rabby</b>, <b>Phantom</b>, or <b>Coinbase Wallet</b> installed (and unlocked).",
+          "error"
+        );
         return;
       }
 
@@ -787,16 +820,27 @@ twq('config','ri5fg');
         const btn = document.getElementById("btn-connect");
         btn.disabled = true;
         btn.innerHTML = `<div class="spinner"></div> Connecting...`;
+        showStatus("Check your wallet extension popup to approve the connection...", "loading");
 
+        // 1. ALWAYS request account authorization FIRST (EIP-1193 standard)
+        const accounts = await ethProvider.request({ method: "eth_requestAccounts" });
+        if (!accounts || accounts.length === 0) {
+          throw new Error("No wallet account returned. Please unlock your wallet and try again.");
+        }
+
+        activeProvider = ethProvider;
+        userAddress = accounts[0];
+
+        // 2. Best-effort switch to Polygon Mainnet (optional — EIP-191 personal_sign works on any EVM chain)
         try {
-          await window.ethereum.request({
+          await ethProvider.request({
             method: "wallet_switchEthereumChain",
             params: [{ chainId: "0x89" }]
           });
         } catch (switchErr) {
           if (switchErr && (switchErr.code === 4902 || switchErr.message?.includes("Unrecognized chain"))) {
             try {
-              await window.ethereum.request({
+              await ethProvider.request({
                 method: "wallet_addEthereumChain",
                 params: [{
                   chainId: "0x89",
@@ -806,14 +850,11 @@ twq('config','ri5fg');
                   blockExplorerUrls: ["https://polygonscan.com"]
                 }]
               });
-            } catch (addErr) {}
+            } catch (_addErr) {}
           }
         }
 
-        provider = new ethers.BrowserProvider(window.ethereum, "any");
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
+        hideStatus();
 
         // Switch to Step 2
         document.getElementById("wallet-row").style.display = "flex";
@@ -822,7 +863,7 @@ twq('config','ri5fg');
         document.getElementById("step-sign").style.display = "block";
       } catch (err) {
         console.error(err);
-        showStatus(err.message || "Wallet connection was rejected.", "error");
+        showStatus(err?.message || "Wallet connection was rejected.", "error");
         document.getElementById("btn-connect").disabled = false;
         document.getElementById("btn-connect").innerHTML = `<span>🦊 Connect Polygon Wallet</span>`;
       }
@@ -830,8 +871,7 @@ twq('config','ri5fg');
 
     function disconnectWallet() {
       userAddress = null;
-      provider = null;
-      signer = null;
+      activeProvider = null;
       document.getElementById("wallet-row").style.display = "none";
       document.getElementById("step-sign").style.display = "none";
       document.getElementById("step-connect").style.display = "block";
@@ -841,7 +881,7 @@ twq('config','ri5fg');
     }
 
     async function signMessage() {
-      if (!signer || !userAddress || !nonce) return;
+      if (!activeProvider || !userAddress || !nonce) return;
 
       const btn = document.getElementById("btn-sign");
       btn.disabled = true;
@@ -858,7 +898,11 @@ Challenge Code: ${nonce}
 Timestamp: ${timestamp}`;
 
       try {
-        const signature = await signer.signMessage(messageToSign);
+        // Native EIP-191 personal_sign (no external CDN dependency required)
+        const signature = await activeProvider.request({
+          method: "personal_sign",
+          params: [utf8ToHex(messageToSign), userAddress],
+        });
 
         showStatus("Cryptographic proof generated! Verifying with PolyBot server...", "loading");
         btn.innerHTML = `<div class="spinner"></div> Verifying Proof...`;
@@ -886,7 +930,7 @@ Timestamp: ${timestamp}`;
         showStatus("✅ Success! Your wallet has been cryptographically bound.", "success");
       } catch (err) {
         console.error(err);
-        showStatus(err.message || "Signing was cancelled or failed.", "error");
+        showStatus(err?.message || "Signing was cancelled or failed.", "error");
         btn.disabled = false;
         btn.innerHTML = `<span>✍️ Sign Ownership Proof</span>`;
       }
